@@ -239,33 +239,73 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
       }
       @if (isAdmin()) {
       <section class="panel">
-        <h2 class="type-h2">{{ t('admin.permissionsTitle', 'Component permissions') }}</h2>
-        <p class="muted-on-dark">{{ t('admin.permissionsHint', 'Turn a component on or off for a role. A user override beats the role.') }}</p>
-        <label class="audience">
-          <span>{{ t('admin.assignTo', 'Assign to') }}</span>
-          <select [value]="permissionSubject()" (change)="setPermissionSubject($any($event.target).value)">
-            <optgroup [label]="t('admin.rolesGroup', 'Roles')">
-              @for (role of permissionRoles; track role) { <option [value]="'role:' + role" [selected]="permissionSubject() === 'role:' + role">{{ t('admin.rolePrefix', 'Role') }}: {{ role }}</option> }
-            </optgroup>
-            <optgroup [label]="t('admin.usersGroup', 'People')">
-              @for (user of users(); track user.id) { <option [value]="'user:' + user.id" [selected]="permissionSubject() === 'user:' + user.id">{{ user.fullName }} · {{ user.roles.join(', ') }}</option> }
-            </optgroup>
-          </select>
-        </label>
-        <p class="muted-on-dark">{{ t('admin.assignHint', 'Toggle a component for the selected role or person. A person override wins over the role.') }}</p>
-        <ul class="perm-list">
-          @for (component of components(); track component.key) {
-            <li>
-              <div>
-                <strong>{{ component.label }}</strong>
-                <span class="muted-on-dark">{{ component.group }} · {{ component.description }}</span>
-              </div>
-              <button type="button" class="toggle" [class.toggle--on]="visibleFor(component.key)" (click)="togglePermission(component.key)">
-                {{ visibleFor(component.key) ? t('admin.on', 'On') : t('admin.off', 'Off') }}
-              </button>
-            </li>
-          }
-        </ul>
+        <header class="panel__head">
+          <div>
+            <h2 class="type-h2">{{ t('admin.permissionsTitle', 'Privilege management') }}</h2>
+            <p class="muted-on-dark">{{ t('admin.permissionsHint', 'Assign and manage what each role and each person can open. The server checks every request.') }}</p>
+          </div>
+          <span class="panel__tag">{{ components().length }} {{ t('admin.privilegesCount', 'privileges') }}</span>
+        </header>
+
+        <div class="privilege-card">
+          <div class="privilege-card__head">
+            <span class="privilege-card__mark" aria-hidden="true"></span>
+            <h3 class="privilege-card__title">{{ t('admin.assignTitle', 'Assign privileges') }}</h3>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="permissionSubject">
+              {{ t('admin.selectUser', 'Select user or role') }} <span class="field__required" aria-hidden="true">**</span>
+            </label>
+            <select id="permissionSubject" class="field__control" [class.field__control--invalid]="permissionRequired()"
+              (change)="setPermissionSubject($any($event.target).value)">
+              <option value="" [selected]="permissionSubject() === ''">{{ t('admin.selectPlaceholder', 'Choose a role or a person') }}</option>
+              <optgroup [label]="t('admin.rolesGroup', 'Role templates')">
+                @for (role of permissionRoles; track role) {
+                  <option [value]="'role:' + role" [selected]="permissionSubject() === 'role:' + role">{{ t('admin.rolePrefix', 'Role') }}: {{ role }}</option>
+                }
+              </optgroup>
+              <optgroup [label]="t('admin.usersGroup', 'One person only')">
+                @for (user of users(); track user.id) {
+                  <option [value]="'user:' + user.id" [selected]="permissionSubject() === 'user:' + user.id">{{ user.fullName }} · {{ user.roles.join(', ') }}</option>
+                }
+              </optgroup>
+            </select>
+            @if (permissionRequired()) {
+              <p class="field__error" role="alert">{{ t('admin.selectRequired', 'A role or a person is required.') }}</p>
+            }
+          </div>
+
+          <div class="privileges">
+            <h4 class="privileges__title">{{ t('admin.availablePrivileges', 'Available privileges') }}</h4>
+            <p class="privileges__intro">{{ t('admin.availableHint', 'Switch a privilege on or off for the selection above. A person override wins over the role.') }}</p>
+
+            @if (permissionSubject() === '') {
+              <p class="privileges__empty">{{ t('admin.privilegesEmpty', 'The list unlocks once you choose a role or a person.') }}</p>
+            } @else {
+              <ul class="privileges__list">
+                @for (component of components(); track component.key) {
+                  <li class="privilege">
+                    <div class="privilege__text">
+                      <span class="privilege__name">
+                        {{ component.label }}
+                        @if (isOverride(component.key)) {
+                          <em class="privilege__tag">{{ t('admin.overrideTag', 'Override') }}</em>
+                        }
+                      </span>
+                      <span class="privilege__desc">{{ t('admin.accessTo', 'Access to') }} {{ component.label }}</span>
+                    </div>
+                    <button type="button" role="switch" class="switch" [class.switch--on]="visibleFor(component.key)"
+                      [attr.aria-checked]="visibleFor(component.key)" [attr.aria-label]="component.label"
+                      (click)="togglePermission(component.key)">
+                      <span class="switch__knob" aria-hidden="true"></span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
       </section>
       }
     </div>
@@ -291,7 +331,7 @@ export class AdminDashboardPage implements OnInit {
   readonly plan = signal<Entitlement | null>(null);
   readonly reports = signal<Reports | null>(null);
   readonly components = signal<ComponentState[]>([]);
-  readonly permissionSubject = signal('role:Sales');
+  readonly permissionSubject = signal('');
   readonly permissionRoles = ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'];
   readonly uploadProgress = signal<number | null>(null);
   readonly uploadMessage = signal<string | null>(null);
@@ -378,8 +418,17 @@ export class AdminDashboardPage implements OnInit {
     }
   }
 
+  readonly permissionRequired = computed(() => this.permissionSubject() === '');
+
   setPermissionSubject(subject: string): void {
     this.permissionSubject.set(subject);
+  }
+
+  /** True when the switch for the selected person is set differently from their role template. */
+  isOverride(key: string): boolean {
+    const subject = this.subject();
+    if (!subject.userId) return false;
+    return this.overrides().some(o => o.componentKey === key && o.userId === subject.userId);
   }
 
   private subject(): { roleName: string | null; userId: string | null } {
