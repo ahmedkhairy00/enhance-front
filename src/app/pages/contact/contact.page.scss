@@ -1,0 +1,6 @@
+.contact { display: grid; gap: var(--space-12); }
+.details { display: grid; gap: var(--space-4); margin-block-start: var(--space-8); }
+.details dt { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase; color: var(--color-semantic-text-accent); }
+.details dd { margin: var(--space-1) 0 0; color: var(--color-semantic-text-on-dark-muted); }
+@media (min-width: 1024px) { .contact { grid-template-columns: 1fr 1fr; } }

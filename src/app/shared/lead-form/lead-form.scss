@@ -1,0 +1,4 @@
+.lead { display: grid; gap: var(--space-4); }
+.lead__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.lead__success { margin: 0; color: #8FC7A8; }
+.lead__error { margin: 0; color: #E3A091; }

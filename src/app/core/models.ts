@@ -1,0 +1,115 @@
+export interface Language { code: string; name: string; nativeName: string; isRtl: boolean; isDefault: boolean }
+
+export interface NavItem { id: string; label: string; url: string }
+
+export interface SectionItem {
+  id: string; title?: string | null; body?: string | null; label?: string | null;
+  value?: string | null; icon?: string | null; imageUrl?: string | null; url?: string | null;
+}
+
+export type SectionKind =
+  | 'hero' | 'featuredproperties' | 'categories' | 'offering' | 'stats'
+  | 'testimonials' | 'cta' | 'contact' | 'projects' | 'richtext' | 'gallery';
+
+export interface Section {
+  id: string; key: string; kind: SectionKind; eyebrow?: string | null; title: string;
+  subtitle?: string | null; body?: string | null; imageUrl?: string | null;
+  actionLabel?: string | null; actionUrl?: string | null; items: SectionItem[];
+}
+
+export interface SitePage { id: string; slug: string; title: string; metaDescription?: string | null; sections: Section[] }
+
+export interface SiteContent {
+  language: string; isRtl: boolean; defaultLanguage: string; languages: Language[];
+  settings: Record<string, string>; navigation: NavItem[]; pages: SitePage[];
+}
+
+export interface MediaVariant { label: string; width: number; height: number; url: string; contentType: string }
+
+export interface Media {
+  id: string; kind: 'image' | 'video'; status: string; url: string | null; posterUrl: string | null;
+  lqip: string | null; width: number | null; height: number | null; durationSeconds: number | null;
+  isCover: boolean; error: string | null; variants: MediaVariant[];
+}
+
+export interface PropertySummary {
+  id: string; slug: string; title: string; excerpt: string | null; type: string; status: string;
+  price: number; currency: string; bedrooms: number; bathrooms: number; areaSqm: number;
+  city: string; district: string; isFeatured: boolean; coverUrl: string | null;
+  coverLqip: string | null; projectName: string | null; mediaCount: number;
+}
+
+export interface PropertyDetail extends PropertySummary {
+  description: string | null; parkingSpaces: number | null; floor: number | null; address: string | null;
+  latitude: number | null; longitude: number | null; isPublished: boolean; projectId: string | null;
+  projectSlug: string | null; agentId: string | null; agentName: string | null;
+  features: string[]; media: Media[]; createdAt: string; updatedAt: string;
+}
+
+export interface PagedResult<T> { items: T[]; page: number; pageSize: number; total: number; totalPages: number }
+
+export interface ProjectSummary {
+  id: string; slug: string; name: string; description: string | null; city: string; district: string;
+  status: string; completionDate: string | null; isFeatured: boolean; coverUrl: string | null;
+  coverLqip: string | null; propertyCount: number;
+}
+
+export interface ProjectDetail extends ProjectSummary {
+  developer: string | null; isPublished: boolean; media: Media[];
+  properties: { id: string; slug: string; title: string; price: number; currency: string; bedrooms: number; areaSqm: number; coverUrl: string | null }[];
+  updatedAt: string;
+}
+
+export interface AdminUser {
+  id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean;
+  roles: string[]; createdAt: string;
+}
+
+export interface AdminOverview {
+  properties: number; publishedProperties: number; projects: number; leads: number; newLeads: number;
+  users: number; activeUsers: number; mediaAssets: number; storageBytes: number; campaigns: number;
+  translations: number; tenant: string; tenants: number;
+}
+
+export interface Lead {
+  id: string; name: string; email: string; phone: string | null; message: string | null; status: string;
+  source: string | null; propertyId: string | null; propertyTitle: string | null; createdAt: string;
+}
+
+export interface Campaign {
+  id: string; name: string; subject: string; audience: string; status: string; totalCount: number;
+  sentCount: number; failedCount: number; skippedCount: number; createdAt: string;
+  startedAt: string | null; completedAt: string | null;
+}
+
+export interface SessionUser { id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean; roles: string[]; createdAt: string }
+export interface Session { token: string; expiresAt: string; user: SessionUser }
+
+export interface ComponentState {
+  key: string; label: string; group: string; description: string; visible: boolean; source: string;
+}
+
+export interface LimitState { key: string; label: string; limit: number; used: number; isReached: boolean }
+export interface PlanFeatureLine { label: string; isIncluded: boolean }
+export interface Entitlement {
+  planCode: string; planName: string; status: string; currency: string; amount: number;
+  trialEndsAt: string | null; renewsAt: string | null; isReadOnly: boolean;
+  allowsCampaigns: boolean; allowsCustomDomain: boolean;
+  limits: LimitState[]; features: PlanFeatureLine[];
+}
+
+export interface ReportKpi { key: string; label: string; value: string; hint: string | null }
+export interface PropertyPerformance {
+  id: string; title: string; city: string; status: string; price: number; currency: string;
+  leads: number; closedLeads: number; agent: string | null;
+}
+export interface UserPerformance {
+  id: string; name: string; email: string | null; role: string; properties: number;
+  leads: number; closedLeads: number; closedValue: number; score: number;
+}
+export interface MonthPoint { month: string; leads: number; closed: number; closedValue: number }
+export interface StatusCount { status: string; count: number }
+export interface Reports {
+  kpis: ReportKpi[]; bestSelling: PropertyPerformance[]; worstSelling: PropertyPerformance[];
+  topUsers: UserPerformance[]; leaderboard: UserPerformance[]; monthly: MonthPoint[]; leadsByStatus: StatusCount[];
+}

@@ -1,0 +1,404 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { LanguageService } from '../../core/language.service';
+import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, Reports } from '../../core/models';
+import { PermissionsService } from '../../core/permissions.service';
+import { UploadService } from '../../core/upload.service';
+import { NxField } from '../../shared/nx-field/nx-field';
+import { NxButton } from '../../shared/nx-button/nx-button';
+import { NxBadge } from '../../shared/nx-badge/nx-badge';
+
+@Component({
+  selector: 'app-admin-dashboard',
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NxField, NxButton, NxBadge],
+  template: `
+    <div class="container page">
+      <header class="top">
+        <div>
+          <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
+          <h1 class="type-h1">{{ t('admin.title', 'Everything, in one place') }}</h1>
+          <p class="muted-on-dark">{{ overview()?.tenant }} · {{ auth.user()?.fullName }} · {{ auth.user()?.roles?.join(', ') }}</p>
+        </div>
+        <nx-button variant="outline" (pressed)="logout()">{{ t('admin.signOut', 'Sign out') }}</nx-button>
+      </header>
+
+      @if (overview(); as o) {
+        <dl class="stats">
+          <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }}</dd><span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></div>
+          <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
+          <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }}</dd><span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></div>
+          <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }}</dd><span>{{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></div>
+          <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }}</dd><span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></div>
+          <div><dt>{{ t('admin.campaigns', 'Campaigns') }}</dt><dd>{{ o.campaigns }}</dd></div>
+        </dl>
+      }
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('admin.sendOne', 'Send one email to everyone') }}</h2>
+        <p class="muted-on-dark">{{ t('admin.sendHint', 'Users and leads in this tenant. Every recipient gets an unsubscribe link.') }}</p>
+        <form [formGroup]="form" (ngSubmit)="createCampaign()" class="composer">
+          <nx-field id="campaign-name" [label]="t('admin.campaignName', 'Campaign name')" [required]="true" formControlName="name" [error]="errorFor('name')" />
+          <nx-field id="campaign-subject" [label]="t('admin.subject', 'Subject')" [required]="true" formControlName="subject" [error]="errorFor('subject')" />
+          <nx-field id="campaign-body" type="textarea" [label]="t('admin.body', 'Message (HTML allowed)')" [required]="true" [rows]="6" formControlName="body" [error]="errorFor('body')" />
+          <label class="audience">
+            <span>{{ t('admin.audience', 'Audience') }}</span>
+            <select formControlName="audience">
+              <option value="everyone">{{ t('admin.everyone', 'Everyone') }} ({{ audiences()?.everyone ?? 0 }})</option>
+              <option value="users">{{ t('admin.usersOnly', 'Users') }} ({{ audiences()?.users ?? 0 }})</option>
+              <option value="leads">{{ t('admin.leadsOnly', 'Leads') }} ({{ audiences()?.leads ?? 0 }})</option>
+            </select>
+          </label>
+          @if (campaignMessage()) { <p class="notice" role="status">{{ campaignMessage() }}</p> }
+          <nx-button type="submit" [busy]="sending()">{{ t('admin.createAndSend', 'Create and send') }}</nx-button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('admin.recentCampaigns', 'Campaigns') }}</h2>
+        <table class="table">
+          <thead><tr><th>{{ t('admin.subject', 'Subject') }}</th><th>{{ t('admin.audience', 'Audience') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.sent', 'Sent') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+          <tbody>
+            @for (campaign of campaigns(); track campaign.id) {
+              <tr>
+                <td>{{ campaign.subject }}</td>
+                <td>{{ campaign.audience }}</td>
+                <td><nx-badge [tone]="campaign.status === 'sent' ? 'available' : 'neutral'">{{ campaign.status }}</nx-badge></td>
+                <td>{{ campaign.sentCount }} / {{ campaign.totalCount }}</td>
+                <td>{{ campaign.createdAt | date: 'short' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted-on-dark">{{ t('admin.noCampaigns', 'No campaigns yet.') }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
+        <table class="table">
+          <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th></tr></thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>{{ user.fullName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.roles.join(', ') }}</td>
+                <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
+        <table class="table">
+          <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+          <tbody>
+            @for (lead of leads(); track lead.id) {
+              <tr>
+                <td>{{ lead.name }}</td>
+                <td>{{ lead.email }}</td>
+                <td>{{ lead.propertyTitle || '—' }}</td>
+                <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ lead.status }}</nx-badge></td>
+                <td>{{ lead.createdAt | date: 'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      @if (plan(); as p) {
+        <section class="panel">
+          <h2 class="type-h2">{{ t('admin.planTitle', 'Plan and limits') }}</h2>
+          <p class="muted-on-dark">
+            {{ p.planName }} · {{ p.status }} · {{ p.amount | number: '1.0-0' }} {{ p.currency }} {{ t('admin.perMonth', 'per month') }}
+            @if (p.renewsAt) { · {{ t('admin.renews', 'Renews') }} {{ p.renewsAt | date: 'mediumDate' }} }
+          </p>
+          <ul class="limits">
+            @for (limit of p.limits; track limit.key) {
+              <li>
+                <span class="limits__label">{{ limit.label }}</span>
+                <span class="limits__value">{{ limit.used }} / {{ limit.limit }}</span>
+                <span class="limits__bar"><span class="limits__fill" [style.width.%]="limit.limit ? (limit.used / limit.limit) * 100 : 0"></span></span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (reports(); as r) {
+        <section class="panel">
+          <h2 class="type-h2">{{ t('admin.reportsTitle', 'Reports') }}</h2>
+          <dl class="stats stats--compact">
+            @for (kpi of r.kpis; track kpi.key) {
+              <div><dt>{{ kpi.label }}</dt><dd>{{ kpi.value }}</dd><span>{{ kpi.hint }}</span></div>
+            }
+          </dl>
+
+          <div class="reports-grid">
+            <div>
+              <h3 class="type-h3">{{ t('admin.bestSelling', 'Best selling') }}</h3>
+              <table class="table">
+                <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th></tr></thead>
+                <tbody>
+                  @for (item of r.bestSelling; track item.id) {
+                    <tr><td>{{ item.title }}<br /><span class="muted-on-dark">{{ item.city }}</span></td><td>{{ item.leads }}</td><td>{{ item.closedLeads }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3 class="type-h3">{{ t('admin.worstSelling', 'Needs attention') }}</h3>
+              <table class="table">
+                <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.status', 'Status') }}</th></tr></thead>
+                <tbody>
+                  @for (item of r.worstSelling; track item.id) {
+                    <tr><td>{{ item.title }}<br /><span class="muted-on-dark">{{ item.city }}</span></td><td>{{ item.leads }}</td><td>{{ item.status }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3 class="type-h3">{{ t('admin.leaderboard', 'Sales leaderboard') }}</h3>
+          <table class="table">
+            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.properties', 'Properties') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th><th>{{ t('admin.closedValue', 'Closed value') }}</th></tr></thead>
+            <tbody>
+              @for (person of r.leaderboard; track person.id) {
+                <tr><td>{{ person.name }}</td><td>{{ person.role }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
+              } @empty {
+                <tr><td colspan="6" class="muted-on-dark">{{ t('admin.noSales', 'No sales activity yet.') }}</td></tr>
+              }
+            </tbody>
+          </table>
+
+          <h3 class="type-h3">{{ t('admin.topUsers', 'Most active people') }}</h3>
+          <ul class="people">
+            @for (person of r.topUsers; track person.id) {
+              <li><strong>{{ person.name }}</strong> · {{ person.role }} · {{ person.properties }} {{ t('admin.properties', 'Properties') }} · {{ person.leads }} {{ t('admin.leads', 'Leads') }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('admin.uploadTitle', 'Upload media') }}</h2>
+        <p class="muted-on-dark">{{ t('admin.uploadHint', 'The browser compresses the image first, then sends it in 10 MB parts. A dropped connection resumes where it stopped.') }}</p>
+        <label class="upload">
+          <span>{{ t('admin.pickFile', 'Choose a file') }}</span>
+          <input type="file" accept="image/*,video/*" (change)="onFile($event)" />
+        </label>
+        @if (uploadProgress() !== null) { <p class="notice">{{ uploadProgress() }}%</p> }
+        @if (uploadMessage()) { <p class="notice" role="status">{{ uploadMessage() }}</p> }
+      </section>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('admin.permissionsTitle', 'Component permissions') }}</h2>
+        <p class="muted-on-dark">{{ t('admin.permissionsHint', 'Turn a component on or off for a role. A user override beats the role.') }}</p>
+        <label class="audience">
+          <span>{{ t('admin.assignTo', 'Assign to') }}</span>
+          <select [value]="permissionSubject()" (change)="setPermissionSubject($any($event.target).value)">
+            <optgroup [label]="t('admin.rolesGroup', 'Roles')">
+              @for (role of permissionRoles; track role) { <option [value]="'role:' + role">{{ t('admin.rolePrefix', 'Role') }}: {{ role }}</option> }
+            </optgroup>
+            <optgroup [label]="t('admin.usersGroup', 'People')">
+              @for (user of users(); track user.id) { <option [value]="'user:' + user.id">{{ user.fullName }} · {{ user.roles.join(', ') }}</option> }
+            </optgroup>
+          </select>
+        </label>
+        <p class="muted-on-dark">{{ t('admin.assignHint', 'Toggle a component for the selected role or person. A person override wins over the role.') }}</p>
+        <ul class="perm-list">
+          @for (component of components(); track component.key) {
+            <li>
+              <div>
+                <strong>{{ component.label }}</strong>
+                <span class="muted-on-dark">{{ component.group }} · {{ component.description }}</span>
+              </div>
+              <button type="button" class="toggle" [class.toggle--on]="visibleFor(component.key)" (click)="togglePermission(component.key)">
+                {{ visibleFor(component.key) ? t('admin.on', 'On') : t('admin.off', 'Off') }}
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  `,
+  styleUrl: './admin-dashboard.page.scss'
+})
+export class AdminDashboardPage implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  private readonly language = inject(LanguageService);
+  readonly auth = inject(AuthService);
+
+  readonly overview = signal<AdminOverview | null>(null);
+  readonly users = signal<AdminUser[]>([]);
+  readonly leads = signal<Lead[]>([]);
+  readonly campaigns = signal<Campaign[]>([]);
+  readonly audiences = signal<{ users: number; leads: number; everyone: number } | null>(null);
+  readonly sending = signal(false);
+  readonly plan = signal<Entitlement | null>(null);
+  readonly reports = signal<Reports | null>(null);
+  readonly components = signal<ComponentState[]>([]);
+  readonly permissionSubject = signal('role:Sales');
+  readonly permissionRoles = ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'];
+  readonly uploadProgress = signal<number | null>(null);
+  readonly uploadMessage = signal<string | null>(null);
+  private readonly permissions = inject(PermissionsService);
+  private readonly uploader = inject(UploadService);
+  readonly campaignMessage = signal<string | null>(null);
+  private readonly submitted = signal(false);
+  private readonly overrides = signal<{ componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[]>([]);
+
+  readonly form = this.fb.group({
+    name: ['', [Validators.required]],
+    subject: ['', [Validators.required]],
+    body: ['', [Validators.required]],
+    audience: ['everyone', [Validators.required]]
+  });
+
+  async ngOnInit(): Promise<void> {
+    if (!this.auth.user()) await this.auth.restore();
+    if (!this.auth.isAuthenticated()) { await this.router.navigateByUrl('/admin/login'); return; }
+    await this.refresh();
+    await Promise.all([this.loadPlan(), this.loadPermissions(), this.loadReports()]);
+  }
+
+  t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  errorFor(control: 'name' | 'subject' | 'body'): string | null {
+    if (!this.submitted()) return null;
+    const field = this.form.get(control);
+    if (!field || field.valid) return null;
+    return this.t('form.required', 'This field is required.');
+  }
+
+  async createCampaign(): Promise<void> {
+    this.submitted.set(true);
+    this.campaignMessage.set(null);
+    if (this.form.invalid) return;
+    this.sending.set(true);
+    try {
+      const campaign = await this.api.post<Campaign>('/api/admin/campaigns', {
+        name: this.form.value.name, subject: this.form.value.subject,
+        htmlBody: this.form.value.body, audience: this.form.value.audience
+      }).toPromise();
+      if (campaign) {
+        await this.api.post(`/api/admin/campaigns/${campaign.id}/send`, {}).toPromise();
+        this.campaignMessage.set(this.t('admin.queued', 'Queued. Recipients are being sent one by one.'));
+        this.form.reset({ audience: 'everyone' });
+        this.submitted.set(false);
+        setTimeout(() => void this.refresh(), 2500);
+      }
+    } catch {
+      this.campaignMessage.set(this.t('admin.campaignFailed', 'The campaign was not created. Check the fields and try again.'));
+    } finally {
+      this.sending.set(false);
+    }
+  }
+
+  async loadPlan(): Promise<void> {
+    try { this.plan.set(await this.api.get<Entitlement>('/api/billing/subscription').toPromise() ?? null); } catch { this.plan.set(null); }
+  }
+
+  async loadReports(): Promise<void> {
+    const role = this.auth.user()?.roles ?? [];
+    if (!role.includes('Admin') && !role.includes('Manager')) { this.reports.set(null); return; }
+    try { this.reports.set(await this.api.get<Reports>('/api/admin/reports').toPromise() ?? null); } catch { this.reports.set(null); }
+  }
+
+  async loadPermissions(): Promise<void> {
+    if (!this.auth.isAdmin()) { this.components.set([]); return; }
+    try {
+      const result = await this.api.get<{ components: ComponentState[]; overrides: { componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[] }>('/api/admin/permissions').toPromise();
+      this.components.set(result?.components ?? []);
+      this.overrides.set(result?.overrides ?? []);
+    } catch {
+      this.components.set([]);
+    }
+  }
+
+  setPermissionSubject(subject: string): void {
+    this.permissionSubject.set(subject);
+  }
+
+  private subject(): { roleName: string | null; userId: string | null } {
+    const value = this.permissionSubject();
+    if (value.startsWith('user:')) return { roleName: null, userId: value.slice(5) };
+    return { roleName: value.replace('role:', ''), userId: null };
+  }
+
+  /** Same precedence as the server: the person's own switch, then their role, then visible. */
+  visibleFor(key: string): boolean {
+    const subject = this.subject();
+    if (subject.userId) {
+      const own = this.overrides().find(o => o.componentKey === key && o.userId === subject.userId);
+      if (own) return own.isVisible;
+    }
+    const role = subject.roleName ?? this.roleOf(subject.userId);
+    const byRole = this.overrides().find(o => o.componentKey === key && o.roleName === role);
+    return byRole ? byRole.isVisible : true;
+  }
+
+  private roleOf(userId: string | null): string | null {
+    if (!userId) return null;
+    return this.users().find(u => u.id === userId)?.roles?.[0] ?? null;
+  }
+
+  async togglePermission(key: string): Promise<void> {
+    const next = !this.visibleFor(key);
+    const subject = this.subject();
+    try {
+      await this.api.put(`/api/admin/permissions`, { componentKey: key, roleName: subject.roleName, userId: subject.userId, isVisible: next }).toPromise();
+      await this.loadPermissions();
+      await this.permissions.load(true);
+    } catch {
+      this.uploadMessage.set(this.t('admin.permissionFailed', 'The permission was not saved.'));
+    }
+  }
+
+  async onFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadMessage.set(null);
+    this.uploadProgress.set(0);
+    try {
+      const propertyId = (await this.api.get<PagedResult<{ id: string }>>('/api/admin/properties', { pageSize: 1 }).toPromise())?.items?.[0]?.id;
+      if (!propertyId) { this.uploadMessage.set(this.t('admin.uploadNoProperty', 'Create a property first.')); return; }
+      const media = await this.uploader.upload(file, { propertyId, onProgress: percent => this.uploadProgress.set(percent) });
+      this.uploadMessage.set(this.t('admin.uploadDone', 'Uploaded and converted to WebP.') + ' ' + (media.variants?.length ?? 0) + ' ' + this.t('admin.sizes', 'sizes'));
+    } catch (error) {
+      this.uploadMessage.set(error instanceof Error ? error.message : this.t('admin.uploadFailed', 'The upload failed.'));
+    } finally {
+      this.uploadProgress.set(null);
+      input.value = '';
+    }
+  }
+
+  async logout(): Promise<void> {
+    this.auth.logout();
+    await this.router.navigateByUrl('/admin/login');
+  }
+
+  private async refresh(): Promise<void> {
+    const [overview, users, leads, campaigns, audiences] = await Promise.all([
+      this.api.get<AdminOverview>('/api/admin/overview').toPromise(),
+      this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 20 }).toPromise(),
+      this.api.get<PagedResult<Lead>>('/api/admin/leads', { pageSize: 20 }).toPromise(),
+      this.api.get<PagedResult<Campaign>>('/api/admin/campaigns', { pageSize: 10 }).toPromise(),
+      this.api.get<{ users: number; leads: number; everyone: number }>('/api/admin/audiences').toPromise()
+    ]);
+    this.overview.set(overview ?? null);
+    this.users.set(users?.items ?? []);
+    this.leads.set(leads?.items ?? []);
+    this.campaigns.set(campaigns?.items ?? []);
+    this.audiences.set(audiences ?? null);
+  }
+}

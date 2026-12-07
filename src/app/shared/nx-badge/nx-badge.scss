@@ -1,0 +1,14 @@
+.badge { display: inline-flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase; color: var(--color-semantic-text-on-dark); }
+.badge--available { border-color: var(--color-semantic-feedback-success); color: #8FC7A8; }
+.badge--reserved { border-color: var(--color-semantic-action-primary); color: var(--color-semantic-text-accent); }
+.badge--sold { border-color: var(--color-semantic-feedback-danger); color: #E3A091; }
+.badge--offplan { border-color: var(--color-semantic-text-on-dark-muted); color: var(--color-semantic-text-on-dark-muted); }
+.badge--accent { border-color: var(--color-semantic-action-primary); color: var(--color-semantic-text-accent); }
+.badge--on-light { border-color: var(--color-semantic-border-on-light); color: var(--color-semantic-text-on-light-muted); }
+.badge--on-light.badge--available { color: var(--color-semantic-feedback-success); }
+.badge--on-light.badge--reserved { color: var(--color-palette-gold-600); }
+.badge--on-light.badge--sold { color: var(--color-semantic-feedback-danger); }
+html[dir='rtl'] .badge { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); font-size: var(--font-small); }

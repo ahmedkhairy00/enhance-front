@@ -1,0 +1,94 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { ApiService } from '../../core/api.service';
+import { LanguageService } from '../../core/language.service';
+import { ContentService } from '../../core/content.service';
+import { PropertyDetail } from '../../core/models';
+import { NxSection } from '../../shared/nx-section/nx-section';
+import { NxBadge } from '../../shared/nx-badge/nx-badge';
+import { NxButton } from '../../shared/nx-button/nx-button';
+import { LeadForm } from '../../shared/lead-form/lead-form';
+
+@Component({
+  selector: 'app-property-detail',
+  imports: [RouterLink, DecimalPipe, NxSection, NxBadge, NxButton, LeadForm],
+  template: `
+    @if (loading()) {
+      <div class="container loading">{{ t('common.loading', 'Loading') }}…</div>
+    } @else if (!property()) {
+      <div class="container loading" role="alert">{{ t('property.notFound', 'That property could not be found.') }}</div>
+    } @else {
+      <nx-section surface="dark" [tight]="true">
+        <a class="back" routerLink="/properties">← {{ t('property.back', 'All properties') }}</a>
+        <div class="head">
+          <div>
+            <p class="meta">{{ p()!.type }} · {{ p()!.district }}, {{ p()!.city }}</p>
+            <h1 class="type-display">{{ p()!.title }}</h1>
+          </div>
+          <div class="head__price">
+            <p class="price">{{ p()!.price | number: '1.0-0' }} {{ p()!.currency }}</p>
+            <nx-badge [tone]="'available'">{{ p()!.status }}</nx-badge>
+          </div>
+        </div>
+
+        <div class="gallery">
+          @for (media of p()!.media; track media.id; let first = $first) {
+            @if (media.kind === 'image') {
+              <img [class.gallery__hero]="first" [src]="media.url" [alt]="p()!.title" [attr.loading]="first ? 'eager' : 'lazy'"
+                   width="1600" height="1000" />
+            }
+          }
+        </div>
+
+        <div class="body">
+          <div>
+            <h2 class="type-h2">{{ t('property.about', 'About this property') }}</h2>
+            <p class="type-body-lg muted-on-dark">{{ p()!.description }}</p>
+            <ul class="features">
+              @for (feature of p()!.features; track feature) { <li>{{ feature }}</li> }
+            </ul>
+            <dl class="facts">
+              <div><dt>{{ t('property.beds', 'Bedrooms') }}</dt><dd>{{ p()!.bedrooms }}</dd></div>
+              <div><dt>{{ t('property.baths', 'Bathrooms') }}</dt><dd>{{ p()!.bathrooms }}</dd></div>
+              <div><dt>{{ t('property.area', 'Area') }}</dt><dd>{{ p()!.areaSqm | number: '1.0-0' }} m²</dd></div>
+              <div><dt>{{ t('property.parking', 'Parking') }}</dt><dd>{{ p()!.parkingSpaces ?? '—' }}</dd></div>
+              <div><dt>{{ t('property.agent', 'Advisor') }}</dt><dd>{{ p()!.agentName || '—' }}</dd></div>
+              @if (p()!.projectName) {
+                <div><dt>{{ t('property.project', 'Project') }}</dt><dd><a [routerLink]="['/projects', p()!.projectSlug]">{{ p()!.projectName }}</a></dd></div>
+              }
+            </dl>
+          </div>
+          <aside class="enquiry">
+            <h2 class="type-h3">{{ t('property.enquire', 'Request a viewing') }}</h2>
+            <app-lead-form [propertyId]="p()!.id" />
+          </aside>
+        </div>
+      </nx-section>
+    }
+  `,
+  styleUrl: './property-detail.page.scss'
+})
+export class PropertyDetailPage implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly language = inject(LanguageService);
+  private readonly content = inject(ContentService);
+
+  readonly property = signal<PropertyDetail | null>(null);
+  readonly loading = signal(true);
+  p(): PropertyDetail | null { return this.property(); }
+
+  async ngOnInit(): Promise<void> {
+    if (!this.content.site()) await this.content.load();
+    const slug = this.route.snapshot.paramMap.get('slug');
+    try {
+      const property = await this.api.get<PropertyDetail>(`/api/properties/${slug}`, { lang: this.language.current() }).toPromise();
+      this.property.set(property ?? null);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+}

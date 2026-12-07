@@ -1,0 +1,14 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', loadComponent: () => import('./pages/home/home.page').then(m => m.HomePage), title: 'Enhance' },
+  { path: 'properties', loadComponent: () => import('./pages/properties/properties.page').then(m => m.PropertiesPage), title: 'Properties' },
+  { path: 'properties/:slug', loadComponent: () => import('./pages/property-detail/property-detail.page').then(m => m.PropertyDetailPage), title: 'Property' },
+  { path: 'projects', loadComponent: () => import('./pages/projects/projects.page').then(m => m.ProjectsPage), title: 'Projects' },
+  { path: 'projects/:slug', loadComponent: () => import('./pages/project-detail/project-detail.page').then(m => m.ProjectDetailPage), title: 'Project' },
+  { path: 'offering', loadComponent: () => import('./pages/offering/offering.page').then(m => m.OfferingPage), title: 'What we offer' },
+  { path: 'contact', loadComponent: () => import('./pages/contact/contact.page').then(m => m.ContactPage), title: 'Contact' },
+  { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
+  { path: 'admin', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Admin' },
+  { path: '**', redirectTo: '' }
+];
