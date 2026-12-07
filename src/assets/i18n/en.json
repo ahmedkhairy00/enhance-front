@@ -132,5 +132,7 @@
   "admin.accessTo": "Access to",
   "admin.overrideTag": "Override",
   "admin.rolesGroup": "Role templates",
-  "admin.usersGroup": "One person only"
+  "admin.usersGroup": "One person only",
+  "form.phoneInvalid": "Enter a valid phone number, with the country code if it is not local.",
+  "form.tooLong": "That is too long."
 }

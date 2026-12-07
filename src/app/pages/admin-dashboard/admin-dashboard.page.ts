@@ -286,6 +286,11 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
               <ul class="privileges__list">
                 @for (component of components(); track component.key) {
                   <li class="privilege">
+                    <button type="button" role="switch" class="switch" [class.switch--on]="visibleFor(component.key)"
+                      [attr.aria-checked]="visibleFor(component.key)" [attr.aria-label]="component.label"
+                      (click)="togglePermission(component.key)">
+                      <span class="switch__knob" aria-hidden="true"></span>
+                    </button>
                     <div class="privilege__text">
                       <span class="privilege__name">
                         {{ component.label }}
@@ -295,11 +300,6 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
                       </span>
                       <span class="privilege__desc">{{ t('admin.accessTo', 'Access to') }} {{ component.label }}</span>
                     </div>
-                    <button type="button" role="switch" class="switch" [class.switch--on]="visibleFor(component.key)"
-                      [attr.aria-checked]="visibleFor(component.key)" [attr.aria-label]="component.label"
-                      (click)="togglePermission(component.key)">
-                      <span class="switch__knob" aria-hidden="true"></span>
-                    </button>
                   </li>
                 }
               </ul>

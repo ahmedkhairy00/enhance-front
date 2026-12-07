@@ -1,9 +1,10 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { NxField } from '../nx-field/nx-field';
 import { NxButton } from '../nx-button/nx-button';
+import { ValidationService } from '../../core/validation.service';
 
 @Component({
   selector: 'app-lead-form',
@@ -35,22 +36,33 @@ import { NxButton } from '../nx-button/nx-button';
   `,
   styleUrl: './lead-form.scss'
 })
-export class LeadForm {
+export class LeadForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  private readonly validation = inject(ValidationService);
 
   readonly propertyId = input<string | null>(null);
   readonly status = signal<'idle' | 'sending' | 'sent' | 'error'>('idle');
   private readonly submitted = signal(false);
 
   readonly form = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
+    name: ['', [Validators.required]],
+    email: ['', [Validators.required]],
     phone: [''],
     message: [''],
     company: ['']
   });
+
+  /** The rules are the server's: fetched once, then applied to this form. */
+  async ngOnInit(): Promise<void> {
+    await this.validation.load();
+    this.form.get('name')?.setValidators([Validators.required, this.validation.nameLength()]);
+    this.form.get('email')?.setValidators([Validators.required, this.validation.email()]);
+    this.form.get('phone')?.setValidators([this.validation.phone()]);
+    this.form.get('message')?.setValidators([this.validation.messageLength()]);
+    this.form.updateValueAndValidity({ emitEvent: false });
+  }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
@@ -60,7 +72,11 @@ export class LeadForm {
     if (!field || field.valid) return null;
     if (field.hasError('required')) return this.t('form.required', 'This field is required.');
     if (field.hasError('email')) return this.t('form.emailInvalid', 'Enter a valid email address.');
+    if (field.hasError('phone')) return this.t('form.phoneInvalid', 'Enter a valid phone number, with the country code if it is not local.');
     if (field.hasError('minlength')) return this.t('form.tooShort', 'That is too short.');
+    if (field.hasError('maxlength')) return this.t('form.tooLong', 'That is too long.');
+    const server = field.getError('server');
+    if (server) return server as string;
     return this.t('form.invalid', 'Check this field.');
   }
 
@@ -83,8 +99,15 @@ export class LeadForm {
       this.status.set('sent');
       this.form.reset({ company: '' });
       this.submitted.set(false);
-    } catch {
-      this.status.set('error');
+    } catch (error) {
+      // Show the server's own field messages, so the two sides never tell the visitor different things.
+      let mapped = false;
+      for (const field of ['name', 'email', 'phone', 'message'] as const) {
+        const message = this.validation.serverError(error, field);
+        const control = this.form.get(field);
+        if (message && control) { control.setErrors({ server: message }); mapped = true; }
+      }
+      this.status.set(mapped ? 'idle' : 'error');
     }
   }
 }

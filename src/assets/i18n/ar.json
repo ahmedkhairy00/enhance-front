@@ -132,5 +132,7 @@
   "admin.accessTo": "الوصول إلى",
   "admin.overrideTag": "تخصيص",
   "admin.rolesGroup": "قوالب الأدوار",
-  "admin.usersGroup": "شخص واحد فقط"
+  "admin.usersGroup": "شخص واحد فقط",
+  "form.phoneInvalid": "أدخل رقم هاتف صحيحًا، مع كود الدولة إن لم يكن محليًا.",
+  "form.tooLong": "النص أطول من المسموح."
 }
