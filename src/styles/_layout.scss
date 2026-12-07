@@ -1,0 +1,48 @@
+/* One grid for every screen. A form, a panel or a row of numbers uses these, never its own numbers. */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.form-grid__wide { grid-column: 1 / -1; }
+
+@media (min-width: 768px) {
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.stat-grid > div {
+  min-width: 0;
+  padding: var(--space-6);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.stat-grid dt {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.stat-grid dd {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-h2);
+  line-height: var(--font-h2-line);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-grid span {
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+}

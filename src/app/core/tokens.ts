@@ -2,8 +2,9 @@
 export const tokens = {
   "$meta": {
     "name": "Enhance design tokens",
-    "version": "1.0.0",
-    "source": "Figma Make prototype review, 2026-12-07"
+    "version": "1.2.0",
+    "source": "Figma Make prototype review, 2026-12-07",
+    "note": "Display face switched to Cormorant Garamond with Amiri for Arabic headlines, both self hosted."
   },
   "color": {
     "palette": {
@@ -40,7 +41,8 @@ export const tokens = {
         "page": "#08090C",
         "raised": "#12141A",
         "light": "#F4EFE6",
-        "lightRaised": "#FBF8F2"
+        "lightRaised": "#FBF8F2",
+        "header": "rgba(8, 9, 12, 0.92)"
       },
       "text": {
         "onDark": "#F4EFE6",
@@ -68,15 +70,17 @@ export const tokens = {
   },
   "font": {
     "family": {
-      "display": "'Fraunces', 'Times New Roman', serif",
+      "display": "'Cormorant Garamond', 'Times New Roman', serif",
       "body": "'DM Sans', 'Segoe UI', system-ui, sans-serif",
       "mono": "'DM Mono', ui-monospace, monospace",
-      "arabic": "'IBM Plex Sans Arabic', 'Segoe UI', sans-serif"
+      "arabic": "'IBM Plex Sans Arabic', 'Segoe UI', sans-serif",
+      "displayArabic": "'Amiri', 'Cormorant Garamond', serif"
     },
     "weight": {
       "regular": 400,
       "medium": 500,
-      "semibold": 600
+      "semibold": 600,
+      "light": 300
     },
     "scale": {
       "displayXl": {
@@ -185,6 +189,42 @@ export const tokens = {
     "md": "768px",
     "lg": "1024px",
     "xl": "1280px"
+  },
+  "theme": {
+    "light": {
+      "surface": {
+        "page": "#FBF8F2",
+        "raised": "#FFFFFF",
+        "header": "rgba(251, 248, 242, 0.94)"
+      },
+      "text": {
+        "onDark": "#14161A",
+        "onDarkMuted": "#5A5F68"
+      },
+      "border": {
+        "onDark": "rgba(20,22,26,0.14)"
+      },
+      "action": {
+        "ghost": "rgba(20,22,26,0.05)"
+      }
+    },
+    "dark": {
+      "surface": {
+        "page": "#08090C",
+        "raised": "#12141A",
+        "header": "rgba(8, 9, 12, 0.92)"
+      },
+      "text": {
+        "onDark": "#F4EFE6",
+        "onDarkMuted": "#B9B4A8"
+      },
+      "border": {
+        "onDark": "rgba(244,239,230,0.16)"
+      },
+      "action": {
+        "ghost": "rgba(244,239,230,0.08)"
+      }
+    }
   }
 } as const;
 

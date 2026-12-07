@@ -27,6 +27,21 @@ for (const [name, step] of Object.entries(tokens.font.scale)) {
   lines.push(`  --font-${kebab(name)}-tracking: ${step.tracking};`);
 }
 lines.push('}');
+
+// Themes override the semantic layer only, so a component never knows which theme it is in.
+for (const [name, theme] of Object.entries(tokens.theme ?? {})) {
+  lines.push('');
+  lines.push(`[data-theme='${name}'] {`);
+  const emit = (node, path) => {
+    for (const [key, value] of Object.entries(node)) {
+      const next = [...path, kebab(key)];
+      if (value && typeof value === 'object') emit(value, next);
+      else lines.push(`  --color-semantic-${next.join('-')}: ${value};`);
+    }
+  };
+  emit(theme, []);
+  lines.push('}');
+}
 lines.push('');
 for (const [name, value] of Object.entries(tokens.breakpoint)) {
   lines.push(`@custom-media --bp-${name} (min-width: ${value});`);

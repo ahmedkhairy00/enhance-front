@@ -19,6 +19,7 @@
   --color-semantic-surface-raised: #12141A;
   --color-semantic-surface-light: #F4EFE6;
   --color-semantic-surface-light-raised: #FBF8F2;
+  --color-semantic-surface-header: rgba(8, 9, 12, 0.92);
   --color-semantic-text-on-dark: #F4EFE6;
   --color-semantic-text-on-dark-muted: #B9B4A8;
   --color-semantic-text-on-light: #14161A;
@@ -33,13 +34,15 @@
   --color-semantic-feedback-success: #3F7A5A;
   --color-semantic-feedback-danger: #A8452F;
   --color-semantic-feedback-danger-soft: rgba(168,69,47,0.12);
-  --font-family-display: 'Fraunces', 'Times New Roman', serif;
+  --font-family-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-family-body: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
   --font-family-mono: 'DM Mono', ui-monospace, monospace;
   --font-family-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+  --font-family-display-arabic: 'Amiri', 'Cormorant Garamond', serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-light: 300;
   --font-scale-display-xl-size: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem);
   --font-scale-display-xl-line-height: 1.04;
   --font-scale-display-xl-tracking: -0.02em;
@@ -109,6 +112,20 @@
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
+  --theme-light-surface-page: #FBF8F2;
+  --theme-light-surface-raised: #FFFFFF;
+  --theme-light-surface-header: rgba(251, 248, 242, 0.94);
+  --theme-light-text-on-dark: #14161A;
+  --theme-light-text-on-dark-muted: #5A5F68;
+  --theme-light-border-on-dark: rgba(20,22,26,0.14);
+  --theme-light-action-ghost: rgba(20,22,26,0.05);
+  --theme-dark-surface-page: #08090C;
+  --theme-dark-surface-raised: #12141A;
+  --theme-dark-surface-header: rgba(8, 9, 12, 0.92);
+  --theme-dark-text-on-dark: #F4EFE6;
+  --theme-dark-text-on-dark-muted: #B9B4A8;
+  --theme-dark-border-on-dark: rgba(244,239,230,0.16);
+  --theme-dark-action-ghost: rgba(244,239,230,0.08);
   --font-display-xl: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem);
   --font-display-xl-line: 1.04;
   --font-display-xl-tracking: -0.02em;
@@ -136,6 +153,26 @@
   --font-caption: 0.75rem;
   --font-caption-line: 1.4;
   --font-caption-tracking: 0.18em;
+}
+
+[data-theme='light'] {
+  --color-semantic-surface-page: #FBF8F2;
+  --color-semantic-surface-raised: #FFFFFF;
+  --color-semantic-surface-header: rgba(251, 248, 242, 0.94);
+  --color-semantic-text-on-dark: #14161A;
+  --color-semantic-text-on-dark-muted: #5A5F68;
+  --color-semantic-border-on-dark: rgba(20,22,26,0.14);
+  --color-semantic-action-ghost: rgba(20,22,26,0.05);
+}
+
+[data-theme='dark'] {
+  --color-semantic-surface-page: #08090C;
+  --color-semantic-surface-raised: #12141A;
+  --color-semantic-surface-header: rgba(8, 9, 12, 0.92);
+  --color-semantic-text-on-dark: #F4EFE6;
+  --color-semantic-text-on-dark-muted: #B9B4A8;
+  --color-semantic-border-on-dark: rgba(244,239,230,0.16);
+  --color-semantic-action-ghost: rgba(244,239,230,0.08);
 }
 
 @custom-media --bp-sm (min-width: 480px);

@@ -3,15 +3,17 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../nx-button/nx-button';
+import { NxBrand } from '../nx-brand/nx-brand';
+import { ThemeService } from '../../core/theme.service';
 
 @Component({
   selector: 'nx-header',
-  imports: [RouterLink, RouterLinkActive, NxButton],
+  imports: [RouterLink, RouterLinkActive, NxButton, NxBrand],
   template: `
     <header class="header">
       <div class="container header__inner">
         <a class="brand" routerLink="/" [attr.aria-label]="brandName()">
-          <span class="brand__mark" aria-hidden="true"></span>
+          <nx-brand [size]="30" />
           <span class="brand__name">{{ brandName() }}</span>
         </a>
 
@@ -33,6 +35,9 @@ import { NxButton } from '../nx-button/nx-button';
               <option [value]="lang.code">{{ lang.nativeName }}</option>
             }
           </select>
+          <button class="theme-toggle" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
+            {{ theme.theme() === 'light' ? t('nav.dark', 'Dark') : t('nav.light', 'Light') }}
+          </button>
           <a class="header__cta" routerLink="/admin/login">{{ t('nav.admin', 'Admin') }}</a>
         </div>
       </div>
@@ -44,6 +49,7 @@ export class NxHeader {
   readonly content = inject(ContentService);
   readonly language = inject(LanguageService);
   readonly open = signal(false);
+  readonly theme = inject(ThemeService);
 
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
   readonly navigation = computed(() => this.content.site()?.navigation ?? []);

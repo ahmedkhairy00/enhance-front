@@ -62,7 +62,7 @@ export interface ProjectDetail extends ProjectSummary {
 
 export interface AdminUser {
   id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean;
-  roles: string[]; createdAt: string;
+  roles: string[]; createdAt: string; avatarUrl: string | null;
 }
 
 export interface AdminOverview {

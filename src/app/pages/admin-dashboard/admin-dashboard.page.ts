@@ -11,15 +11,20 @@ import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
+import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
+import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NxField, NxButton, NxBadge],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
   template: `
     <div class="container page">
       <header class="top">
         <div>
-          <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
+          <div class="top__brand">
+            <nx-brand [size]="26" />
+            <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
+          </div>
           <h1 class="type-h1">{{ t('admin.title', 'Everything, in one place') }}</h1>
           <p class="muted-on-dark">{{ overview()?.tenant }} · {{ auth.user()?.fullName }} · {{ auth.user()?.roles?.join(', ') }}</p>
         </div>
@@ -27,7 +32,7 @@ import { NxBadge } from '../../shared/nx-badge/nx-badge';
       </header>
 
       @if (overview(); as o) {
-        <dl class="stats">
+        <dl class="stat-grid">
           <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }}</dd><span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></div>
           <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
           <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }}</dd><span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></div>
@@ -40,10 +45,12 @@ import { NxBadge } from '../../shared/nx-badge/nx-badge';
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.sendOne', 'Send one email to everyone') }}</h2>
         <p class="muted-on-dark">{{ t('admin.sendHint', 'Users and leads in this tenant. Every recipient gets an unsubscribe link.') }}</p>
-        <form [formGroup]="form" (ngSubmit)="createCampaign()" class="composer">
+        <form [formGroup]="form" (ngSubmit)="createCampaign()" class="form-grid composer">
           <nx-field id="campaign-name" [label]="t('admin.campaignName', 'Campaign name')" [required]="true" formControlName="name" [error]="errorFor('name')" />
           <nx-field id="campaign-subject" [label]="t('admin.subject', 'Subject')" [required]="true" formControlName="subject" [error]="errorFor('subject')" />
-          <nx-field id="campaign-body" type="textarea" [label]="t('admin.body', 'Message (HTML allowed)')" [required]="true" [rows]="6" formControlName="body" [error]="errorFor('body')" />
+          <div class="form-grid__wide">
+            <nx-field id="campaign-body" type="textarea" [label]="t('admin.body', 'Message (HTML allowed)')" [required]="true" [rows]="6" formControlName="body" [error]="errorFor('body')" />
+          </div>
           <label class="audience">
             <span>{{ t('admin.audience', 'Audience') }}</span>
             <select formControlName="audience">
@@ -80,14 +87,21 @@ import { NxBadge } from '../../shared/nx-badge/nx-badge';
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
         <table class="table">
-          <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th></tr></thead>
+          <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
           <tbody>
             @for (user of users(); track user.id) {
               <tr>
+                <td><nx-avatar [src]="user.avatarUrl" [name]="user.fullName" [size]="36" /></td>
                 <td>{{ user.fullName }}</td>
                 <td>{{ user.email }}</td>
                 <td>{{ user.roles.join(', ') }}</td>
                 <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
+                <td>
+                  <label class="avatar-pick">
+                    <input type="file" accept="image/*" (change)="uploadAvatar(user.id, $event)" />
+                    <span>{{ t('admin.choose', 'Choose') }}</span>
+                  </label>
+                </td>
               </tr>
             }
           </tbody>
@@ -134,7 +148,7 @@ import { NxBadge } from '../../shared/nx-badge/nx-badge';
       @if (reports(); as r) {
         <section class="panel">
           <h2 class="type-h2">{{ t('admin.reportsTitle', 'Reports') }}</h2>
-          <dl class="stats stats--compact">
+          <dl class="stat-grid">
             @for (kpi of r.kpis; track kpi.key) {
               <div><dt>{{ kpi.label }}</dt><dd>{{ kpi.value }}</dd><span>{{ kpi.hint }}</span></div>
             }
@@ -360,6 +374,22 @@ export class AdminDashboardPage implements OnInit {
       await this.permissions.load(true);
     } catch {
       this.uploadMessage.set(this.t('admin.permissionFailed', 'The permission was not saved.'));
+    }
+  }
+
+  async uploadAvatar(userId: string, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    try {
+      await this.api.upload(`/api/admin/users/${userId}/avatar`, form).toPromise();
+      await this.refresh();
+    } catch {
+      this.uploadMessage.set(this.t('admin.avatarFailed', 'The photo was not saved. Use a JPG, PNG or WebP image.'));
+    } finally {
+      input.value = '';
     }
   }
 
