@@ -60,6 +60,11 @@ export interface ProjectDetail extends ProjectSummary {
   updatedAt: string;
 }
 
+export interface RoutingRow {
+  ownerId: string; name: string; email: string; openLeads: number; overdue: number;
+  closedThisMonth: number; lastAssignedAt: string | null;
+}
+
 export interface AdminUser {
   id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean;
   roles: string[]; createdAt: string; avatarUrl: string | null;
@@ -74,6 +79,8 @@ export interface AdminOverview {
 export interface Lead {
   id: string; name: string; email: string; phone: string | null; message: string | null; status: string;
   source: string | null; propertyId: string | null; propertyTitle: string | null; createdAt: string;
+  ownerId: string | null; ownerName: string | null; nextStep: string | null; nextStepDueAt: string | null;
+  routingReason: string | null; followUpCount: number; isOverdue: boolean;
 }
 
 export interface Campaign {

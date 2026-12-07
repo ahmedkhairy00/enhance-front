@@ -1,11 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, Reports } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, Reports, RoutingRow } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
@@ -42,6 +42,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         </dl>
       }
 
+      @if (isAdmin()) {
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.sendOne', 'Send one email to everyone') }}</h2>
         <p class="muted-on-dark">{{ t('admin.sendHint', 'Users and leads in this tenant. Every recipient gets an unsubscribe link.') }}</p>
@@ -64,6 +65,8 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         </form>
       </section>
 
+      }
+      @if (isAdmin()) {
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.recentCampaigns', 'Campaigns') }}</h2>
         <table class="table">
@@ -84,6 +87,8 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         </table>
       </section>
 
+      }
+      @if (isAdmin()) {
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
         <table class="table">
@@ -108,16 +113,35 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         </table>
       </section>
 
+      }
+      @if (isManager() && routing().length) {
+        <section class="panel">
+          <h2 class="type-h2">{{ t('admin.routingTitle', 'Who works which enquiry') }}</h2>
+          <p class="muted-on-dark">{{ t('admin.routingHint', 'Each enquiry goes to the property advisor, or to whoever has the fewest open enquiries.') }}</p>
+          <table class="table">
+            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.openLeads', 'Open enquiries') }}</th><th>{{ t('admin.overdue', 'Overdue') }}</th><th>{{ t('admin.closedMonth', 'Closed (30 days)') }}</th></tr></thead>
+            <tbody>
+              @for (row of routing(); track row.ownerId) {
+                <tr><td>{{ row.name }}</td><td>{{ row.openLeads }}</td><td>{{ row.overdue }}</td><td>{{ row.closedThisMonth }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
         <table class="table">
-          <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+          <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
           <tbody>
             @for (lead of leads(); track lead.id) {
               <tr>
-                <td>{{ lead.name }}</td>
-                <td>{{ lead.email }}</td>
+                <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
+                <td>{{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}</td>
                 <td>{{ lead.propertyTitle || '—' }}</td>
+                <td>
+                  {{ lead.nextStep || '—' }}
+                  @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
+                </td>
                 <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ lead.status }}</nx-badge></td>
                 <td>{{ lead.createdAt | date: 'short' }}</td>
               </tr>
@@ -126,7 +150,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         </table>
       </section>
 
-      @if (plan(); as p) {
+      @if (isAdmin() && plan(); as p) {
         <section class="panel">
           <h2 class="type-h2">{{ t('admin.planTitle', 'Plan and limits') }}</h2>
           <p class="muted-on-dark">
@@ -200,6 +224,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         </section>
       }
 
+      @if (isAdmin()) {
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.uploadTitle', 'Upload media') }}</h2>
         <p class="muted-on-dark">{{ t('admin.uploadHint', 'The browser compresses the image first, then sends it in 10 MB parts. A dropped connection resumes where it stopped.') }}</p>
@@ -211,6 +236,8 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         @if (uploadMessage()) { <p class="notice" role="status">{{ uploadMessage() }}</p> }
       </section>
 
+      }
+      @if (isAdmin()) {
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.permissionsTitle', 'Component permissions') }}</h2>
         <p class="muted-on-dark">{{ t('admin.permissionsHint', 'Turn a component on or off for a role. A user override beats the role.') }}</p>
@@ -218,10 +245,10 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
           <span>{{ t('admin.assignTo', 'Assign to') }}</span>
           <select [value]="permissionSubject()" (change)="setPermissionSubject($any($event.target).value)">
             <optgroup [label]="t('admin.rolesGroup', 'Roles')">
-              @for (role of permissionRoles; track role) { <option [value]="'role:' + role">{{ t('admin.rolePrefix', 'Role') }}: {{ role }}</option> }
+              @for (role of permissionRoles; track role) { <option [value]="'role:' + role" [selected]="permissionSubject() === 'role:' + role">{{ t('admin.rolePrefix', 'Role') }}: {{ role }}</option> }
             </optgroup>
             <optgroup [label]="t('admin.usersGroup', 'People')">
-              @for (user of users(); track user.id) { <option [value]="'user:' + user.id">{{ user.fullName }} · {{ user.roles.join(', ') }}</option> }
+              @for (user of users(); track user.id) { <option [value]="'user:' + user.id" [selected]="permissionSubject() === 'user:' + user.id">{{ user.fullName }} · {{ user.roles.join(', ') }}</option> }
             </optgroup>
           </select>
         </label>
@@ -240,6 +267,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
           }
         </ul>
       </section>
+      }
     </div>
   `,
   styleUrl: './admin-dashboard.page.scss'
@@ -251,7 +279,10 @@ export class AdminDashboardPage implements OnInit {
   private readonly language = inject(LanguageService);
   readonly auth = inject(AuthService);
 
+  readonly isAdmin = computed(() => this.auth.user()?.roles.includes('Admin') ?? false);
+  readonly isManager = computed(() => this.isAdmin() || (this.auth.user()?.roles.includes('Manager') ?? false));
   readonly overview = signal<AdminOverview | null>(null);
+  readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
   readonly leads = signal<Lead[]>([]);
   readonly campaigns = signal<Campaign[]>([]);
@@ -281,7 +312,7 @@ export class AdminDashboardPage implements OnInit {
     if (!this.auth.user()) await this.auth.restore();
     if (!this.auth.isAuthenticated()) { await this.router.navigateByUrl('/admin/login'); return; }
     await this.refresh();
-    await Promise.all([this.loadPlan(), this.loadPermissions(), this.loadReports()]);
+    await Promise.all([this.loadPlan(), this.loadPermissions(), this.loadReports(), this.loadRouting()]);
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -314,6 +345,15 @@ export class AdminDashboardPage implements OnInit {
       this.campaignMessage.set(this.t('admin.campaignFailed', 'The campaign was not created. Check the fields and try again.'));
     } finally {
       this.sending.set(false);
+    }
+  }
+
+  async loadRouting(): Promise<void> {
+    try {
+      const result = await this.api.get<{ team: RoutingRow[] }>('/api/admin/leads/routing').toPromise();
+      this.routing.set(result?.team ?? []);
+    } catch {
+      this.routing.set([]);
     }
   }
 
@@ -417,18 +457,24 @@ export class AdminDashboardPage implements OnInit {
     await this.router.navigateByUrl('/admin/login');
   }
 
+  /** Each panel loads on its own: a salesperson is refused the admin panels, and that must not blank the page. */
   private async refresh(): Promise<void> {
-    const [overview, users, leads, campaigns, audiences] = await Promise.all([
+    const [overview, users, leads, campaigns, audiences] = await Promise.allSettled([
       this.api.get<AdminOverview>('/api/admin/overview').toPromise(),
       this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 20 }).toPromise(),
       this.api.get<PagedResult<Lead>>('/api/admin/leads', { pageSize: 20 }).toPromise(),
       this.api.get<PagedResult<Campaign>>('/api/admin/campaigns', { pageSize: 10 }).toPromise(),
       this.api.get<{ users: number; leads: number; everyone: number }>('/api/admin/audiences').toPromise()
     ]);
-    this.overview.set(overview ?? null);
-    this.users.set(users?.items ?? []);
-    this.leads.set(leads?.items ?? []);
-    this.campaigns.set(campaigns?.items ?? []);
-    this.audiences.set(audiences ?? null);
+
+    const value = <T>(result: PromiseSettledResult<T | null | undefined>): T | null =>
+      result.status === 'fulfilled' ? (result.value ?? null) : null;
+
+    this.overview.set(value(overview));
+    this.users.set(value(users)?.items ?? []);
+    this.leads.set(value(leads)?.items ?? []);
+    this.campaigns.set(value(campaigns)?.items ?? []);
+    this.audiences.set(value(audiences));
   }
+
 }
