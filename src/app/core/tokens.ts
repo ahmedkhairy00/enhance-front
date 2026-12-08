@@ -50,7 +50,9 @@ export const tokens = {
         "onLight": "#14161A",
         "onLightMuted": "#5A5F68",
         "accent": "#C4973A",
-        "accentOnLight": "#7A5B14"
+        "accentOnLight": "#7A5B14",
+        "onRaised": "#F4EFE6",
+        "onRaisedMuted": "#B9B4A8"
       },
       "border": {
         "onDark": "rgba(244,239,230,0.16)",
@@ -204,7 +206,9 @@ export const tokens = {
       "text": {
         "onDark": "#14161A",
         "onDarkMuted": "#5A5F68",
-        "accent": "#7A5B14"
+        "accent": "#7A5B14",
+        "onRaised": "#14161A",
+        "onRaisedMuted": "#5A5F68"
       },
       "border": {
         "onDark": "rgba(20,22,26,0.14)"
@@ -226,7 +230,9 @@ export const tokens = {
       "text": {
         "onDark": "#F4EFE6",
         "onDarkMuted": "#B9B4A8",
-        "accent": "#C4973A"
+        "accent": "#C4973A",
+        "onRaised": "#F4EFE6",
+        "onRaisedMuted": "#B9B4A8"
       },
       "border": {
         "onDark": "rgba(244,239,230,0.16)"

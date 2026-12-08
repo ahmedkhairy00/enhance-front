@@ -1,4 +1,4 @@
-.card { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;
+.card { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: var(--color-semantic-text-on-raised);
   background: var(--color-semantic-surface-raised); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   transition: border-color var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
 .card:hover { border-color: var(--color-semantic-action-primary); transform: translateY(-2px); }
@@ -7,9 +7,9 @@
 .card__badges { position: absolute; inset-block-start: var(--space-3); inset-inline-start: var(--space-3); }
 .card__body { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
 .card__type { margin: 0; font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase; color: var(--color-semantic-text-on-dark-muted); }
+  text-transform: uppercase; color: var(--color-semantic-text-on-raised-muted); }
 .card__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-h3); line-height: 1.25; }
 .card__price { margin: 0; color: var(--color-semantic-text-accent); font-size: var(--font-body-lg); }
 .card__facts { list-style: none; display: flex; gap: var(--space-4); margin: var(--space-2) 0 0; padding: 0;
-  color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
+  color: var(--color-semantic-text-on-raised-muted); font-size: var(--font-small); }
 html[dir='rtl'] .card__type { letter-spacing: 0; text-transform: none; }

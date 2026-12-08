@@ -26,6 +26,8 @@
   --color-semantic-text-on-light-muted: #5A5F68;
   --color-semantic-text-accent: #C4973A;
   --color-semantic-text-accent-on-light: #7A5B14;
+  --color-semantic-text-on-raised: #F4EFE6;
+  --color-semantic-text-on-raised-muted: #B9B4A8;
   --color-semantic-border-on-dark: rgba(244,239,230,0.16);
   --color-semantic-border-on-light: #DED5C6;
   --color-semantic-action-primary: #C4973A;
@@ -122,6 +124,8 @@
   --theme-light-text-on-dark: #14161A;
   --theme-light-text-on-dark-muted: #5A5F68;
   --theme-light-text-accent: #7A5B14;
+  --theme-light-text-on-raised: #14161A;
+  --theme-light-text-on-raised-muted: #5A5F68;
   --theme-light-border-on-dark: rgba(20,22,26,0.14);
   --theme-light-action-ghost: rgba(20,22,26,0.05);
   --theme-light-feedback-success: #2F6B4A;
@@ -132,6 +136,8 @@
   --theme-dark-text-on-dark: #F4EFE6;
   --theme-dark-text-on-dark-muted: #B9B4A8;
   --theme-dark-text-accent: #C4973A;
+  --theme-dark-text-on-raised: #F4EFE6;
+  --theme-dark-text-on-raised-muted: #B9B4A8;
   --theme-dark-border-on-dark: rgba(244,239,230,0.16);
   --theme-dark-action-ghost: rgba(244,239,230,0.08);
   --theme-dark-feedback-success: #8FC7A8;
@@ -172,6 +178,8 @@
   --color-semantic-text-on-dark: #14161A;
   --color-semantic-text-on-dark-muted: #5A5F68;
   --color-semantic-text-accent: #7A5B14;
+  --color-semantic-text-on-raised: #14161A;
+  --color-semantic-text-on-raised-muted: #5A5F68;
   --color-semantic-border-on-dark: rgba(20,22,26,0.14);
   --color-semantic-action-ghost: rgba(20,22,26,0.05);
   --color-semantic-feedback-success: #2F6B4A;
@@ -185,6 +193,8 @@
   --color-semantic-text-on-dark: #F4EFE6;
   --color-semantic-text-on-dark-muted: #B9B4A8;
   --color-semantic-text-accent: #C4973A;
+  --color-semantic-text-on-raised: #F4EFE6;
+  --color-semantic-text-on-raised-muted: #B9B4A8;
   --color-semantic-border-on-dark: rgba(244,239,230,0.16);
   --color-semantic-action-ghost: rgba(244,239,230,0.08);
   --color-semantic-feedback-success: #8FC7A8;
