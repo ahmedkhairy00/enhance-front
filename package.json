@@ -12,7 +12,9 @@
     "check:contracts": "node scripts/check-contracts.mjs",
     "check:design": "node scripts/check-design-system.mjs",
     "check:e2e-forms": "node scripts/e2e-forms.mjs",
-    "check:keyboard": "node scripts/check-keyboard.mjs"
+    "check:keyboard": "node scripts/check-keyboard.mjs",
+    "check:errors": "node scripts/check-errors.mjs",
+    "check:a11y": "node scripts/audit-a11y.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

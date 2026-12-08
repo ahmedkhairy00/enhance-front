@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -11,6 +11,7 @@ import { QueryStream } from '../../core/query-stream';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
+import { focusFirstInvalid } from '../../core/focus';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
@@ -48,7 +49,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.sendOne', 'Send one email to everyone') }}</h2>
         <p class="muted-on-dark">{{ t('admin.sendHint', 'Users and leads in this tenant. Every recipient gets an unsubscribe link.') }}</p>
-        <form [formGroup]="form" (ngSubmit)="createCampaign()" class="form-grid composer">
+        <form #campaignForm [formGroup]="form" (ngSubmit)="createCampaign()" class="form-grid composer">
           <nx-field id="campaign-name" [label]="t('admin.campaignName', 'Campaign name')" [required]="true" formControlName="name" [error]="errorFor('name')" />
           <nx-field id="campaign-subject" [label]="t('admin.subject', 'Subject')" [required]="true" formControlName="subject" [error]="errorFor('subject')" />
           <div class="form-grid__wide">
@@ -341,6 +342,7 @@ export class AdminDashboardPage implements OnInit {
   private readonly uploader = inject(UploadService);
   readonly campaignMessage = signal<string | null>(null);
   private readonly submitted = signal(false);
+  private readonly campaignEl = viewChild<ElementRef<HTMLFormElement>>('campaignForm');
   private readonly overrides = signal<{ componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[]>([]);
 
   readonly form = this.fb.group({
@@ -369,7 +371,7 @@ export class AdminDashboardPage implements OnInit {
   async createCampaign(): Promise<void> {
     this.submitted.set(true);
     this.campaignMessage.set(null);
-    if (this.form.invalid) return;
+    if (this.form.invalid) { focusFirstInvalid(this.campaignEl()?.nativeElement); return; }
     this.sending.set(true);
     try {
       const campaign = await this.api.post<Campaign>('/api/admin/campaigns', {

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
@@ -6,12 +6,13 @@ import { NxField } from '../nx-field/nx-field';
 import { NxButton } from '../nx-button/nx-button';
 import { ValidationService } from '../../core/validation.service';
 import { AssistantContext } from '../../core/models';
+import { focusFirstInvalid } from '../../core/focus';
 
 @Component({
   selector: 'app-lead-form',
   imports: [ReactiveFormsModule, NxField, NxButton],
   template: `
-    <form class="lead" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form class="lead" #leadForm [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <nx-field id="lead-name" [label]="t('form.name', 'Name')" [required]="true" formControlName="name"
         [error]="errorFor('name')" autocomplete="name" />
       <nx-field id="lead-email" type="email" [label]="t('form.email', 'Email')" [required]="true" formControlName="email"
@@ -43,6 +44,7 @@ export class LeadForm implements OnInit {
   private readonly language = inject(LanguageService);
   private readonly validation = inject(ValidationService);
 
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('leadForm');
   readonly propertyId = input<string | null>(null);
   readonly projectId = input<string | null>(null);
   readonly preferredPropertyTitle = input<string | null>(null);
@@ -87,7 +89,7 @@ export class LeadForm implements OnInit {
   async submit(): Promise<void> {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.form.invalid) { focusFirstInvalid(this.formEl()?.nativeElement); return; }
 
     this.status.set('sending');
     try {

@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
+import { focusFirstInvalid } from '../../core/focus';
 
 @Component({
   selector: 'app-admin-login',
@@ -15,7 +16,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
         <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
         <h1 class="type-h1">{{ t('admin.login', 'Sign in') }}</h1>
         <p class="muted-on-dark">{{ t('admin.loginHint', 'Staff accounts only.') }}</p>
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <form #loginForm [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <nx-field id="email" type="email" [label]="t('form.email', 'Email')" [required]="true" formControlName="email"
             [error]="errorFor('email')" autocomplete="username" />
           <nx-field id="password" type="password" [label]="t('form.password', 'Password')" [required]="true" formControlName="password"
@@ -35,6 +36,7 @@ export class AdminLoginPage {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
 
+  private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('loginForm');
   readonly busy = signal(false);
   readonly failure = signal<string | null>(null);
   private readonly submitted = signal(false);
@@ -57,6 +59,7 @@ export class AdminLoginPage {
 
   async submit(): Promise<void> {
     this.submitted.set(true);
+    if (this.form.invalid) { focusFirstInvalid(this.formEl()?.nativeElement); }
     this.failure.set(null);
     if (this.form.invalid) return;
     this.busy.set(true);
