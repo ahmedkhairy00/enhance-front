@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
@@ -86,7 +86,7 @@ export interface HeroSettings {
   `,
   styleUrl: './nx-hero.scss'
 })
-export class NxHero implements OnInit, OnDestroy {
+export class NxHero implements OnDestroy {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
@@ -132,9 +132,17 @@ export class NxHero implements OnInit, OnDestroy {
     return text.split('|').map(part => part.trim()).filter(part => part.length > 0);
   });
 
-  async ngOnInit(): Promise<void> {
+  constructor() {
+    // Read once, then again whenever the language changes: the copy lives per language on the server.
+    effect(() => {
+      const lang = this.language.current();
+      void this.load(lang);
+    });
+  }
+
+  private async load(lang: string): Promise<void> {
     try {
-      const hero = await this.api.get<HeroSettings>('/api/content/hero', { lang: this.language.current() }).toPromise();
+      const hero = await this.api.get<HeroSettings>('/api/content/hero', { lang }).toPromise();
       if (hero) this.settings.set(hero);
     } catch {
       // The bundled hero above is the fallback; a settings outage must not empty the top of the page.
