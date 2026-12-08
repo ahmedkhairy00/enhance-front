@@ -4,7 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
-import { PagedResult, PropertySummary, ProjectSummary, Section, SectionItem } from '../../core/models';
+import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxHero } from '../../shared/nx-hero/nx-hero';
 import { NxSearchStrip } from '../../shared/nx-search-strip/nx-search-strip';
@@ -70,7 +70,11 @@ function pick(seed: string, count: number): number {
               <header class="head">
                 <div>
                   <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="true" />
-                  <h2 class="type-h1">{{ block.title }}</h2>
+                  <h2 class="type-h1 head__title">
+                    @for (line of titleLines(block.title); track $index) {
+                      <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                    }
+                  </h2>
                   @if (block.subtitle) {
                     <p class="type-body-lg muted-on-light head__sub">{{ block.subtitle }}</p>
                   }
@@ -79,6 +83,13 @@ function pick(seed: string, count: number): number {
                   <a class="head__link" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
                 }
               </header>
+
+              <nav class="chips" [attr.aria-label]="t('properties.type', '')">
+                <a class="chip" routerLink="/properties">{{ t('properties.any', '') }}</a>
+                @for (option of propertyTypes; track option) {
+                  <a class="chip" [routerLink]="['/properties']" [queryParams]="{ type: option }">{{ option }}</a>
+                }
+              </nav>
 
               @if (featured().length) {
                 <div class="cards">
@@ -166,7 +177,11 @@ function pick(seed: string, count: number): number {
                 </figure>
                 <div class="offering__intro">
                   <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="true" />
-                  <h2 class="type-h1">{{ block.title }}</h2>
+                  <h2 class="type-h1 head__title">
+                    @for (line of titleLines(block.title); track $index) {
+                      <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                    }
+                  </h2>
                   @if (block.subtitle) {
                     <p class="type-body-lg muted-on-light">{{ block.subtitle }}</p>
                   }
@@ -298,6 +313,13 @@ export class HomePage implements OnInit {
     { label: this.t('contact.address', 'Address'), value: this.content.settings('contact.address') },
     { label: this.t('contact.hours', 'Hours'), value: this.content.settings('contact.hours') }
   ].filter(row => row.value));
+
+  readonly propertyTypes = PROPERTY_TYPES;
+
+  /** The heading breaks where the content puts a | mark; the second line is the one set in gold. */
+  titleLines(title: string): string[] {
+    return (title || '').split('|').map(part => part.trim()).filter(part => part.length > 0);
+  }
 
   readonly totals = computed(() => ({
     properties: this.propertyTotal().toLocaleString('en-US'),
