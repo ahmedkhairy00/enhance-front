@@ -37,7 +37,8 @@ const describe = `(() => {
   const visible = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0)
     || (parent && parent.outlineStyle !== 'none' && parseFloat(parent.outlineWidth) > 0)
     || cs.boxShadow !== 'none' || (parent && parent.boxShadow !== 'none');
-  return JSON.stringify({ tag: el.tagName.toLowerCase(), cls: (el.className || '').toString().slice(0, 60), text: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40), visible });
+  const id = el.id || el.getAttribute('name') || el.getAttribute('placeholder') || '';
+  return JSON.stringify({ tag: el.tagName.toLowerCase(), cls: (el.className || '').toString().slice(0, 60), id, text: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40), visible });
 })()`;
 
 const problems = [];
@@ -45,14 +46,16 @@ for (const path of ['/', '/properties', '/admin/login']) {
   await send('Page.navigate', { url: web + path }); await sleep(5000);
   await ev(`document.body.focus(); window.scrollTo(0,0);`);
   const seen = new Set();
+  let prevKey = '';
   for (let i = 0; i < tabs; i++) {
     await pressTab();
     const raw = await ev(describe);
     if (!raw) continue;
     const item = JSON.parse(raw);
-    const key = `${item.tag}.${item.cls}:${item.text}`;
-    if (seen.has(key)) { problems.push(`${path}: focus repeated on ${key} (possible trap)`); break; }
-    seen.add(key);
+    const key = `${item.tag}#${item.id}.${item.cls}:${item.text}`;
+    if (key === prevKey) { problems.push(`${path}: focus did not move off ${key} (trap)`); break; }
+    if (seen.has(key)) break; // focus cycled back to the start of the page: normal browser wrap, not a trap
+    seen.add(key); prevKey = key;
     if (!item.visible) problems.push(`${path}: no visible focus on <${item.tag} class="${item.cls}"> ${item.text}`);
   }
   console.log(`${path}: ${seen.size} focus stops`);

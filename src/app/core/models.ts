@@ -76,11 +76,17 @@ export interface AdminOverview {
   translations: number; tenant: string; tenants: number;
 }
 
+export interface AssistantContext {
+  budget?: number | null; currency?: string | null; location?: string | null; beds?: number | null;
+  readiness?: string | null; preferredPropertyTitle?: string | null; transcript?: string[] | null;
+}
+
 export interface Lead {
   id: string; name: string; email: string; phone: string | null; message: string | null; status: string;
   source: string | null; propertyId: string | null; propertyTitle: string | null; createdAt: string;
   ownerId: string | null; ownerName: string | null; nextStep: string | null; nextStepDueAt: string | null;
   routingReason: string | null; followUpCount: number; isOverdue: boolean;
+  assistantContext?: AssistantContext | null;
 }
 
 export interface Campaign {
