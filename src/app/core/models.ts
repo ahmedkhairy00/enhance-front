@@ -126,3 +126,16 @@ export interface Reports {
   kpis: ReportKpi[]; bestSelling: PropertyPerformance[]; worstSelling: PropertyPerformance[];
   topUsers: UserPerformance[]; leaderboard: UserPerformance[]; monthly: MonthPoint[]; leadsByStatus: StatusCount[];
 }
+
+export interface MatchItem {
+  propertyId: string; title: string; type: string; price: number; currency: string; bedrooms: number; areaSqm: number;
+  city: string; district: string; projectId: string | null; projectName: string | null; projectOwnerName: string | null;
+  deliveryDate: string | null; status: string;
+}
+
+export interface MatchLocation { city: string; count: number; from: number; to: number }
+
+export interface MatchResult {
+  location: string | null; budget: number | null; locations: MatchLocation[];
+  matches: MatchItem[]; nearest: MatchItem | null; nearestGapPercent: number | null; note: string | null;
+}

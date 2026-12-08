@@ -7,6 +7,7 @@ export const routes: Routes = [
   { path: 'projects', loadComponent: () => import('./pages/projects/projects.page').then(m => m.ProjectsPage), title: 'Projects' },
   { path: 'projects/:slug', loadComponent: () => import('./pages/project-detail/project-detail.page').then(m => m.ProjectDetailPage), title: 'Project' },
   { path: 'offering', loadComponent: () => import('./pages/offering/offering.page').then(m => m.OfferingPage), title: 'What we offer' },
+  { path: 'assistant', loadComponent: () => import('./pages/assistant/assistant.page').then(m => m.AssistantPage), title: 'Find a home' },
   { path: 'contact', loadComponent: () => import('./pages/contact/contact.page').then(m => m.ContactPage), title: 'Contact' },
   { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
   { path: 'admin', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Admin' },

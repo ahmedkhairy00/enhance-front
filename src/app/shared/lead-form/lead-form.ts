@@ -5,6 +5,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../nx-field/nx-field';
 import { NxButton } from '../nx-button/nx-button';
 import { ValidationService } from '../../core/validation.service';
+import { AssistantContext } from '../../core/models';
 
 @Component({
   selector: 'app-lead-form',
@@ -43,6 +44,9 @@ export class LeadForm implements OnInit {
   private readonly validation = inject(ValidationService);
 
   readonly propertyId = input<string | null>(null);
+  readonly projectId = input<string | null>(null);
+  readonly preferredPropertyTitle = input<string | null>(null);
+  readonly assistantContext = input<AssistantContext | null>(null);
   readonly status = signal<'idle' | 'sending' | 'sent' | 'error'>('idle');
   private readonly submitted = signal(false);
 
@@ -94,6 +98,8 @@ export class LeadForm implements OnInit {
         message: this.form.value.message || null,
         company: this.form.value.company || null,
         propertyId: this.propertyId(),
+        projectId: this.projectId(),
+        assistantContext: this.assistantContext(),
         source: 'website'
       }).toPromise();
       this.status.set('sent');
