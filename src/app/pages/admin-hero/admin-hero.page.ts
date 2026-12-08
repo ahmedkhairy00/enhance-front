@@ -6,6 +6,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
+import type { HeroType } from '../../shared/nx-hero/nx-hero';
 import { focusFirstInvalid } from '../../core/focus';
 
 interface HeroSlideDto { id: string | null; imageUrl: string; caption: string | null; sortOrder: number }
@@ -14,6 +15,7 @@ interface HeroDto {
   isConfigured: boolean; eyebrow: string; headline: string; subline: string;
   primary: { label: string; url: string }; secondary: { label: string; url: string } | null;
   videoUrl: string | null; intervalMs: number; isPublished: boolean; slides: HeroSlideDto[];
+  type?: string | null;
   translations?: Record<string, HeroTextDto> | null;
 }
 
@@ -50,6 +52,36 @@ interface LangDraft { code: string; name: string; nativeName: string; isRtl: boo
 
       <form #heroForm [formGroup]="form" (ngSubmit)="save()">
         <section class="panel">
+          <h2 class="type-h2">{{ t('heroAdmin.typeTitle', 'What the hero shows') }}</h2>
+          <p class="muted-on-dark">{{ t('heroAdmin.typeHint', 'The front page follows the type you pick here, whatever else is filled in below.') }}</p>
+          @if (loaded() && !isExplicit()) {
+            <p class="notice notice--info">
+              {{ t('heroAdmin.typeUnset', 'No type is saved yet, so the hero follows the data on its own. Right now that means:') }}
+              <strong>{{ typeName(effectiveType()) }}</strong>
+            </p>
+          }
+          <fieldset class="types" [attr.aria-label]="t('heroAdmin.typeTitle', 'What the hero shows')">
+            @for (option of types; track option.value) {
+              <label class="type">
+                <input class="type__input" type="radio" formControlName="type" [value]="option.value"
+                  [attr.value]="option.value" />
+                <span class="type__body">
+                  <span class="type__name">{{ t(option.labelKey, option.label) }}</span>
+                  <span class="type__hint">{{ t(option.hintKey, option.hint) }}</span>
+                </span>
+              </label>
+            }
+          </fieldset>
+          @if (ignored().length) {
+            <div class="ignored">
+              <p class="ignored__title">{{ t('heroAdmin.ignoredTitle', 'Not used by this type') }}</p>
+              <ul class="ignored__list">
+                @for (line of ignored(); track line) { <li>{{ line }}</li> }
+              </ul>
+            </div>
+          }
+        </section>
+        <section class="panel">
           <h2 class="type-h2">{{ t('heroAdmin.words', 'Words') }}</h2>
           <div class="grid">
             <nx-field id="hero-eyebrow" [label]="t('heroAdmin.eyebrow', 'Eyebrow')" formControlName="eyebrow" />
@@ -78,7 +110,7 @@ interface LangDraft { code: string; name: string; nativeName: string; isRtl: boo
             <nx-field id="hero-interval" type="number" [label]="t('heroAdmin.interval', 'Seconds per slide')"
               [hint]="t('heroAdmin.intervalHint', 'Between 2 and 20.')" formControlName="intervalSeconds" [error]="errorFor('intervalSeconds')" />
             <nx-field id="hero-video" [label]="t('heroAdmin.video', 'Video (optional)')"
-              [hint]="t('heroAdmin.videoHint', 'A full https link to an mp4. When it is set it plays instead of the slides.')"
+              [hint]="t('heroAdmin.videoHint', 'A full https link to an mp4. It plays when the type is Video.')"
               formControlName="videoUrl" [error]="errorFor('videoUrl')" />
           </div>
 
@@ -163,10 +195,57 @@ export class AdminHeroPage implements OnInit {
 
   private readonly submitted = signal(false);
 
+  /** The shape of the form as it is now, so the note about ignored fields follows what the admin types. */
+  private readonly shape = signal<{ type: string; videoUrl: string; slides: number }>({ type: '', videoUrl: '', slides: 0 });
+
+  /** The three shapes a hero can take. Picking one is the whole point: nothing is left to guess. */
+  readonly types: { value: HeroType; labelKey: string; label: string; hintKey: string; hint: string }[] = [
+    { value: 'slider', labelKey: 'heroAdmin.typeSlider', label: 'Slider',
+      hintKey: 'heroAdmin.typeSliderHint', hint: 'Every slide in turn, with arrows, a counter and an automatic advance.' },
+    { value: 'video', labelKey: 'heroAdmin.typeVideo', label: 'Video',
+      hintKey: 'heroAdmin.typeVideoHint', hint: 'One looping video with the words over it.' },
+    { value: 'basic', labelKey: 'heroAdmin.typeBasic', label: 'Basic',
+      hintKey: 'heroAdmin.typeBasicHint', hint: 'One photograph and the words.' }
+  ];
+
+  readonly isExplicit = computed(() => this.types.some(option => option.value === this.shape().type));
+
+  /** The type the site is following right now: the saved one, or the inference the hero does when none is saved. */
+  readonly effectiveType = computed<HeroType>(() => {
+    const shape = this.shape();
+    const chosen = this.types.find(option => option.value === shape.type);
+    if (chosen) return chosen.value;
+    if (shape.videoUrl) return 'video';
+    return shape.slides > 1 ? 'slider' : 'basic';
+  });
+
+  /** What the saved type makes the hero leave out, in plain words, so no field is quietly ignored. */
+  readonly ignored = computed<string[]>(() => {
+    const shape = this.shape();
+    const lines: string[] = [];
+    switch (this.effectiveType()) {
+      case 'slider':
+        if (shape.videoUrl) lines.push(this.t('heroAdmin.ignoreVideo', 'The video link is ignored, because this hero shows slides.'));
+        break;
+      case 'video':
+        if (!shape.videoUrl) lines.push(this.t('heroAdmin.ignoreNoVideo', 'No video link is set, so the hero shows the first slide on its own.'));
+        if (shape.slides > 1) lines.push(this.t('heroAdmin.ignoreSlidesVideo', 'Slides after the first are ignored. The first one stays behind the video as a background.'));
+        lines.push(this.t('heroAdmin.ignoreInterval', 'Seconds per slide is ignored, because this hero does not advance on its own.'));
+        break;
+      default:
+        if (shape.videoUrl) lines.push(this.t('heroAdmin.ignoreVideoBasic', 'The video link is ignored, because a basic hero shows one photograph.'));
+        if (shape.slides > 1) lines.push(this.t('heroAdmin.ignoreSlidesBasic', 'Slides after the first are ignored, because a basic hero shows one photograph.'));
+        lines.push(this.t('heroAdmin.ignoreInterval', 'Seconds per slide is ignored, because this hero does not advance on its own.'));
+        break;
+    }
+    return lines;
+  });
+
   /** Every language the workspace runs except the default one, which is edited in the fields above. */
   readonly others = computed(() => this.drafts());
 
   readonly form: FormGroup = this.fb.group({
+    type: [''],
     eyebrow: [''],
     headline: ['', [Validators.required]],
     subline: [''],
@@ -181,6 +260,26 @@ export class AdminHeroPage implements OnInit {
   });
 
   get slides(): FormArray { return this.form.get('slides') as FormArray; }
+
+  constructor() {
+    // The note about ignored fields has to describe the form as it stands, including slides added or removed.
+    this.form.valueChanges.subscribe(() => this.syncShape());
+  }
+
+  /** The name of a type in the current language. */
+  typeName(type: HeroType): string {
+    const option = this.types.find(item => item.value === type);
+    return option ? this.t(option.labelKey, option.label) : type;
+  }
+
+  private syncShape(): void {
+    const value = this.form.getRawValue();
+    this.shape.set({
+      type: String(value.type ?? ''),
+      videoUrl: String(value.videoUrl ?? '').trim(),
+      slides: this.slides.length
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     const hero = await this.read();
@@ -260,6 +359,7 @@ export class AdminHeroPage implements OnInit {
     this.saving.set(true);
     try {
       await this.api.put('/api/admin/content/hero', {
+        type: String(value.type ?? '').trim() || null,
         eyebrow: String(value.eyebrow ?? '').trim(),
         headline: String(value.headline).trim(),
         subline: String(value.subline ?? '').trim(),
@@ -298,6 +398,7 @@ export class AdminHeroPage implements OnInit {
     if (hero) {
       this.isConfigured.set(hero.isConfigured);
       this.form.patchValue({
+        type: hero.type ?? '',
         eyebrow: hero.eyebrow ?? '',
         headline: hero.headline ?? '',
         subline: hero.subline ?? '',
@@ -317,9 +418,9 @@ export class AdminHeroPage implements OnInit {
     if (!this.slides.length) {
       this.slides.push(this.slideGroup({ imageUrl: '/assets/images/hero-1.jpg', caption: '' }));
     }
+    this.syncShape();
 
-    const defaultCode = this.language.languages().find(l => l.isDefault)?.code ?? 'en';
-    this.drafts.set(this.language.languages()
+    const defaultCode = this.language.languages().find(l => l.isDefault)?.code ?? 'en';    this.drafts.set(this.language.languages()
       .filter(l => l.code !== defaultCode)
       .map(l => {
         const text = hero?.translations?.[l.code];

@@ -6,9 +6,18 @@ import { ApiService } from './api.service';
 import { Language } from './models';
 
 const STORAGE_KEY = 'enhance.lang';
+
+/**
+ * What the picker offers when the languages call fails. It carries all five languages the site ships, because a
+ * two-entry fallback silently hides three of them from a visitor whenever the API hiccups: the dictionaries are
+ * static assets, so they are there to be read whether or not the server answers.
+ */
 const FALLBACK: Language[] = [
   { code: 'en', name: 'English', nativeName: 'English', isRtl: false, isDefault: true },
-  { code: 'ar', name: 'Arabic', nativeName: 'العربية', isRtl: true, isDefault: false }
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية', isRtl: true, isDefault: false },
+  { code: 'es', name: 'Spanish', nativeName: 'Español', isRtl: false, isDefault: false },
+  { code: 'de', name: 'German', nativeName: 'Deutsch', isRtl: false, isDefault: false },
+  { code: 'fr', name: 'French', nativeName: 'Français', isRtl: false, isDefault: false }
 ];
 
 @Injectable({ providedIn: 'root' })
