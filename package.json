@@ -11,7 +11,8 @@
     "watch": "ng build --watch --configuration development",
     "check:contracts": "node scripts/check-contracts.mjs",
     "check:design": "node scripts/check-design-system.mjs",
-    "check:e2e-forms": "node scripts/e2e-forms.mjs"
+    "check:e2e-forms": "node scripts/e2e-forms.mjs",
+    "check:keyboard": "node scripts/check-keyboard.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
