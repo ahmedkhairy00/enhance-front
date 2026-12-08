@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'offering', loadComponent: () => import('./pages/offering/offering.page').then(m => m.OfferingPage), title: 'What we offer' },
   { path: 'assistant', loadComponent: () => import('./pages/assistant/assistant.page').then(m => m.AssistantPage), title: 'Find a home' },
   { path: 'contact', loadComponent: () => import('./pages/contact/contact.page').then(m => m.ContactPage), title: 'Contact' },
+  { path: 'sales', loadComponent: () => import('./pages/sales/sales.page').then(m => m.SalesPage), title: 'Sales desk' },
   { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
   { path: 'admin', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Admin' },
   { path: '**', redirectTo: '' }

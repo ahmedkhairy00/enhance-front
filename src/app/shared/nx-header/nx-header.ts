@@ -5,6 +5,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../nx-button/nx-button';
 import { NxBrand } from '../nx-brand/nx-brand';
 import { ThemeService } from '../../core/theme.service';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'nx-header',
@@ -38,7 +39,11 @@ import { ThemeService } from '../../core/theme.service';
           <button class="theme-toggle" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
             {{ theme.theme() === 'light' ? t('nav.dark', 'Dark') : t('nav.light', 'Light') }}
           </button>
-          <a class="header__cta" routerLink="/admin/login">{{ t('nav.admin', 'Admin') }}</a>
+          @if (auth.isAuthenticated()) {
+            <a class="header__cta" routerLink="/sales">{{ t('nav.desk', 'Sales desk') }}</a>
+          } @else {
+            <a class="header__cta" routerLink="/admin/login">{{ t('nav.admin', 'Admin') }}</a>
+          }
         </div>
       </div>
     </header>
@@ -50,6 +55,7 @@ export class NxHeader {
   readonly language = inject(LanguageService);
   readonly open = signal(false);
   readonly theme = inject(ThemeService);
+  readonly auth = inject(AuthService);
 
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
   readonly navigation = computed(() => this.content.site()?.navigation ?? []);

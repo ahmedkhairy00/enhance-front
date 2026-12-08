@@ -84,6 +84,7 @@ Every one of these runs against a local API and app, and each exits non-zero on 
 | `npm run check:media` | upload, cover and the two-click delete on the media screen |
 | `npm run check:content` | editing a section, its image address and its rows, read back from the API |
 | `npm run check:a11y` | axe over every screen in both themes, zero violations |
+| `npm run check:viewing` | a visitor books a real viewing in the browser, the request carries what was typed, and the appointment shows up on the advisor's desk |
 
 The browser checks drive Chrome or Chromium. The script looks for it in the usual places on Linux, macOS
 and Windows; if yours is somewhere else, set `CHROME_PATH` to the binary. `check:contracts` and `check:design`

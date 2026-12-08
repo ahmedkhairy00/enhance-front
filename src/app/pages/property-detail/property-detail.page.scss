@@ -19,3 +19,5 @@
 .facts a { color: var(--color-semantic-text-accent); }
 .enquiry { padding: var(--space-6); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); align-self: start; }
 @media (min-width: 1024px) { .body { grid-template-columns: 1.6fr 1fr; } .facts { grid-template-columns: repeat(3, 1fr); } }
+
+.enquiry__second { margin-top: var(--space-6); }

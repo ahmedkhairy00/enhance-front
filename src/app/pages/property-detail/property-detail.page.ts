@@ -9,10 +9,11 @@ import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { LeadForm } from '../../shared/lead-form/lead-form';
+import { ViewingForm } from '../../shared/viewing-form/viewing-form';
 
 @Component({
   selector: 'app-property-detail',
-  imports: [RouterLink, DecimalPipe, NxSection, NxBadge, NxButton, LeadForm],
+  imports: [RouterLink, DecimalPipe, NxSection, NxBadge, NxButton, LeadForm, ViewingForm],
   template: `
     @if (loading()) {
       <div class="container loading">{{ t('common.loading', 'Loading') }}…</div>
@@ -61,6 +62,8 @@ import { LeadForm } from '../../shared/lead-form/lead-form';
           </div>
           <aside class="enquiry">
             <h2 class="type-h3">{{ t('property.enquire', 'Request a viewing') }}</h2>
+            <app-viewing-form [propertyId]="p()!.id" />
+            <h2 class="type-h3 enquiry__second">{{ t('property.ask', 'Ask an advisor') }}</h2>
             <app-lead-form [propertyId]="p()!.id" />
           </aside>
         </div>
