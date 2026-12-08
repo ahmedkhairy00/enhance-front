@@ -260,7 +260,7 @@ function pick(seed: string, count: number): number {
                  Nothing is seeded, so until the business writes its own line this block renders nothing. -->
             @if (block.title || block.body) {
               <section class="vision" [id]="block.key">
-                <img class="vision__img" [src]="block.imageUrl || '/assets/images/photos/property-1.jpg'" alt=""
+                <img class="vision__img" [src]="block.imageUrl || '/assets/images/photos/hero-2.jpg'" alt=""
                   loading="lazy" width="1920" height="1080" />
                 <div class="vision__scrim" aria-hidden="true"></div>
                 <div class="container vision__inner">
@@ -268,7 +268,7 @@ function pick(seed: string, count: number): number {
                     <nx-eyebrow [text]="block.eyebrow" [onLight]="false" />
                   }
                   @if (block.title) {
-                    <h2 class="type-display-xl head__title vision__title">
+                    <h2 class="type-display head__title vision__title">
                       @for (line of titleLines(block.title); track $index) {
                         <span class="head__title-line" [class.head__title-line--accent]="$index === titleLines(block.title).length - 1 && $index > 0">{{ line }}</span>
                       }
@@ -286,6 +286,8 @@ function pick(seed: string, count: number): number {
           }
 
           @case ('testimonials') {
+            <!-- Nothing published, nothing shown: a heading over an empty block is worse than no block. -->
+            @if (block.items.length) {
             <nx-section *nxVisible="'site.testimonials'" surface="dark" [anchor]="block.key">
               <header class="head">
                 <div>
@@ -302,6 +304,7 @@ function pick(seed: string, count: number): number {
                 }
               </div>
             </nx-section>
+            }
           }
 
           @case ('cta') {

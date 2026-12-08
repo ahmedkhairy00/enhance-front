@@ -314,7 +314,8 @@ html[dir='rtl'] .project__more {
     color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 0%,
     color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent) 46%,
     color-mix(in srgb, var(--color-semantic-surface-page) 12%, transparent) 100%); }
-.vision__inner { position: relative; display: grid; gap: var(--space-6); justify-items: start; max-inline-size: 44rem; }
+.vision__inner { position: relative; display: grid; gap: var(--space-6); justify-items: start; justify-self: start;
+  text-align: start; margin-inline: 0; max-inline-size: 44rem; }
 .vision__title { margin: 0; }
 .vision__body { max-inline-size: 34rem; }
 .vision__action { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-6);
