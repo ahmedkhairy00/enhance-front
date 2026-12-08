@@ -18,6 +18,8 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+  /* The photograph starts at scale(1.02); without this its box is a few pixels wider than the viewport at 320px. */
+  overflow: hidden;
 }
 
 .hero__img,

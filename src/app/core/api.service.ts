@@ -41,7 +41,8 @@ export class ApiService {
   }
 
   private headers(json = false): HttpHeaders {
-    let headers = new HttpHeaders({ [TENANT_HEADER]: DEFAULT_TENANT });
+    let headers = new HttpHeaders();
+    if (DEFAULT_TENANT) headers = headers.set(TENANT_HEADER, DEFAULT_TENANT);
     if (json) headers = headers.set('Content-Type', 'application/json');
     const token = localStorage.getItem('enhance.token');
     if (token) headers = headers.set('Authorization', `Bearer ${token}`);

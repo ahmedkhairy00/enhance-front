@@ -294,6 +294,7 @@ export class HomePage implements OnInit {
   private readonly featuredList = signal<PropertySummary[]>([]);
   private readonly projectList = signal<ProjectSummary[]>([]);
   private readonly propertyTotal = signal(0);
+  private readonly projectTotal = signal(0);
 
   readonly featured = computed(() => this.featuredList());
   readonly projects = computed(() => this.projectList());
@@ -326,7 +327,7 @@ export class HomePage implements OnInit {
 
   readonly totals = computed(() => ({
     properties: this.propertyTotal().toLocaleString('en-US'),
-    projects: String(this.projectList().length),
+    projects: String(this.projectTotal()),
     languages: String(this.language.languages().length)
   }));
 
@@ -349,16 +350,22 @@ export class HomePage implements OnInit {
     // The catalogue is a bonus on this page, not a requirement: when the call fails the sections show their
     // empty states rather than the page failing to render.
     try {
-      const [properties, projects] = await Promise.all([
+      // The grid shows the featured few; the counters must speak for the whole catalogue, so the totals come
+      // from unfiltered calls rather than from the length of the lists the page happens to render.
+      const [properties, projects, catalogue, everyProject] = await Promise.all([
         this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 6, featured: true, lang: this.language.current() }).toPromise(),
-        this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise()
+        this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise(),
+        this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 1, lang: this.language.current() }).toPromise(),
+        this.api.get<ProjectSummary[]>('/api/projects', { lang: this.language.current() }).toPromise()
       ]);
       this.featuredList.set(properties?.items ?? []);
-      this.propertyTotal.set(properties?.total ?? properties?.items?.length ?? 0);
+      this.propertyTotal.set(catalogue?.total ?? properties?.total ?? properties?.items?.length ?? 0);
+      this.projectTotal.set(everyProject?.length ?? projects?.length ?? 0);
       this.projectList.set(projects ?? []);
     } catch {
       this.featuredList.set([]);
       this.propertyTotal.set(0);
+      this.projectTotal.set(0);
       this.projectList.set([]);
     }
   }

@@ -30,5 +30,9 @@ if (!/^https?:\/\//.test(api)) {
 }
 
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, `// Written at build time from API_BASE_URL.\nwindow.__ENHANCE_CONFIG__ = { apiBaseUrl: ${JSON.stringify(api)} };\n`);
+// A deployed site lets the API resolve the tenant from its host; a local build names the workspace its own
+// seeded database carries, because localhost tells the API nothing.
+const tenant = process.env.TENANT_SLUG || (process.env.VERCEL ? '' : 'enhance');
+
+writeFileSync(file, `// Written at build time from API_BASE_URL.\nwindow.__ENHANCE_CONFIG__ = { apiBaseUrl: ${JSON.stringify(api)}, tenant: ${JSON.stringify(tenant)} };\n`);
 console.log(`runtime config: apiBaseUrl = ${api}`);
