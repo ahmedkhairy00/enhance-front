@@ -286,6 +286,8 @@ function pick(seed: string, count: number): number {
           }
 
           @case ('testimonials') {
+            <!-- Nothing published, nothing shown: a heading over an empty block is worse than no block. -->
+            @if (block.items.length) {
             <nx-section *nxVisible="'site.testimonials'" surface="dark" [anchor]="block.key">
               <header class="head">
                 <div>
@@ -302,6 +304,7 @@ function pick(seed: string, count: number): number {
                 }
               </div>
             </nx-section>
+            }
           }
 
           @case ('cta') {
