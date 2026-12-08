@@ -5,7 +5,7 @@
     "ng": "ng",
     "tokens": "node scripts/build-tokens.mjs",
     "prestart": "npm run tokens",
-    "prebuild": "npm run tokens && node scripts/check-contracts.mjs && node scripts/check-design-system.mjs",
+    "prebuild": "npm run tokens && node scripts/write-runtime-config.mjs && node scripts/check-contracts.mjs && node scripts/check-design-system.mjs",
     "start": "ng serve --port 4200",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
@@ -19,7 +19,8 @@
     "check:media": "node scripts/check-media.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:viewing": "node scripts/check-viewing.mjs",
-    "check:deleted": "node scripts/check-deleted-records.mjs"
+    "check:deleted": "node scripts/check-deleted-records.mjs",
+    "config:api": "node scripts/write-runtime-config.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
