@@ -16,7 +16,7 @@
 .header__cta:hover { border-bottom-color: var(--color-semantic-text-accent); }
 .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: var(--size-touch-target); height: var(--size-touch-target);
   background: transparent; border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: calc(-1 * var(--border-width-hairline)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (min-width: 1024px) {
   .nav { display: flex; }
   .menu-toggle { display: none; }

@@ -14,7 +14,7 @@ html[dir='rtl'] .btn { letter-spacing: 0; text-transform: none; font-size: var(-
 .btn--outline { background: transparent; color: var(--color-semantic-text-on-dark); border-color: var(--color-semantic-border-on-dark); }
 .btn--outline:hover { background: var(--color-semantic-action-ghost); border-color: var(--color-semantic-text-accent); }
 .btn--ghost { background: var(--color-semantic-action-ghost); color: var(--color-semantic-text-on-dark); }
-.btn--ghost:hover { background: rgba(244, 239, 230, 0.14); }
+.btn--ghost:hover { background: var(--color-semantic-border-on-dark); }
 .btn--light { background: var(--color-semantic-surface-light); color: var(--color-semantic-text-on-light); }
 .btn--light:hover { background: var(--color-palette-cream-50); }
 .btn:disabled, .btn[aria-disabled='true'] { cursor: not-allowed; opacity: 0.45; }

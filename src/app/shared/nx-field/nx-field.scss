@@ -6,10 +6,10 @@ html[dir='rtl'] .field__label { font-family: var(--font-family-arabic); font-siz
   background: rgba(244, 239, 230, 0.04); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   border-radius: var(--radius-none); color: var(--color-semantic-text-on-dark); font-family: var(--font-family-body); font-size: var(--font-body);
   transition: border-color var(--motion-base) var(--motion-ease), background var(--motion-base) var(--motion-ease); }
-.field__control::placeholder { color: rgba(185, 180, 168, 0.6); }
-.field__control:hover:not(:disabled) { border-color: rgba(244, 239, 230, 0.32); }
+.field__control::placeholder { color: var(--color-semantic-text-on-dark-muted); }
+.field__control:hover:not(:disabled) { border-color: var(--color-semantic-border-on-dark); }
 .field__control:focus { outline: none; border-color: var(--color-semantic-action-primary); background: rgba(244, 239, 230, 0.07); }
-.field__control:disabled { cursor: not-allowed; opacity: 0.5; background: rgba(244, 239, 230, 0.02); }
+.field__control:disabled { cursor: not-allowed; opacity: 0.5; background: var(--color-semantic-surface-raised); }
 .field--invalid .field__control { border-color: var(--color-semantic-feedback-danger); background: var(--color-semantic-feedback-danger-soft); }
 .field__error { margin: 0; color: #E3A091; font-size: var(--font-small); }
 .field__hint { margin: 0; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
