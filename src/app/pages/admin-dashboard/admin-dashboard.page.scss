@@ -145,3 +145,5 @@
 .switch--on .switch__knob { inset-inline-start: calc(100% - var(--space-4) - var(--space-1)); background: var(--color-semantic-action-on-primary); }
 
 @media (min-width: 900px) { .privilege-card { padding: var(--space-8); } }
+
+.approval { width: 100%; }

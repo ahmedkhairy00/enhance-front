@@ -5,7 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, Reports, RoutingRow } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, ProjectAdmin, Reports, RoutingRow } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { QueryStream } from '../../core/query-stream';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -126,6 +126,40 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
             <tbody>
               @for (row of routing(); track row.ownerId) {
                 <tr><td>{{ row.name }}</td><td>{{ row.openLeads }}</td><td>{{ row.overdue }}</td><td>{{ row.closedThisMonth }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+      @if (isAdmin()) {
+        <section class="panel">
+          <h2 class="type-h2">{{ t('admin.projectsTitle', 'Projects and their advertising approval') }}</h2>
+          <p class="muted-on-dark">{{ t('admin.projectsHint', 'A project cannot be advertised until its approval is on file: the decree, or the city agency statement that authorises advertising it.') }}</p>
+          @if (projectNotice()) { <p class="muted-on-dark" role="status">{{ projectNotice() }}</p> }
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.project', 'Project') }}</th>
+                <th>{{ t('admin.status', 'Status') }}</th>
+                <th>{{ t('admin.advertisable', 'Advertisable') }}</th>
+                <th>{{ t('admin.approvalReference', 'Approval reference') }}</th>
+                <th>{{ t('admin.approvalAuthority', 'Issued by') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of projects(); track p.id) {
+                <tr>
+                  <td>{{ p.name }}<br /><span class="muted-on-dark">{{ p.city }} · {{ p.propertyCount }} {{ t('admin.units', 'units') }}</span></td>
+                  <td><nx-badge [tone]="p.isPublished ? 'available' : 'neutral'">{{ p.status }}</nx-badge></td>
+                  <td>
+                    <nx-badge [tone]="p.isAdvertisable ? 'sold' : 'neutral'">{{ p.isAdvertisable ? t('admin.yes', 'Yes') : t('admin.no', 'No') }}</nx-badge>
+                    @if (!p.isAdvertisable && p.notAdvertisableReason) { <span class="muted-on-dark">{{ p.notAdvertisableReason }}</span> }
+                  </td>
+                  <td><input class="field__control approval" [value]="draftFor(p).reference" (input)="setDraft(p.id, 'reference', $any($event.target).value)" [attr.aria-label]="t('admin.approvalReference', 'Approval reference')" /></td>
+                  <td><input class="field__control approval" [value]="draftFor(p).authority" (input)="setDraft(p.id, 'authority', $any($event.target).value)" [attr.aria-label]="t('admin.approvalAuthority', 'Issued by')" /></td>
+                  <td><nx-button size="md" variant="outline" [busy]="savingProject() === p.id" (click)="saveApproval(p)">{{ t('admin.save', 'Save') }}</nx-button></td>
+                </tr>
               }
             </tbody>
           </table>
@@ -343,6 +377,10 @@ export class AdminDashboardPage implements OnInit {
   readonly campaignMessage = signal<string | null>(null);
   private readonly submitted = signal(false);
   private readonly campaignEl = viewChild<ElementRef<HTMLFormElement>>('campaignForm');
+  readonly projects = signal<ProjectAdmin[]>([]);
+  readonly projectNotice = signal<string | null>(null);
+  readonly savingProject = signal<string | null>(null);
+  private readonly drafts = signal<Record<string, { reference: string; authority: string }>>({});
   private readonly overrides = signal<{ componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[]>([]);
 
   readonly form = this.fb.group({
@@ -525,6 +563,46 @@ export class AdminDashboardPage implements OnInit {
     this.leads.set(value(leads)?.items ?? []);
     this.campaigns.set(value(campaigns)?.items ?? []);
     this.audiences.set(value(audiences));
+    await this.loadProjects();
+  }
+
+  /** The draft a row is editing, so typing does not overwrite the saved value until Save is pressed. */
+  draftFor(project: ProjectAdmin): { reference: string; authority: string } {
+    return this.drafts()[project.id] ?? { reference: project.approvalReference ?? '', authority: project.approvalAuthority ?? '' };
+  }
+
+  setDraft(id: string, field: 'reference' | 'authority', value: string): void {
+    const current = this.drafts()[id] ?? { reference: '', authority: '' };
+    this.drafts.set({ ...this.drafts(), [id]: { ...current, [field]: value } });
+  }
+
+  async saveApproval(project: ProjectAdmin): Promise<void> {
+    const draft = this.draftFor(project);
+    this.savingProject.set(project.id);
+    this.projectNotice.set(null);
+    try {
+      await this.api.put(`/api/admin/projects/${project.id}`, {
+        name: project.name, description: project.description, city: project.city, district: project.district,
+        developer: project.developer, completionDate: project.completionDate, status: project.status,
+        isPublished: project.isPublished, isFeatured: project.isFeatured, slug: project.slug,
+        approvalReference: draft.reference.trim() || null, approvalAuthority: draft.authority.trim() || null
+      }).toPromise();
+      // Drop the draft so the row shows what was actually saved, not the empty strings typed over it.
+      const remaining = { ...this.drafts() };
+      delete remaining[project.id];
+      this.drafts.set(remaining);
+      await this.loadProjects();
+      this.projectNotice.set(this.t('admin.saved', 'Saved.'));
+    } catch {
+      this.projectNotice.set(this.t('admin.saveFailed', 'That was not saved. Try again.'));
+    } finally {
+      this.savingProject.set(null);
+    }
+  }
+
+  private async loadProjects(): Promise<void> {
+    try { this.projects.set(await this.api.get<ProjectAdmin[]>('/api/admin/projects').toPromise() ?? []); }
+    catch { this.projects.set([]); }
   }
 
 }

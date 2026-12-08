@@ -139,3 +139,10 @@ export interface MatchResult {
   location: string | null; budget: number | null; locations: MatchLocation[];
   matches: MatchItem[]; nearest: MatchItem | null; nearestGapPercent: number | null; note: string | null;
 }
+
+export interface ProjectAdmin {
+  id: string; slug: string; name: string; description: string | null; city: string; district: string;
+  developer: string | null; status: string; isPublished: boolean; isFeatured: boolean;
+  completionDate: string | null; propertyCount: number; approvalReference: string | null;
+  approvalAuthority: string | null; isAdvertisable: boolean; notAdvertisableReason: string | null;
+}
