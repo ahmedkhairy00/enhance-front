@@ -492,6 +492,7 @@
   "viewing.pickTime": "Choisissez d'abord un créneau.",
   "viewing.time": "Choisissez un créneau",
   "viewing.with": "Vous rencontrerez",
+  "error.forbidden": "Vous n'avez pas l'autorisation pour cette action.",
   "error.serverError": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
   "error.serverUnreachable": "Le serveur est injoignable pour le moment. Vérifiez votre connexion et réessayez dans un instant.",
   "error.tooManyAttempts": "Trop de tentatives. Patientez une minute et réessayez.",

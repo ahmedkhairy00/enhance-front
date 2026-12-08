@@ -492,6 +492,7 @@
   "viewing.pickTime": "اختر موعدًا أولًا.",
   "viewing.time": "اختر موعدًا",
   "viewing.with": "ستقابل",
+  "error.forbidden": "ليس لديك صلاحية لهذا الإجراء.",
   "error.serverError": "حدث خطأ من جانبنا. أعد المحاولة بعد قليل.",
   "error.serverUnreachable": "تعذّر الوصول إلى الخادم الآن. تحقق من اتصالك وأعد المحاولة بعد قليل.",
   "error.tooManyAttempts": "محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.",

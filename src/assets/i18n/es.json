@@ -492,6 +492,7 @@
   "viewing.pickTime": "Elige una hora primero.",
   "viewing.time": "Elige una hora",
   "viewing.with": "Te recibirá",
+  "error.forbidden": "No tienes permiso para esta acción.",
   "error.serverError": "Algo falló de nuestro lado. Inténtalo de nuevo en un momento.",
   "error.serverUnreachable": "No se puede acceder al servidor ahora mismo. Comprueba tu conexión e inténtalo de nuevo en un momento.",
   "error.tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
