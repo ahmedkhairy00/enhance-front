@@ -19,7 +19,9 @@ import { LanguageService } from '../../core/language.service';
         </div>
       </div>
       <div class="card__body">
-        <p class="card__type">{{ typeLabel() }} · {{ cityLabel() }}</p>
+        <!-- Each half is isolated, so a Latin word beside an Arabic one keeps the order type-then-city in both
+             directions instead of letting the bidi algorithm reorder the line. -->
+        <p class="card__type"><bdi>{{ typeLabel() }}</bdi><span class="card__sep" aria-hidden="true">·</span><bdi>{{ cityLabel() }}</bdi></p>
         <h3 class="card__title">{{ property().title }}</h3>
         <!-- Specs sit above the price, as icons in a row, the way the reference sets them. -->
         <ul class="card__facts">
