@@ -15,5 +15,6 @@ export const routes: Routes = [
   { path: 'admin', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Admin' },
   { path: 'admin/deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
   { path: 'admin/hero', loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
+  { path: 'admin/companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' },
   { path: '**', redirectTo: '' }
 ];

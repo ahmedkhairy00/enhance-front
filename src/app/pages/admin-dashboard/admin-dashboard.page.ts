@@ -40,6 +40,7 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
         </div>
         <div class="top__actions">
           <a class="top__link" routerLink="/admin/hero">{{ t('admin.heroEdit', 'Hero') }}</a>
+          <a class="top__link" routerLink="/admin/companies">{{ t('admin.companies', 'Workspaces') }}</a>
           <a class="top__link" routerLink="/admin/deleted">{{ t('admin.deletedRecords', 'Deleted records') }}</a>
           <nx-button variant="outline" (pressed)="logout()">{{ t('admin.signOut', 'Sign out') }}</nx-button>
         </div>
