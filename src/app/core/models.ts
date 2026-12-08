@@ -146,3 +146,5 @@ export interface ProjectAdmin {
   completionDate: string | null; propertyCount: number; approvalReference: string | null;
   approvalAuthority: string | null; isAdvertisable: boolean; notAdvertisableReason: string | null;
 }
+
+export interface MissingTranslation { namespace: string; entityKey: string; field: string; defaultValue: string }

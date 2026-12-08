@@ -5,7 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, ProjectAdmin, Reports, RoutingRow } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { QueryStream } from '../../core/query-stream';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -208,6 +208,44 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
           </table>
         </section>
       }
+      @if (isAdmin()) {
+        <section class="panel">
+          <h2 class="type-h2">{{ t('admin.translationsTitle', 'Content in every language') }}</h2>
+          <p class="muted-on-dark">{{ t('admin.translationsHint', 'Every string on the site that has no translation yet, with the English text beside it. Adding one changes the site without a deploy.') }}</p>
+          <div class="toolbar">
+            <label class="field__label" for="translation-language">{{ t('admin.language', 'Language') }}</label>
+            <select id="translation-language" class="field__control language-select" [value]="translationLanguage()"
+              (change)="setTranslationLanguage($any($event.target).value)">
+              @for (l of language.languages(); track l.code) {
+                <option [value]="l.code" [selected]="l.code === translationLanguage()">{{ l.nativeName }} ({{ l.code }})</option>
+              }
+            </select>
+          </div>
+          @if (translationNotice()) { <p class="muted-on-dark" role="status">{{ translationNotice() }}</p> }
+          @if (!missingTranslations().length) {
+            <p class="muted-on-dark">{{ t('admin.translationsComplete', 'Nothing missing in this language.') }}</p>
+          } @else {
+            <p class="muted-on-dark">{{ missingTranslations().length }} {{ t('admin.translationsMissing', 'strings have no translation yet.') }}</p>
+            <table class="table">
+              <thead><tr><th>{{ t('admin.string', 'String') }}</th><th>{{ t('admin.english', 'English') }}</th><th>{{ t('admin.translation', 'Translation') }}</th><th></th></tr></thead>
+              <tbody>
+                @for (row of missingTranslations(); track translationKey(row)) {
+                  <tr>
+                    <td><span class="muted-on-dark">{{ row.namespace }} · {{ row.field }}</span><br />{{ row.entityKey }}</td>
+                    <td>{{ row.defaultValue }}</td>
+                    <td>
+                      <input class="field__control approval" [value]="draftTranslation(row)"
+                        (input)="setTranslationDraft(row, $any($event.target).value)"
+                        [attr.aria-label]="t('admin.translation', 'Translation') + ' ' + row.entityKey" />
+                    </td>
+                    <td><nx-button size="md" variant="outline" [busy]="savingTranslation() === translationKey(row)" (click)="saveTranslation(row)">{{ t('admin.save', 'Save') }}</nx-button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+      }
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
         <table class="table">
@@ -396,7 +434,7 @@ export class AdminDashboardPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
-  private readonly language = inject(LanguageService);
+  readonly language = inject(LanguageService);
   readonly auth = inject(AuthService);
 
   readonly isAdmin = computed(() => this.auth.user()?.roles.includes('Admin') ?? false);
@@ -425,6 +463,11 @@ export class AdminDashboardPage implements OnInit {
   readonly projectNotice = signal<string | null>(null);
   readonly savingProject = signal<string | null>(null);
   private readonly drafts = signal<Record<string, { reference: string; authority: string }>>({});
+  readonly translationLanguage = signal('ar');
+  readonly missingTranslations = signal<MissingTranslation[]>([]);
+  readonly translationNotice = signal<string | null>(null);
+  readonly savingTranslation = signal<string | null>(null);
+  private readonly translationDrafts = signal<Record<string, string>>({});
   readonly projectFormOpen = signal(false);
   readonly editingProject = signal<string | null>(null);
   readonly savingProjectForm = signal(false);
@@ -616,6 +659,7 @@ export class AdminDashboardPage implements OnInit {
     this.campaigns.set(value(campaigns)?.items ?? []);
     this.audiences.set(value(audiences));
     await this.loadProjects();
+    await this.loadMissingTranslations();
   }
 
   /** The draft a row is editing, so typing does not overwrite the saved value until Save is pressed. */
@@ -650,6 +694,53 @@ export class AdminDashboardPage implements OnInit {
     } finally {
       this.savingProject.set(null);
     }
+  }
+
+  translationKey(row: MissingTranslation): string { return `${row.namespace}|${row.entityKey}|${row.field}`; }
+
+  draftTranslation(row: MissingTranslation): string { return this.translationDrafts()[this.translationKey(row)] ?? ''; }
+
+  setTranslationDraft(row: MissingTranslation, value: string): void {
+    this.translationDrafts.set({ ...this.translationDrafts(), [this.translationKey(row)]: value });
+  }
+
+  async setTranslationLanguage(code: string): Promise<void> {
+    this.translationLanguage.set(code);
+    this.translationDrafts.set({});
+    await this.loadMissingTranslations();
+  }
+
+  async saveTranslation(row: MissingTranslation): Promise<void> {
+    const key = this.translationKey(row);
+    const value = this.draftTranslation(row).trim();
+    if (!value) { this.translationNotice.set(this.t('admin.translationEmpty', 'Type the translation first.')); return; }
+    this.savingTranslation.set(key);
+    this.translationNotice.set(null);
+    try {
+      await this.api.post('/api/admin/content/translations', {
+        translations: [{
+          languageCode: this.translationLanguage(), namespace: row.namespace,
+          entityKey: row.entityKey, field: row.field, value
+        }]
+      }).toPromise();
+      const remaining = { ...this.translationDrafts() };
+      delete remaining[key];
+      this.translationDrafts.set(remaining);
+      await this.loadMissingTranslations();
+      this.translationNotice.set(this.t('admin.translationSaved', 'Saved.'));
+    } catch {
+      this.translationNotice.set(this.t('admin.translationFailed', 'That was not saved. Try again.'));
+    } finally {
+      this.savingTranslation.set(null);
+    }
+  }
+
+  private async loadMissingTranslations(): Promise<void> {
+    try {
+      const result = await this.api.get<{ items: MissingTranslation[] }>('/api/admin/content/missing',
+        { language: this.translationLanguage(), take: 100 }).toPromise();
+      this.missingTranslations.set(result?.items ?? []);
+    } catch { this.missingTranslations.set([]); }
   }
 
   startCreate(): void {
