@@ -5,7 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { QueryStream } from '../../core/query-stream';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,6 +17,10 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
+
+interface ContentPageSummary { id: string; slug: string; title: string; isPublished: boolean; sections: number }
+
+interface SectionDraft { id: string; key: string; kind: string; eyebrow: string; title: string; subtitle: string; body: string }
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -344,6 +348,54 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
       @if (isAdmin()) {
       <section class="panel">
+        <h2 class="type-h2">{{ t('admin.contentTitle', 'Page text') }}</h2>
+        <p class="muted-on-dark">{{ t('admin.contentHint', 'Every section title, subtitle and paragraph on the site is edited here. English is the base text; another language is stored as that section\'s translation, and an empty field falls back to English.') }}</p>
+        <div class="toolbar">
+          <label class="field__label" for="content-page">{{ t('admin.page', 'Page') }}</label>
+          <select id="content-page" class="field__control language-select" (change)="setContentPage($any($event.target).value)">
+            <option value="" [selected]="contentPage() === ''">{{ t('admin.choosePage', 'Choose a page') }}</option>
+            @for (p of contentPages(); track p.id) {
+              <option [value]="p.slug" [selected]="p.slug === contentPage()">{{ p.title }} ({{ p.slug }})</option>
+            }
+          </select>
+          <label class="field__label" for="content-language">{{ t('admin.language', 'Language') }}</label>
+          <select id="content-language" class="field__control language-select" (change)="setSectionLanguage($any($event.target).value)">
+            @for (l of language.languages(); track l.code) {
+              <option [value]="l.code" [selected]="l.code === sectionLanguage()">{{ l.nativeName }} ({{ l.code }})</option>
+            }
+          </select>
+        </div>
+        @if (sectionMessage()) { <p class="notice" role="status">{{ sectionMessage() }}</p> }
+        @if (!contentPage()) {
+          <p class="muted-on-dark">{{ t('admin.choosePageHint', 'Choose a page to see its sections.') }}</p>
+        } @else if (!sectionDrafts().length) {
+          <p class="muted-on-dark">{{ t('admin.noSections', 'This page has no sections yet.') }}</p>
+        } @else {
+          @for (draft of sectionDrafts(); track draft.id) {
+            <article class="section-edit">
+              <header class="section-edit__head">
+                <h3 class="type-h3">{{ draft.key }}</h3>
+                <span class="muted-on-dark">{{ draft.kind }}</span>
+              </header>
+              <nx-field [id]="'section-' + draft.id + '-eyebrow'" [label]="t('admin.sectionEyebrow', 'Small line above the title')"
+                [value]="draft.eyebrow" (valueChange)="setDraftField(draft.id, 'eyebrow', $event)" />
+              <nx-field [id]="'section-' + draft.id + '-title'" [label]="t('admin.sectionTitle', 'Title')"
+                [value]="draft.title" (valueChange)="setDraftField(draft.id, 'title', $event)" />
+              <nx-field [id]="'section-' + draft.id + '-subtitle'" [label]="t('admin.sectionSubtitle', 'Subtitle')" [type]="'textarea'" [rows]="2"
+                [value]="draft.subtitle" (valueChange)="setDraftField(draft.id, 'subtitle', $event)" />
+              <nx-field [id]="'section-' + draft.id + '-body'" [label]="t('admin.sectionBody', 'Text')" [type]="'textarea'" [rows]="4"
+                [value]="draft.body" (valueChange)="setDraftField(draft.id, 'body', $event)" />
+              <nx-button size="md" variant="outline" (click)="saveSection(draft)">
+                {{ savingSection() === draft.id ? t('admin.saving', 'Saving') : t('admin.saveSection', 'Save section') }}
+              </nx-button>
+            </article>
+          }
+        }
+      </section>
+
+      }
+      @if (isAdmin()) {
+      <section class="panel">
         <h2 class="type-h2">{{ t('admin.mediaTitle', 'Media library') }}</h2>
         <p class="muted-on-dark">{{ t('admin.mediaHint', 'Photos and videos attached to a project. The browser compresses each image, then sends it in 10 MB parts, and a dropped connection resumes where it stopped.') }}</p>
         <div class="toolbar">
@@ -486,6 +538,12 @@ export class AdminDashboardPage implements OnInit {
   readonly permissionSubject = signal('');
   readonly permissionRoles = ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'];
   readonly uploadProgress = signal<number | null>(null);
+  readonly contentPages = signal<ContentPageSummary[]>([]);
+  readonly contentPage = signal('');
+  readonly sectionLanguage = signal('en');
+  readonly sectionDrafts = signal<SectionDraft[]>([]);
+  readonly savingSection = signal<string | null>(null);
+  readonly sectionMessage = signal<string | null>(null);
   readonly mediaTarget = signal('');
   readonly media = signal<Media[]>([]);
   readonly pendingDelete = signal<string | null>(null);
@@ -680,6 +738,58 @@ export class AdminDashboardPage implements OnInit {
     return smallest?.url ?? asset.url;
   }
 
+  async setContentPage(slug: string): Promise<void> {
+    this.contentPage.set(slug);
+    this.sectionMessage.set(null);
+    if (!slug) { this.sectionDrafts.set([]); return; }
+    try {
+      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`).toPromise();
+      this.sectionDrafts.set((page?.sections ?? []).map(section => ({
+        id: section.id,
+        key: section.key,
+        kind: section.kind,
+        eyebrow: section.eyebrow ?? '',
+        title: section.title ?? '',
+        subtitle: section.subtitle ?? '',
+        body: section.body ?? ''
+      })));
+    } catch {
+      this.sectionDrafts.set([]);
+      this.sectionMessage.set(this.t('admin.pageLoadFailed', 'That page could not be loaded.'));
+    }
+  }
+
+  setSectionLanguage(code: string): void { this.sectionLanguage.set(code); }
+
+  setDraftField(id: string, field: 'eyebrow' | 'title' | 'subtitle' | 'body', value: string): void {
+    this.sectionDrafts.update(list => list.map(draft => draft.id === id ? { ...draft, [field]: value } : draft));
+  }
+
+  async saveSection(draft: SectionDraft): Promise<void> {
+    this.savingSection.set(draft.id);
+    this.sectionMessage.set(null);
+    try {
+      await this.api.put(`/api/admin/content/sections/${draft.id}`, {
+        language: this.sectionLanguage(),
+        eyebrow: draft.eyebrow,
+        title: draft.title,
+        subtitle: draft.subtitle,
+        body: draft.body
+      }).toPromise();
+      this.sectionMessage.set(this.t('admin.sectionSaved', 'Saved') + ' · ' + draft.key);
+    } catch {
+      this.sectionMessage.set(this.t('admin.sectionFailed', 'The section was not saved.'));
+    } finally {
+      this.savingSection.set(null);
+    }
+  }
+
+  private async loadContentPages(): Promise<void> {
+    try {
+      this.contentPages.set(await this.api.get<ContentPageSummary[]>('/api/admin/content/pages').toPromise() ?? []);
+    } catch { this.contentPages.set([]); }
+  }
+
   async setMediaTarget(projectId: string): Promise<void> {
     this.mediaTarget.set(projectId);
     this.pendingDelete.set(null);
@@ -719,6 +829,7 @@ export class AdminDashboardPage implements OnInit {
 
   /** Each panel loads on its own: a salesperson is refused the admin panels, and that must not blank the page. */
   private async refresh(): Promise<void> {
+    await this.loadContentPages();
     const [overview, users, leads, campaigns, audiences] = await Promise.allSettled([
       this.api.get<AdminOverview>('/api/admin/overview').toPromise(),
       this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 20 }).toPromise(),
