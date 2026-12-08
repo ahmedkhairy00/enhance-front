@@ -299,6 +299,15 @@ html[dir='rtl'] .project__more {
   color: var(--color-semantic-text-on-dark-muted);
 }
 
+/* ---------- the figures band ---------- */
+
+.stats-band { background: var(--color-semantic-surface-raised); padding-block: var(--space-12); }
+.stats-band .stats__grid { margin: 0; }
+.stats-band .stats__item + .stats__item { border-inline-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.stats-band .stats__item { padding-inline: var(--space-4); }
+.stats-band .stats__value { font-size: var(--font-display-xl); line-height: var(--font-display-xl-line);
+  letter-spacing: var(--font-display-xl-tracking); }
+
 /* ---------- what we offer ---------- */
 
 .offering {

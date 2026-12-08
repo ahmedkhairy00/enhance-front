@@ -178,24 +178,19 @@ function pick(seed: string, count: number): number {
           }
 
           @case ('stats') {
-            <section class="vision-band" [id]="block.key">
-              <img class="vision-band__img" [src]="block.imageUrl || '/assets/images/vision.jpg'" alt=""
-                loading="lazy" width="1920" height="900" />
-              <div class="vision-band__scrim" aria-hidden="true"></div>
-              <div class="container vision-band__inner">
-                <div class="stats">
-                  @if (block.title) {
-                    <h2 class="type-h2 stats__title">{{ block.title }}</h2>
+            <!-- The reference sets this band flat: a raised surface, the figures in a row divided by hairlines.
+                 No photograph, no heading. A figure only appears when a workspace has put a value and a label
+                 behind it, so nothing here is a promise the business has not made. -->
+            <section class="stats-band" [id]="block.key">
+              <div class="container">
+                <dl class="stats__grid">
+                  @for (item of block.items; track item.id) {
+                    <div class="stats__item">
+                      <dt class="stats__value">{{ item.value }}</dt>
+                      <dd class="type-caption stats__label">{{ item.label }}</dd>
+                    </div>
                   }
-                  <dl class="stats__grid">
-                    @for (item of block.items; track item.id) {
-                      <div class="stats__item">
-                        <dt class="stats__value">{{ item.value }}</dt>
-                        <dd class="type-caption stats__label">{{ item.label }}</dd>
-                      </div>
-                    }
-                  </dl>
-                </div>
+                </dl>
               </div>
             </section>
           }
