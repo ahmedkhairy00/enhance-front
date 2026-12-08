@@ -5,7 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { QueryStream } from '../../core/query-stream';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -344,14 +344,48 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
       @if (isAdmin()) {
       <section class="panel">
-        <h2 class="type-h2">{{ t('admin.uploadTitle', 'Upload media') }}</h2>
-        <p class="muted-on-dark">{{ t('admin.uploadHint', 'The browser compresses the image first, then sends it in 10 MB parts. A dropped connection resumes where it stopped.') }}</p>
-        <label class="upload">
-          <span>{{ t('admin.pickFile', 'Choose a file') }}</span>
-          <input type="file" accept="image/*,video/*" (change)="onFile($event)" />
-        </label>
+        <h2 class="type-h2">{{ t('admin.mediaTitle', 'Media library') }}</h2>
+        <p class="muted-on-dark">{{ t('admin.mediaHint', 'Photos and videos attached to a project. The browser compresses each image, then sends it in 10 MB parts, and a dropped connection resumes where it stopped.') }}</p>
+        <div class="toolbar">
+          <label class="field__label" for="media-target">{{ t('admin.project', 'Project') }}</label>
+          <select id="media-target" class="field__control language-select" (change)="setMediaTarget($any($event.target).value)">
+            <option value="" [selected]="mediaTarget() === ''">{{ t('admin.chooseProject', 'Choose a project') }}</option>
+            @for (p of projects(); track p.id) {
+              <option [value]="p.id" [selected]="p.id === mediaTarget()">{{ p.name }}</option>
+            }
+          </select>
+          <label class="upload">
+            <span>{{ t('admin.pickFile', 'Choose a file') }}</span>
+            <input id="media-file" type="file" accept="image/*,video/*" [disabled]="!mediaTarget()" (change)="onFile($event)" />
+          </label>
+        </div>
         @if (uploadProgress() !== null) { <p class="notice">{{ uploadProgress() }}%</p> }
         @if (uploadMessage()) { <p class="notice" role="status">{{ uploadMessage() }}</p> }
+        @if (!mediaTarget()) {
+          <p class="muted-on-dark">{{ t('admin.mediaPickProject', 'Choose a project to see and add its media.') }}</p>
+        } @else if (!media().length) {
+          <p class="muted-on-dark">{{ t('admin.mediaEmpty', 'No media on this project yet.') }}</p>
+        } @else {
+          <ul class="media-grid">
+            @for (m of media(); track m.id) {
+              <li class="media-card">
+                @if (thumbUrl(m); as thumb) {
+                  <img class="media-card__image" [src]="thumb" [alt]="m.kind === 'video' ? t('admin.video', 'Video') : t('admin.image', 'Photo')" loading="lazy" />
+                }
+                <p class="media-card__meta">
+                  <span class="muted-on-dark">{{ m.kind }} · {{ m.status }}</span>
+                  @if (m.isCover) { <nx-badge tone="reserved" [onLight]="theme.theme() === 'light'">{{ t('admin.cover', 'Cover') }}</nx-badge> }
+                </p>
+                <div class="media-card__actions">
+                  @if (!m.isCover) { <nx-button size="md" variant="outline" (click)="makeCover(m)">{{ t('admin.makeCover', 'Make cover') }}</nx-button> }
+                  <nx-button size="md" variant="ghost" (click)="removeMedia(m)">
+                    {{ pendingDelete() === m.id ? t('admin.confirmDelete', 'Confirm delete') : t('admin.delete', 'Delete') }}
+                  </nx-button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
       </section>
 
       }
@@ -452,6 +486,9 @@ export class AdminDashboardPage implements OnInit {
   readonly permissionSubject = signal('');
   readonly permissionRoles = ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'];
   readonly uploadProgress = signal<number | null>(null);
+  readonly mediaTarget = signal('');
+  readonly media = signal<Media[]>([]);
+  readonly pendingDelete = signal<string | null>(null);
   readonly uploadMessage = signal<string | null>(null);
   private readonly permissions = inject(PermissionsService);
   private readonly uploader = inject(UploadService);
@@ -621,18 +658,58 @@ export class AdminDashboardPage implements OnInit {
     const file = input.files?.[0];
     if (!file) return;
     this.uploadMessage.set(null);
+    const projectId = this.mediaTarget();
+    if (!projectId) { this.uploadMessage.set(this.t('admin.mediaPickProject', 'Choose a project to see and add its media.')); return; }
     this.uploadProgress.set(0);
     try {
-      const propertyId = (await this.api.get<PagedResult<{ id: string }>>('/api/admin/properties', { pageSize: 1 }).toPromise())?.items?.[0]?.id;
-      if (!propertyId) { this.uploadMessage.set(this.t('admin.uploadNoProperty', 'Create a property first.')); return; }
-      const media = await this.uploader.upload(file, { propertyId, onProgress: percent => this.uploadProgress.set(percent) });
+      const media = await this.uploader.upload(file, { projectId, onProgress: percent => this.uploadProgress.set(percent) });
       this.uploadMessage.set(this.t('admin.uploadDone', 'Uploaded and converted to WebP.') + ' ' + (media.variants?.length ?? 0) + ' ' + this.t('admin.sizes', 'sizes'));
+      await this.loadMedia();
     } catch (error) {
       this.uploadMessage.set(error instanceof Error ? error.message : this.t('admin.uploadFailed', 'The upload failed.'));
     } finally {
       this.uploadProgress.set(null);
       input.value = '';
     }
+  }
+
+  /** The smallest WebP rendition, so the grid never loads a full size original. */
+  thumbUrl(asset: Media): string | null {
+    if (asset.kind === 'video') return asset.posterUrl ?? asset.url;
+    const smallest = [...(asset.variants ?? [])].sort((a, b) => a.width - b.width)[0];
+    return smallest?.url ?? asset.url;
+  }
+
+  async setMediaTarget(projectId: string): Promise<void> {
+    this.mediaTarget.set(projectId);
+    this.pendingDelete.set(null);
+    await this.loadMedia();
+  }
+
+  async makeCover(asset: Media): Promise<void> {
+    try {
+      await this.api.post(`/api/admin/media/${asset.id}/cover`, {}).toPromise();
+      await this.loadMedia();
+    } catch { this.uploadMessage.set(this.t('admin.coverFailed', 'The cover was not changed.')); }
+  }
+
+  /** Two clicks: the first asks, the second deletes. A single click must not remove a photo. */
+  async removeMedia(asset: Media): Promise<void> {
+    if (this.pendingDelete() !== asset.id) { this.pendingDelete.set(asset.id); return; }
+    try {
+      await this.api.delete(`/api/admin/media/${asset.id}`).toPromise();
+      this.pendingDelete.set(null);
+      await this.loadMedia();
+    } catch { this.uploadMessage.set(this.t('admin.deleteFailed', 'That file was not deleted.')); }
+  }
+
+  private async loadMedia(): Promise<void> {
+    const projectId = this.mediaTarget();
+    if (!projectId) { this.media.set([]); return; }
+    try {
+      const result = await this.api.get<PagedResult<Media>>('/api/admin/media', { projectId, pageSize: 40 }).toPromise();
+      this.media.set(result?.items ?? []);
+    } catch { this.media.set([]); }
   }
 
   async logout(): Promise<void> {
