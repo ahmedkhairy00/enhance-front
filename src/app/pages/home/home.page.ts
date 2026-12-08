@@ -177,6 +177,14 @@ function pick(seed: string, count: number): number {
                 <figure class="offering__figure">
                   <img [src]="block.imageUrl || '/assets/images/photos/why-us.jpg'" [alt]="block.title" loading="lazy"
                     width="900" height="1200" />
+                  <!-- The badge is drawn only when a workspace has put a number and a label behind it; nothing is
+                       seeded, because the number would be a claim about the business. -->
+                  @if (badge(block); as b) {
+                    <div class="offering__badge">
+                      <span class="offering__badge-value">{{ b.value }}</span>
+                      <span class="type-caption offering__badge-label">{{ b.label }}</span>
+                    </div>
+                  }
                 </figure>
                 <div class="offering__intro">
                   <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="false" />
@@ -196,7 +204,23 @@ function pick(seed: string, count: number): number {
                 <ul class="offering__items">
                   @for (item of block.items; track item.id) {
                     <li>
-                      <span class="type-caption offering__index">{{ item.value }}</span>
+                      <!-- The reference draws a glyph above each promise; the number stays in the data but out of
+                           the visual. -->
+                      <svg class="offering__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        @if ($index === 0) {
+                          <path d="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 8v10M8.5 21h7" />
+                          <circle cx="12" cy="7" r="2" />
+                        } @else if ($index === 1) {
+                          <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z" />
+                          <path d="M9 12l2 2 4-4" />
+                        } @else if ($index === 2) {
+                          <circle cx="8" cy="8" r="3.5" />
+                          <path d="M10.5 10.5 19 19M16 16l2-2M18.5 18.5 20 17" />
+                        } @else {
+                          <path d="M4 20V4M4 20h16" />
+                          <path d="M7 16l4-5 3 3 5-7" />
+                        }
+                      </svg>
                       <h3 class="type-h3">{{ item.title }}</h3>
                       <p class="muted-on-dark">{{ item.body }}</p>
                     </li>
@@ -388,6 +412,17 @@ export class HomePage implements OnInit {
 
   /** Filter chips carry the catalogue's own values; the dictionary names them in the reader's language. */
   typeLabel(type: string): string { return this.t(`property.type.${type.toLowerCase()}`, type); }
+
+  /** A section's badge, when its settings carry both halves. Malformed settings render nothing rather than throw. */
+  badge(section: Section): { value: string; label: string } | null {
+    if (!section.dataJson) return null;
+    try {
+      const badge = (JSON.parse(section.dataJson) as { badge?: { value?: unknown; label?: unknown } }).badge;
+      return badge?.value && badge?.label ? { value: String(badge.value), label: String(badge.label) } : null;
+    } catch {
+      return null;
+    }
+  }
 
   private defaultBlocks(): Section[] {
     const item = (index: number, title: string, body: string): SectionItem => ({
