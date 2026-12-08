@@ -20,6 +20,10 @@ body {
 
 html[dir='rtl'] body { font-family: var(--font-family-arabic); }
 
+/* Prose takes its direction from its own first strong character, so a sentence in one script inside a page
+   in the other still ends where its reader expects: no full stop jumping to the front of the line. */
+:is(p, li, dd, dt, figcaption, blockquote, label) { unicode-bidi: plaintext; }
+
 /* Arabic headlines use Amiri so both scripts keep the same classical voice. */
 html[dir='rtl'] { --font-family-display: var(--font-family-display-arabic); }
 
