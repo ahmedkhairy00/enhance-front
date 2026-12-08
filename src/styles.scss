@@ -18,6 +18,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+ * Copy can arrive in another language than the page around it: an English sentence in an Arabic page, an Arabic
+ * name in an English one. Each of these blocks resolves its own direction from its first strong character, so a
+ * full stop stays at the end of its sentence instead of jumping to the wrong side of the line.
+ */
+p,
+li,
+dd,
+dt,
+blockquote,
+figcaption,
+td,
+th {
+  unicode-bidi: plaintext;
+}
+
 html[dir='rtl'] body { font-family: var(--font-family-arabic); }
 
 /* Arabic headlines use Amiri so both scripts keep the same classical voice. */

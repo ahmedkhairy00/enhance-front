@@ -142,36 +142,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- pillars under the hero ---------- */
 
-.pillars {
-  list-style: none;
-  margin: var(--space-16) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-8);
-}
 
-.pillars li {
-  padding-block-start: var(--space-4);
-  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-}
 
-.pillars__index {
-  color: var(--color-semantic-text-accent);
-}
 
-.pillars__title {
-  margin: var(--space-3) 0 0;
-  font-weight: var(--font-weight-medium);
-}
 
-.pillars__body {
-  margin: var(--space-1) 0 0;
-  max-width: 40ch;
-  font-size: var(--font-small);
-  color: var(--color-semantic-text-on-dark-muted);
-}
+
+
+
+
+
 
 /* ---------- section heads ---------- */
 
@@ -248,7 +228,7 @@ html[dir='rtl'] .head__link {
 
 .project__media img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   transition: transform var(--motion-slow) var(--motion-ease);
 }
@@ -336,6 +316,17 @@ html[dir='rtl'] .project__more {
   margin-block-start: var(--space-6);
 }
 
+.offering__figure {
+  margin: 0;
+}
+
+.offering__figure img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
 .offering__items {
   list-style: none;
   margin: 0;
@@ -356,6 +347,90 @@ html[dir='rtl'] .project__more {
 
 .offering__index {
   color: var(--color-semantic-text-accent-on-light);
+}
+
+/* ---------- the band that carries a photograph behind the numbers ---------- */
+
+.vision-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--space-24);
+  background: var(--color-semantic-surface-raised);
+}
+
+.vision-band__img,
+.cta-band__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.vision-band__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to right,
+      color-mix(in srgb, var(--color-semantic-surface-page) 94%, transparent) 6%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 70%, transparent) 58%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 52%, transparent) 100%),
+    color-mix(in srgb, var(--color-semantic-surface-page) 48%, transparent);
+}
+
+/* The words start on the right in Arabic, so the photograph is dimmed from that side instead. */
+:host-context([dir='rtl']) .vision-band__scrim {
+  background:
+    linear-gradient(to left,
+      color-mix(in srgb, var(--color-semantic-surface-page) 94%, transparent) 6%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 70%, transparent) 58%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 52%, transparent) 100%),
+    color-mix(in srgb, var(--color-semantic-surface-page) 48%, transparent);
+}
+
+.vision-band__inner {
+  position: relative;
+}
+
+/* ---------- the closing band, a photograph with the words on it ---------- */
+
+.cta-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--space-24);
+}
+
+.cta-band__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top,
+      color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 4%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 58%, transparent) 52%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 24%, transparent) 100%);
+}
+
+.cta-band__inner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.cta-band__inner p {
+  margin-block: var(--space-3) 0;
+  max-width: 52ch;
+}
+
+.cta-band__inner a {
+  text-decoration: none;
 }
 
 /* ---------- quotes ---------- */
@@ -392,23 +467,6 @@ html[dir='rtl'] .project__more {
 }
 
 /* ---------- closing call to action ---------- */
-
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-}
-
-.cta p {
-  margin-block: var(--space-3) 0;
-  max-width: 52ch;
-}
-
-.cta a {
-  text-decoration: none;
-}
 
 /* ---------- contact ---------- */
 
@@ -457,7 +515,6 @@ html[dir='rtl'] .project__more {
 
 @media (min-width: 768px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
-  .pillars { grid-template-columns: repeat(3, 1fr); }
   .projects { gap: var(--space-16); }
   .project { grid-template-columns: 1.15fr 1fr; align-items: center; gap: var(--space-12); }
   .project--flip .project__media { order: 2; }
@@ -469,7 +526,8 @@ html[dir='rtl'] .project__more {
 @media (min-width: 1024px) {
   .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: var(--space-16); }
   .cards { grid-template-columns: repeat(3, 1fr); }
-  .offering { grid-template-columns: 1fr 1.1fr; gap: var(--space-16); }
+  .offering { grid-template-columns: 0.85fr 1.1fr; gap: var(--space-12) var(--space-16); }
+  .offering__figure { grid-row: span 2; }
   .quotes { grid-template-columns: repeat(3, 1fr); }
 }
 
@@ -496,9 +554,4 @@ html[dir='rtl'] .project__more {
   display: block;
   margin-block-start: var(--space-2);
   color: var(--color-semantic-text-on-dark-muted);
-}
-
-.pillars-band {
-  padding-block: var(--space-16);
-  background: var(--color-semantic-surface-page);
 }

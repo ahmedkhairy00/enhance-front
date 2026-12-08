@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { PropertySummary } from '../../core/models';
@@ -10,10 +10,9 @@ import { NxBadge } from '../nx-badge/nx-badge';
   template: `
     <a class="card" [routerLink]="['/properties', property().slug]">
       <div class="card__media">
-        @if (property().coverUrl) {
-          <img [src]="property().coverUrl" [alt]="property().title" loading="lazy" width="800" height="500"
-               [style.background-image]="property().coverLqip ? 'url(' + property().coverLqip + ')' : null" />
-        }
+        <img [src]="image()" [alt]="property().title" loading="lazy" width="800" height="600"
+             [style.background-image]="property().coverLqip ? 'url(' + property().coverLqip + ')' : null"
+             (error)="imageFailed($event)" />
         <div class="card__badges">
           <nx-badge [tone]="tone(property().status)">{{ statusLabel(property().status) }}</nx-badge>
         </div>
@@ -34,6 +33,27 @@ import { NxBadge } from '../nx-badge/nx-badge';
 })
 export class NxPropertyCard {
   readonly property = input.required<PropertySummary>();
+
+  /**
+   * A home without a photograph still needs one, or the grid turns into a wall of empty boxes. The bundled set
+   * is picked by slug, so the same home always shows the same picture instead of changing on every render.
+   */
+  readonly image = computed(() => this.property().coverUrl || this.bundled());
+
+  /** A cover that no longer resolves must not leave an empty box in the grid. */
+  imageFailed(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img.dataset['fallback'] === 'true') return;
+    img.dataset['fallback'] = 'true';
+    img.removeAttribute('style');
+    img.src = this.bundled();
+  }
+
+  private bundled(): string {
+    let sum = 0;
+    for (const char of this.property().slug) sum = (sum * 31 + char.charCodeAt(0)) % 100003;
+    return `/assets/images/card-${(sum % 6) + 1}.jpg`;
+  }
 
   tone(status: string): 'available' | 'reserved' | 'sold' | 'offplan' | 'neutral' {
     switch (status) {

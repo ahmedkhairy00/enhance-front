@@ -14,6 +14,16 @@ import { LeadForm } from '../../shared/lead-form/lead-form';
 import { NxVisible } from '../../shared/nx-visible/nx-visible.directive';
 import { PermissionsService } from '../../core/permissions.service';
 
+/**
+ * Turns a name into a stable number in 1..count, so the same record always lands on the same photograph
+ * instead of shuffling on every render.
+ */
+function pick(seed: string, count: number): number {
+  let sum = 0;
+  for (let i = 0; i < seed.length; i++) sum = (sum * 31 + seed.charCodeAt(i)) % 100003;
+  return (sum % count) + 1;
+}
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink, DecimalPipe, NxSection, NxHero, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
@@ -50,22 +60,6 @@ import { PermissionsService } from '../../core/permissions.service';
                     <span class="type-display-xl counts-band__value">{{ totals().languages }}</span>
                     <span class="type-caption counts-band__label">{{ t('home.count.languages', 'Languages') }}</span>
                   </div>
-                </div>
-              </section>
-            }
-
-            @if (block.items.length) {
-              <section class="pillars-band">
-                <div class="container">
-                  <ul class="pillars">
-                    @for (item of block.items; track item.id) {
-                      <li>
-                        <span class="type-caption pillars__index">{{ item.value }}</span>
-                        <p class="pillars__title">{{ item.title }}</p>
-                        <p class="pillars__body">{{ item.body }}</p>
-                      </li>
-                    }
-                  </ul>
                 </div>
               </section>
             }
@@ -118,9 +112,8 @@ import { PermissionsService } from '../../core/permissions.service';
                   @for (project of projects(); track project.id; let i = $index) {
                     <a class="project" [class.project--flip]="i % 2 === 1" [routerLink]="['/projects', project.slug]">
                       <span class="project__media">
-                        @if (project.coverUrl) {
-                          <img [src]="project.coverUrl" [alt]="project.name" loading="lazy" width="1000" height="750" />
-                        }
+                        <img [src]="project.coverUrl || projectImage(project)" [alt]="project.name" loading="lazy"
+                          width="900" height="1125" (error)="projectImageFailed($event, project)" />
                       </span>
                       <span class="project__body">
                         <span class="type-caption project__meta">
@@ -142,26 +135,35 @@ import { PermissionsService } from '../../core/permissions.service';
           }
 
           @case ('stats') {
-            <nx-section surface="raised" [anchor]="block.key" [tight]="true">
-              <div class="stats">
-                @if (block.title) {
-                  <h2 class="type-h2 stats__title">{{ block.title }}</h2>
-                }
-                <dl class="stats__grid">
-                  @for (item of block.items; track item.id) {
-                    <div class="stats__item">
-                      <dt class="stats__value">{{ item.value }}</dt>
-                      <dd class="type-caption stats__label">{{ item.label }}</dd>
-                    </div>
+            <section class="vision-band" [id]="block.key">
+              <img class="vision-band__img" [src]="block.imageUrl || '/assets/images/vision.jpg'" alt=""
+                loading="lazy" width="1920" height="900" />
+              <div class="vision-band__scrim" aria-hidden="true"></div>
+              <div class="container vision-band__inner">
+                <div class="stats">
+                  @if (block.title) {
+                    <h2 class="type-h2 stats__title">{{ block.title }}</h2>
                   }
-                </dl>
+                  <dl class="stats__grid">
+                    @for (item of block.items; track item.id) {
+                      <div class="stats__item">
+                        <dt class="stats__value">{{ item.value }}</dt>
+                        <dd class="type-caption stats__label">{{ item.label }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </div>
               </div>
-            </nx-section>
+            </section>
           }
 
           @case ('offering') {
             <nx-section surface="light" [anchor]="block.key">
               <div class="offering">
+                <figure class="offering__figure">
+                  <img [src]="block.imageUrl || '/assets/images/about.jpg'" [alt]="block.title" loading="lazy"
+                    width="900" height="1200" />
+                </figure>
                 <div class="offering__intro">
                   <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="true" />
                   <h2 class="type-h1">{{ block.title }}</h2>
@@ -205,19 +207,22 @@ import { PermissionsService } from '../../core/permissions.service';
           }
 
           @case ('cta') {
-            <nx-section surface="light" [anchor]="block.key" [tight]="true">
-              <div class="cta">
+            <section class="cta-band" [id]="block.key">
+              <img class="cta-band__img" [src]="block.imageUrl || '/assets/images/cta.jpg'" alt="" loading="lazy"
+                width="1920" height="800" />
+              <div class="cta-band__scrim" aria-hidden="true"></div>
+              <div class="container cta-band__inner">
                 <div>
                   <h2 class="type-h1">{{ block.title }}</h2>
                   @if (block.subtitle) {
-                    <p class="type-body-lg muted-on-light">{{ block.subtitle }}</p>
+                    <p class="type-body-lg">{{ block.subtitle }}</p>
                   }
                 </div>
                 @if (block.actionLabel) {
                   <a [routerLink]="block.actionUrl || '/contact'"><nx-button size="lg">{{ block.actionLabel }}</nx-button></a>
                 }
               </div>
-            </nx-section>
+            </section>
           }
 
           @case ('contact') {
@@ -319,6 +324,19 @@ export class HomePage implements OnInit {
     this.featuredList.set(properties?.items ?? []);
     this.propertyTotal.set(properties?.total ?? properties?.items?.length ?? 0);
     this.projectList.set(projects ?? []);
+  }
+
+  /** A development without a cover of its own borrows one from the bundled set, chosen by its slug. */
+  projectImage(project: ProjectSummary): string {
+    return `/assets/images/project-${pick(project.slug, 3)}.jpg`;
+  }
+
+  /** A cover that no longer resolves (a deleted upload, a moved file) must not leave an empty box behind. */
+  projectImageFailed(event: Event, project: ProjectSummary): void {
+    const img = event.target as HTMLImageElement;
+    if (img.dataset['fallback'] === 'true') return;
+    img.dataset['fallback'] = 'true';
+    img.src = this.projectImage(project);
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
