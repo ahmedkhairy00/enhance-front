@@ -237,5 +237,10 @@
   "heroAdmin.saved": "اتحفظ. الصفحة الرئيسية هتعرضه أول ما تفتح.",
   "heroAdmin.failed": "محصلش حفظ. راجع الخانات وجرب تاني.",
   "heroAdmin.urlError": "استخدم مسار يبدأ بـ / أو لينك https كامل.",
-  "admin.heroEdit": "الهيرو"
+  "admin.heroEdit": "الهيرو",
+  "nav.properties": "عقارات",
+  "nav.projects": "مشاريع",
+  "nav.offering": "إيه اللي بنقدمه",
+  "nav.contact": "تواصل معانا",
+  "nav.home": "الرئيسية"
 }

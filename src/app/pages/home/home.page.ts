@@ -284,8 +284,12 @@ export class HomePage implements OnInit {
   readonly brand = computed(() => this.content.settings('brand.name', 'Enhance'));
 
   /** Nothing counted yet means no counters: three zeroes read as a broken page, not as a new workspace. */
+  /**
+   * A band of zeros is worse than no band: a workspace that has not added a home yet sees the empty states of
+   * each section instead, and the numbers appear with the first property or development.
+   */
   readonly showCounts = computed(() =>
-    this.propertyTotal() > 0 || this.projectList().length > 0 || this.language.languages().length > 0);
+    this.propertyTotal() > 0 || this.projectList().length > 0);
 
   /** A row with no value is a label pointing at nothing, so only the details that exist are shown. */
   readonly contactDetails = computed(() => [

@@ -237,5 +237,10 @@
   "heroAdmin.saved": "Saved. The front page shows this the next time it loads.",
   "heroAdmin.failed": "That did not save. Check the fields and try again.",
   "heroAdmin.urlError": "Use a path starting with / or a full https link.",
-  "admin.heroEdit": "Hero"
+  "admin.heroEdit": "Hero",
+  "nav.properties": "Properties",
+  "nav.projects": "Projects",
+  "nav.offering": "What we offer",
+  "nav.contact": "Contact",
+  "nav.home": "Home"
 }
