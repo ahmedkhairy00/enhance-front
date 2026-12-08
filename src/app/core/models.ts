@@ -148,3 +148,27 @@ export interface ProjectAdmin {
 }
 
 export interface MissingTranslation { namespace: string; entityKey: string; field: string; defaultValue: string }
+
+export interface ViewingSlot { startsAt: string; localTime: string; available: boolean }
+export interface ViewingAvailability { timeZone: string; slotMinutes: number; slots: ViewingSlot[] }
+
+export interface Viewing {
+  id: string; propertyId: string; propertyTitle: string; propertySlug: string | null;
+  name: string; email: string; phone: string | null; notes: string | null;
+  startsAt: string; endsAt: string; durationMinutes: number; status: string;
+  ownerId: string | null; ownerName: string | null; statusReason: string | null;
+  createdAt: string; leadId: string | null;
+}
+
+export interface SalesCustomer {
+  leadId: string; name: string; email: string; phone: string | null; status: string;
+  nextStep: string | null; nextStepDueAt: string | null; isOverdue: boolean;
+  propertyTitle: string | null; createdAt: string;
+}
+
+export interface SalesWorkspace {
+  userId: string; name: string; avatarUrl: string | null; role: string;
+  todayViewings: number; upcomingViewings: number; openCustomers: number;
+  overdueFollowUps: number; unassignedViewings: number;
+  today: Viewing[]; upcoming: Viewing[]; customers: SalesCustomer[];
+}
