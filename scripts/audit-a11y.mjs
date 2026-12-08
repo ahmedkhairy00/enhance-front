@@ -55,6 +55,8 @@ for (const theme of ['light', 'dark']) {
 }
 const ok = await login('admin@enhance.local');
 console.log('admin login for dashboard:', ok);
+report.push(await audit('/sales', 'light', 'sales desk'));
+report.push(await audit('/sales', 'dark', 'sales desk'));
 report.push(await audit('/admin', 'light', 'admin dashboard'));
 report.push(await audit('/admin', 'dark', 'admin dashboard'));
 const outDir = process.env.CHECK_OUT_DIR ?? 'artifacts';
