@@ -6,6 +6,7 @@ import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
 import { PagedResult, PropertySummary, ProjectSummary, Section, SectionItem } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
+import { NxHero } from '../../shared/nx-hero/nx-hero';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxPropertyCard } from '../../shared/nx-property-card/nx-property-card';
@@ -15,7 +16,7 @@ import { PermissionsService } from '../../core/permissions.service';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DecimalPipe, NxSection, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
+  imports: [RouterLink, DecimalPipe, NxSection, NxHero, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
   template: `
     @if (content.loading()) {
       <div class="container loading">{{ t('common.loading', 'Loading content') }}…</div>
@@ -25,76 +26,49 @@ import { PermissionsService } from '../../core/permissions.service';
       @for (block of blocks(); track block.id) {
         @switch (block.kind) {
           @case ('hero') {
-            <nx-section surface="dark" [anchor]="block.key">
-              <div class="hero">
-                <div class="hero__copy">
-                  <nx-eyebrow [text]="block.eyebrow || ''" />
-                  <h1 class="type-display-xl hero__title">{{ block.title }}</h1>
-                  @if (block.subtitle) {
-                    <p class="type-body-lg hero__subtitle">{{ block.subtitle }}</p>
-                  }
-                  <div class="hero__actions">
-                    @if (block.actionLabel) {
-                      <a [routerLink]="block.actionUrl || '/properties'"><nx-button size="lg">{{ block.actionLabel }}</nx-button></a>
-                    }
-                    <a routerLink="/offering"><nx-button variant="outline" size="lg">{{ t('home.whatWeOffer', 'What we offer') }}</nx-button></a>
+            <div [id]="block.key">
+              <nx-hero
+                [eyebrow]="block.eyebrow || ''"
+                [headline]="block.title"
+                [subline]="block.subtitle || ''"
+                [primaryLabel]="block.actionLabel || ''"
+                [primaryUrl]="block.actionUrl || '/properties'" />
+            </div>
+
+            @if (showCounts()) {
+              <section class="counts-band" [attr.aria-label]="t('home.counts', 'The catalogue at a glance')">
+                <div class="container counts-band__inner">
+                  <div>
+                    <span class="type-display-xl counts-band__value">{{ totals().properties }}</span>
+                    <span class="type-caption counts-band__label">{{ t('home.count.properties', 'Properties') }}</span>
+                  </div>
+                  <div>
+                    <span class="type-display-xl counts-band__value">{{ totals().projects }}</span>
+                    <span class="type-caption counts-band__label">{{ t('home.count.projects', 'Projects') }}</span>
+                  </div>
+                  <div>
+                    <span class="type-display-xl counts-band__value">{{ totals().languages }}</span>
+                    <span class="type-caption counts-band__label">{{ t('home.count.languages', 'Languages') }}</span>
                   </div>
                 </div>
+              </section>
+            }
 
-                <aside class="hero__aside">
-                  @if (heroProperty(); as home) {
-                    <a class="feature" [routerLink]="['/properties', home.slug]">
-                      @if (home.coverUrl) {
-                        <img class="feature__img" [src]="home.coverUrl" [alt]="home.title" width="900" height="1120" />
-                      } @else {
-                        <span class="feature__blank" aria-hidden="true"></span>
-                      }
-                      <span class="feature__body">
-                        <span class="type-caption feature__label">{{ t('home.featuredLabel', 'Featured home') }}</span>
-                        <span class="feature__title">{{ home.title }}</span>
-                        <span class="feature__meta">
-                          {{ home.bedrooms }} {{ t('property.beds', 'beds') }} · {{ home.city }} ·
-                          {{ home.price | number: '1.0-0' }} {{ home.currency }}
-                        </span>
-                      </span>
-                    </a>
-                  } @else {
-                    <div class="hero__mark" aria-hidden="true">
-                      <span class="hero__mark-word">{{ brand() }}</span>
-                    </div>
-                  }
-
-                  @if (showCounts()) {
-                  <dl class="counts">
-                    <div>
-                      <dt class="type-caption">{{ t('home.count.properties', 'Properties') }}</dt>
-                      <dd>{{ totals().properties }}</dd>
-                    </div>
-                    <div>
-                      <dt class="type-caption">{{ t('home.count.projects', 'Projects') }}</dt>
-                      <dd>{{ totals().projects }}</dd>
-                    </div>
-                    <div>
-                      <dt class="type-caption">{{ t('home.count.languages', 'Languages') }}</dt>
-                      <dd>{{ totals().languages }}</dd>
-                    </div>
-                  </dl>
-                  }
-                </aside>
-              </div>
-
-              @if (block.items.length) {
-                <ul class="pillars">
-                  @for (item of block.items; track item.id) {
-                    <li>
-                      <span class="type-caption pillars__index">{{ item.value }}</span>
-                      <p class="pillars__title">{{ item.title }}</p>
-                      <p class="pillars__body">{{ item.body }}</p>
-                    </li>
-                  }
-                </ul>
-              }
-            </nx-section>
+            @if (block.items.length) {
+              <section class="pillars-band">
+                <div class="container">
+                  <ul class="pillars">
+                    @for (item of block.items; track item.id) {
+                      <li>
+                        <span class="type-caption pillars__index">{{ item.value }}</span>
+                        <p class="pillars__title">{{ item.title }}</p>
+                        <p class="pillars__body">{{ item.body }}</p>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </section>
+            }
           }
 
           @case ('featuredproperties') {

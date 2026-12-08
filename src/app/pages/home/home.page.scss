@@ -472,3 +472,33 @@ html[dir='rtl'] .project__more {
   .offering { grid-template-columns: 1fr 1.1fr; gap: var(--space-16); }
   .quotes { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- counts band under the hero ---------- */
+
+.counts-band {
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-raised);
+}
+
+.counts-band__inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+}
+
+.counts-band__value {
+  display: block;
+  color: var(--color-semantic-text-accent);
+}
+
+.counts-band__label {
+  display: block;
+  margin-block-start: var(--space-2);
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.pillars-band {
+  padding-block: var(--space-16);
+  background: var(--color-semantic-surface-page);
+}
