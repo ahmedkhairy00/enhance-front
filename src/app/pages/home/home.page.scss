@@ -299,6 +299,19 @@ html[dir='rtl'] .project__more {
   color: var(--color-semantic-text-on-dark-muted);
 }
 
+/* ---------- the team: staff accounts, never seeded people ---------- */
+
+.team { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: grid; gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.team__card { display: grid; gap: var(--space-2); align-content: start; }
+.team__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; display: grid; place-items: center;
+  background: var(--color-semantic-surface-raised); }
+.team__media img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.team__initials { font-family: var(--font-family-display); font-size: var(--font-h1);
+  letter-spacing: 0.04em; color: var(--color-semantic-action-primary); }
+.team__name { margin: var(--space-2) 0 0; }
+.team__role { margin: 0; color: var(--color-semantic-text-on-dark-muted); }
+
 /* ---------- the vision band: a photograph with the business's own words on it ---------- */
 
 .vision { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--space-24);
@@ -477,9 +490,9 @@ html[dir='rtl'] .project__more {
   z-index: -1;
   background:
     linear-gradient(to top,
-      color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 4%,
-      color-mix(in srgb, var(--color-semantic-surface-page) 58%, transparent) 52%,
-      color-mix(in srgb, var(--color-semantic-surface-page) 24%, transparent) 100%);
+      color-mix(in srgb, var(--color-semantic-surface-page) 96%, transparent) 4%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 80%, transparent) 52%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 56%, transparent) 100%);
 }
 
 .cta-band__inner {
