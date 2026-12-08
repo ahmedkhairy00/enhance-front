@@ -5,10 +5,11 @@
     "ng": "ng",
     "tokens": "node scripts/build-tokens.mjs",
     "prestart": "npm run tokens",
-    "prebuild": "npm run tokens",
+    "prebuild": "npm run tokens && node scripts/check-contracts.mjs",
     "start": "ng serve --port 4200",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "check:contracts": "node scripts/check-contracts.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
