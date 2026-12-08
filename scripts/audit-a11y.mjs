@@ -7,6 +7,7 @@
 import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { join } from 'node:path';
 
 const base = process.argv[2] ?? 'http://localhost:4200';
 const api = process.argv[3] ?? 'http://localhost:5080';
@@ -57,8 +58,8 @@ console.log('admin login for dashboard:', ok);
 report.push(await audit('/admin', 'light', 'admin dashboard'));
 report.push(await audit('/admin', 'dark', 'admin dashboard'));
 const outDir = process.env.CHECK_OUT_DIR ?? 'artifacts';
-mkdirSync(outDir, { recursive: true });
+fs.mkdirSync(outDir, { recursive: true });
 const outFile = join(outDir, 'a11y-audit.json');
-writeFileSync(outFile, JSON.stringify(report, null, 2));
+fs.writeFileSync(outFile, JSON.stringify(report, null, 2));
 console.log(`\nsaved ${outFile}`);
 ws.close(); chrome.kill();
