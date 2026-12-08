@@ -60,6 +60,24 @@ English, so a half translated file never breaks a page. Content itself is transl
   A dropped connection resumes from the parts the server already holds.
 - Component permissions: pick a role or a person, toggle each component. A person's switch beats their role's.
 
+## Checks
+
+Every one of these runs against a local API and app, and each exits non-zero on failure:
+
+| Command | What it proves |
+| --- | --- |
+| `npm run check:contracts` | every route the frontend calls exists on the server, and the models match the payloads |
+| `npm run check:design` | no component writes a raw colour or a raw pixel; everything comes from a token |
+| `npm run check:keyboard` | the page can be driven with the keyboard alone, focus stays visible |
+| `npm run check:errors` | invalid input shows a per-field message and the submit button stays enabled |
+| `npm run check:e2e-forms` | the enquiry form sends a real request and the payload carries what was typed |
+| `npm run check:assistant` | the whole assistant path, four questions to a stored lead |
+| `npm run check:media` | upload, cover and the two-click delete on the media screen |
+| `npm run check:content` | editing a section, its image address and its rows, read back from the API |
+| `npm run check:a11y` | axe over every screen in both themes, zero violations |
+
+`check:contracts` and `check:design` also run before every build.
+
 ## Build
 
 ```bash
