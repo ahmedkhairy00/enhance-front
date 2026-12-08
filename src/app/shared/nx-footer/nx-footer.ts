@@ -41,7 +41,7 @@ export class NxFooter {
   readonly year = new Date().getFullYear();
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
   readonly tagline = computed(() => this.content.settings('brand.tagline', ''));
-  readonly navigation = computed(() => this.content.site()?.navigation ?? []);
+  readonly navigation = computed(() => this.content.navigation());
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
   settings(key: string): string { return this.content.settings(key, ''); }
 }

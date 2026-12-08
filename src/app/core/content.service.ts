@@ -1,8 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { LanguageService } from './language.service';
-import { Section, SiteContent, SitePage } from './models';
+import { NavItem, Section, SiteContent, SitePage } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ContentService {
@@ -29,6 +29,33 @@ export class ContentService {
       this.loading.set(false);
     }
   }
+
+  /**
+   * The menu. A brand-new workspace has no content of its own yet, and a site whose header and footer carry no
+   * links at all is a dead end, so the standard pages stand in until the workspace publishes its own menu.
+   */
+  readonly navigation = computed<NavItem[]>(() => {
+    const own = this.site()?.navigation ?? [];
+    if (!own.length) return ContentService.standingMenu.map(([url, key, label]) =>
+      ({ id: `default-${key}`, label: this.language.t(key, label), url }));
+
+    // A workspace with no pages yet has no translations of its own either, so the menu it gets from the API
+    // is written in the default language. The visitor still reads it in the language they picked.
+    if ((this.site()?.pages?.length ?? 0) > 0) return own;
+    const labels = new Map(ContentService.standingMenu.map(([url, key, label]) => [url, { key, label }]));
+    return own.map(item => {
+      const known = labels.get(item.url);
+      return known ? { ...item, label: this.language.t(known.key, item.label || known.label) } : item;
+    });
+  });
+
+  private static readonly standingMenu: [string, string, string][] = [
+    ['/', 'nav.home', 'Home'],
+    ['/properties', 'nav.properties', 'Properties'],
+    ['/projects', 'nav.projects', 'Projects'],
+    ['/offering', 'nav.offering', 'What we offer'],
+    ['/contact', 'nav.contact', 'Contact']
+  ];
 
   page(slug: string): SitePage | null {
     return this.site()?.pages.find(page => page.slug === slug) ?? null;

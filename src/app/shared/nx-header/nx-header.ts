@@ -33,7 +33,7 @@ import { AuthService } from '../../core/auth.service';
           <label class="sr-only" for="language">{{ t('nav.language', 'Language') }}</label>
           <select id="language" class="lang" [value]="language.current()" (change)="changeLanguage($event)">
             @for (lang of language.languages(); track lang.code) {
-              <option [value]="lang.code">{{ lang.nativeName }}</option>
+              <option [value]="lang.code" [selected]="lang.code === language.current()">{{ lang.nativeName }}</option>
             }
           </select>
           <button class="theme-toggle" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
@@ -58,7 +58,7 @@ export class NxHeader {
   readonly auth = inject(AuthService);
 
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
-  readonly navigation = computed(() => this.content.site()?.navigation ?? []);
+  readonly navigation = computed(() => this.content.navigation());
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
