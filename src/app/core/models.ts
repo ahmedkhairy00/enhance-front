@@ -17,6 +17,7 @@ export interface Section {
   id: string; key: string; kind: SectionKind; eyebrow?: string | null; title: string;
   subtitle?: string | null; body?: string | null; imageUrl?: string | null;
   actionLabel?: string | null; actionUrl?: string | null; items: SectionItem[];
+  dataJson?: string | null;
 }
 
 export interface SitePage { id: string; slug: string; title: string; metaDescription?: string | null; sections: Section[] }

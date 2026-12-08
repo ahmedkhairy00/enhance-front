@@ -318,12 +318,23 @@ html[dir='rtl'] .project__more {
 
 .offering__figure {
   margin: 0;
+  position: relative;
 }
+
+/* The gold block the reference overlaps on the photograph's bottom corner. */
+.offering__badge { position: absolute; inset-block-end: 0; inset-inline-end: 0; display: grid; gap: var(--space-1);
+  padding: var(--space-4) var(--space-6); background: var(--color-semantic-action-primary);
+  color: var(--color-semantic-action-on-primary); text-align: center; }
+.offering__badge-value { font-family: var(--font-family-display); font-size: var(--font-h2); line-height: 1; }
+.offering__badge-label { color: var(--color-semantic-action-on-primary); }
 
 .offering__figure img {
   display: block;
   inline-size: 100%;
-  aspect-ratio: 3 / 4;
+  /* The reference sets this photograph nearly square, so the promises beside it stay in the same screen.
+     block-size must be auto or the height attribute on the element wins and the ratio never applies. */
+  aspect-ratio: 1 / 1;
+  block-size: auto;
   object-fit: cover;
 }
 
@@ -332,12 +343,25 @@ html[dir='rtl'] .project__more {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-6) var(--space-8);
 }
+
+/* The reference sets the four promises as a two-by-two block beside the photograph, not as a column. */
+@media (min-width: 48rem) {
+  .offering__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A short gold rule under the heading, the way the reference divides the heading from its paragraph. */
+.offering__rule { display: block; inline-size: var(--space-12); block-size: var(--border-width-strong);
+  margin-block: var(--space-4) var(--space-4); background: var(--color-semantic-action-primary); }
+
+.offering__icon { display: block; inline-size: var(--space-6); block-size: var(--space-6);
+  margin-block-end: var(--space-3); fill: none; stroke: var(--color-semantic-action-primary);
+  stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 
 .offering__items li {
   padding-block-start: var(--space-4);
-  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-light);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
 }
 
 .offering__items p {
