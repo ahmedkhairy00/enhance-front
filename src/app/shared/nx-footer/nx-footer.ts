@@ -115,9 +115,21 @@ export class NxFooter {
     { label: this.t('property.offplan', 'Off plan'), url: '/projects' }
   ]);
 
-  /** The pages this workspace actually has, in the order the menu gives them. */
-  readonly companyLinks = computed<FooterLink[]>(() =>
-    this.content.navigation().filter(item => item.url !== '/').map(item => ({ label: item.label, url: item.url })));
+  /**
+   * The pages this workspace actually has, in the order the menu gives them. A workspace with no content, or an
+   * API that is not answering, must not leave the column with a heading and nothing under it, so the standing
+   * pages of the site are the floor here.
+   */
+  readonly companyLinks = computed<FooterLink[]>(() => {
+    const own = this.content.navigation().filter(item => item.url !== '/');
+    if (own.length) return own.map(item => ({ label: item.label, url: item.url }));
+    return [
+      { label: this.t('nav.properties', 'Properties'), url: '/properties' },
+      { label: this.t('nav.projects', 'Projects'), url: '/projects' },
+      { label: this.t('nav.offering', 'What we offer'), url: '/offering' },
+      { label: this.t('nav.contact', 'Contact'), url: '/contact' }
+    ];
+  });
 
   readonly socials = computed<FooterLink[]>(() => ([
     { label: 'Instagram', url: this.content.settings('social.instagram') },
