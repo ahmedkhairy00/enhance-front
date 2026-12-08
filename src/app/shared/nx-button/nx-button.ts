@@ -13,7 +13,7 @@ type Size = 'md' | 'lg';
       [attr.aria-disabled]="disabled()"
       [disabled]="disabled()"
       (click)="pressed.emit($event)">
-      <span class="label"><ng-content /></span>
+      <span class="label"><ng-content></ng-content></span>
       @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
     </button>
   `,

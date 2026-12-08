@@ -213,6 +213,7 @@ export const tokens = {
         "ghost": "rgba(20,22,26,0.05)"
       },
       "feedback": {
+        "success": "#2F6B4A",
         "danger": "#A8452F"
       }
     },
@@ -234,6 +235,7 @@ export const tokens = {
         "ghost": "rgba(244,239,230,0.08)"
       },
       "feedback": {
+        "success": "#8FC7A8",
         "danger": "#E08A75"
       }
     }

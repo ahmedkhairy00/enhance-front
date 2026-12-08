@@ -2,7 +2,7 @@
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
   text-transform: uppercase; color: var(--color-semantic-text-on-dark); }
-.badge--available { border-color: var(--color-semantic-feedback-success); color: var(--color-semantic-feedback-success-on-dark); }
+.badge--available { border-color: var(--color-semantic-feedback-success); color: var(--color-semantic-feedback-success); }
 .badge--reserved { border-color: var(--color-semantic-action-primary); color: var(--color-semantic-text-accent); }
 .badge--sold { border-color: var(--color-semantic-feedback-danger); color: var(--color-semantic-feedback-danger-on-dark); }
 .badge--offplan { border-color: var(--color-semantic-text-on-dark-muted); color: var(--color-semantic-text-on-dark-muted); }

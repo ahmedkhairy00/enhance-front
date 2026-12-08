@@ -124,6 +124,7 @@
   --theme-light-text-accent: #7A5B14;
   --theme-light-border-on-dark: rgba(20,22,26,0.14);
   --theme-light-action-ghost: rgba(20,22,26,0.05);
+  --theme-light-feedback-success: #2F6B4A;
   --theme-light-feedback-danger: #A8452F;
   --theme-dark-surface-page: #08090C;
   --theme-dark-surface-raised: #12141A;
@@ -133,6 +134,7 @@
   --theme-dark-text-accent: #C4973A;
   --theme-dark-border-on-dark: rgba(244,239,230,0.16);
   --theme-dark-action-ghost: rgba(244,239,230,0.08);
+  --theme-dark-feedback-success: #8FC7A8;
   --theme-dark-feedback-danger: #E08A75;
   --font-display-xl: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem);
   --font-display-xl-line: 1.04;
@@ -172,6 +174,7 @@
   --color-semantic-text-accent: #7A5B14;
   --color-semantic-border-on-dark: rgba(20,22,26,0.14);
   --color-semantic-action-ghost: rgba(20,22,26,0.05);
+  --color-semantic-feedback-success: #2F6B4A;
   --color-semantic-feedback-danger: #A8452F;
 }
 
@@ -184,6 +187,7 @@
   --color-semantic-text-accent: #C4973A;
   --color-semantic-border-on-dark: rgba(244,239,230,0.16);
   --color-semantic-action-ghost: rgba(244,239,230,0.08);
+  --color-semantic-feedback-success: #8FC7A8;
   --color-semantic-feedback-danger: #E08A75;
 }
 
