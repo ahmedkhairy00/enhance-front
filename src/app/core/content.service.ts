@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
 import { LanguageService } from './language.service';
 import { NavItem, Section, SiteContent, SitePage } from './models';
@@ -17,14 +17,18 @@ export class ContentService {
     this.loading.set(true);
     this.error.set(null);
     try {
+      // Bounded: an API that hangs must not leave the site on a loading line for ever. When the wait runs out
+      // the page keeps the built-in content, which is a whole landing page rather than nothing.
       const content = await firstValueFrom(
-        this.api.get<SiteContent>('/api/content/site', { lang: this.language.current() })
+        this.api.get<SiteContent>('/api/content/site', { lang: this.language.current() }).pipe(timeout(8000))
       );
       this.site.set(content);
       this.language.languages.set(content.languages);
     } catch (error) {
+      // A workspace that does not exist yet answers 404, and that is not a fault to put in front of a visitor:
+      // site stays null and every screen renders its own built-in content instead.
       this.error.set('Content is unavailable right now.');
-      console.error('content load failed', error);
+      console.warn('content load failed', error);
     } finally {
       this.loading.set(false);
     }

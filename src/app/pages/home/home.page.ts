@@ -30,9 +30,10 @@ function pick(seed: string, count: number): number {
   template: `
     @if (content.loading()) {
       <div class="container loading">{{ t('common.loading', 'Loading content') }}…</div>
-    } @else if (content.error()) {
-      <div class="container loading" role="alert">{{ content.error() }}</div>
     } @else {
+      <!-- No branch for a failed content call: a site whose API is down, or whose workspace does not exist yet,
+           is still a shop front. blocks() falls back to the composed landing page, so there is always something
+           complete to look at instead of an error where the hero should be. -->
       @for (block of blocks(); track block.id) {
         @switch (block.kind) {
           @case ('hero') {
@@ -321,13 +322,21 @@ export class HomePage implements OnInit {
   async ngOnInit(): Promise<void> {
     if (!this.content.site()) await this.content.load();
     await this.permissions.load();
-    const [properties, projects] = await Promise.all([
-      this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 6, featured: true, lang: this.language.current() }).toPromise(),
-      this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise()
-    ]);
-    this.featuredList.set(properties?.items ?? []);
-    this.propertyTotal.set(properties?.total ?? properties?.items?.length ?? 0);
-    this.projectList.set(projects ?? []);
+    // The catalogue is a bonus on this page, not a requirement: when the call fails the sections show their
+    // empty states rather than the page failing to render.
+    try {
+      const [properties, projects] = await Promise.all([
+        this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 6, featured: true, lang: this.language.current() }).toPromise(),
+        this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise()
+      ]);
+      this.featuredList.set(properties?.items ?? []);
+      this.propertyTotal.set(properties?.total ?? properties?.items?.length ?? 0);
+      this.projectList.set(projects ?? []);
+    } catch {
+      this.featuredList.set([]);
+      this.propertyTotal.set(0);
+      this.projectList.set([]);
+    }
   }
 
   /** A development without a cover of its own borrows one from the bundled set, chosen by its slug. */
