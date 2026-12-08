@@ -332,8 +332,17 @@ html[dir='rtl'] .project__more {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-6) var(--space-8);
 }
+
+/* The reference sets the four promises as a two-by-two block beside the photograph, not as a column. */
+@media (min-width: 48rem) {
+  .offering__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A short gold rule under the heading, the way the reference divides the heading from its paragraph. */
+.offering__rule { display: block; inline-size: var(--space-12); block-size: var(--border-width-strong);
+  margin-block: var(--space-4) var(--space-4); background: var(--color-semantic-action-primary); }
 
 .offering__items li {
   padding-block-start: var(--space-4);

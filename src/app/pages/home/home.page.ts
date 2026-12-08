@@ -185,6 +185,7 @@ function pick(seed: string, count: number): number {
                       <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
                     }
                   </h2>
+                  <span class="offering__rule" aria-hidden="true"></span>
                   @if (block.subtitle) {
                     <p class="type-body-lg muted-on-light">{{ block.subtitle }}</p>
                   }
