@@ -18,7 +18,8 @@
     "check:assistant": "node scripts/check-assistant.mjs",
     "check:media": "node scripts/check-media.mjs",
     "check:content": "node scripts/check-content.mjs",
-    "check:viewing": "node scripts/check-viewing.mjs"
+    "check:viewing": "node scripts/check-viewing.mjs",
+    "check:deleted": "node scripts/check-deleted-records.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

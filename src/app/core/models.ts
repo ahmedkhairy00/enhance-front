@@ -172,3 +172,9 @@ export interface SalesWorkspace {
   overdueFollowUps: number; unassignedViewings: number;
   today: Viewing[]; upcoming: Viewing[]; customers: SalesCustomer[];
 }
+
+export interface DeletedRecord {
+  kind: 'project' | 'property' | 'lead' | 'user';
+  id: string; label: string; reference: string;
+  deletedAt: string | null; deletedByUserId: string | null; deletedBy: string | null; deletedReason: string | null;
+}

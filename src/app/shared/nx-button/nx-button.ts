@@ -11,6 +11,7 @@ type Size = 'md' | 'lg';
       [class]="classes()"
       [attr.aria-busy]="busy()"
       [attr.aria-disabled]="disabled()"
+      [attr.aria-label]="ariaLabel()"
       [disabled]="disabled()"
       (click)="pressed.emit($event)">
       <span class="label"><ng-content></ng-content></span>
@@ -26,6 +27,8 @@ export class NxButton {
   readonly busy = input(false);
   readonly disabled = input(false);
   readonly block = input(false);
+  /** Gives a repeated button its own name, so "Restore" is not five identical buttons to a screen reader. */
+  readonly ariaLabel = input<string | null>(null);
   readonly pressed = output<MouseEvent>();
 
   readonly classes = computed(() => ['btn', `btn--${this.variant()}`, `btn--${this.size()}`, this.block() ? 'btn--block' : ''].join(' '));
