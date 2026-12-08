@@ -10,6 +10,9 @@ export interface HeroSlide {
   caption?: string | null;
 }
 
+/** The three shapes a hero can take. The admin picks one; nothing about the data decides it any more. */
+export type HeroType = 'slider' | 'video' | 'basic';
+
 export interface HeroSettings {
   isConfigured: boolean;
   eyebrow: string;
@@ -20,6 +23,8 @@ export interface HeroSettings {
   videoUrl?: string | null;
   intervalMs: number;
   slides: HeroSlide[];
+  /** Saved by the admin. Null on a workspace that has never chosen, which keeps the inference below. */
+  type?: HeroType | string | null;
 }
 
 /**
@@ -37,9 +42,12 @@ export interface HeroSettings {
     <section class="hero">
       <div class="hero__media" aria-hidden="true">
         @if (videoUrl()) {
-          <video class="hero__video" [src]="videoUrl()!" autoplay muted loop playsinline></video>
+          <!-- The first slide stays behind the video, so a file that is slow or broken leaves the photograph in
+               place instead of an empty band. The poster attribute covers the wait before the first frame. -->
+          <img class="hero__img is-active" [src]="posterUrl()" alt="" loading="eager" fetchpriority="high" />
+          <video class="hero__video" [src]="videoUrl()!" [attr.poster]="posterUrl()" autoplay muted loop playsinline></video>
         } @else {
-          @for (slide of slides(); track slide.imageUrl; let i = $index) {
+          @for (slide of shownSlides(); track slide.imageUrl; let i = $index) {
             <img class="hero__img" [class.is-active]="i === index()" [src]="slide.imageUrl" alt=""
               [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
           }
@@ -74,7 +82,7 @@ export interface HeroSettings {
         </div>
       </div>
 
-      @if (slides().length > 1 && !videoUrl()) {
+      @if (heroType() === 'slider' && slides().length > 1) {
         <div class="hero__nav">
           <button class="hero__arrow" type="button" (click)="step(-1)" [attr.aria-label]="t('common.previous', '')">
             <span aria-hidden="true">‹</span>
@@ -112,6 +120,29 @@ export class NxHero implements OnDestroy {
     return usable.length ? usable : NxHero.FallbackSlides;
   });
 
+  /**
+   * What the hero follows. The type the admin saved wins; with none saved the shape is inferred from the data
+   * exactly as it always was, so a workspace that has never opened the screen renders the way it did before.
+   */
+  readonly explicitType = computed<HeroType | null>(() => {
+    const value = String(this.settings()?.type ?? '').trim().toLowerCase();
+    return value === 'slider' || value === 'video' || value === 'basic' ? value : null;
+  });
+
+  readonly heroType = computed<HeroType>(() => {
+    const chosen = this.explicitType();
+    if (chosen) return chosen;
+    if (this.settings()?.videoUrl) return 'video';
+    return this.slides().length > 1 ? 'slider' : 'basic';
+  });
+
+  /** A basic hero shows one photograph, so only the first slide is rendered. */
+  readonly shownSlides = computed<HeroSlide[]>(() =>
+    this.heroType() === 'basic' ? this.slides().slice(0, 1) : this.slides());
+
+  /** The first slide is the poster: it sits behind the video, and stays if the video is slow or broken. */
+  readonly posterUrl = computed(() => this.slides()[0]?.imageUrl ?? NxHero.FallbackSlides[0].imageUrl);
+
   private readonly configured = computed(() => (this.settings()?.isConfigured ?? false) ? this.settings() : null);
 
   readonly eyebrowText = computed(() => this.configured()?.eyebrow || this.t('hero.eyebrow', ''));
@@ -121,7 +152,7 @@ export class NxHero implements OnDestroy {
   readonly ctaPrimaryUrl = computed(() => this.configured()?.primary?.url || '/properties');
   readonly ctaSecondary = computed(() => this.configured()?.secondary?.label ?? this.t('hero.secondary', ''));
   readonly ctaSecondaryUrl = computed(() => this.configured()?.secondary?.url ?? '/#contact');
-  readonly videoUrl = computed(() => this.settings()?.videoUrl || null);
+  readonly videoUrl = computed(() => this.heroType() === 'video' ? (this.settings()?.videoUrl || null) : null);
 
   /** The headline breaks where the dictionary puts a | mark; the second line is the one set in italic gold. */
   readonly lines = computed(() => {
@@ -164,6 +195,7 @@ export class NxHero implements OnDestroy {
 
   /** Moves the slideshow by one, wrapping at either end, and restarts the timer so the click is not cut short. */
   step(direction: number): void {
+    if (this.heroType() !== 'slider') return;
     const total = this.slides().length;
     if (total < 2) return;
     this.index.update(i => (i + direction + total) % total);
@@ -175,7 +207,8 @@ export class NxHero implements OnDestroy {
   private start(): void {
     if (this.timer) clearInterval(this.timer);
     const total = this.slides().length;
-    if (total < 2 || this.videoUrl()) return;
+    // Only a slider advances on its own: a video plays itself and a basic hero has nothing to advance to.
+    if (this.heroType() !== 'slider' || total < 2) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const interval = Math.min(Math.max(this.settings()?.intervalMs ?? 7000, 2000), 20000);
     this.timer = setInterval(() => this.index.update(i => (i + 1) % total), interval);
