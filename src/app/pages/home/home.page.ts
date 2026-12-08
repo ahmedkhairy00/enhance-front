@@ -7,6 +7,7 @@ import { ApiService } from '../../core/api.service';
 import { PagedResult, PropertySummary, ProjectSummary, Section, SectionItem } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxHero } from '../../shared/nx-hero/nx-hero';
+import { NxSearchStrip } from '../../shared/nx-search-strip/nx-search-strip';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxPropertyCard } from '../../shared/nx-property-card/nx-property-card';
@@ -26,7 +27,7 @@ function pick(seed: string, count: number): number {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DecimalPipe, NxSection, NxHero, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
+  imports: [RouterLink, DecimalPipe, NxSection, NxHero, NxSearchStrip, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
   template: `
     @if (content.loading()) {
       <div class="container loading">{{ t('common.loading', 'Loading content') }}…</div>
@@ -38,12 +39,10 @@ function pick(seed: string, count: number): number {
         @switch (block.kind) {
           @case ('hero') {
             <div [id]="block.key">
-              <nx-hero
-                [eyebrow]="block.eyebrow || ''"
-                [headline]="block.title"
-                [subline]="block.subtitle || ''"
-                [primaryLabel]="block.actionLabel || ''"
-                [primaryUrl]="block.actionUrl || '/properties'" />
+              <!-- The hero reads its words from the dictionary and from its own settings in the current
+                   language, so the composed default content cannot leak English into another language. -->
+              <nx-hero />
+              <nx-search-strip />
             </div>
 
             @if (showCounts()) {

@@ -1,12 +1,15 @@
 /* The hero: a photograph behind the words. Every colour, space and size comes from the token pipeline; the only
-   numbers written here are layout ratios (viewport height, ch measures) that no token owns. */
+   numbers written here are layout ratios (viewport height, ch measures, the 45rem band) that no token owns. */
 
 .hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-content: end;
-  min-block-size: 78svh;
+  align-content: center;
+  min-block-size: 45rem;
+  /* The header floats over this band, so the band starts underneath it and keeps its words clear of it. */
+  margin-block-start: calc(-1 * var(--size-header-height));
+  padding-block: calc(var(--size-header-height) + var(--space-12)) var(--space-16);
   overflow: hidden;
   background: var(--color-semantic-surface-page);
 }
@@ -40,20 +43,21 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to top, var(--color-semantic-surface-page) 2%, color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent) 42%, transparent 88%),
-    color-mix(in srgb, var(--color-semantic-surface-page) 34%, transparent);
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent), transparent 34%),
+    linear-gradient(to top, var(--color-semantic-surface-page) 1%, color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent) 38%, transparent 82%),
+    linear-gradient(to right, color-mix(in srgb, var(--color-semantic-surface-page) 70%, transparent), transparent 65%),
+    color-mix(in srgb, var(--color-semantic-surface-page) 30%, transparent);
 }
 
 .hero__inner {
   display: grid;
   gap: var(--space-6);
-  padding-block: var(--space-24) var(--space-16);
 }
 
 .hero__title {
   display: grid;
   margin: 0;
-  max-inline-size: 22ch;
+  max-inline-size: 12ch;
   text-wrap: balance;
 }
 
@@ -62,13 +66,13 @@
 }
 
 .hero__line--accent {
+  color: var(--color-semantic-action-primary);
   font-style: italic;
-  color: var(--color-semantic-text-accent);
 }
 
 .hero__subtitle {
   margin: 0;
-  max-inline-size: 46ch;
+  max-inline-size: 44ch;
   color: var(--color-semantic-text-on-dark-muted);
 }
 
@@ -76,91 +80,125 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
+  margin-block-start: var(--space-2);
 }
 
-.hero__actions a {
-  text-decoration: none;
-}
-
-.hero__search {
-  display: grid;
-  gap: var(--space-2);
-  margin-block-start: var(--space-8);
-  padding: var(--space-6);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  background: color-mix(in srgb, var(--color-semantic-surface-raised) 92%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-.hero__search-label {
-  color: var(--color-semantic-text-accent);
-}
-
-.hero__search-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.hero__search-input {
-  flex: 1 1 18rem;
-  min-inline-size: 0;
-  padding: var(--space-4) var(--space-5);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  background: var(--color-semantic-action-ghost);
-  color: var(--color-semantic-text-on-dark);
-  font: inherit;
-  font-size: var(--font-small);
-}
-
-.hero__search-input::placeholder {
-  color: var(--color-semantic-text-on-dark-muted);
-}
-
-.hero__search-input:focus-visible {
-  outline: var(--border-width-strong) solid var(--color-semantic-action-primary);
-  outline-offset: var(--space-1);
-}
-
-.hero__slides {
+/* The slide control floats over the photograph at the top edge, on the right in both languages, as the
+   reference lays it out. */
+.hero__pill {
   position: absolute;
-  inset-block-start: var(--space-8);
-  inset-inline-end: var(--space-8);
-  display: flex;
+  inset-block-start: calc(var(--size-header-height) + var(--space-6));
+  right: var(--space-8);
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent);
+  color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-.hero__dot {
-  inline-size: var(--space-8);
-  block-size: var(--border-width-strong);
-  padding: 0;
-  border: 0;
-  background: var(--color-semantic-border-on-dark);
-  cursor: pointer;
-  transition: background var(--motion-base) var(--motion-ease);
-}
-
-.hero__dot.is-active {
+.hero__pill-dot {
+  inline-size: var(--space-1);
+  block-size: var(--space-1);
+  border-radius: 50%;
   background: var(--color-semantic-action-primary);
 }
 
-.hero__dot:focus-visible {
-  outline: var(--border-width-strong) solid var(--color-semantic-action-primary);
-  outline-offset: var(--space-1);
+.hero__pill-caret {
+  color: var(--color-semantic-text-on-dark-muted);
+  line-height: 1;
 }
 
+/* Arrows, track and counter, stacked against the right edge as one control. */
+.hero__nav {
+  position: absolute;
+  inset-block-start: 50%;
+  right: var(--space-6);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  transform: translateY(-50%);
+}
+
+.hero__arrow {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  padding: 0;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent);
+  color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-body);
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease);
+}
+
+.hero__arrow:hover {
+  border-color: var(--color-semantic-action-primary);
+  color: var(--color-semantic-action-primary);
+}
+
+.hero__track {
+  inline-size: var(--border-width-hairline);
+  block-size: var(--space-6);
+  background: var(--color-semantic-border-on-dark);
+}
+
+.hero__count {
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+  letter-spacing: 0.1em;
+}
+
+/* Phone: the band follows its content instead of a fixed height, the buttons stack, and the controls keep
+   clear of the words. */
 @media (max-width: 767px) {
   .hero {
-    min-block-size: 92svh;
-  }
-}
-
-@media (min-width: 768px) {
-  .hero {
-    min-block-size: 84svh;
+    align-content: end;
+    min-block-size: 0;
+    padding-block: var(--space-24) var(--space-12);
   }
 
-  .hero__inner {
-    padding-block: var(--space-32) var(--space-20);
+  .hero__title {
+    max-inline-size: 9ch;
+  }
+
+  .hero__subtitle {
+    max-inline-size: 30ch;
+  }
+
+  .hero__actions {
+    flex-direction: column;
+    align-items: flex-start;
+    max-inline-size: 20rem;
+  }
+
+  .hero__pill {
+    inset-block-start: calc(var(--size-header-height) + var(--space-2));
+    right: var(--space-4);
+  }
+
+  /* On a phone the control moves out of the middle of the band and lies along the bottom edge, because
+     mid-height put the counter on top of the subline. */
+  .hero__nav {
+    inset-block-start: calc(var(--size-header-height) + var(--space-12));
+    inset-block-end: auto;
+    right: var(--space-4);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--space-2);
+    transform: none;
+  }
+
+  .hero__track {
+    inline-size: var(--space-6);
+    block-size: var(--border-width-hairline);
   }
 }

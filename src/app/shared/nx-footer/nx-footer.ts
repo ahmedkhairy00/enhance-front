@@ -81,6 +81,7 @@ interface FooterLink { label: string; url: string; }
       <div class="container footer__base">
         <p class="footer__copyright">© {{ year }} {{ brandName() }}. {{ t('footer.rights', 'All rights reserved.') }}</p>
         <p class="footer__legal">
+          <a class="footer__legal-link" routerLink="/admin/login">{{ t('nav.admin', '') }}</a>
           @for (item of legalLinks(); track item.label) {
             @if (item.url) {
               <a class="footer__legal-link" [routerLink]="item.url">{{ item.label }}</a>

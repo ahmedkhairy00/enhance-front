@@ -1,3 +1,5 @@
+export const PROPERTY_TYPES = ['Apartment', 'Villa', 'Penthouse', 'Townhouse', 'Duplex', 'Office', 'Chalet'];
+
 export interface Language { code: string; name: string; nativeName: string; isRtl: boolean; isDefault: boolean }
 
 export interface NavItem { id: string; label: string; url: string }

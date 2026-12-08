@@ -1,0 +1,74 @@
+/* The search strip sits on the seam: pulled up over the last of the hero photograph, dark against the light
+   catalogue below it. Every measurement comes from a token. */
+
+.strip-wrap {
+  position: relative;
+  z-index: 2;
+  margin-block-start: calc(-1 * var(--space-12));
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr auto;
+  align-items: stretch;
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  backdrop-filter: blur(10px);
+}
+
+.strip__cell {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-inline-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.strip__label {
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+}
+
+.strip__control {
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-semantic-text-on-dark);
+  font-family: var(--font-family-body);
+  font-size: var(--font-small);
+}
+
+.strip__control:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-semantic-action-primary);
+  outline-offset: var(--space-1);
+}
+
+.strip__submit {
+  display: grid;
+}
+
+.strip__submit ::ng-deep .btn {
+  block-size: 100%;
+}
+
+@media (max-width: 767px) {
+  .strip-wrap {
+    margin-block-start: calc(-1 * var(--space-8));
+  }
+
+  .strip {
+    grid-template-columns: 1fr;
+  }
+
+  .strip__cell {
+    border-inline-end: 0;
+    border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  }
+
+  .strip__submit {
+    padding: var(--space-2);
+  }
+}

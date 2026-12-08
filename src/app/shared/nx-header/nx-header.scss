@@ -1,5 +1,12 @@
 .header { position: sticky; top: 0; z-index: var(--z-header); background: var(--color-semantic-surface-header); backdrop-filter: blur(10px);
   border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.header--over {
+  /* Still floating over the photograph, but the photograph can be bright: a soft dark wash under the row keeps
+     the navigation and the controls legible without turning the header back into a band. */
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 78%, transparent), transparent);
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
 .header__inner { display: flex; align-items: center; gap: var(--space-6); min-height: var(--size-header-height); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-semantic-text-on-dark); }
 .brand__name { font-family: var(--font-family-display); font-size: var(--font-h3); letter-spacing: var(--font-caption-tracking);
@@ -60,3 +67,6 @@
   cursor: pointer;
   min-height: var(--size-touch-target);
 }
+
+/* The gold slot at the end of the row: the one action a visitor is meant to take. */
+.header__book { display: inline-flex; }
