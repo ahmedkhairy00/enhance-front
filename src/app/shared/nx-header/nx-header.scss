@@ -22,13 +22,29 @@
   .menu-toggle { display: none; }
 }
 @media (max-width: 1023px) {
-  /* The brand, the menu button, the language picker, the theme toggle and the desk link do not fit one
-     phone width, so the row wraps instead of pushing the page sideways. */
-  .header__inner { flex-wrap: wrap; gap: var(--space-3); padding-block: var(--space-2); }
-  .header__actions { gap: var(--space-2); }
-  .nav--open { display: flex; flex-direction: column; position: absolute; inset-inline: 0; top: var(--size-header-height);
-    background: var(--color-semantic-surface-raised); padding: var(--space-6); gap: var(--space-4); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
-  .nav--open .nav__link { font-size: var(--font-body); }
+  /* One row on a phone: brand on one side, the menu button on the other. The language picker, the theme
+     switch and the desk link move inside the opened menu, which covers the screen below the header. */
+  .header__inner { flex-wrap: nowrap; position: static; }
+  .menu-toggle { margin-inline-start: auto; }
+  /* Absolute rather than fixed: the header blurs its backdrop, and a filter on an ancestor makes it the
+     containing block for fixed children, which would collapse the panel to the height of the header. */
+  /* The header blurs its backdrop, and a filter on an ancestor makes it the containing block for fixed
+     children, so the blur is dropped while the menu is open and the panel can cover the viewport. */
+  .header--open { backdrop-filter: none; }
+  .nav--open { display: flex; flex-direction: column; position: fixed; inset-inline: 0; top: var(--size-header-height);
+    margin-inline-start: 0;
+    z-index: var(--z-overlay); background: var(--color-semantic-surface-raised); padding: var(--space-6);
+    gap: var(--space-2); overflow-y: auto;
+    min-height: calc(100dvh - var(--size-header-height));
+    max-height: calc(100dvh - var(--size-header-height));
+    border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+  .nav--open .nav__link { font-size: var(--font-body-lg); padding-block: var(--space-4);
+    border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+  .nav__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+    margin-block-start: auto; padding-block-start: var(--space-5);
+    border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+  .nav__actions .lang,
+  .nav__actions .theme-toggle { min-height: var(--size-touch-target); }
 }
 
 .theme-toggle {
