@@ -101,9 +101,9 @@ export class NxHero implements OnDestroy {
   private timer: ReturnType<typeof setInterval> | null = null;
 
   private static readonly FallbackSlides: HeroSlide[] = [
-    { imageUrl: 'assets/images/hero-1.jpg' },
-    { imageUrl: 'assets/images/hero-2.jpg' },
-    { imageUrl: 'assets/images/hero-3.jpg' }
+    { imageUrl: 'assets/images/photos/hero-1.jpg' },
+    { imageUrl: 'assets/images/photos/hero-2.jpg' },
+    { imageUrl: 'assets/images/photos/hero-3.jpg' }
   ];
 
   readonly slides = computed<HeroSlide[]>(() => {

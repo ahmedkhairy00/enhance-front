@@ -1,6 +1,6 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../nx-button/nx-button';
@@ -12,7 +12,7 @@ import { AuthService } from '../../core/auth.service';
   selector: 'nx-header',
   imports: [RouterLink, RouterLinkActive, NgTemplateOutlet, NxButton, NxBrand],
   template: `
-    <header class="header" [class.header--open]="open()">
+    <header class="header" [class.header--open]="open()" [class.header--over]="over()">
       <!-- The language picker, the theme switch and the desk link are defined once and placed either in the
            header row (desktop) or inside the opened menu (phone), so a narrow header stays one line. -->
       <ng-template #controls>
@@ -72,12 +72,28 @@ export class NxHeader {
   readonly open = signal(false);
   readonly theme = inject(ThemeService);
   readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  /**
+   * The header floats over the photograph on the home page while the page is still at its top, the way the
+   * reference lays it out, and takes its solid band back as soon as the page moves.
+   */
+  private readonly home = signal(true);
+  private readonly atTop = signal(true);
+  readonly over = computed(() => this.home() && this.atTop() && !this.open());
+
+  @HostListener('window:scroll')
+  onScroll(): void { this.atTop.set((window.scrollY || 0) < 40); }
 
   /** Phone widths get the one-line header: brand and menu button, everything else inside the menu. */
   readonly narrow = signal(false);
   private query?: MediaQueryList;
 
   constructor() {
+    this.home.set(this.router.url === '/' || this.router.url.startsWith('/?'));
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) this.home.set(event.urlAfterRedirects === '/');
+    });
     if (typeof window === 'undefined' || !window.matchMedia) return;
     this.query = window.matchMedia('(max-width: 1023px)');
     this.narrow.set(this.query.matches);

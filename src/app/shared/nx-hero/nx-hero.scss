@@ -7,7 +7,9 @@
   display: grid;
   align-content: center;
   min-block-size: 45rem;
-  padding-block: var(--space-24) var(--space-16);
+  /* The header floats over this band, so the band starts underneath it and keeps its words clear of it. */
+  margin-block-start: calc(-1 * var(--size-header-height));
+  padding-block: calc(var(--size-header-height) + var(--space-12)) var(--space-16);
   overflow: hidden;
   background: var(--color-semantic-surface-page);
 }
@@ -41,6 +43,7 @@
   inset: 0;
   z-index: -1;
   background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent), transparent 34%),
     linear-gradient(to top, var(--color-semantic-surface-page) 1%, color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent) 38%, transparent 82%),
     linear-gradient(to right, color-mix(in srgb, var(--color-semantic-surface-page) 70%, transparent), transparent 65%),
     color-mix(in srgb, var(--color-semantic-surface-page) 30%, transparent);
@@ -84,7 +87,7 @@
    reference lays it out. */
 .hero__pill {
   position: absolute;
-  inset-block-start: var(--space-8);
+  inset-block-start: calc(var(--size-header-height) + var(--space-6));
   right: var(--space-8);
   display: inline-flex;
   align-items: center;
@@ -178,15 +181,15 @@
   }
 
   .hero__pill {
-    inset-block-start: var(--space-4);
+    inset-block-start: calc(var(--size-header-height) + var(--space-2));
     right: var(--space-4);
   }
 
   /* On a phone the control moves out of the middle of the band and lies along the bottom edge, because
      mid-height put the counter on top of the subline. */
   .hero__nav {
-    inset-block-start: auto;
-    inset-block-end: var(--space-4);
+    inset-block-start: calc(var(--size-header-height) + var(--space-12));
+    inset-block-end: auto;
     right: var(--space-4);
     grid-auto-flow: column;
     align-items: center;

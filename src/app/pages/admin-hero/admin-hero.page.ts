@@ -54,7 +54,7 @@ interface LangDraft { code: string; name: string; nativeName: string; isRtl: boo
           <div class="grid">
             <nx-field id="hero-eyebrow" [label]="t('heroAdmin.eyebrow', 'Eyebrow')" formControlName="eyebrow" />
             <nx-field id="hero-headline" [label]="t('heroAdmin.headline', 'Headline')" [required]="true"
-              [hint]="t('heroAdmin.headlineHint', 'Put | where the line breaks: the part after it is set in italic gold.')"
+              [hint]="t('heroAdmin.headlineHint', '')"
               formControlName="headline" [error]="errorFor('headline')" />
             <div class="grid__wide">
               <nx-field id="hero-subline" type="textarea" [rows]="3" [label]="t('heroAdmin.subline', 'Subline')"

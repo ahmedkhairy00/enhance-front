@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
-import { PagedResult, PropertySummary } from '../../core/models';
+import { PagedResult, PropertySummary, PROPERTY_TYPES } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxField } from '../../shared/nx-field/nx-field';
@@ -66,7 +66,7 @@ export class PropertiesPage implements OnInit {
   private readonly language = inject(LanguageService);
   readonly content = inject(ContentService);
 
-  readonly types = ['Apartment', 'Villa', 'Penthouse', 'Townhouse', 'Duplex', 'Office', 'Chalet'];
+  readonly types = PROPERTY_TYPES;
   readonly items = signal<PropertySummary[]>([]);
   readonly total = signal(0);
   readonly page = signal(1);
