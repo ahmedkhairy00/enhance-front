@@ -489,5 +489,10 @@
   "viewing.notes": "Was wir wissen sollten",
   "viewing.pickTime": "Wähle zuerst eine Zeit.",
   "viewing.time": "Wähle eine Zeit",
-  "viewing.with": "Du triffst"
+  "viewing.with": "Du triffst",
+  "error.serverError": "Bei uns ist etwas schiefgegangen. Versuche es gleich noch einmal.",
+  "error.serverUnreachable": "Der Server ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es gleich noch einmal.",
+  "error.tooManyAttempts": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
+  "form.hidePassword": "Passwort ausblenden",
+  "form.showPassword": "Passwort anzeigen"
 }

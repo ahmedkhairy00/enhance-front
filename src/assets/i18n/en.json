@@ -489,5 +489,10 @@
   "viewing.notes": "Anything we should know",
   "viewing.pickTime": "Pick a time first.",
   "viewing.time": "Pick a time",
-  "viewing.with": "You will meet"
+  "viewing.with": "You will meet",
+  "error.serverError": "Something went wrong on our side. Try again in a moment.",
+  "error.serverUnreachable": "The server cannot be reached right now. Check your connection and try again in a moment.",
+  "error.tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+  "form.hidePassword": "Hide password",
+  "form.showPassword": "Show password"
 }

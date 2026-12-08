@@ -489,5 +489,10 @@
   "viewing.notes": "أي شيء تود إخبارنا به",
   "viewing.pickTime": "اختر موعدًا أولًا.",
   "viewing.time": "اختر موعدًا",
-  "viewing.with": "ستقابل"
+  "viewing.with": "ستقابل",
+  "error.serverError": "حدث خطأ من جانبنا. أعد المحاولة بعد قليل.",
+  "error.serverUnreachable": "تعذّر الوصول إلى الخادم الآن. تحقق من اتصالك وأعد المحاولة بعد قليل.",
+  "error.tooManyAttempts": "محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.",
+  "form.hidePassword": "إخفاء كلمة المرور",
+  "form.showPassword": "إظهار كلمة المرور"
 }
