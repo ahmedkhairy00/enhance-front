@@ -14,3 +14,18 @@ html[dir='rtl'] .field__label { font-family: var(--font-family-arabic); font-siz
 .field--invalid .field__control { border-color: var(--color-semantic-feedback-danger); background: var(--color-semantic-feedback-danger-soft); }
 .field__error { margin: 0; color: var(--color-semantic-feedback-danger-on-dark); font-size: var(--font-small); }
 .field__hint { margin: 0; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
+
+/* The reveal button lives inside the field's own box, so it never shifts the label or the error message. */
+.field__wrap { position: relative; display: flex; }
+.field__wrap .field__control { flex: 1; padding-inline-end: var(--space-12); }
+.field__reveal { position: absolute; inset-inline-end: var(--space-1); inset-block-start: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center; inline-size: var(--size-touch-target);
+  block-size: var(--size-touch-target); padding: 0; border: 0; background: transparent; cursor: pointer;
+  color: var(--color-semantic-text-on-dark-muted); }
+.field__reveal:hover { color: var(--color-semantic-text-on-dark); }
+.field__reveal svg { inline-size: var(--space-4); block-size: var(--space-4); stroke-width: 1.5; }
+
+/* Latin credentials order their characters left to right, but they keep the page's edge and leave the reveal
+   button its own space on whichever side the page puts it. */
+.field__control[dir='ltr'] { text-align: left; }
+.field__control[dir='ltr'].field__control--latin-rtl { text-align: right; padding-left: var(--space-12); padding-right: var(--space-4); }

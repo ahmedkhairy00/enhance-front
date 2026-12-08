@@ -6,6 +6,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { focusFirstInvalid } from '../../core/focus';
+import { describeApiError } from '../../core/api-error';
 
 @Component({
   selector: 'app-admin-login',
@@ -66,8 +67,8 @@ export class AdminLoginPage {
     try {
       await this.auth.login(this.form.value.email!, this.form.value.password!);
       await this.router.navigateByUrl('/admin');
-    } catch {
-      this.failure.set(this.t('admin.failed', 'That email and password do not match an active account.'));
+    } catch (error) {
+      this.failure.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
     } finally {
       this.busy.set(false);
     }
