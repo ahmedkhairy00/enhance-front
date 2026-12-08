@@ -20,7 +20,9 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
 interface ContentPageSummary { id: string; slug: string; title: string; isPublished: boolean; sections: number }
 
-interface SectionDraft { id: string; key: string; kind: string; eyebrow: string; title: string; subtitle: string; body: string }
+interface ItemDraft { id: string; title: string; body: string; label: string; value: string; url: string }
+
+interface SectionDraft { id: string; key: string; kind: string; eyebrow: string; title: string; subtitle: string; body: string; imageUrl: string; items: ItemDraft[] }
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -385,9 +387,44 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
                 [value]="draft.subtitle" (valueChange)="setDraftField(draft.id, 'subtitle', $event)" />
               <nx-field [id]="'section-' + draft.id + '-body'" [label]="t('admin.sectionBody', 'Text')" [type]="'textarea'" [rows]="4"
                 [value]="draft.body" (valueChange)="setDraftField(draft.id, 'body', $event)" />
+              <nx-field [id]="'section-' + draft.id + '-image'" [label]="t('admin.sectionImage', 'Image address')"
+                [hint]="t('admin.sectionImageHint', 'The address of an image already uploaded in the media library. Leave it empty for a section without a picture.')"
+                [value]="draft.imageUrl" (valueChange)="setDraftField(draft.id, 'imageUrl', $event)" />
               <nx-button size="md" variant="outline" (click)="saveSection(draft)">
                 {{ savingSection() === draft.id ? t('admin.saving', 'Saving') : t('admin.saveSection', 'Save section') }}
               </nx-button>
+
+              <div class="section-items">
+                <h4 class="type-h4">{{ t('admin.itemsTitle', 'Rows inside this section') }}</h4>
+                @if (!draft.items.length) {
+                  <p class="muted-on-dark">{{ t('admin.noItems', 'This section has no rows. Add one if it needs a list of cards or figures.') }}</p>
+                }
+                @for (item of draft.items; track item.id) {
+                  <div class="section-item">
+                    <nx-field [id]="'item-' + item.id + '-title'" [label]="t('admin.itemTitle', 'Row title')"
+                      [value]="item.title" (valueChange)="setDraftItemField(draft.id, item.id, 'title', $event)" />
+                    <nx-field [id]="'item-' + item.id + '-body'" [label]="t('admin.itemBody', 'Row text')" [type]="'textarea'" [rows]="2"
+                      [value]="item.body" (valueChange)="setDraftItemField(draft.id, item.id, 'body', $event)" />
+                    <div class="section-item__row">
+                      <nx-field [id]="'item-' + item.id + '-label'" [label]="t('admin.itemLabel', 'Label')"
+                        [value]="item.label" (valueChange)="setDraftItemField(draft.id, item.id, 'label', $event)" />
+                      <nx-field [id]="'item-' + item.id + '-value'" [label]="t('admin.itemValue', 'Value')"
+                        [value]="item.value" (valueChange)="setDraftItemField(draft.id, item.id, 'value', $event)" />
+                      <nx-field [id]="'item-' + item.id + '-url'" [label]="t('admin.itemUrl', 'Link')"
+                        [value]="item.url" (valueChange)="setDraftItemField(draft.id, item.id, 'url', $event)" />
+                    </div>
+                    <div class="section-item__actions">
+                      <nx-button size="md" variant="ghost" (click)="saveItem(draft.id, item)">
+                        {{ savingItem() === item.id ? t('admin.saving', 'Saving') : t('admin.saveItem', 'Save row') }}
+                      </nx-button>
+                      <nx-button size="md" variant="ghost" (click)="removeItem(draft.id, item.id)">
+                        {{ pendingItemDelete() === item.id ? t('admin.confirmDelete', 'Confirm delete') : t('admin.deleteRow', 'Delete row') }}
+                      </nx-button>
+                    </div>
+                  </div>
+                }
+                <nx-button size="md" variant="ghost" (click)="addItem(draft.id)">{{ t('admin.addRow', 'Add row') }}</nx-button>
+              </div>
             </article>
           }
         }
@@ -543,6 +580,8 @@ export class AdminDashboardPage implements OnInit {
   readonly sectionLanguage = signal('en');
   readonly sectionDrafts = signal<SectionDraft[]>([]);
   readonly savingSection = signal<string | null>(null);
+  readonly savingItem = signal<string | null>(null);
+  readonly pendingItemDelete = signal<string | null>(null);
   readonly sectionMessage = signal<string | null>(null);
   readonly mediaTarget = signal('');
   readonly media = signal<Media[]>([]);
@@ -751,7 +790,16 @@ export class AdminDashboardPage implements OnInit {
         eyebrow: section.eyebrow ?? '',
         title: section.title ?? '',
         subtitle: section.subtitle ?? '',
-        body: section.body ?? ''
+        body: section.body ?? '',
+        imageUrl: section.imageUrl ?? '',
+        items: (section.items ?? []).map(item => ({
+          id: item.id,
+          title: item.title ?? '',
+          body: item.body ?? '',
+          label: item.label ?? '',
+          value: item.value ?? '',
+          url: item.url ?? ''
+        }))
       })));
     } catch {
       this.sectionDrafts.set([]);
@@ -761,7 +809,7 @@ export class AdminDashboardPage implements OnInit {
 
   setSectionLanguage(code: string): void { this.sectionLanguage.set(code); }
 
-  setDraftField(id: string, field: 'eyebrow' | 'title' | 'subtitle' | 'body', value: string): void {
+  setDraftField(id: string, field: 'eyebrow' | 'title' | 'subtitle' | 'body' | 'imageUrl', value: string): void {
     this.sectionDrafts.update(list => list.map(draft => draft.id === id ? { ...draft, [field]: value } : draft));
   }
 
@@ -774,13 +822,66 @@ export class AdminDashboardPage implements OnInit {
         eyebrow: draft.eyebrow,
         title: draft.title,
         subtitle: draft.subtitle,
-        body: draft.body
+        body: draft.body,
+        imageUrl: draft.imageUrl
       }).toPromise();
       this.sectionMessage.set(this.t('admin.sectionSaved', 'Saved') + ' · ' + draft.key);
     } catch {
       this.sectionMessage.set(this.t('admin.sectionFailed', 'The section was not saved.'));
     } finally {
       this.savingSection.set(null);
+    }
+  }
+
+  setDraftItemField(sectionId: string, itemId: string, field: 'title' | 'body' | 'label' | 'value' | 'url', value: string): void {
+    this.sectionDrafts.update(list => list.map(section => section.id !== sectionId ? section : {
+      ...section,
+      items: section.items.map(item => item.id === itemId ? { ...item, [field]: value } : item)
+    }));
+  }
+
+  async saveItem(sectionId: string, item: ItemDraft): Promise<void> {
+    this.savingItem.set(item.id);
+    this.sectionMessage.set(null);
+    try {
+      await this.api.put(`/api/admin/content/sections/${sectionId}/items/${item.id}`, {
+        language: this.sectionLanguage(),
+        title: item.title,
+        body: item.body,
+        label: item.label,
+        value: item.value,
+        url: item.url
+      }).toPromise();
+      this.sectionMessage.set(this.t('admin.itemSaved', 'Row saved'));
+    } catch {
+      this.sectionMessage.set(this.t('admin.itemFailed', 'That row was not saved.'));
+    } finally {
+      this.savingItem.set(null);
+    }
+  }
+
+  async addItem(sectionId: string): Promise<void> {
+    this.sectionMessage.set(null);
+    try {
+      await this.api.post(`/api/admin/content/sections/${sectionId}/items`, {
+        language: this.sectionLanguage(),
+        title: this.t('admin.newRow', 'New row')
+      }).toPromise();
+      await this.setContentPage(this.contentPage());
+      this.sectionMessage.set(this.t('admin.itemAdded', 'Row added. Fill it in and save it.'));
+    } catch {
+      this.sectionMessage.set(this.t('admin.itemAddFailed', 'The row was not added.'));
+    }
+  }
+
+  async removeItem(sectionId: string, itemId: string): Promise<void> {
+    if (this.pendingItemDelete() !== itemId) { this.pendingItemDelete.set(itemId); return; }
+    try {
+      await this.api.delete(`/api/admin/content/sections/${sectionId}/items/${itemId}`).toPromise();
+      this.pendingItemDelete.set(null);
+      await this.setContentPage(this.contentPage());
+    } catch {
+      this.sectionMessage.set(this.t('admin.itemDeleteFailed', 'That row was not deleted.'));
     }
   }
 
