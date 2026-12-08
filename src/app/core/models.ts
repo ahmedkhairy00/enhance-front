@@ -11,7 +11,7 @@ export interface SectionItem {
 
 export type SectionKind =
   | 'hero' | 'featuredproperties' | 'categories' | 'offering' | 'stats'
-  | 'testimonials' | 'cta' | 'contact' | 'projects' | 'richtext' | 'gallery';
+  | 'testimonials' | 'cta' | 'contact' | 'projects' | 'richtext' | 'gallery' | 'team';
 
 export interface Section {
   id: string; key: string; kind: SectionKind; eyebrow?: string | null; title: string;
@@ -181,3 +181,5 @@ export interface DeletedRecord {
   id: string; label: string; reference: string;
   deletedAt: string | null; deletedByUserId: string | null; deletedBy: string | null; deletedReason: string | null;
 }
+
+export interface TeamMember { fullName: string; jobTitle?: string | null; avatarUrl?: string | null }

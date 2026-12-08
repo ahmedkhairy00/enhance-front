@@ -4,7 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
-import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem } from '../../core/models';
+import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem, TeamMember } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxHero } from '../../shared/nx-hero/nx-hero';
 import { NxSearchStrip } from '../../shared/nx-search-strip/nx-search-strip';
@@ -307,16 +307,58 @@ function pick(seed: string, count: number): number {
             }
           }
 
+          @case ('team') {
+            <!-- Cards come from the workspace's own staff accounts, never from seeded people. No staff, no block. -->
+            @if (teamMembers().length) {
+              <nx-section surface="dark" [anchor]="block.key">
+                <header class="head">
+                  <div>
+                    <nx-eyebrow [text]="block.eyebrow || ''" />
+                    <h2 class="type-h1 head__title">
+                      @for (line of titleLines(block.title); track $index) {
+                        <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                      }
+                    </h2>
+                  </div>
+                </header>
+                <ul class="team">
+                  @for (member of teamMembers(); track member.fullName) {
+                    <li class="team__card">
+                      <div class="team__media">
+                        @if (member.avatarUrl) {
+                          <img [src]="member.avatarUrl" [alt]="member.fullName" loading="lazy" width="480" height="600" />
+                        } @else {
+                          <span class="team__initials" aria-hidden="true">{{ initials(member.fullName) }}</span>
+                        }
+                      </div>
+                      <h3 class="type-h3 team__name">{{ member.fullName }}</h3>
+                      @if (member.jobTitle) {
+                        <p class="type-caption team__role">{{ member.jobTitle }}</p>
+                      }
+                    </li>
+                  }
+                </ul>
+              </nx-section>
+            }
+          }
+
           @case ('cta') {
             <section class="cta-band" [id]="block.key">
-              <img class="cta-band__img" [src]="block.imageUrl || '/assets/images/cta.jpg'" alt="" loading="lazy"
+              <img class="cta-band__img" [src]="block.imageUrl || '/assets/images/photos/hero-3.jpg'" alt="" loading="lazy"
                 width="1920" height="800" />
               <div class="cta-band__scrim" aria-hidden="true"></div>
               <div class="container cta-band__inner">
-                <div>
-                  <h2 class="type-h1">{{ block.title }}</h2>
-                  @if (block.subtitle) {
-                    <p class="type-body-lg">{{ block.subtitle }}</p>
+                <div class="cta-band__words">
+                  @if (block.eyebrow) {
+                    <nx-eyebrow [text]="block.eyebrow" [onLight]="false" />
+                  }
+                  <h2 class="type-display head__title">
+                    @for (line of titleLines(block.title); track $index) {
+                      <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                    }
+                  </h2>
+                  @if (block.body) {
+                    <p class="type-body-lg muted-on-dark cta-band__body">{{ block.body }}</p>
                   }
                 </div>
                 @if (block.actionLabel) {
@@ -404,6 +446,7 @@ export class HomePage implements OnInit {
   readonly propertyTypes = PROPERTY_TYPES;
 
   /** How many homes each type holds, straight from the catalogue, so a tile's number is never invented. */
+  readonly teamMembers = signal<TeamMember[]>([]);
   private readonly typeCounts = signal<Record<string, number>>({});
   readonly categoryTiles = computed(() => {
     const counts = this.typeCounts();
@@ -481,6 +524,19 @@ export class HomePage implements OnInit {
       this.projectTotal.set(0);
       this.projectList.set([]);
     }
+    // The team block is staff accounts, so it is fetched on its own: a failure here leaves the block hidden
+    // rather than emptying the catalogue above it.
+    try {
+      const team = await this.api.get<TeamMember[]>('/api/content/team', { lang: this.language.current() }).toPromise();
+      this.teamMembers.set(team ?? []);
+    } catch {
+      this.teamMembers.set([]);
+    }
+  }
+
+  /** A card without a photograph shows the person's initials rather than someone else's face. */
+  initials(name: string): string {
+    return (name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toUpperCase() ?? '').join('');
   }
 
   /** A development without a cover of its own borrows one from the bundled set, chosen by its slug. */
