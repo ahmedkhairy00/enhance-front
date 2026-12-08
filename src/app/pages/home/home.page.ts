@@ -79,13 +79,10 @@ function pick(seed: string, count: number): number {
                     <p class="type-body-lg muted-on-light head__sub">{{ block.subtitle }}</p>
                   }
                 </div>
-                @if (block.actionLabel) {
-                  <a class="head__link" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
-                }
               </header>
 
               <nav class="chips" [attr.aria-label]="t('properties.type', '')">
-                <a class="chip" routerLink="/properties">{{ t('properties.any', '') }}</a>
+                <a class="chip chip--active" routerLink="/properties">{{ t('properties.any', '') }}</a>
                 @for (option of propertyTypes; track option) {
                   <a class="chip" [routerLink]="['/properties']" [queryParams]="{ type: option }">{{ option }}</a>
                 }
@@ -99,6 +96,12 @@ function pick(seed: string, count: number): number {
                 </div>
               } @else {
                 <p class="muted-on-light empty">{{ t('home.empty.properties', 'New homes are being added. Tell us what you are looking for and we will call you when one matches.') }}</p>
+              }
+
+              @if (block.actionLabel) {
+                <div class="cards__foot">
+                  <a class="cards__more" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
+                </div>
               }
             </nx-section>
           }
