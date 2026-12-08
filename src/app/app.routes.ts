@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'assistant', loadComponent: () => import('./pages/assistant/assistant.page').then(m => m.AssistantPage), title: 'Find a home' },
   { path: 'contact', loadComponent: () => import('./pages/contact/contact.page').then(m => m.ContactPage), title: 'Contact' },
   { path: 'sales', loadComponent: () => import('./pages/sales/sales.page').then(m => m.SalesPage), title: 'Sales desk' },
+  { path: 'signup', loadComponent: () => import('./pages/signup/signup.page').then(m => m.SignupPage), title: 'Create a workspace' },
   { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
   { path: 'admin', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Admin' },
   { path: 'admin/deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
