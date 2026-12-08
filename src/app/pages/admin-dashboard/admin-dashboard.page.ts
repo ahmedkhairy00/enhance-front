@@ -349,7 +349,7 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
       @if (isAdmin()) {
       <section class="panel">
         <h2 class="type-h2">{{ t('admin.contentTitle', 'Page text') }}</h2>
-        <p class="muted-on-dark">{{ t('admin.contentHint', 'Every section title, subtitle and paragraph on the site is edited here. English is the base text; another language is stored as that section\'s translation, and an empty field falls back to English.') }}</p>
+        <p class="muted-on-dark">{{ t('admin.contentHint', 'Every section title, subtitle and paragraph on the site is edited here. English is the base text; another language is stored as a translation of that section, and an empty field falls back to English.') }}</p>
         <div class="toolbar">
           <label class="field__label" for="content-page">{{ t('admin.page', 'Page') }}</label>
           <select id="content-page" class="field__control language-select" (change)="setContentPage($any($event.target).value)">
