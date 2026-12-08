@@ -1,0 +1,166 @@
+/* The hero: a photograph behind the words. Every colour, space and size comes from the token pipeline; the only
+   numbers written here are layout ratios (viewport height, ch measures) that no token owns. */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-block-size: 78svh;
+  overflow: hidden;
+  background: var(--color-semantic-surface-page);
+}
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.hero__img,
+.hero__video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
+  transform: scale(1.02);
+}
+
+.hero__img.is-active,
+.hero__video {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--color-semantic-surface-page) 2%, color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent) 42%, transparent 88%),
+    color-mix(in srgb, var(--color-semantic-surface-page) 34%, transparent);
+}
+
+.hero__inner {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-24) var(--space-16);
+}
+
+.hero__title {
+  display: grid;
+  margin: 0;
+  max-inline-size: 22ch;
+  text-wrap: balance;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__line--accent {
+  font-style: italic;
+  color: var(--color-semantic-text-accent);
+}
+
+.hero__subtitle {
+  margin: 0;
+  max-inline-size: 46ch;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.hero__actions a {
+  text-decoration: none;
+}
+
+.hero__search {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-8);
+  padding: var(--space-6);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: color-mix(in srgb, var(--color-semantic-surface-raised) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.hero__search-label {
+  color: var(--color-semantic-text-accent);
+}
+
+.hero__search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.hero__search-input {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-action-ghost);
+  color: var(--color-semantic-text-on-dark);
+  font: inherit;
+  font-size: var(--font-small);
+}
+
+.hero__search-input::placeholder {
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.hero__search-input:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-semantic-action-primary);
+  outline-offset: var(--space-1);
+}
+
+.hero__slides {
+  position: absolute;
+  inset-block-start: var(--space-8);
+  inset-inline-end: var(--space-8);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.hero__dot {
+  inline-size: var(--space-8);
+  block-size: var(--border-width-strong);
+  padding: 0;
+  border: 0;
+  background: var(--color-semantic-border-on-dark);
+  cursor: pointer;
+  transition: background var(--motion-base) var(--motion-ease);
+}
+
+.hero__dot.is-active {
+  background: var(--color-semantic-action-primary);
+}
+
+.hero__dot:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-semantic-action-primary);
+  outline-offset: var(--space-1);
+}
+
+@media (max-width: 767px) {
+  .hero {
+    min-block-size: 92svh;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    min-block-size: 84svh;
+  }
+
+  .hero__inner {
+    padding-block: var(--space-32) var(--space-20);
+  }
+}

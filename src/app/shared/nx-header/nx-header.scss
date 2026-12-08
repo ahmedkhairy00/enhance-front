@@ -22,6 +22,10 @@
   .menu-toggle { display: none; }
 }
 @media (max-width: 1023px) {
+  /* The brand, the menu button, the language picker, the theme toggle and the desk link do not fit one
+     phone width, so the row wraps instead of pushing the page sideways. */
+  .header__inner { flex-wrap: wrap; gap: var(--space-3); padding-block: var(--space-2); }
+  .header__actions { gap: var(--space-2); }
   .nav--open { display: flex; flex-direction: column; position: absolute; inset-inline: 0; top: var(--size-header-height);
     background: var(--color-semantic-surface-raised); padding: var(--space-6); gap: var(--space-4); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
   .nav--open .nav__link { font-size: var(--font-body); }
