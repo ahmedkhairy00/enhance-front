@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
@@ -23,7 +22,7 @@ interface Line { from: 'you' | 'assistant'; text: string }
  */
 @Component({
   selector: 'app-assistant',
-  imports: [ReactiveFormsModule, DecimalPipe, NxField, NxButton, LeadForm],
+  imports: [DecimalPipe, NxField, NxButton, LeadForm],
   template: `
     <section class="ask">
       <p class="ask__eyebrow">{{ t('assistant.eyebrow', 'Private search') }}</p>
@@ -41,11 +40,11 @@ interface Line { from: 'you' | 'assistant'; text: string }
 
         @switch (step()) {
           @case ('location') {
-            <form class="ask__form" [formGroup]="form" (ngSubmit)="answerLocation()" novalidate>
-              <nx-field id="ask-location" [label]="t('assistant.location', 'Where are you looking?')" formControlName="location"
-                [hint]="t('assistant.locationHint', 'A city, a district or a project name.')" />
-              <nx-button type="submit" size="lg">{{ t('assistant.continue', 'Continue') }}</nx-button>
-            </form>
+            <div class="ask__form">
+              <nx-field id="ask-location" [label]="t('assistant.location', 'Where are you looking?')" [value]="locationText()"
+                (valueChange)="locationText.set($event)" [hint]="t('assistant.locationHint', 'A city, a district or a project name.')" />
+              <nx-button size="lg" (click)="answerLocation()">{{ t('assistant.continue', 'Continue') }}</nx-button>
+            </div>
             @if (locations().length) {
               <div class="ask__chips">
                 @for (place of locations(); track place.city) {
@@ -57,11 +56,11 @@ interface Line { from: 'you' | 'assistant'; text: string }
             }
           }
           @case ('budget') {
-            <form class="ask__form" [formGroup]="form" (ngSubmit)="answerBudget()" novalidate>
-              <nx-field id="ask-budget" type="number" [label]="t('assistant.budget', 'What is your budget?')" formControlName="budget"
-                [hint]="budgetHint()" />
-              <nx-button type="submit" size="lg">{{ t('assistant.continue', 'Continue') }}</nx-button>
-            </form>
+            <div class="ask__form">
+              <nx-field id="ask-budget" type="number" [label]="t('assistant.budget', 'What is your budget?')" [value]="budgetText()"
+                (valueChange)="budgetText.set($event)" [hint]="budgetHint()" />
+              <nx-button size="lg" (click)="answerBudget()">{{ t('assistant.continue', 'Continue') }}</nx-button>
+            </div>
           }
           @case ('beds') {
             <p class="ask__question">{{ t('assistant.beds', 'How many bedrooms?') }}</p>
@@ -124,7 +123,6 @@ interface Line { from: 'you' | 'assistant'; text: string }
 export class AssistantPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
-  private readonly fb = inject(FormBuilder);
 
   readonly step = signal<Step>('location');
   readonly log = signal<Line[]>([]);
@@ -133,18 +131,16 @@ export class AssistantPage implements OnInit {
   readonly selected = signal<MatchItem | null>(null);
   readonly bedOptions = [1, 2, 3, 4, 5];
 
-  readonly form = this.fb.group({
-    location: [''],
-    budget: [null as number | null]
-  });
+  readonly locationText = signal('');
+  readonly budgetText = signal('');
+  readonly budget = signal<number | null>(null);
 
   /** The transcript travels with the lead, so the salesperson reads the visitor's own words in order. */
   readonly context = computed<AssistantContext>(() => {
-    const value = this.form.value;
     return {
-      budget: value.budget ?? null,
+      budget: this.budget(),
       currency: 'EGP',
-      location: value.location || null,
+      location: this.locationText().trim() || null,
       beds: this.beds(),
       readiness: this.readiness(),
       preferredPropertyTitle: this.selected()?.title ?? null,
@@ -167,14 +163,14 @@ export class AssistantPage implements OnInit {
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
   budgetHint(): string {
-    const range = this.rangeFor(this.form.value.location);
+    const range = this.rangeFor(this.locationText());
     return range
       ? this.t('assistant.budgetHint', 'In ') + `${range.city}: ${range.from.toLocaleString()} – ${range.to.toLocaleString()}`
       : this.t('assistant.budgetHintAny', 'Any amount, in EGP.');
   }
 
   sortedMatches(): MatchItem[] {
-    const budget = this.form.value.budget;
+    const budget = this.budget();
     const items = this.result()?.matches ?? [];
     if (!budget) return items;
     // Equal matches: closest to the stated budget first, all of them shown so the visitor chooses.
@@ -195,19 +191,18 @@ export class AssistantPage implements OnInit {
       `${this.t('assistant.at', 'at')} ${price}, ${Math.abs(gap)}${direction}.`;
   }
 
-  pickLocation(city: string): void { this.form.patchValue({ location: city }); this.answerLocation(); }
+  pickLocation(city: string): void { this.locationText.set(city); this.answerLocation(); }
 
   answerLocation(): void {
-    const value = (this.form.value.location ?? '').trim();
+    const value = this.locationText().trim();
     this.log.update(lines => [...lines, { from: 'you', text: value || this.t('assistant.anywhere', 'Anywhere') }]);
     this.step.set('budget');
   }
 
   answerBudget(): void {
-    const raw = this.form.value.budget;
-    const budget = typeof raw === 'number' ? raw : Number(raw);
-    const value = Number.isFinite(budget) && budget > 0 ? budget : null;
-    this.form.patchValue({ budget: value });
+    const parsed = Number(this.budgetText());
+    const value = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    this.budget.set(value);
     this.log.update(lines => [...lines, {
       from: 'you',
       text: value ? `${value.toLocaleString()} EGP` : this.t('assistant.noBudget', 'No fixed budget')
@@ -230,11 +225,10 @@ export class AssistantPage implements OnInit {
   }
 
   private async search(): Promise<void> {
-    const value = this.form.value;
     try {
       const result = await firstValueFrom(this.api.get<MatchResult>('/api/match', {
-        location: value.location || null,
-        budget: value.budget ?? null,
+        location: this.locationText().trim() || null,
+        budget: this.budget(),
         beds: this.beds(),
         readiness: this.readiness()
       }));
@@ -251,7 +245,9 @@ export class AssistantPage implements OnInit {
   }
 
   restart(): void {
-    this.form.reset();
+    this.locationText.set('');
+    this.budgetText.set('');
+    this.budget.set(null);
     this.beds.set(null);
     this.readiness.set(null);
     this.selected.set(null);

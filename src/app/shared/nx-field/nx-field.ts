@@ -1,4 +1,4 @@
-import { Component, computed, forwardRef, input, model } from '@angular/core';
+import { Component, computed, forwardRef, input, model, output } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
@@ -48,6 +48,9 @@ export class NxField implements ControlValueAccessor {
     return null;
   });
 
+  /** Emits on every keystroke, for screens that keep the answer themselves instead of a FormGroup. */
+  readonly valueChange = output<string>();
+
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -55,6 +58,7 @@ export class NxField implements ControlValueAccessor {
     const target = event.target as HTMLInputElement | HTMLTextAreaElement;
     this.value.set(target.value);
     this.onChange(target.value);
+    this.valueChange.emit(target.value);
   }
 
   onBlur(): void { this.onTouched(); }
