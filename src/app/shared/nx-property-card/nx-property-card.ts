@@ -19,7 +19,7 @@ import { LanguageService } from '../../core/language.service';
         </div>
       </div>
       <div class="card__body">
-        <p class="card__type">{{ property().type }} · {{ property().city }}</p>
+        <p class="card__type">{{ typeLabel() }} · {{ cityLabel() }}</p>
         <h3 class="card__title">{{ property().title }}</h3>
         <!-- Specs sit above the price, as icons in a row, the way the reference sets them. -->
         <ul class="card__facts">
@@ -68,6 +68,16 @@ export class NxPropertyCard {
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
+  /** A catalogue value the dictionary knows reads in the reader's language; anything else shows as recorded. */
+  private label(prefix: string, value: string): string {
+    const camel = value.replace(/[^a-zA-Z]+(.)?/g, (_, next: string) => (next ? next.toUpperCase() : ''));
+    const key = prefix + camel.charAt(0).toLowerCase() + camel.slice(1);
+    return this.t(key, value);
+  }
+
+  readonly typeLabel = computed(() => this.label('property.type.', this.property().type));
+  readonly cityLabel = computed(() => this.label('city.', this.property().city));
+
   /**
    * A home without a photograph still needs one, or the grid turns into a wall of empty boxes. The bundled set
    * is picked by slug, so the same home always shows the same picture instead of changing on every render.
@@ -100,6 +110,6 @@ export class NxPropertyCard {
   }
 
   statusLabel(status: string): string {
-    return status.charAt(0).toUpperCase() + status.slice(1);
+    return this.t(`property.status.${status}`, status.charAt(0).toUpperCase() + status.slice(1));
   }
 }
