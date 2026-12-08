@@ -4,7 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
-import { PagedResult, PropertySummary, ProjectSummary, Section, SectionItem } from '../../core/models';
+import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxHero } from '../../shared/nx-hero/nx-hero';
 import { NxSearchStrip } from '../../shared/nx-search-strip/nx-search-strip';
@@ -70,15 +70,23 @@ function pick(seed: string, count: number): number {
               <header class="head">
                 <div>
                   <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="true" />
-                  <h2 class="type-h1">{{ block.title }}</h2>
+                  <h2 class="type-h1 head__title">
+                    @for (line of titleLines(block.title); track $index) {
+                      <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                    }
+                  </h2>
                   @if (block.subtitle) {
                     <p class="type-body-lg muted-on-light head__sub">{{ block.subtitle }}</p>
                   }
                 </div>
-                @if (block.actionLabel) {
-                  <a class="head__link" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
-                }
               </header>
+
+              <nav class="chips" [attr.aria-label]="t('properties.type', '')">
+                <a class="chip chip--active" routerLink="/properties">{{ t('properties.any', '') }}</a>
+                @for (option of propertyTypes; track option) {
+                  <a class="chip" [routerLink]="['/properties']" [queryParams]="{ type: option }">{{ option }}</a>
+                }
+              </nav>
 
               @if (featured().length) {
                 <div class="cards">
@@ -88,6 +96,12 @@ function pick(seed: string, count: number): number {
                 </div>
               } @else {
                 <p class="muted-on-light empty">{{ t('home.empty.properties', 'New homes are being added. Tell us what you are looking for and we will call you when one matches.') }}</p>
+              }
+
+              @if (block.actionLabel) {
+                <div class="cards__foot">
+                  <a class="cards__more" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
+                </div>
               }
             </nx-section>
           }
@@ -166,7 +180,11 @@ function pick(seed: string, count: number): number {
                 </figure>
                 <div class="offering__intro">
                   <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="true" />
-                  <h2 class="type-h1">{{ block.title }}</h2>
+                  <h2 class="type-h1 head__title">
+                    @for (line of titleLines(block.title); track $index) {
+                      <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                    }
+                  </h2>
                   @if (block.subtitle) {
                     <p class="type-body-lg muted-on-light">{{ block.subtitle }}</p>
                   }
@@ -276,6 +294,7 @@ export class HomePage implements OnInit {
   private readonly featuredList = signal<PropertySummary[]>([]);
   private readonly projectList = signal<ProjectSummary[]>([]);
   private readonly propertyTotal = signal(0);
+  private readonly projectTotal = signal(0);
 
   readonly featured = computed(() => this.featuredList());
   readonly projects = computed(() => this.projectList());
@@ -299,9 +318,16 @@ export class HomePage implements OnInit {
     { label: this.t('contact.hours', 'Hours'), value: this.content.settings('contact.hours') }
   ].filter(row => row.value));
 
+  readonly propertyTypes = PROPERTY_TYPES;
+
+  /** The heading breaks where the content puts a | mark; the second line is the one set in gold. */
+  titleLines(title: string): string[] {
+    return (title || '').split('|').map(part => part.trim()).filter(part => part.length > 0);
+  }
+
   readonly totals = computed(() => ({
     properties: this.propertyTotal().toLocaleString('en-US'),
-    projects: String(this.projectList().length),
+    projects: String(this.projectTotal()),
     languages: String(this.language.languages().length)
   }));
 
@@ -324,16 +350,22 @@ export class HomePage implements OnInit {
     // The catalogue is a bonus on this page, not a requirement: when the call fails the sections show their
     // empty states rather than the page failing to render.
     try {
-      const [properties, projects] = await Promise.all([
+      // The grid shows the featured few; the counters must speak for the whole catalogue, so the totals come
+      // from unfiltered calls rather than from the length of the lists the page happens to render.
+      const [properties, projects, catalogue, everyProject] = await Promise.all([
         this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 6, featured: true, lang: this.language.current() }).toPromise(),
-        this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise()
+        this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise(),
+        this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 1, lang: this.language.current() }).toPromise(),
+        this.api.get<ProjectSummary[]>('/api/projects', { lang: this.language.current() }).toPromise()
       ]);
       this.featuredList.set(properties?.items ?? []);
-      this.propertyTotal.set(properties?.total ?? properties?.items?.length ?? 0);
+      this.propertyTotal.set(catalogue?.total ?? properties?.total ?? properties?.items?.length ?? 0);
+      this.projectTotal.set(everyProject?.length ?? projects?.length ?? 0);
       this.projectList.set(projects ?? []);
     } catch {
       this.featuredList.set([]);
       this.propertyTotal.set(0);
+      this.projectTotal.set(0);
       this.projectList.set([]);
     }
   }

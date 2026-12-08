@@ -555,3 +555,41 @@ html[dir='rtl'] .project__more {
   margin-block-start: var(--space-2);
   color: var(--color-semantic-text-on-dark-muted);
 }
+
+/* The portfolio heading sets its second line in gold, the way the hero sets its middle line. */
+.head__title { display: grid; margin: 0; }
+.head__title-line { display: block; }
+.head__title-line--accent { color: var(--color-semantic-action-primary); font-style: italic; }
+
+/* Type chips: one row of quiet pills above the cards. They carry a real filter, so a chip is a link. */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-6); }
+/* The selected filter is filled, so the row says which one is on without a label. */
+.chip--active { background: var(--color-semantic-action-primary); border-color: var(--color-semantic-action-primary);
+  color: var(--color-semantic-action-on-primary); }
+.chip--active:hover { background: var(--color-semantic-action-primary-hover); border-color: var(--color-semantic-action-primary-hover);
+  color: var(--color-semantic-action-on-primary); }
+
+/* The way to the whole catalogue sits under the grid, centred, as a button rather than a heading link. */
+.cards__foot { display: flex; justify-content: center; margin-block-start: var(--space-8); }
+.cards__more { padding: var(--space-3) var(--space-8); border: var(--border-width-hairline) solid var(--color-semantic-action-primary);
+  color: var(--color-semantic-text-accent-on-light); font-size: var(--font-small); text-decoration: none;
+  letter-spacing: var(--font-caption-tracking); text-transform: uppercase;
+  transition: background var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease); }
+.cards__more:hover { background: var(--color-semantic-action-primary); color: var(--color-semantic-action-on-primary); }
+.chip { padding: var(--space-2) var(--space-4); border: var(--border-width-hairline) solid var(--color-semantic-border-on-light);
+  color: var(--color-semantic-text-on-light-muted); font-size: var(--font-small); text-decoration: none;
+  transition: border-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease); }
+.chip:hover { border-color: var(--color-semantic-action-primary); color: var(--color-semantic-text-on-light); }
+
+/* The counts band: the four-number band of the reference, built from numbers this workspace actually has. */
+/* The band carries three figures across the full width; the air around them is tight so the numbers, not the
+   padding, set the height. */
+/* minmax(0,1fr), not 1fr: a label like "Languages" has a min-content width that would otherwise push the
+   three columns past the viewport on a 320px phone. */
+.counts-band__inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-block: var(--space-8); text-align: center; }
+.counts-band__inner > div { display: grid; gap: var(--space-1); padding-inline: var(--space-2); min-width: 0; }
+.counts-band__label { overflow-wrap: anywhere; }
+.counts-band__inner > div + div { border-inline-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.counts-band__value { color: var(--color-semantic-action-primary); font-family: var(--font-family-display);
+  font-size: var(--font-display-xl); line-height: var(--font-display-xl-line); letter-spacing: var(--font-display-xl-tracking); }
+.counts-band__label { color: var(--color-semantic-text-on-dark-muted); letter-spacing: var(--font-caption-tracking); text-transform: uppercase; }

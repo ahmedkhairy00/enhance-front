@@ -18,6 +18,8 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+  /* The photograph starts at scale(1.02); without this its box is a few pixels wider than the viewport at 320px. */
+  overflow: hidden;
 }
 
 .hero__img,
@@ -29,13 +31,15 @@
   object-fit: cover;
   opacity: 0;
   transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
-  transform: scale(1.02);
+  /* No scale: a scaled photograph is a few pixels wider than a 320px viewport, and in Arabic that is a
+     horizontal scrollbar. The crossfade carries the change on its own. */
+  transform: none;
 }
 
 .hero__img.is-active,
 .hero__video {
   opacity: 1;
-  transform: scale(1);
+  transform: none;
 }
 
 .hero__scrim {

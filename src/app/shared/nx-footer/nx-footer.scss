@@ -15,8 +15,8 @@
 .footer__about { margin: 0; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); max-width: 42ch; }
 .footer__heading { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
   text-transform: uppercase; color: var(--color-semantic-text-accent); margin: 0 0 var(--space-4); }
-.footer__newsletter { display: flex; gap: var(--space-2); max-width: 32rem; }
-.footer__input { flex: 1; min-height: var(--size-touch-target); padding-inline: var(--space-3);
+.footer__newsletter { display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 32rem; }
+.footer__input { flex: 1 1 12ch; min-inline-size: 0; min-height: var(--size-touch-target); padding-inline: var(--space-3);
   background: transparent; border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   color: var(--color-semantic-text-on-dark); font-family: var(--font-family-body); font-size: var(--font-small); }
 .footer__subscribe { min-height: var(--size-touch-target); padding-inline: var(--space-4); border: 0; cursor: pointer;
