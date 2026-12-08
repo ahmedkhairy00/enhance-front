@@ -1,4 +1,4 @@
-import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
@@ -55,13 +55,29 @@ export interface HeroSettings {
       </div>
       <div class="hero__scrim" aria-hidden="true"></div>
 
-      @if (sliderLabel()) {
-        <p class="hero__pill">
+      <!-- The visitor's own switch. It names the type that is rendering and changes it for this visit only:
+           nothing is stored, so a reload goes back to the type the workspace saved. -->
+      <div class="hero__switch">
+        <button class="hero__pill" type="button" [attr.aria-expanded]="menuOpen()" aria-haspopup="true"
+          [attr.aria-label]="switchLabel()" (click)="toggleMenu()">
           <span class="hero__pill-dot" aria-hidden="true"></span>
-          <span class="hero__pill-text">{{ sliderLabel() }}</span>
+          <span class="hero__pill-text">{{ typeName() }}</span>
           <span class="hero__pill-caret" aria-hidden="true">⌄</span>
-        </p>
-      }
+        </button>
+        @if (menuOpen()) {
+          <ul class="hero__menu" role="menu" [attr.aria-label]="switchLabel()">
+            @for (option of typeOptions; track option.value) {
+              <li role="none">
+                <button class="hero__menu-item" type="button" role="menuitemradio"
+                  [attr.aria-checked]="heroType() === option.value" (click)="choose(option.value)">
+                  <span>{{ t(option.labelKey, option.label) }}</span>
+                  <span class="hero__menu-mark" aria-hidden="true"></span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
 
       <div class="container hero__inner">
         <nx-eyebrow [text]="eyebrowText()" />
@@ -120,6 +136,9 @@ export class NxHero implements OnDestroy {
     return usable.length ? usable : NxHero.FallbackSlides;
   });
 
+  /** The visitor's own pick. Null until they touch the switch, and never written anywhere. */
+  private readonly chosen = signal<HeroType | null>(null);
+
   /**
    * What the hero follows. The type the admin saved wins; with none saved the shape is inferred from the data
    * exactly as it always was, so a workspace that has never opened the screen renders the way it did before.
@@ -130,11 +149,30 @@ export class NxHero implements OnDestroy {
   });
 
   readonly heroType = computed<HeroType>(() => {
-    const chosen = this.explicitType();
-    if (chosen) return chosen;
+    // The visitor's pick for this visit wins over everything the workspace saved.
+    const visitor = this.chosen();
+    if (visitor) return visitor;
+    const saved = this.explicitType();
+    if (saved) return saved;
     if (this.settings()?.videoUrl) return 'video';
     return this.slides().length > 1 ? 'slider' : 'basic';
   });
+
+  readonly menuOpen = signal(false);
+
+  readonly typeOptions: { value: HeroType; labelKey: string; label: string }[] = [
+    { value: 'slider', labelKey: 'hero.type.slider', label: 'Slider' },
+    { value: 'video', labelKey: 'hero.type.video', label: 'Video' },
+    { value: 'basic', labelKey: 'hero.type.basic', label: 'Basic' }
+  ];
+
+  /** The pill reads the type that is actually rendering, so it cannot say Slider while a video plays. */
+  readonly typeName = computed(() => {
+    const option = this.typeOptions.find(item => item.value === this.heroType());
+    return option ? this.t(option.labelKey, option.label) : '';
+  });
+
+  readonly switchLabel = computed(() => this.t('hero.type.label', 'Hero type'));
 
   /** A basic hero shows one photograph, so only the first slide is rendered. */
   readonly shownSlides = computed<HeroSlide[]>(() =>
@@ -147,7 +185,6 @@ export class NxHero implements OnDestroy {
 
   readonly eyebrowText = computed(() => this.configured()?.eyebrow || this.t('hero.eyebrow', ''));
   readonly sublineText = computed(() => this.configured()?.subline || this.t('home.hero.subtitle', ''));
-  readonly sliderLabel = computed(() => this.t('hero.sliderLabel', ''));
   readonly ctaPrimary = computed(() => this.configured()?.primary?.label || this.t('hero.primary', ''));
   readonly ctaPrimaryUrl = computed(() => this.configured()?.primary?.url || '/properties');
   readonly ctaSecondary = computed(() => this.configured()?.secondary?.label ?? this.t('hero.secondary', ''));
@@ -191,6 +228,30 @@ export class NxHero implements OnDestroy {
   show(next: number): void {
     this.index.set(next);
     this.start();
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update(open => !open);
+  }
+
+  /** Switching re-renders the hero in place: the slideshow starts over from the first slide. */
+  choose(type: HeroType): void {
+    this.chosen.set(type);
+    this.menuOpen.set(false);
+    this.index.set(0);
+    this.start();
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  closeMenuOnOutsideClick(event: PointerEvent): void {
+    if (!this.menuOpen()) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.hero__switch')) this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenuOnEscape(): void {
+    this.menuOpen.set(false);
   }
 
   /** Moves the slideshow by one, wrapping at either end, and restarts the timer so the click is not cut short. */
