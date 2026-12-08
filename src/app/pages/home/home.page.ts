@@ -38,12 +38,9 @@ function pick(seed: string, count: number): number {
         @switch (block.kind) {
           @case ('hero') {
             <div [id]="block.key">
-              <nx-hero
-                [eyebrow]="block.eyebrow || ''"
-                [headline]="block.title"
-                [subline]="block.subtitle || ''"
-                [primaryLabel]="block.actionLabel || ''"
-                [primaryUrl]="block.actionUrl || '/properties'" />
+              <!-- The hero reads its words from the dictionary and from its own settings in the current
+                   language, so the composed default content cannot leak English into another language. -->
+              <nx-hero />
             </div>
 
             @if (showCounts()) {

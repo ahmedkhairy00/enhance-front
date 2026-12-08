@@ -1,5 +1,5 @@
-import { Component, Input, OnDestroy, computed, effect, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../nx-button/nx-button';
@@ -23,10 +23,12 @@ export interface HeroSettings {
 }
 
 /**
- * The hero: one photograph behind the words, a scrim over it so the text stays readable, and the search field
- * sitting on its bottom edge. What it shows comes from the hero settings in the database; when those have never
- * been written, or the call fails, the page still renders a complete hero from the bundled defaults, so a fresh
- * workspace never shows an empty band at the top of its own site.
+ * The hero: one photograph behind the words, a scrim over it so the text stays readable, a line of copy that
+ * breaks into three with the middle line set in italic gold, and the slide controls floating over the photo.
+ *
+ * Every sentence here comes from the dictionary or from the workspace's own hero settings in the current
+ * language. Nothing is typed into this component, so an Arabic page cannot inherit an English sentence from the
+ * composed default content, and a workspace that has never written its hero still reads in its own language.
  */
 @Component({
   selector: 'nx-hero',
@@ -45,6 +47,14 @@ export interface HeroSettings {
       </div>
       <div class="hero__scrim" aria-hidden="true"></div>
 
+      @if (sliderLabel()) {
+        <p class="hero__pill">
+          <span class="hero__pill-dot" aria-hidden="true"></span>
+          <span class="hero__pill-text">{{ sliderLabel() }}</span>
+          <span class="hero__pill-caret" aria-hidden="true">⌄</span>
+        </p>
+      }
+
       <div class="container hero__inner">
         <nx-eyebrow [text]="eyebrowText()" />
         <h1 class="type-display-xl hero__title">
@@ -52,7 +62,9 @@ export interface HeroSettings {
             <span class="hero__line" [class.hero__line--accent]="$index === 1">{{ line }}</span>
           }
         </h1>
-        <p class="type-body-lg hero__subtitle">{{ sublineText() }}</p>
+        @if (sublineText()) {
+          <p class="type-body-lg hero__subtitle">{{ sublineText() }}</p>
+        }
 
         <div class="hero__actions">
           <a [routerLink]="ctaPrimaryUrl()"><nx-button size="lg">{{ ctaPrimary() }}</nx-button></a>
@@ -60,26 +72,20 @@ export interface HeroSettings {
             <a [routerLink]="ctaSecondaryUrl()"><nx-button variant="outline" size="lg">{{ ctaSecondary() }}</nx-button></a>
           }
         </div>
-
-        <form class="hero__search" (submit)="search($event)">
-          <label class="type-caption hero__search-label" for="hero-q">
-            {{ t('hero.searchLabel', 'Search the catalogue') }}
-          </label>
-          <div class="hero__search-row">
-            <input #q id="hero-q" class="hero__search-input" type="search" name="q"
-              [placeholder]="t('hero.searchPlaceholder', 'City, district or building name')" />
-            <nx-button type="submit" size="lg">{{ t('hero.search', 'Search') }}</nx-button>
-          </div>
-        </form>
       </div>
 
       @if (slides().length > 1 && !videoUrl()) {
-        <div class="hero__slides">
-          @for (slide of slides(); track slide.imageUrl; let i = $index) {
-            <button type="button" class="hero__dot" [class.is-active]="i === index()"
-              [attr.aria-label]="t('hero.slide', 'Slide') + ' ' + (i + 1)"
-              [attr.aria-current]="i === index() ? 'true' : null" (click)="show(i)"></button>
-          }
+        <div class="hero__nav">
+          <button class="hero__arrow" type="button" (click)="step(-1)" [attr.aria-label]="t('common.previous', '')">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <span class="hero__track" aria-hidden="true"></span>
+          <button class="hero__arrow" type="button" (click)="step(1)" [attr.aria-label]="t('common.next', '')">
+            <span aria-hidden="true">›</span>
+          </button>
+          <!-- Numbers and a slash carry no direction of their own, so in an Arabic page the counter reads
+               backwards unless it is given one. -->
+          <span class="hero__count" dir="ltr">{{ counter() }}</span>
         </div>
       }
     </section>
@@ -89,16 +95,6 @@ export interface HeroSettings {
 export class NxHero implements OnDestroy {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
-  private readonly router = inject(Router);
-
-  /** Copy from the page section, used until the settings arrive and if the call fails. */
-  @Input() eyebrow = '';
-  @Input() headline = '';
-  @Input() subline = '';
-  @Input() primaryLabel = '';
-  @Input() primaryUrl = '/properties';
-  @Input() secondaryLabel = '';
-  @Input() secondaryUrl = '/#contact';
 
   readonly settings = signal<HeroSettings | null>(null);
   readonly index = signal(0);
@@ -118,18 +114,25 @@ export class NxHero implements OnDestroy {
 
   private readonly configured = computed(() => (this.settings()?.isConfigured ?? false) ? this.settings() : null);
 
-  readonly eyebrowText = computed(() => this.configured()?.eyebrow || this.eyebrow || this.t('hero.eyebrow', 'Luxury real estate'));
-  readonly sublineText = computed(() => this.configured()?.subline || this.subline || '');
-  readonly ctaPrimary = computed(() => this.configured()?.primary?.label || this.primaryLabel || this.t('hero.primary', 'Browse properties'));
-  readonly ctaPrimaryUrl = computed(() => this.configured()?.primary?.url || this.primaryUrl);
-  readonly ctaSecondary = computed(() => this.configured()?.secondary?.label ?? (this.secondaryLabel || this.t('hero.secondary', 'Talk to an advisor')));
-  readonly ctaSecondaryUrl = computed(() => this.configured()?.secondary?.url ?? (this.secondaryUrl || '/#contact'));
+  readonly eyebrowText = computed(() => this.configured()?.eyebrow || this.t('hero.eyebrow', ''));
+  readonly sublineText = computed(() => this.configured()?.subline || this.t('home.hero.subtitle', ''));
+  readonly sliderLabel = computed(() => this.t('hero.sliderLabel', ''));
+  readonly ctaPrimary = computed(() => this.configured()?.primary?.label || this.t('hero.primary', ''));
+  readonly ctaPrimaryUrl = computed(() => this.configured()?.primary?.url || '/properties');
+  readonly ctaSecondary = computed(() => this.configured()?.secondary?.label ?? this.t('hero.secondary', ''));
+  readonly ctaSecondaryUrl = computed(() => this.configured()?.secondary?.url ?? '/#contact');
   readonly videoUrl = computed(() => this.settings()?.videoUrl || null);
 
-  /** A headline with | marks where its lines break; the second line is the one set in italic gold. */
+  /** The headline breaks where the dictionary puts a | mark; the second line is the one set in italic gold. */
   readonly lines = computed(() => {
-    const text = this.configured()?.headline || this.headline || this.t('hero.headline', 'Homes worth the move');
+    const text = this.configured()?.headline || this.t('hero.headline', '');
     return text.split('|').map(part => part.trim()).filter(part => part.length > 0);
+  });
+
+  readonly counter = computed(() => {
+    const total = this.slides().length;
+    const current = Math.min(this.index() + 1, total);
+    return `${String(current).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   });
 
   constructor() {
@@ -145,7 +148,7 @@ export class NxHero implements OnDestroy {
       const hero = await this.api.get<HeroSettings>('/api/content/hero', { lang }).toPromise();
       if (hero) this.settings.set(hero);
     } catch {
-      // The bundled hero above is the fallback; a settings outage must not empty the top of the page.
+      // The dictionary and the bundled slides above are the fallback; a settings outage must not empty the page.
     }
     this.start();
   }
@@ -159,11 +162,12 @@ export class NxHero implements OnDestroy {
     this.start();
   }
 
-  search(event: Event): void {
-    event.preventDefault();
-    const input = (event.target as HTMLFormElement).querySelector('input');
-    const term = input?.value?.trim();
-    void this.router.navigate(['/properties'], term ? { queryParams: { q: term } } : undefined);
+  /** Moves the slideshow by one, wrapping at either end, and restarts the timer so the click is not cut short. */
+  step(direction: number): void {
+    const total = this.slides().length;
+    if (total < 2) return;
+    this.index.update(i => (i + direction + total) % total);
+    this.start();
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
