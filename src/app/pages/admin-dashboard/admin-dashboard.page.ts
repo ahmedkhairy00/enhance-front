@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -7,6 +7,8 @@ import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, PagedResult, Reports, RoutingRow } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
+import { QueryStream } from '../../core/query-stream';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -407,28 +409,30 @@ export class AdminDashboardPage implements OnInit {
     try { this.reports.set(await this.api.get<Reports>('/api/admin/reports').toPromise() ?? null); } catch { this.reports.set(null); }
   }
 
-  async loadPermissions(): Promise<void> {
+  /** The privilege subject is a filter like any other: switching it cancels the request in flight. */
+  private readonly permissionResults = new QueryStream<string, PermissionPayload>(
+    subject => this.api.get<PermissionPayload>('/api/admin/permissions', { subject }),
+    { debounceMs: 0 }
+  );
+
+  loadPermissions(): void {
     if (!this.auth.isAdmin()) { this.components.set([]); return; }
-    try {
-      const result = await this.api.get<{ components: ComponentState[]; overrides: { componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[] }>('/api/admin/permissions').toPromise();
-      this.components.set(result?.components ?? []);
-      this.overrides.set(result?.overrides ?? []);
-    } catch {
-      this.components.set([]);
-    }
+    this.permissionResults.select(this.permissionSubject());
   }
 
   readonly permissionRequired = computed(() => this.permissionSubject() === '');
 
-  setPermissionSubject(subject: string): void {
-    this.permissionSubject.set(subject);
+  constructor() {
+    this.permissionResults.stream$.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(result => {
+      if (result.status !== 'loaded') { if (result.status === 'error') this.components.set([]); return; }
+      this.components.set(result.data?.components ?? []);
+      this.overrides.set(result.data?.overrides ?? []);
+    });
   }
 
-  /** True when the switch for the selected person is set differently from their role template. */
-  isOverride(key: string): boolean {
-    const subject = this.subject();
-    if (!subject.userId) return false;
-    return this.overrides().some(o => o.componentKey === key && o.userId === subject.userId);
+  setPermissionSubject(subject: string): void {
+    this.permissionSubject.set(subject);
+    this.loadPermissions();
   }
 
   private subject(): { roleName: string | null; userId: string | null } {
@@ -437,21 +441,16 @@ export class AdminDashboardPage implements OnInit {
     return { roleName: value.replace('role:', ''), userId: null };
   }
 
-  /** Same precedence as the server: the person's own switch, then their role, then visible. */
+  /** Visibility comes from the server, resolved for the selected subject: person, then role, then visible. */
   visibleFor(key: string): boolean {
-    const subject = this.subject();
-    if (subject.userId) {
-      const own = this.overrides().find(o => o.componentKey === key && o.userId === subject.userId);
-      if (own) return own.isVisible;
-    }
-    const role = subject.roleName ?? this.roleOf(subject.userId);
-    const byRole = this.overrides().find(o => o.componentKey === key && o.roleName === role);
-    return byRole ? byRole.isVisible : true;
+    const component = this.components().find(c => c.key === key);
+    return component ? component.visible : true;
   }
 
-  private roleOf(userId: string | null): string | null {
-    if (!userId) return null;
-    return this.users().find(u => u.id === userId)?.roles?.[0] ?? null;
+  /** True when the selected person's own switch is set differently from their role template. */
+  isOverride(key: string): boolean {
+    if (!this.permissionSubject().startsWith('user:')) return false;
+    return this.components().find(c => c.key === key)?.source === 'user';
   }
 
   async togglePermission(key: string): Promise<void> {
@@ -526,4 +525,9 @@ export class AdminDashboardPage implements OnInit {
     this.audiences.set(value(audiences));
   }
 
+}
+
+interface PermissionPayload {
+  components: ComponentState[];
+  overrides: { componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[];
 }
