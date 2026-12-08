@@ -1,0 +1,21 @@
+.loading { padding-block: var(--space-24); color: var(--color-semantic-text-on-dark-muted); }
+.back { display: inline-block; color: var(--color-semantic-text-accent); text-decoration: none; margin-block-end: var(--space-6); font-size: var(--font-small); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-6); align-items: end; }
+.meta { margin: 0 0 var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase; color: var(--color-semantic-text-on-dark-muted); }
+.head__price { text-align: end; }
+.price { margin: 0 0 var(--space-2); font-family: var(--font-family-display); font-size: var(--font-h2); color: var(--color-semantic-text-accent); }
+.gallery { display: grid; gap: var(--space-4); margin-block: var(--space-8); grid-template-columns: repeat(2, 1fr); }
+.gallery img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.gallery__hero { grid-column: 1 / -1; }
+.body { display: grid; gap: var(--space-12); margin-block-start: var(--space-8); }
+.features { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-6); }
+.features li { padding: var(--space-2) var(--space-3); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin-block-start: var(--space-6); }
+.facts dt { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase; color: var(--color-semantic-text-accent); }
+.facts dd { margin: var(--space-1) 0 0; }
+.facts a { color: var(--color-semantic-text-accent); }
+.enquiry { padding: var(--space-6); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); align-self: start; }
+@media (min-width: 1024px) { .body { grid-template-columns: 1.6fr 1fr; } .facts { grid-template-columns: repeat(3, 1fr); } }

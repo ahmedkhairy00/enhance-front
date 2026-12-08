@@ -1,0 +1,8 @@
+.shell { display: grid; place-items: center; min-height: 70vh; padding: var(--space-16) var(--space-6); }
+.card { width: min(460px, 100%); padding: var(--space-8); background: var(--color-semantic-surface-raised);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.eyebrow { margin: 0 0 var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking); text-transform: uppercase; color: var(--color-semantic-text-accent); }
+form { display: grid; gap: var(--space-4); margin-block: var(--space-8); }
+.failure { margin: 0; color: var(--color-semantic-feedback-danger); }
+.back { color: var(--color-semantic-text-on-dark-muted); text-decoration: none; font-size: var(--font-small); }

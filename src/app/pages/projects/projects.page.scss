@@ -1,0 +1,9 @@
+.grid { display: grid; gap: var(--space-6); }
+.card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--color-semantic-surface-light-raised);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-light); transition: border-color var(--motion-base) var(--motion-ease); }
+.card:hover { border-color: var(--color-palette-gold-500); }
+.card img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
+.card__body { padding: var(--space-6); }
+.card__meta { margin: 0 0 var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking); text-transform: uppercase; color: var(--color-semantic-text-accent-on-light); }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
