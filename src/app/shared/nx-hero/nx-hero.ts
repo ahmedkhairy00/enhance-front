@@ -47,14 +47,6 @@ export interface HeroSettings {
       </div>
       <div class="hero__scrim" aria-hidden="true"></div>
 
-      @if (sliderLabel()) {
-        <p class="hero__pill">
-          <span class="hero__pill-dot" aria-hidden="true"></span>
-          <span class="hero__pill-text">{{ sliderLabel() }}</span>
-          <span class="hero__pill-caret" aria-hidden="true">⌄</span>
-        </p>
-      }
-
       <div class="container hero__inner">
         <nx-eyebrow [text]="eyebrowText()" />
         <h1 class="type-display-xl hero__title">
@@ -116,7 +108,6 @@ export class NxHero implements OnDestroy {
 
   readonly eyebrowText = computed(() => this.configured()?.eyebrow || this.t('hero.eyebrow', ''));
   readonly sublineText = computed(() => this.configured()?.subline || this.t('home.hero.subtitle', ''));
-  readonly sliderLabel = computed(() => this.t('hero.sliderLabel', ''));
   readonly ctaPrimary = computed(() => this.configured()?.primary?.label || this.t('hero.primary', ''));
   readonly ctaPrimaryUrl = computed(() => this.configured()?.primary?.url || '/properties');
   readonly ctaSecondary = computed(() => this.configured()?.secondary?.label ?? this.t('hero.secondary', ''));

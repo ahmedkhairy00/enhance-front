@@ -89,35 +89,6 @@
 
 /* The slide control floats over the photograph at the top edge, on the right in both languages, as the
    reference lays it out. */
-.hero__pill {
-  position: absolute;
-  inset-block-start: calc(var(--size-header-height) + var(--space-6));
-  right: var(--space-8);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  background: color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent);
-  color: var(--color-semantic-text-on-dark);
-  font-size: var(--font-small);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.hero__pill-dot {
-  inline-size: var(--space-1);
-  block-size: var(--space-1);
-  border-radius: 50%;
-  background: var(--color-semantic-action-primary);
-}
-
-.hero__pill-caret {
-  color: var(--color-semantic-text-on-dark-muted);
-  line-height: 1;
-}
-
 /* Arrows, track and counter, stacked against the right edge as one control. */
 .hero__nav {
   position: absolute;
@@ -184,10 +155,6 @@
     max-inline-size: 20rem;
   }
 
-  .hero__pill {
-    inset-block-start: calc(var(--size-header-height) + var(--space-2));
-    right: var(--space-4);
-  }
 
   /* On a phone the control moves out of the middle of the band and lies along the bottom edge, because
      mid-height put the counter on top of the subline. */
