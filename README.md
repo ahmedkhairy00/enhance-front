@@ -4,6 +4,15 @@ Angular 21 frontend for the Enhance property platform. Every colour, size and sp
 `design-tokens.json`, compiled to CSS variables by `scripts/build-tokens.mjs`. No component writes a raw colour or
 a raw pixel value.
 
+## Design
+
+The visual reference is the Figma Make prototype "Enhance Real Estate Website":
+<https://www.figma.com/make/xQxoVR9VpkbVqv3G9sUBqu/Enhance-Real-Estate-Website?t=mOPAoPcsACeI7WvJ-1>.
+It covers the public site in both themes with an EN switch: home, properties, property detail, projects, about and
+contact. The admin back office, the assistant and the other four languages exist only in this repo.
+
+Screen by screen mapping, what the prototype covers and how to change a design value: [docs/design.md](docs/design.md).
+
 ## Run it locally
 
 Two terminals, backend first.
