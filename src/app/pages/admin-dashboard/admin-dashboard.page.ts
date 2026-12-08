@@ -462,7 +462,9 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
             @for (m of media(); track m.id) {
               <li class="media-card">
                 @if (thumbUrl(m); as thumb) {
-                  <img class="media-card__image" [src]="thumb" [alt]="m.kind === 'video' ? t('admin.video', 'Video') : t('admin.image', 'Photo')" loading="lazy" />
+                  <img class="media-card__image" [src]="thumb" [alt]="t('admin.image', 'Photo')" loading="lazy" />
+                } @else if (m.kind === 'video' && m.url) {
+                  <video class="media-card__image" [src]="m.url" preload="metadata" muted playsinline></video>
                 }
                 <p class="media-card__meta">
                   <span class="muted-on-dark">{{ m.kind }} · {{ m.status }}</span>
@@ -763,7 +765,9 @@ export class AdminDashboardPage implements OnInit {
     this.uploadProgress.set(0);
     try {
       const media = await this.uploader.upload(file, { projectId, onProgress: percent => this.uploadProgress.set(percent) });
-      this.uploadMessage.set(this.t('admin.uploadDone', 'Uploaded and converted to WebP.') + ' ' + (media.variants?.length ?? 0) + ' ' + this.t('admin.sizes', 'sizes'));
+      this.uploadMessage.set(media.kind === 'video'
+        ? this.t('admin.uploadDoneVideo', 'Uploaded. The video is stored as sent.')
+        : this.t('admin.uploadDone', 'Uploaded and converted to WebP.') + ' ' + (media.variants?.length ?? 0) + ' ' + this.t('admin.sizes', 'sizes'));
       await this.loadMedia();
     } catch (error) {
       this.uploadMessage.set(error instanceof Error ? error.message : this.t('admin.uploadFailed', 'The upload failed.'));
@@ -775,7 +779,8 @@ export class AdminDashboardPage implements OnInit {
 
   /** The smallest WebP rendition, so the grid never loads a full size original. */
   thumbUrl(asset: Media): string | null {
-    if (asset.kind === 'video') return asset.posterUrl ?? asset.url;
+    // A stored-as-sent video has no poster frame; the grid shows the video element instead.
+    if (asset.kind === 'video') return asset.posterUrl ?? null;
     const smallest = [...(asset.variants ?? [])].sort((a, b) => a.width - b.width)[0];
     return smallest?.url ?? asset.url;
   }
