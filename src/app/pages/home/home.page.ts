@@ -313,10 +313,17 @@ function pick(seed: string, count: number): number {
                 width="1920" height="800" />
               <div class="cta-band__scrim" aria-hidden="true"></div>
               <div class="container cta-band__inner">
-                <div>
-                  <h2 class="type-h1">{{ block.title }}</h2>
-                  @if (block.subtitle) {
-                    <p class="type-body-lg">{{ block.subtitle }}</p>
+                <div class="cta-band__words">
+                  @if (block.eyebrow) {
+                    <nx-eyebrow [text]="block.eyebrow" [onLight]="false" />
+                  }
+                  <h2 class="type-display head__title">
+                    @for (line of titleLines(block.title); track $index) {
+                      <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
+                    }
+                  </h2>
+                  @if (block.body) {
+                    <p class="type-body-lg muted-on-dark cta-band__body">{{ block.body }}</p>
                   }
                 </div>
                 @if (block.actionLabel) {
