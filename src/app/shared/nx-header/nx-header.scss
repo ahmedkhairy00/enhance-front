@@ -67,3 +67,6 @@
   cursor: pointer;
   min-height: var(--size-touch-target);
 }
+
+/* The gold slot at the end of the row: the one action a visitor is meant to take. */
+.header__book { display: inline-flex; }

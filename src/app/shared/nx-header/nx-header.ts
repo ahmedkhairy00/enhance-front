@@ -15,7 +15,10 @@ import { AuthService } from '../../core/auth.service';
     <header class="header" [class.header--open]="open()" [class.header--over]="over()">
       <!-- The language picker, the theme switch and the desk link are defined once and placed either in the
            header row (desktop) or inside the opened menu (phone), so a narrow header stays one line. -->
-      <ng-template #controls>
+      <!-- The language picker and the theme switch belong to both rows. The staff link does not: on the public
+           site the loud slot belongs to the thing a visitor came to do, and the desk link lives in the phone
+           menu and the footer instead. -->
+      <ng-template #locale>
         <label class="sr-only" for="language">{{ t('nav.language', 'Language') }}</label>
         <select id="language" class="lang" [value]="language.current()" (change)="changeLanguage($event)">
           @for (lang of language.languages(); track lang.code) {
@@ -23,12 +26,15 @@ import { AuthService } from '../../core/auth.service';
           }
         </select>
         <button class="theme-toggle" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
-          {{ theme.theme() === 'light' ? t('nav.dark', 'Dark') : t('nav.light', 'Light') }}
+          {{ theme.theme() === 'light' ? t('nav.dark', '') : t('nav.light', '') }}
         </button>
+      </ng-template>
+
+      <ng-template #desk>
         @if (auth.isAuthenticated()) {
-          <a class="header__cta" routerLink="/sales">{{ t('nav.desk', 'Sales desk') }}</a>
+          <a class="header__cta" routerLink="/sales">{{ t('nav.desk', '') }}</a>
         } @else {
-          <a class="header__cta" routerLink="/admin/login">{{ t('nav.admin', 'Admin') }}</a>
+          <a class="header__cta" routerLink="/admin/login">{{ t('nav.admin', '') }}</a>
         }
       </ng-template>
 
@@ -51,14 +57,18 @@ import { AuthService } from '../../core/auth.service';
           }
           @if (narrow()) {
             <div class="nav__actions">
-              <ng-container [ngTemplateOutlet]="controls" />
+              <ng-container [ngTemplateOutlet]="locale" />
+              <ng-container [ngTemplateOutlet]="desk" />
             </div>
           }
         </nav>
 
         @if (!narrow()) {
           <div class="header__actions">
-            <ng-container [ngTemplateOutlet]="controls" />
+            <ng-container [ngTemplateOutlet]="locale" />
+            <a class="header__book" routerLink="/contact">
+              <nx-button>{{ t('nav.bookViewing', '') }}</nx-button>
+            </a>
           </div>
         }
       </div>
