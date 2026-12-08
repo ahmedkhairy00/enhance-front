@@ -299,14 +299,44 @@ html[dir='rtl'] .project__more {
   color: var(--color-semantic-text-on-dark-muted);
 }
 
+/* ---------- the vision band: a photograph with the business's own words on it ---------- */
+
+.vision { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--space-24);
+  display: grid; align-items: end; min-block-size: 32rem; }
+.vision__img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -2; }
+.vision__scrim { position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent) 46%,
+    color-mix(in srgb, var(--color-semantic-surface-page) 12%, transparent) 100%); }
+:host-context([dir='rtl']) .vision__scrim {
+  background: linear-gradient(to left,
+    color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-semantic-surface-page) 72%, transparent) 46%,
+    color-mix(in srgb, var(--color-semantic-surface-page) 12%, transparent) 100%); }
+.vision__inner { position: relative; display: grid; gap: var(--space-6); justify-items: start; max-inline-size: 44rem; }
+.vision__title { margin: 0; }
+.vision__body { max-inline-size: 34rem; }
+.vision__action { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-6);
+  background: var(--color-semantic-action-primary); color: var(--color-semantic-text-on-action);
+  text-decoration: none; font-size: var(--font-small); letter-spacing: 0.12em; text-transform: uppercase; }
+
 /* ---------- the figures band ---------- */
 
-.stats-band { background: var(--color-semantic-surface-raised); padding-block: var(--space-12); }
-.stats-band .stats__grid { margin: 0; }
-.stats-band .stats__item + .stats__item { border-inline-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
-.stats-band .stats__item { padding-inline: var(--space-4); }
+.stats-band { background: var(--color-semantic-surface-raised); padding-block: var(--space-6); }
+/* However many figures a workspace supplies, they divide the band's full width in equal columns. */
+.stats-band .stats__grid { margin: 0; grid-template-columns: minmax(0, 1fr); }
+.stats-band .stats__item { padding-block: var(--space-4); padding-inline: var(--space-4); }
+.stats-band .stats__item + .stats__item { border-block-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
 .stats-band .stats__value { font-size: var(--font-display-xl); line-height: var(--font-display-xl-line);
   letter-spacing: var(--font-display-xl-tracking); }
+
+@media (min-width: 48rem) {
+  .stats-band .stats__grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+  .stats-band .stats__item { padding-block: 0; }
+  .stats-band .stats__item + .stats__item { border-block-start: none;
+    border-inline-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+}
 
 /* ---------- what we offer ---------- */
 

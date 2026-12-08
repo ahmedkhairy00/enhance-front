@@ -254,6 +254,37 @@ function pick(seed: string, count: number): number {
             </nx-section>
           }
 
+          @case ('richtext') {
+            <!-- A full-bleed photograph with words on it. Every word here is a slot: the workspace fills the
+                 eyebrow, the heading (a | marks the line set in gold italic), the paragraph and the button.
+                 Nothing is seeded, so until the business writes its own line this block renders nothing. -->
+            @if (block.title || block.body) {
+              <section class="vision" [id]="block.key">
+                <img class="vision__img" [src]="block.imageUrl || '/assets/images/photos/property-1.jpg'" alt=""
+                  loading="lazy" width="1920" height="1080" />
+                <div class="vision__scrim" aria-hidden="true"></div>
+                <div class="container vision__inner">
+                  @if (block.eyebrow) {
+                    <nx-eyebrow [text]="block.eyebrow" [onLight]="false" />
+                  }
+                  @if (block.title) {
+                    <h2 class="type-display-xl head__title vision__title">
+                      @for (line of titleLines(block.title); track $index) {
+                        <span class="head__title-line" [class.head__title-line--accent]="$index === titleLines(block.title).length - 1 && $index > 0">{{ line }}</span>
+                      }
+                    </h2>
+                  }
+                  @if (block.body) {
+                    <p class="type-body-lg muted-on-dark vision__body">{{ block.body }}</p>
+                  }
+                  @if (block.actionLabel) {
+                    <a class="vision__action" [routerLink]="block.actionUrl || '/offering'">{{ block.actionLabel }}</a>
+                  }
+                </div>
+              </section>
+            }
+          }
+
           @case ('testimonials') {
             <nx-section *nxVisible="'site.testimonials'" surface="dark" [anchor]="block.key">
               <header class="head">
