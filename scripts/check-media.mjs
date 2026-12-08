@@ -97,6 +97,19 @@ try {
   await sleep(3500);
   const afterSecond = await ev(`document.querySelectorAll('.media-card').length`);
   check('second click deletes', afterSecond === cards - 1, `cards went ${cards} -> ${afterSecond}`);
+
+  // A video stored as sent has no poster frame, so the grid has to show the video element itself.
+  if (process.env.ENHANCE_VIDEO_FILE) {
+    const beforeVideo = await ev(`document.querySelectorAll('.media-card').length`);
+    await send('DOM.setFileInputFiles', { nodeId: node.nodeId, files: [process.env.ENHANCE_VIDEO_FILE] });
+    await sleep(12000);
+    const cardsNow = await ev(`document.querySelectorAll('.media-card').length`);
+    check('video upload appears as a card', cardsNow === beforeVideo + 1, `cards went ${beforeVideo} -> ${cardsNow}`);
+    const video = await ev(`(() => { const v = [...document.querySelectorAll('.media-card video')][0]; return v ? { ready: v.readyState, width: v.videoWidth, src: v.getAttribute('src') } : null; })()`);
+    check('video card shows the video itself', !!video && video.ready >= 1 && video.width > 0, JSON.stringify(video));
+    const shot = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(process.env.ENHANCE_VIDEO_SHOT ?? join(dir, 'media-video.png'), Buffer.from(shot.data, 'base64'));
+  }
 } finally {
   const items = (await api(`/api/admin/media?projectId=${project.id}`)).items;
   for (const item of items.slice(0, Math.max(0, items.length - before))) {
