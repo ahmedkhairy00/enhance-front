@@ -323,7 +323,10 @@ html[dir='rtl'] .project__more {
 .offering__figure img {
   display: block;
   inline-size: 100%;
-  aspect-ratio: 3 / 4;
+  /* The reference sets this photograph nearly square, so the promises beside it stay in the same screen.
+     block-size must be auto or the height attribute on the element wins and the ratio never applies. */
+  aspect-ratio: 1 / 1;
+  block-size: auto;
   object-fit: cover;
 }
 
@@ -346,7 +349,7 @@ html[dir='rtl'] .project__more {
 
 .offering__items li {
   padding-block-start: var(--space-4);
-  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-light);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
 }
 
 .offering__items p {

@@ -172,14 +172,14 @@ function pick(seed: string, count: number): number {
           }
 
           @case ('offering') {
-            <nx-section surface="light" [anchor]="block.key">
+            <nx-section surface="dark" [anchor]="block.key">
               <div class="offering">
                 <figure class="offering__figure">
-                  <img [src]="block.imageUrl || '/assets/images/about.jpg'" [alt]="block.title" loading="lazy"
+                  <img [src]="block.imageUrl || '/assets/images/photos/why-us.jpg'" [alt]="block.title" loading="lazy"
                     width="900" height="1200" />
                 </figure>
                 <div class="offering__intro">
-                  <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="true" />
+                  <nx-eyebrow [text]="block.eyebrow || ''" [onLight]="false" />
                   <h2 class="type-h1 head__title">
                     @for (line of titleLines(block.title); track $index) {
                       <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
@@ -187,10 +187,10 @@ function pick(seed: string, count: number): number {
                   </h2>
                   <span class="offering__rule" aria-hidden="true"></span>
                   @if (block.subtitle) {
-                    <p class="type-body-lg muted-on-light">{{ block.subtitle }}</p>
+                    <p class="type-body-lg muted-on-dark">{{ block.subtitle }}</p>
                   }
                   @if (block.actionLabel) {
-                    <a class="head__link" [routerLink]="block.actionUrl || '/offering'">{{ block.actionLabel }}</a>
+                    <a class="head__link head__link--light" [routerLink]="block.actionUrl || '/offering'">{{ block.actionLabel }}</a>
                   }
                 </div>
                 <ul class="offering__items">
@@ -198,7 +198,7 @@ function pick(seed: string, count: number): number {
                     <li>
                       <span class="type-caption offering__index">{{ item.value }}</span>
                       <h3 class="type-h3">{{ item.title }}</h3>
-                      <p class="muted-on-light">{{ item.body }}</p>
+                      <p class="muted-on-dark">{{ item.body }}</p>
                     </li>
                   }
                 </ul>
