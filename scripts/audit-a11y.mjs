@@ -34,6 +34,8 @@ const login = async (email) => {
 const audit = async (path, theme, label) => {
   await ev(`localStorage.setItem('enhance.theme','${theme}')`);
   await send('Page.navigate', { url: `${base}${path}` }); await sleep(4000);
+  const nameless = await ev(`JSON.stringify([...document.querySelectorAll('button')].filter(b=>!(b.innerText||'').trim() && !b.getAttribute('aria-label')).map(b=>b.outerHTML.slice(0,240)))`);
+  if (nameless && nameless !== '[]') console.log(`  buttons with no text on ${label} (${theme}): ${nameless}`);
   await ev(axeSource);
   const result = await ev(`(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return JSON.stringify({violations:r.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.length,targets:v.nodes.slice(0,3).map(n=>n.target.join(' ')),summary:v.nodes[0]?.failureSummary}))});})()`);
   const parsed = JSON.parse(result || '{"violations":[]}');

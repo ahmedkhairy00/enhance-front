@@ -49,7 +49,8 @@ export const tokens = {
         "onDarkMuted": "#B9B4A8",
         "onLight": "#14161A",
         "onLightMuted": "#5A5F68",
-        "accent": "#C4973A"
+        "accent": "#C4973A",
+        "accentOnLight": "#7A5B14"
       },
       "border": {
         "onDark": "rgba(244,239,230,0.16)",
@@ -64,7 +65,10 @@ export const tokens = {
       "feedback": {
         "success": "#3F7A5A",
         "danger": "#A8452F",
-        "dangerSoft": "rgba(168,69,47,0.12)"
+        "dangerSoft": "rgba(168,69,47,0.12)",
+        "dangerOnDark": "#E08A75",
+        "successOnLight": "#2F6B4A",
+        "successOnDark": "#8FC7A8"
       }
     }
   },
@@ -199,13 +203,17 @@ export const tokens = {
       },
       "text": {
         "onDark": "#14161A",
-        "onDarkMuted": "#5A5F68"
+        "onDarkMuted": "#5A5F68",
+        "accent": "#7A5B14"
       },
       "border": {
         "onDark": "rgba(20,22,26,0.14)"
       },
       "action": {
         "ghost": "rgba(20,22,26,0.05)"
+      },
+      "feedback": {
+        "danger": "#A8452F"
       }
     },
     "dark": {
@@ -216,13 +224,17 @@ export const tokens = {
       },
       "text": {
         "onDark": "#F4EFE6",
-        "onDarkMuted": "#B9B4A8"
+        "onDarkMuted": "#B9B4A8",
+        "accent": "#C4973A"
       },
       "border": {
         "onDark": "rgba(244,239,230,0.16)"
       },
       "action": {
         "ghost": "rgba(244,239,230,0.08)"
+      },
+      "feedback": {
+        "danger": "#E08A75"
       }
     }
   }

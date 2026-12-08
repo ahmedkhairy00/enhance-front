@@ -35,11 +35,11 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
       @if (overview(); as o) {
         <dl class="stat-grid">
-          <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }}</dd><span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></div>
+          <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }} <span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></dd></div>
           <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
-          <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }}</dd><span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></div>
-          <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }}</dd><span>{{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></div>
-          <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }}</dd><span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></div>
+          <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }} <span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></dd></div>
+          <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }} <span>{{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></dd></div>
+          <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }} <span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></dd></div>
           <div><dt>{{ t('admin.campaigns', 'Campaigns') }}</dt><dd>{{ o.campaigns }}</dd></div>
         </dl>
       }
@@ -176,7 +176,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
           <h2 class="type-h2">{{ t('admin.reportsTitle', 'Reports') }}</h2>
           <dl class="stat-grid">
             @for (kpi of r.kpis; track kpi.key) {
-              <div><dt>{{ kpi.label }}</dt><dd>{{ kpi.value }}</dd><span>{{ kpi.hint }}</span></div>
+              <div><dt>{{ kpi.label }}</dt><dd>{{ kpi.value }} <span>{{ kpi.hint }}</span></dd></div>
             }
           </dl>
 

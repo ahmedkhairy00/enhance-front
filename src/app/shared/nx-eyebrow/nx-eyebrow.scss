@@ -1,4 +1,4 @@
 .eyebrow { margin: 0 0 var(--space-3); font-family: var(--font-family-mono); font-size: var(--font-caption);
   letter-spacing: var(--font-caption-tracking); text-transform: uppercase; color: var(--color-semantic-text-accent); }
-.eyebrow--light { color: var(--color-palette-gold-600); }
+.eyebrow--light { color: var(--color-semantic-text-accent-on-light); }
 html[dir='rtl'] .eyebrow { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0.04em; text-transform: none; }

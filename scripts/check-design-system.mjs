@@ -35,8 +35,12 @@ const rules = [
   { name: 'raw font family', re: /\bfont-family\s*:\s*(?!var\()[^;]+;/g }
 ];
 
-const ignoreLine = line =>
-  line.includes('@media') || line.includes('var(--') || line.trim().startsWith('//') || line.trim().startsWith('*');
+const ignoreLine = (line, rule) =>
+  line.includes('@media') ||
+  line.trim().startsWith('//') ||
+  line.trim().startsWith('*') ||
+  // A line may mix a token and a raw value; only the spacing/size rules are satisfied by any var(--) on the line.
+  (rule.name !== 'hex colour' && rule.name !== 'rgb/rgba/hsl colour' && line.includes('var(--'));
 
 for (const file of files) {
   const relative = path.relative(root, file);
@@ -46,8 +50,8 @@ for (const file of files) {
     if (line.includes('@font-face')) inFontFace = true;
     const closesHere = inFontFace && line.includes('}');
     if (inFontFace) { if (closesHere) inFontFace = false; return; }
-    if (ignoreLine(line)) return;
     for (const rule of rules) {
+      if (ignoreLine(line, rule)) continue;
       const hits = line.match(rule.re);
       if (hits) problems.push(`${relative}:${index + 1} ${rule.name}: ${hits[0].trim()}`);
     }
