@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { focusFirstInvalid } from '../../core/focus';
+import { ThemeService } from '../../core/theme.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
@@ -151,9 +152,9 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
               @for (p of projects(); track p.id) {
                 <tr>
                   <td>{{ p.name }}<br /><span class="muted-on-dark">{{ p.city }} · {{ p.propertyCount }} {{ t('admin.units', 'units') }}</span></td>
-                  <td><nx-badge [tone]="p.isPublished ? 'available' : 'neutral'">{{ p.status }}</nx-badge></td>
+                  <td><nx-badge [tone]="p.isPublished ? 'available' : 'neutral'" [onLight]="theme.theme() === 'light'">{{ p.status }}</nx-badge></td>
                   <td>
-                    <nx-badge [tone]="p.isAdvertisable ? 'sold' : 'neutral'">{{ p.isAdvertisable ? t('admin.yes', 'Yes') : t('admin.no', 'No') }}</nx-badge>
+                    <nx-badge [tone]="p.isAdvertisable ? 'sold' : 'neutral'" [onLight]="theme.theme() === 'light'">{{ p.isAdvertisable ? t('admin.yes', 'Yes') : t('admin.no', 'No') }}</nx-badge>
                     @if (!p.isAdvertisable && p.notAdvertisableReason) { <span class="muted-on-dark">{{ p.notAdvertisableReason }}</span> }
                   </td>
                   <td><input class="field__control approval" [value]="draftFor(p).reference" (input)="setDraft(p.id, 'reference', $any($event.target).value)" [attr.aria-label]="t('admin.approvalReference', 'Approval reference')" /></td>
@@ -377,6 +378,7 @@ export class AdminDashboardPage implements OnInit {
   readonly campaignMessage = signal<string | null>(null);
   private readonly submitted = signal(false);
   private readonly campaignEl = viewChild<ElementRef<HTMLFormElement>>('campaignForm');
+  readonly theme = inject(ThemeService);
   readonly projects = signal<ProjectAdmin[]>([]);
   readonly projectNotice = signal<string | null>(null);
   readonly savingProject = signal<string | null>(null);
