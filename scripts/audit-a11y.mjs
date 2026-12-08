@@ -2,8 +2,9 @@
 /**
  * Runs axe-core (WCAG 2.2 A/AA rules) against the real screens in both themes, through Chrome.
  * Usage: node scripts/audit-a11y.mjs [baseUrl] [apiUrl]
- * Writes /downloads/shots/a11y-audit.json and prints a summary.
+ * Writes artifacts/a11y-audit.json (or $CHECK_OUT_DIR/a11y-audit.json) and prints a summary.
  */
+import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
@@ -11,7 +12,7 @@ const base = process.argv[2] ?? 'http://localhost:4200';
 const api = process.argv[3] ?? 'http://localhost:5080';
 const PORT = 9351;
 const axeSource = fs.readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,1200','about:blank'], { stdio: 'ignore' });
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,1200','about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -55,6 +56,9 @@ const ok = await login('admin@enhance.local');
 console.log('admin login for dashboard:', ok);
 report.push(await audit('/admin', 'light', 'admin dashboard'));
 report.push(await audit('/admin', 'dark', 'admin dashboard'));
-fs.writeFileSync('/downloads/shots/a11y-audit.json', JSON.stringify(report, null, 2));
-console.log('\nsaved /downloads/shots/a11y-audit.json');
+const outDir = process.env.CHECK_OUT_DIR ?? 'artifacts';
+mkdirSync(outDir, { recursive: true });
+const outFile = join(outDir, 'a11y-audit.json');
+writeFileSync(outFile, JSON.stringify(report, null, 2));
+console.log(`\nsaved ${outFile}`);
 ws.close(); chrome.kill();

@@ -76,7 +76,9 @@ Every one of these runs against a local API and app, and each exits non-zero on 
 | `npm run check:content` | editing a section, its image address and its rows, read back from the API |
 | `npm run check:a11y` | axe over every screen in both themes, zero violations |
 
-`check:contracts` and `check:design` also run before every build.
+The browser checks drive Chrome or Chromium. The script looks for it in the usual places on Linux, macOS
+and Windows; if yours is somewhere else, set `CHROME_PATH` to the binary. `check:contracts` and `check:design`
+also run before every build.
 
 ## Build
 

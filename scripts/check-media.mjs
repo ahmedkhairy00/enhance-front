@@ -9,6 +9,7 @@
  *
  * Usage: node scripts/check-media.mjs [webUrl] [apiUrl]. Exits non-zero on failure.
  */
+import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -43,7 +44,7 @@ const project = (Array.isArray(projects) ? projects : projects.items ?? [])[0];
 if (!project) { console.error('no project to attach media to'); process.exit(1); }
 const before = (await api(`/api/admin/media?projectId=${project.id}`)).total;
 
-const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,2400','about:blank'], { stdio: 'ignore' });
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,2400','about:blank'], { stdio: 'ignore' });
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);

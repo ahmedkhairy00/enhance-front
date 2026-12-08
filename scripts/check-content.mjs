@@ -7,6 +7,7 @@
  *
  * Usage: node scripts/check-content.mjs [webUrl] [apiUrl]. Exits non-zero on failure.
  */
+import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 
 const webUrl = process.argv[2] ?? 'http://localhost:4200';
@@ -37,7 +38,7 @@ const section = original.sections[0];
 const withItems = original.sections.find(s => s.items.length > 0) ?? section;
 const item = withItems.items[0] ?? null;
 
-const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,2400','about:blank'], { stdio: 'ignore' });
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,2400','about:blank'], { stdio: 'ignore' });
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);

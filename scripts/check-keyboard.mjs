@@ -5,12 +5,13 @@
  * 2.4.11) or when focus does not move at all (a trap).
  * Usage: node scripts/check-keyboard.mjs [webUrl] [tabsPerPage]
  */
+import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 
 const web = process.argv[2] ?? 'http://localhost:4200';
 const tabs = Number(process.argv[3] ?? 25);
 const PORT = 9391;
-const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,1200','about:blank'], { stdio: 'ignore' });
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,1200','about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();

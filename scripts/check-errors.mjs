@@ -5,9 +5,10 @@
  * and its aria-describedby points at text with role="alert" so the reason is spoken.
  * Usage: node scripts/check-errors.mjs [webUrl] [apiUrl]. Exits non-zero when a check fails.
  */
+import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 const PORT = 9383;
-const chrome = spawn('google-chrome', ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--window-size=1440,1400','about:blank'], { stdio: 'ignore' });
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--window-size=1440,1400','about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
