@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { ValidationService } from '../../core/validation.service';
 import { LanguageService } from '../../core/language.service';
 import { AssistantContext, MatchItem, MatchLocation, MatchResult } from '../../core/models';
 import { NxField } from '../../shared/nx-field/nx-field';
@@ -58,7 +59,7 @@ interface Line { from: 'you' | 'assistant'; text: string }
           @case ('budget') {
             <div class="ask__form">
               <nx-field id="ask-budget" type="number" [label]="t('assistant.budget', 'What is your budget?')" [value]="budgetText()"
-                (valueChange)="budgetText.set($event)" [hint]="budgetHint()" />
+                (valueChange)="onBudgetInput($event)" [hint]="budgetHint()" [error]="budgetError()" />
               <nx-button size="lg" (click)="answerBudget()">{{ t('assistant.continue', 'Continue') }}</nx-button>
             </div>
           }
@@ -102,6 +103,9 @@ interface Line { from: 'you' | 'assistant'; text: string }
               } @else if (result()?.nearest) {
                 <p class="ask__question">{{ nearestSentence() }}</p>
                 <nx-button size="md" variant="outline" (click)="askAbout(result()!.nearest!)">{{ t('assistant.askNearest', 'Ask about the closest one') }}</nx-button>
+              } @else if (searchFailed()) {
+                <p class="ask__question" role="alert">{{ t('assistant.failed', 'We could not load the listings just now. Try again, or leave your details and an advisor will send them.') }}</p>
+                <nx-button size="md" variant="outline" (click)="restart()">{{ t('assistant.restart', 'Start again') }}</nx-button>
               } @else {
                 <p class="ask__question">{{ t('assistant.nothing', 'Nothing in that selection right now. An advisor can tell you what is coming.') }}</p>
               }
@@ -123,6 +127,7 @@ interface Line { from: 'you' | 'assistant'; text: string }
 export class AssistantPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  private readonly validation = inject(ValidationService);
 
   readonly step = signal<Step>('location');
   readonly log = signal<Line[]>([]);
@@ -134,6 +139,8 @@ export class AssistantPage implements OnInit {
   readonly locationText = signal('');
   readonly budgetText = signal('');
   readonly budget = signal<number | null>(null);
+  readonly budgetError = signal<string | null>(null);
+  readonly searchFailed = signal(false);
 
   /** The transcript travels with the lead, so the salesperson reads the visitor's own words in order. */
   readonly context = computed<AssistantContext>(() => {
@@ -152,6 +159,7 @@ export class AssistantPage implements OnInit {
   private readonly readiness = signal<string | null>(null);
 
   async ngOnInit(): Promise<void> {
+    await this.validation.load();
     try {
       const stock = await firstValueFrom(this.api.get<MatchResult>('/api/match'));
       this.locations.set((stock.locations ?? []).slice(0, 5));
@@ -199,9 +207,21 @@ export class AssistantPage implements OnInit {
     this.step.set('budget');
   }
 
+  /** The range is the server's own rule, so the page and the API agree on what a budget is. */
+  onBudgetInput(value: string): void {
+    this.budgetText.set(value);
+    const parsed = Number(value);
+    if (value.trim() === '' || !Number.isFinite(parsed)) { this.budgetError.set(null); return; }
+    const { min, max } = this.validation.rules().ranges.budget;
+    this.budgetError.set(parsed < min || parsed > max
+      ? `${this.t('assistant.budgetRange', 'Enter an amount between')} ${min.toLocaleString()} – ${max.toLocaleString()} EGP.`
+      : null);
+  }
+
   answerBudget(): void {
     const parsed = Number(this.budgetText());
     const value = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    if (value !== null && this.budgetError()) return;
     this.budget.set(value);
     this.log.update(lines => [...lines, {
       from: 'you',
@@ -233,8 +253,10 @@ export class AssistantPage implements OnInit {
         readiness: this.readiness()
       }));
       this.result.set(result);
+      this.searchFailed.set(false);
     } catch {
       this.result.set(null);
+      this.searchFailed.set(true);
     }
   }
 
@@ -248,6 +270,8 @@ export class AssistantPage implements OnInit {
     this.locationText.set('');
     this.budgetText.set('');
     this.budget.set(null);
+    this.budgetError.set(null);
+    this.searchFailed.set(false);
     this.beds.set(null);
     this.readiness.set(null);
     this.selected.set(null);
