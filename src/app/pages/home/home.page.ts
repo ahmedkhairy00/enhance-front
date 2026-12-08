@@ -84,7 +84,7 @@ function pick(seed: string, count: number): number {
               <nav class="chips" [attr.aria-label]="t('properties.type', '')">
                 <a class="chip chip--active" routerLink="/properties">{{ t('properties.any', '') }}</a>
                 @for (option of propertyTypes; track option) {
-                  <a class="chip" [routerLink]="['/properties']" [queryParams]="{ type: option }">{{ option }}</a>
+                  <a class="chip" [routerLink]="['/properties']" [queryParams]="{ type: option }">{{ typeLabel(option) }}</a>
                 }
               </nav>
 
@@ -384,6 +384,9 @@ export class HomePage implements OnInit {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /** Filter chips carry the catalogue's own values; the dictionary names them in the reader's language. */
+  typeLabel(type: string): string { return this.t(`property.type.${type.toLowerCase()}`, type); }
 
   private defaultBlocks(): Section[] {
     const item = (index: number, title: string, body: string): SectionItem => ({

@@ -496,6 +496,9 @@ html[dir='rtl'] .project__more {
 }
 
 .contact__form {
+  /* The form's controls carry their own minimum width; without this the cell is 272px and the form is 320px,
+     which is a horizontal scrollbar in Arabic at 320px. */
+  min-inline-size: 0;
   padding: var(--space-8);
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   background: var(--color-semantic-surface-raised);
