@@ -147,9 +147,19 @@ const live = await (await fetch(`${api}/api/properties/${victim.slug}`, { header
 report.publicStatus = live;
 if (live !== 200) failures.push(`the restored unit's public page returned ${live}`);
 
-// 6. dark theme, for the same screen
+// 6. dark theme, for the same screen. Wait for the theme attribute itself, not for a guessed delay:
+// a reload that lands before the theme applies captures the light screen and proves nothing.
 await ev(`localStorage.setItem('enhance.theme', 'dark'); true`);
-await send('Page.reload'); await sleep(4000);
+await send('Page.reload'); await sleep(1500);
+let theme = null;
+for (let i = 0; i < 20; i++) {
+  theme = await ev(`document.documentElement.getAttribute('data-theme')`);
+  if (theme === 'dark') break;
+  await sleep(500);
+}
+report.theme = theme;
+if (theme !== 'dark') failures.push(`the dark theme did not apply (data-theme=${theme})`);
+await sleep(1500);
 report.shots.push(await shot('dark'));
 
 report.errors = errors;
