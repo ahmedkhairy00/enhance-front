@@ -70,7 +70,8 @@ export class NxPropertyCard {
 
   /** A catalogue value the dictionary knows reads in the reader's language; anything else shows as recorded. */
   private label(prefix: string, value: string): string {
-    const key = prefix + value.replace(/[^a-zA-Z]+(.)?/g, (_, next: string) => (next ? next.toUpperCase() : ''));
+    const camel = value.replace(/[^a-zA-Z]+(.)?/g, (_, next: string) => (next ? next.toUpperCase() : ''));
+    const key = prefix + camel.charAt(0).toLowerCase() + camel.slice(1);
     return this.t(key, value);
   }
 
