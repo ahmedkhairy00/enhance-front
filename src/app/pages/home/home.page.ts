@@ -148,25 +148,49 @@ function pick(seed: string, count: number): number {
             </nx-section>
           }
 
-          @case ('stats') {
-            <section class="vision-band" [id]="block.key">
-              <img class="vision-band__img" [src]="block.imageUrl || '/assets/images/vision.jpg'" alt=""
-                loading="lazy" width="1920" height="900" />
-              <div class="vision-band__scrim" aria-hidden="true"></div>
-              <div class="container vision-band__inner">
-                <div class="stats">
-                  @if (block.title) {
-                    <h2 class="type-h2 stats__title">{{ block.title }}</h2>
+          @case ('categories') {
+            <nx-section surface="dark" [anchor]="block.key">
+              <header class="categories__head">
+                <nx-eyebrow [text]="block.eyebrow || ''" />
+                <h2 class="type-h1 head__title head__title--inline">
+                  @for (line of titleLines(block.title); track $index) {
+                    <span class="head__title-line" [class.head__title-line--accent]="$index === 1">{{ line }}</span>
                   }
-                  <dl class="stats__grid">
-                    @for (item of block.items; track item.id) {
-                      <div class="stats__item">
-                        <dt class="stats__value">{{ item.value }}</dt>
-                        <dd class="type-caption stats__label">{{ item.label }}</dd>
-                      </div>
-                    }
-                  </dl>
-                </div>
+                </h2>
+              </header>
+
+              <!-- One tile per type the catalogue actually holds, in catalogue order: a type with nothing behind it
+                   would be a dead link, and the reference's six columns carry its own Dubai inventory, not ours. -->
+              <ul class="categories">
+                @for (tile of categoryTiles(); track tile.type) {
+                  <li class="categories__tile">
+                    <a [routerLink]="['/properties']" [queryParams]="{ type: tile.type }">
+                      <svg class="categories__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path [attr.d]="typeGlyph(tile.type)" />
+                      </svg>
+                      <span class="categories__label">{{ typeLabel(tile.type) }}</span>
+                      <span class="categories__count">{{ tile.count }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </nx-section>
+          }
+
+          @case ('stats') {
+            <!-- The reference sets this band flat: a raised surface, the figures in a row divided by hairlines.
+                 No photograph, no heading. A figure only appears when a workspace has put a value and a label
+                 behind it, so nothing here is a promise the business has not made. -->
+            <section class="stats-band" [id]="block.key">
+              <div class="container">
+                <dl class="stats__grid">
+                  @for (item of block.items; track item.id) {
+                    <div class="stats__item">
+                      <dt class="stats__value">{{ item.value }}</dt>
+                      <dd class="type-caption stats__label">{{ item.label }}</dd>
+                    </div>
+                  }
+                </dl>
               </div>
             </section>
           }
@@ -345,6 +369,30 @@ export class HomePage implements OnInit {
 
   readonly propertyTypes = PROPERTY_TYPES;
 
+  /** How many homes each type holds, straight from the catalogue, so a tile's number is never invented. */
+  private readonly typeCounts = signal<Record<string, number>>({});
+  readonly categoryTiles = computed(() => {
+    const counts = this.typeCounts();
+    return PROPERTY_TYPES
+      .filter(type => (counts[type] ?? 0) > 0)
+      .map(type => ({ type, count: counts[type] }));
+  });
+
+  /** One line glyph per property type, so a tile's icon says which type it is rather than which column it landed in. */
+  private readonly typeGlyphs: Record<string, string> = {
+    Apartment: 'M5 21V4h9v17M14 21V9h5v12M3 21h18M9 8h1M9 12h1M9 16h1',
+    Villa: 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5',
+    Penthouse: 'M4 21V9h16v12M2 21h20M9 5h6M9 12h2M13 12h2M9 16h2M13 16h2',
+    Townhouse: 'M4 21V11h5v10M9 21V8h6v13M15 21V12h5v9M2 21h20M11 12h2M11 16h2',
+    Duplex: 'M4 10h16v11H4zM8 10V5h8v5M4 15h16',
+    Office: 'M4 21V6h10v15M14 21V11h6v10M3 21h18M7 10h1M10 10h1M7 14h1M10 14h1M17 15h1M17 18h1',
+    Chalet: 'M3 20 12 6l9 14M6 20l6-9 6 9M2 20h20M12 20v-4'
+  };
+
+  typeGlyph(type: string): string {
+    return this.typeGlyphs[type] ?? this.typeGlyphs['Apartment'];
+  }
+
   /** The heading breaks where the content puts a | mark; the second line is the one set in gold. */
   titleLines(title: string): string[] {
     return (title || '').split('|').map(part => part.trim()).filter(part => part.length > 0);
@@ -387,6 +435,12 @@ export class HomePage implements OnInit {
       this.propertyTotal.set(catalogue?.total ?? properties?.total ?? properties?.items?.length ?? 0);
       this.projectTotal.set(everyProject?.length ?? projects?.length ?? 0);
       this.projectList.set(projects ?? []);
+      const counts = await Promise.all(this.propertyTypes.map(async type => {
+        const page = await this.api.get<PagedResult<PropertySummary>>('/api/properties',
+          { pageSize: 1, type, lang: this.language.current() }).toPromise();
+        return [type, page?.total ?? 0] as [string, number];
+      }));
+      this.typeCounts.set(Object.fromEntries(counts));
     } catch {
       this.featuredList.set([]);
       this.propertyTotal.set(0);
