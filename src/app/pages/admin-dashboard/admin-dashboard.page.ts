@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
@@ -26,7 +26,7 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
   template: `
     <div class="container page">
       <header class="top">
@@ -38,7 +38,10 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
           <h1 class="type-h1">{{ t('admin.title', 'Everything, in one place') }}</h1>
           <p class="muted-on-dark">{{ overview()?.tenant }} · {{ auth.user()?.fullName }} · {{ auth.user()?.roles?.join(', ') }}</p>
         </div>
-        <nx-button variant="outline" (pressed)="logout()">{{ t('admin.signOut', 'Sign out') }}</nx-button>
+        <div class="top__actions">
+          <a class="top__link" routerLink="/admin/deleted">{{ t('admin.deletedRecords', 'Deleted records') }}</a>
+          <nx-button variant="outline" (pressed)="logout()">{{ t('admin.signOut', 'Sign out') }}</nx-button>
+        </div>
       </header>
 
       @if (overview(); as o) {

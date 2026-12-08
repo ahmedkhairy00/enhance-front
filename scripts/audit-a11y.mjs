@@ -59,6 +59,8 @@ report.push(await audit('/sales', 'light', 'sales desk'));
 report.push(await audit('/sales', 'dark', 'sales desk'));
 report.push(await audit('/admin', 'light', 'admin dashboard'));
 report.push(await audit('/admin', 'dark', 'admin dashboard'));
+report.push(await audit('/admin/deleted', 'light', 'deleted records'));
+report.push(await audit('/admin/deleted', 'dark', 'deleted records'));
 const outDir = process.env.CHECK_OUT_DIR ?? 'artifacts';
 fs.mkdirSync(outDir, { recursive: true });
 const outFile = join(outDir, 'a11y-audit.json');

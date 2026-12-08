@@ -178,3 +178,6 @@
 .section-item__row { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .section-item__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .section-items nx-button { justify-self: start; }
+
+.top__actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.top__link { color: var(--color-semantic-text-on-dark); text-decoration: underline; text-underline-offset: var(--space-1); }
