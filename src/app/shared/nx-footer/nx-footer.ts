@@ -10,7 +10,7 @@ interface FooterLink { label: string; url: string; }
   imports: [RouterLink],
   template: `
     <footer class="footer">
-      <div class="container footer__grid">
+      <div class="container footer__grid" [class.footer__grid--no-contact]="!hasContact()">
         <div class="footer__brand-block">
           <a class="footer__brand" routerLink="/" [attr.aria-label]="brandName()">
             <span class="footer__monogram" aria-hidden="true">{{ initial() }}</span>
@@ -51,7 +51,8 @@ interface FooterLink { label: string; url: string; }
           }
         </nav>
 
-        <div class="footer__column">
+        @if (hasContact()) {
+        <div class="footer__column footer__contact-col">
           <p class="footer__heading">{{ t('footer.contact', 'Contact') }}</p>
           <ul class="footer__contact">
             @if (address()) {
@@ -74,6 +75,7 @@ interface FooterLink { label: string; url: string; }
             }
           </ul>
         </div>
+        }
       </div>
 
       <div class="container footer__base">
@@ -99,11 +101,17 @@ export class NxFooter {
   readonly year = new Date().getFullYear();
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
   readonly initial = computed(() => (this.brandName() || 'E').trim().charAt(0).toUpperCase());
-  readonly about = computed(() => this.content.settings('brand.about') || this.content.settings('footer.note') || this.content.settings('brand.tagline'));
+  /** Workspace copy first; with nothing set, the dictionary's standing line keeps the brand block from reading as a
+   logo in an empty box. */
+  readonly about = computed(() => this.content.settings('brand.about') || this.content.settings('footer.note')
+    || this.content.settings('brand.tagline') || this.t('footer.tagline', ''));
 
   readonly address = computed(() => this.content.settings('contact.address'));
   readonly phone = computed(() => this.content.settings('contact.phone'));
   readonly email = computed(() => this.content.settings('contact.email'));
+
+  /** A heading with nothing under it reads as broken, so the column exists only when it has something to say. */
+  readonly hasContact = computed(() => !!(this.address() || this.phone() || this.email()));
 
   /** The catalogue's own types, so every link here lands on a real filtered list. */
   readonly propertyLinks = computed<FooterLink[]>(() => [

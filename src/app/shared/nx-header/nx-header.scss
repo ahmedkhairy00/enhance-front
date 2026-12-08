@@ -2,7 +2,8 @@
   border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
 .header__inner { display: flex; align-items: center; gap: var(--space-6); min-height: var(--size-header-height); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-semantic-text-on-dark); }
-.brand__name { font-family: var(--font-family-display); font-size: var(--font-h3); letter-spacing: 0.02em; }
+.brand__name { font-family: var(--font-family-display); font-size: var(--font-h3); letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase; }
 .nav { display: none; gap: var(--space-6); margin-inline-start: var(--space-8); }
 .nav__link { text-decoration: none; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); padding-block: var(--space-2);
   border-bottom: 2px solid transparent; transition: color var(--motion-base) var(--motion-ease), border-color var(--motion-base) var(--motion-ease); }
