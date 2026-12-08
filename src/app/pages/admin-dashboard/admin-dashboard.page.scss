@@ -147,3 +147,6 @@
 @media (min-width: 900px) { .privilege-card { padding: var(--space-8); } }
 
 .approval { width: 100%; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-block: var(--space-4); }
+.check { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-small); color: var(--color-semantic-text-on-dark); }

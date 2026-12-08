@@ -137,6 +137,45 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
           <h2 class="type-h2">{{ t('admin.projectsTitle', 'Projects and their advertising approval') }}</h2>
           <p class="muted-on-dark">{{ t('admin.projectsHint', 'A project cannot be advertised until its approval is on file: the decree, or the city agency statement that authorises advertising it.') }}</p>
           @if (projectNotice()) { <p class="muted-on-dark" role="status">{{ projectNotice() }}</p> }
+          <div class="toolbar">
+            <nx-button size="md" variant="outline" (click)="startCreate()">{{ t('admin.newProject', 'New project') }}</nx-button>
+            @if (projectFormOpen()) {
+              <nx-button size="md" variant="ghost" (click)="cancelProjectForm()">{{ t('admin.cancel', 'Cancel') }}</nx-button>
+            }
+          </div>
+          @if (projectFormOpen()) {
+            <form class="form-grid" [formGroup]="projectForm" (ngSubmit)="saveProjectForm()" novalidate>
+              <nx-field id="project-name" [label]="t('admin.name', 'Name')" [required]="true" formControlName="name" />
+              <nx-field id="project-slug" [label]="t('admin.slug', 'Slug')" formControlName="slug"
+                [hint]="t('admin.slugHint', 'Leave empty to build it from the name.')" />
+              <nx-field id="project-city" [label]="t('admin.city', 'City')" [required]="true" formControlName="city" />
+              <nx-field id="project-district" [label]="t('admin.district', 'District')" formControlName="district" />
+              <nx-field id="project-developer" [label]="t('admin.developer', 'Developer')" formControlName="developer" />
+              <div class="field">
+                <label class="field__label" for="project-completion">{{ t('admin.completion', 'Completion') }}</label>
+                <input id="project-completion" class="field__control" type="date" formControlName="completionDate" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="project-status">{{ t('admin.status', 'Status') }}</label>
+                <select id="project-status" class="field__control" formControlName="status">
+                  <option value="comingsoon">{{ t('admin.comingSoon', 'Coming soon') }}</option>
+                  <option value="selling">{{ t('admin.selling', 'Selling') }}</option>
+                  <option value="completed">{{ t('admin.completed', 'Completed') }}</option>
+                </select>
+              </div>
+              <div class="form-grid__wide">
+                <nx-field id="project-description" type="textarea" [rows]="3" [label]="t('admin.description', 'Description')" formControlName="description" />
+              </div>
+              <nx-field id="project-approval-reference" [label]="t('admin.approvalReference', 'Approval reference')" formControlName="approvalReference"
+                [hint]="t('admin.approvalHint', 'The decree or the city agency statement that authorises advertising this project.')" />
+              <nx-field id="project-approval-authority" [label]="t('admin.approvalAuthority', 'Issued by')" formControlName="approvalAuthority" />
+              <label class="check"><input type="checkbox" formControlName="isPublished" /> {{ t('admin.published', 'Published') }}</label>
+              <label class="check"><input type="checkbox" formControlName="isFeatured" /> {{ t('admin.featured', 'Featured') }}</label>
+              <nx-button type="submit" size="lg" [busy]="savingProjectForm()">
+                {{ editingProject() ? t('admin.saveProject', 'Save project') : t('admin.createProject', 'Create project') }}
+              </nx-button>
+            </form>
+          }
           <table class="table">
             <thead>
               <tr>
@@ -159,7 +198,10 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
                   </td>
                   <td><input class="field__control approval" [value]="draftFor(p).reference" (input)="setDraft(p.id, 'reference', $any($event.target).value)" [attr.aria-label]="t('admin.approvalReference', 'Approval reference')" /></td>
                   <td><input class="field__control approval" [value]="draftFor(p).authority" (input)="setDraft(p.id, 'authority', $any($event.target).value)" [attr.aria-label]="t('admin.approvalAuthority', 'Issued by')" /></td>
-                  <td><nx-button size="md" variant="outline" [busy]="savingProject() === p.id" (click)="saveApproval(p)">{{ t('admin.save', 'Save') }}</nx-button></td>
+                  <td>
+                    <nx-button size="md" variant="outline" [busy]="savingProject() === p.id" (click)="saveApproval(p)">{{ t('admin.save', 'Save') }}</nx-button>
+                    <nx-button size="md" variant="ghost" (click)="editProject(p)">{{ t('admin.edit', 'Edit') }}</nx-button>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -383,6 +425,14 @@ export class AdminDashboardPage implements OnInit {
   readonly projectNotice = signal<string | null>(null);
   readonly savingProject = signal<string | null>(null);
   private readonly drafts = signal<Record<string, { reference: string; authority: string }>>({});
+  readonly projectFormOpen = signal(false);
+  readonly editingProject = signal<string | null>(null);
+  readonly savingProjectForm = signal(false);
+  readonly projectForm = this.fb.group({
+    name: [''], slug: [''], city: [''], district: [''], developer: [''], description: [''],
+    completionDate: [''], status: ['selling'], approvalReference: [''], approvalAuthority: [''],
+    isPublished: [true], isFeatured: [false]
+  });
   private readonly overrides = signal<{ componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[]>([]);
 
   readonly form = this.fb.group({
@@ -599,6 +649,61 @@ export class AdminDashboardPage implements OnInit {
       this.projectNotice.set(this.t('admin.saveFailed', 'That was not saved. Try again.'));
     } finally {
       this.savingProject.set(null);
+    }
+  }
+
+  startCreate(): void {
+    this.editingProject.set(null);
+    this.projectForm.reset({ status: 'selling', isPublished: true, isFeatured: false, name: '', slug: '', city: '', district: '', developer: '', description: '', completionDate: '', approvalReference: '', approvalAuthority: '' });
+    this.projectFormOpen.set(true);
+    this.projectNotice.set(null);
+  }
+
+  editProject(project: ProjectAdmin): void {
+    this.editingProject.set(project.id);
+    this.projectForm.reset({
+      name: project.name, slug: project.slug, city: project.city, district: project.district,
+      developer: project.developer ?? '', description: project.description ?? '',
+      completionDate: project.completionDate ?? '', status: project.status,
+      approvalReference: project.approvalReference ?? '', approvalAuthority: project.approvalAuthority ?? '',
+      isPublished: project.isPublished, isFeatured: project.isFeatured
+    });
+    this.projectFormOpen.set(true);
+    this.projectNotice.set(null);
+  }
+
+  cancelProjectForm(): void {
+    this.projectFormOpen.set(false);
+    this.editingProject.set(null);
+  }
+
+  async saveProjectForm(): Promise<void> {
+    const value = this.projectForm.value;
+    if (!value.name?.trim() || !value.city?.trim()) {
+      this.projectNotice.set(this.t('admin.projectNeedsNameAndCity', 'A project needs a name and a city.'));
+      return;
+    }
+    this.savingProjectForm.set(true);
+    this.projectNotice.set(null);
+    const body = {
+      name: value.name.trim(), description: value.description || null, city: value.city.trim(),
+      district: value.district || '', developer: value.developer || null,
+      completionDate: value.completionDate || null, status: value.status,
+      isPublished: !!value.isPublished, isFeatured: !!value.isFeatured, slug: value.slug || null,
+      approvalReference: value.approvalReference?.trim() || null, approvalAuthority: value.approvalAuthority?.trim() || null
+    };
+    try {
+      const id = this.editingProject();
+      if (id) await this.api.put(`/api/admin/projects/${id}`, body).toPromise();
+      else await this.api.post('/api/admin/projects', body).toPromise();
+      await this.loadProjects();
+      this.projectFormOpen.set(false);
+      this.editingProject.set(null);
+      this.projectNotice.set(this.t('admin.projectSaved', 'Project saved.'));
+    } catch {
+      this.projectNotice.set(this.t('admin.projectSaveFailed', 'That project was not saved. Check the fields and try again.'));
+    } finally {
+      this.savingProjectForm.set(false);
     }
   }
 
