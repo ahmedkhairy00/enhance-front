@@ -14,7 +14,8 @@
     "check:e2e-forms": "node scripts/e2e-forms.mjs",
     "check:keyboard": "node scripts/check-keyboard.mjs",
     "check:errors": "node scripts/check-errors.mjs",
-    "check:a11y": "node scripts/audit-a11y.mjs"
+    "check:a11y": "node scripts/audit-a11y.mjs",
+    "check:assistant": "node scripts/check-assistant.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
