@@ -103,6 +103,7 @@ export class NxAdminShell {
         { key: 'nav.campaigns', label: 'Campaigns', link: '/admin/backoffice', fragment: 'campaigns' },
         { key: 'nav.people', label: 'People', link: '/admin/backoffice', fragment: 'people' },
         { key: 'nav.properties', label: 'Properties', link: '/admin/properties' },
+        { key: 'nav.contracts', label: 'Contracts', link: '/admin/contracts' },
         { key: 'nav.projects', label: 'Projects', link: '/admin/backoffice', fragment: 'projects' },
         { key: 'nav.translations', label: 'Translations', link: '/admin/backoffice', fragment: 'translations' },
         { key: 'nav.pageText', label: 'Page text', link: '/admin/backoffice', fragment: 'content' },

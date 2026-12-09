@@ -1,0 +1,44 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-semantic-surface-header);
+}
+.bar__link { color: var(--color-semantic-text-on-dark); text-decoration: underline; text-underline-offset: var(--space-1); }
+.bar__actions { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.bar__langs { display: flex; gap: var(--space-2); }
+.bar__error { margin: var(--space-4) var(--space-6) 0; color: var(--color-semantic-feedback-danger); }
+.bar__loading { padding: var(--space-8) var(--space-6); color: var(--color-semantic-text-on-light-muted); }
+
+/* The sheet is the paper: A4, in the direction the contract was written in, printed exactly as it is shown. */
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: var(--space-6) auto;
+  padding: var(--space-12);
+  background: var(--color-palette-cream-50);
+  color: var(--color-palette-ink-900);
+  font-family: var(--font-body);
+  font-size: var(--font-body);
+  line-height: var(--font-body-line);
+  box-shadow: var(--shadow-raised);
+}
+.sheet__head { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: var(--border-width-hairline) solid var(--color-palette-ink-600); padding-bottom: var(--space-2); }
+.sheet__workspace { margin: 0; font-family: var(--font-display); font-size: var(--font-display); }
+.sheet__reference { margin: 0; font-variant-numeric: tabular-nums; }
+.sheet__title { margin: var(--space-6) 0 var(--space-4); font-family: var(--font-display); font-size: var(--font-h2); }
+.sheet__body { display: grid; gap: var(--space-2); }
+.sheet__line { margin: 0; white-space: pre-wrap; }
+.sheet__gap { height: var(--space-3); }
+.sheet__stamp { unicode-bidi: isolate; }
+.sheet__foot { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-8); padding-top: var(--space-2); border-top: var(--border-width-hairline) solid var(--color-palette-ink-600); font-size: var(--font-caption); }
+
+@page { size: A4; margin: 0; }
+@media print {
+  .bar, .bar__error, .bar__loading { display: none; }
+  .sheet { width: auto; min-height: auto; margin: 0; box-shadow: none; padding: 0; }
+  body { background: var(--color-palette-cream-50); }
+}

@@ -13,6 +13,8 @@ export const routes: Routes = [
   { path: 'sales', loadComponent: () => import('./pages/sales/sales.page').then(m => m.SalesPage), title: 'Sales desk' },
   { path: 'signup', loadComponent: () => import('./pages/signup/signup.page').then(m => m.SignupPage), title: 'Create a workspace' },
   { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
+  // The print view sits outside the back-office frame on purpose: what the browser prints is the paper, not the frame.
+  { path: 'admin/contracts/:id/print', loadComponent: () => import('./pages/contract-print/contract-print.page').then(m => m.ContractPrintPage), title: 'Contract' },
   {
     path: 'admin',
     loadComponent: () => import('./shared/nx-admin-shell/nx-admin-shell').then(m => m.NxAdminShell),
@@ -22,6 +24,10 @@ export const routes: Routes = [
       { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
       { path: 'deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
+      { path: 'contracts', loadComponent: () => import('./pages/admin-contracts/admin-contracts.page').then(m => m.AdminContractsPage), title: 'Contracts' },
+      { path: 'contracts/new', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'New contract' },
+      { path: 'contracts/:id', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'Contract' },
+      { path: 'contract-template', loadComponent: () => import('./pages/admin-contract-template/admin-contract-template.page').then(m => m.AdminContractTemplatePage), title: 'Contract wording' },
       { path: 'properties', loadComponent: () => import('./pages/admin-properties/admin-properties.page').then(m => m.AdminPropertiesPage), title: 'Properties' },
       { path: 'properties/new', loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'New unit' },
       { path: 'properties/:id', loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'Edit unit' },

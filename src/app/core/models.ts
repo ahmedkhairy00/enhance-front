@@ -213,8 +213,45 @@ export interface SalesWorkspace {
   today: Viewing[]; upcoming: Viewing[]; customers: SalesCustomer[];
 }
 
+export type ContractStatus = 'draft' | 'issued' | 'signed' | 'cancelled';
+export type ContractType = 'sale' | 'rent';
+
+/** One row on the contracts list: enough to find the contract, not enough to print it. */
+export interface ContractSummary {
+  id: string; referenceNumber: string; type: ContractType; status: ContractStatus;
+  propertyId: string; unitTitle: string; projectName: string | null;
+  buyerName: string; totalAmount: number; currency: string;
+  issueDate: string; startDate: string | null; endDate: string | null;
+  ownerId: string | null; ownerName: string | null; createdByName: string | null;
+  version: number; documentCount: number; updatedAt: string;
+}
+
+/** A frozen render: the wording with the record's values in it, as it was the day it was printed. */
+export interface ContractDocument {
+  id: string; contractId: string; referenceNumber: string; languageCode: string;
+  direction: 'ltr' | 'rtl'; contractVersion: number; title: string; body: string; lines: string[];
+  createdAt: string; createdByName: string | null;
+}
+
+export interface ContractDetail extends ContractSummary {
+  unitSlug: string | null; leadId: string | null; leadName: string | null;
+  sellerName: string; sellerIdentifier: string | null; sellerAddress: string | null; sellerRepresentative: string | null;
+  buyerIdentifier: string | null; buyerAddress: string | null; buyerPhone: string | null;
+  depositAmount: number | null; installmentCount: number | null; installmentAmount: number | null;
+  paymentTerms: string | null; createdAt: string;
+  canEdit: boolean; canAssign: boolean; documents: ContractDocument[];
+}
+
+export interface ContractTemplate {
+  languageCode: string; direction: 'ltr' | 'rtl'; body: string;
+  updatedAt: string | null; updatedByName: string | null; unknownPlaceholders: string[];
+}
+
+export interface ContractPlaceholder { key: string; label: string; sample: string }
+export interface ContractPlaceholders { language: string; direction: string; note: string; items: ContractPlaceholder[]; sheet: string }
+
 export interface DeletedRecord {
-  kind: 'project' | 'property' | 'lead' | 'user';
+  kind: 'project' | 'property' | 'lead' | 'user' | 'contract';
   id: string; label: string; reference: string;
   deletedAt: string | null; deletedByUserId: string | null; deletedBy: string | null; deletedReason: string | null;
 }

@@ -52,6 +52,11 @@ export class ApiService {
     return this.http.delete<T>(this.url(path), { headers: this.headers() });
   }
 
+  /** A file the API answers with, such as a contract PDF: the same token and workspace, read as a blob. */
+  download(path: string): Observable<Blob> {
+    return this.http.get(this.url(path), { headers: this.headers(), responseType: 'blob' });
+  }
+
   upload<T>(path: string, form: FormData): Observable<T> {
     return this.http.post<T>(this.url(path), form, { headers: this.headers() });
   }
