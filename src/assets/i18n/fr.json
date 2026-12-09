@@ -1,5 +1,6 @@
 {
   "admin.accessTo": "Accès à",
+  "admin.accountCreated": "Votre espace de travail est prêt. Connectez-vous avec l'adresse et le mot de passe que vous avez choisis.",
   "admin.active": "actif",
   "admin.addRow": "Ajouter une ligne",
   "admin.advertisable": "Publiable",
@@ -799,6 +800,10 @@
   "settings.sub": "Ce que le site affiche au sujet de l'entreprise. Les changements enregistrés arrivent au prochain chargement.",
   "settings.title": "Vos informations",
   "signup.company": "Nom de l'entreprise",
+  "signup.ledeTail": ". Sans carte, et vos données restent à la fin de l'essai.",
+  "signup.onPlan": "sur",
+  "signup.days": "jours",
+  "signup.ledeTrial": "Essai gratuit :",
   "signup.email": "E-mail professionnel",
   "signup.eyebrow": "Nouvel espace",
   "signup.failed": "L'espace n'a pas pu être créé. Réessayez.",

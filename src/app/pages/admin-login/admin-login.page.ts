@@ -1,5 +1,5 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
@@ -22,6 +22,7 @@ import { describeApiError } from '../../core/api-error';
             [error]="errorFor('email')" autocomplete="username" />
           <nx-field id="password" type="password" [label]="t('form.password', 'Password')" [required]="true" formControlName="password"
             [error]="errorFor('password')" autocomplete="current-password" />
+          @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
           @if (failure()) { <p class="failure" role="alert">{{ failure() }}</p> }
           <nx-button type="submit" size="lg" [busy]="busy()">{{ t('admin.signIn', 'Sign in') }}</nx-button>
         </form>
@@ -31,11 +32,15 @@ import { describeApiError } from '../../core/api-error';
   `,
   styleUrl: './admin-login.page.scss'
 })
-export class AdminLoginPage {
+export class AdminLoginPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
+
+  /** A line that explains why this page opened, such as a workspace that was created but not signed in to. */
+  readonly notice = signal<string | null>(null);
 
   private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('loginForm');
   readonly busy = signal(false);
@@ -46,6 +51,15 @@ export class AdminLoginPage {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]]
   });
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const email = params.get('email');
+    if (email) this.form.controls.email.setValue(email);
+    if (params.get('created') === '1') {
+      this.notice.set(this.t('admin.accountCreated', 'Your workspace is ready. Sign in with the email and the password you chose.'));
+    }
+  }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 

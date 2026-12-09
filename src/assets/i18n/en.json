@@ -1,5 +1,6 @@
 {
   "admin.accessTo": "Access to",
+  "admin.accountCreated": "Your workspace is ready. Sign in with the email and the password you chose.",
   "admin.active": "active",
   "admin.addRow": "Add row",
   "admin.advertisable": "Advertisable",
@@ -799,6 +800,10 @@
   "settings.sub": "What the site prints about the business. Saved changes reach the live site on the next page load.",
   "settings.title": "Your details",
   "signup.company": "Company name",
+  "signup.ledeTail": ". No card, and your data stays when the trial ends.",
+  "signup.onPlan": "on",
+  "signup.days": "days",
+  "signup.ledeTrial": "Free trial:",
   "signup.email": "Work email",
   "signup.eyebrow": "New workspace",
   "signup.failed": "We could not create the workspace. Please try again.",

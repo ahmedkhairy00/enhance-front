@@ -1,7 +1,9 @@
 import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { ValidationService } from '../../core/validation.service';
 import { focusFirstInvalid } from '../../core/focus';
@@ -25,7 +27,12 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         <nx-eyebrow [text]="t('signup.eyebrow', 'New workspace')" />
         <h1 class="type-h1 signup__title">{{ t('signup.title', 'Start your workspace') }}</h1>
         <p class="signup__lede">
-          {{ t('signup.lede', 'Fourteen days on the Growth plan, no card, and your data stays when the trial ends.') }}
+          @if (trialDays(); as days) {
+            {{ t('signup.ledeTrial', 'Free trial:') }} {{ days }} {{ t('signup.days', 'days') }}
+            @if (trialPlanName(); as planName) { {{ t('signup.onPlan', 'on') }} {{ planName }} }{{ t('signup.ledeTail', '. No card, and your data stays when the trial ends.') }}
+          } @else {
+            {{ t('signup.lede', 'A free trial, no card, and your data stays when the trial ends.') }}
+          }
         </p>
 
         <form #signupForm [formGroup]="form" (ngSubmit)="submit()" novalidate class="signup__form">
@@ -73,6 +80,15 @@ export class SignupPage implements OnInit {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   private readonly validation = inject(ValidationService);
+  private readonly auth = inject(AuthService);
+
+  /**
+   * The trial the page promises, read from the same public answer the workspace is created from, so the number on
+   * the page cannot drift from the number the workspace gets. Null until it arrives: the sentence then promises a
+   * free trial without a length rather than a made up one.
+   */
+  readonly trialDays = signal<number | null>(null);
+  readonly trialPlanName = signal<string | null>(null);
 
   private readonly formEl = viewChild<ElementRef<HTMLFormElement>>('signupForm');
   readonly sending = signal(false);
@@ -88,6 +104,7 @@ export class SignupPage implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    void this.loadTrialTerms();
     await this.validation.load();
     const { name, email } = this.validation.rules().lengths;
     this.form.controls.companyName.addValidators(Validators.minLength(name.min));
@@ -96,6 +113,16 @@ export class SignupPage implements OnInit {
     this.form.controls.password.addValidators(Validators.minLength(email.max > 0 ? this.validation.rules().lengths.password.min : 8));
     this.form.updateValueAndValidity({ emitEvent: false });
     this.onCompanyChange();
+  }
+
+  private async loadTrialTerms(): Promise<void> {
+    try {
+      const offer = await firstValueFrom(this.api.get<{ planCode: string; planName: string; trialDays: number }>('/api/public/trial'));
+      if (typeof offer?.trialDays === 'number' && offer.trialDays > 0) this.trialDays.set(offer.trialDays);
+      this.trialPlanName.set(offer?.planName ?? null);
+    } catch {
+      this.trialDays.set(null);
+    }
   }
 
   /** The address the workspace will get, shown while the name is typed rather than discovered afterwards. */
@@ -140,14 +167,15 @@ export class SignupPage implements OnInit {
     }
 
     this.sending.set(true);
+    const email = this.form.controls.email.value.trim();
+    const password = this.form.controls.password.value;
     try {
-      await this.api.post('/api/auth/signup', {
+      await firstValueFrom(this.api.post('/api/auth/signup', {
         companyName: this.form.controls.companyName.value.trim(),
         fullName: this.form.controls.fullName.value.trim(),
-        email: this.form.controls.email.value.trim(),
-        password: this.form.controls.password.value
-      }).toPromise();
-      await this.router.navigate(['/admin/login']);
+        email,
+        password
+      }));
     } catch (error: unknown) {
       const body = (error as { error?: { errors?: Record<string, string[]>; detail?: string } })?.error;
       if (body?.errors && Object.keys(body.errors).length) {
@@ -155,8 +183,21 @@ export class SignupPage implements OnInit {
       } else {
         this.failure.set(body?.detail || this.t('signup.failed', 'We could not create the workspace. Please try again.'));
       }
-    } finally {
       this.sending.set(false);
+      return;
+    }
+
+    // The workspace exists from here on. The signup answer carries no session, so the same credentials are used to
+    // open one: a visitor who has just created a workspace should be inside it, not asked to type the password again.
+    try {
+      await this.auth.login(email, password);
+      this.sending.set(false);
+      await this.router.navigate(['/admin/dashboard']);
+    } catch {
+      // The account is real even though the sign-in did not take. Say so instead of showing a failure that would
+      // send someone to create a second workspace.
+      this.sending.set(false);
+      await this.router.navigate(['/admin/login'], { queryParams: { email, created: '1' } });
     }
   }
 }

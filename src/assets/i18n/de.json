@@ -1,5 +1,6 @@
 {
   "admin.accessTo": "Zugriff auf",
+  "admin.accountCreated": "Ihr Arbeitsbereich ist bereit. Melden Sie sich mit der E-Mail und dem Passwort an, die Sie gewählt haben.",
   "admin.active": "aktiv",
   "admin.addRow": "Zeile hinzufügen",
   "admin.advertisable": "Bewerbbar",
@@ -799,6 +800,10 @@
   "settings.sub": "Was die Website über das Unternehmen zeigt. Gespeicherte Änderungen erscheinen beim nächsten Seitenaufruf.",
   "settings.title": "Ihre Angaben",
   "signup.company": "Firmenname",
+  "signup.ledeTail": ". Ohne Karte, und Ihre Daten bleiben nach dem Ende der Testphase erhalten.",
+  "signup.onPlan": "mit",
+  "signup.days": "Tage",
+  "signup.ledeTrial": "Kostenlose Testphase:",
   "signup.email": "Geschäftliche E-Mail",
   "signup.eyebrow": "Neuer Arbeitsbereich",
   "signup.failed": "Der Arbeitsbereich konnte nicht erstellt werden. Bitte erneut versuchen.",

@@ -1,5 +1,6 @@
 {
   "admin.accessTo": "الوصول إلى",
+  "admin.accountCreated": "مساحة عملك جاهزة. سجّل الدخول بالبريد وكلمة المرور التي اخترتها.",
   "admin.active": "نشط",
   "admin.addRow": "إضافة سطر",
   "admin.advertisable": "صالح للإعلان",
@@ -799,6 +800,10 @@
   "settings.sub": "ما يعرضه الموقع عن النشاط. تظهر التغييرات المحفوظة عند تحميل الصفحة التالية.",
   "settings.title": "بياناتك",
   "signup.company": "اسم الشركة",
+  "signup.ledeTail": ". دون بطاقة، وتبقى بياناتك بعد انتهاء التجربة.",
+  "signup.onPlan": "على خطة",
+  "signup.days": "يومًا",
+  "signup.ledeTrial": "تجربة مجانية:",
   "signup.email": "بريد العمل",
   "signup.eyebrow": "مساحة عمل جديدة",
   "signup.failed": "تعذّر إنشاء مساحة العمل. أعد المحاولة.",

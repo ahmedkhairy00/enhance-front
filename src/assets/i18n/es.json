@@ -1,5 +1,6 @@
 {
   "admin.accessTo": "Acceso a",
+  "admin.accountCreated": "Tu espacio de trabajo está listo. Inicia sesión con el correo y la contraseña que elegiste.",
   "admin.active": "activo",
   "admin.addRow": "Añadir fila",
   "admin.advertisable": "Anunciable",
@@ -799,6 +800,10 @@
   "settings.sub": "Lo que el sitio muestra sobre el negocio. Los cambios guardados llegan al sitio en la siguiente carga.",
   "settings.title": "Tus datos",
   "signup.company": "Nombre de la empresa",
+  "signup.ledeTail": ". Sin tarjeta, y tus datos siguen ahí cuando termina la prueba.",
+  "signup.onPlan": "en",
+  "signup.days": "días",
+  "signup.ledeTrial": "Prueba gratuita:",
   "signup.email": "Email de trabajo",
   "signup.eyebrow": "Nuevo espacio",
   "signup.failed": "No se pudo crear el espacio. Inténtalo de nuevo.",
