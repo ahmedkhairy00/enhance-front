@@ -3,6 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { PermissionsService } from '../../core/permissions.service';
+import { canUsePlatformConsole } from '../../core/platform-access';
 import { LanguageService } from '../../core/language.service';
 import { NxBrand } from '../nx-brand/nx-brand';
 
@@ -64,12 +66,19 @@ export class NxAdminShell {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionsService);
 
   readonly open = signal(false);
   private readonly path = signal('');
   private readonly fragment = signal('');
 
   constructor() {
+    // The frame is the first thing every admin screen shows, and both the nav and the signed-in line under it read
+    // the session: without this the user is only restored by whichever page happens to ask for it, so the console
+    // entry and the name stayed empty until that page had been visited.
+    if (this.auth.token() && !this.auth.user()) void this.auth.restore();
+    // The nav asks the permission components whether the console belongs here, so they are read with the frame.
+    void this.permissions.load();
     this.readUrl(this.router.url);
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => this.readUrl(this.router.url));
@@ -116,10 +125,10 @@ export class NxAdminShell {
     }
   ];
 
-  /** The operator's console is only offered to a PlatformOwner; the route itself refuses everyone else. */
+  /** The console is offered on its permission component; the route asks the same question before it opens. */
   readonly groups = computed<NavGroup[]>(() => {
     const groups = this.baseGroups;
-    if (!(this.auth.user()?.roles ?? []).includes('PlatformOwner')) return groups;
+    if (!canUsePlatformConsole(this.permissions.states(), this.auth.user()?.roles ?? [])) return groups;
     return [...groups, {
       key: 'nav.platformGroup', title: 'Platform',
       items: [{ key: 'nav.platformConsole', label: 'Platform console', link: '/admin/platform' }]
