@@ -154,7 +154,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
               }
             </div>
           }
-          <div class="map" #mapHost dir="ltr" [class.map--empty]="!mapPoints().length"></div>
+          <div class="map nx-map" #mapHost dir="ltr" [class.map--empty]="!mapPoints().length"></div>
           @if (!mapPoints().length) {
             <p class="empty">{{ t('dash.noMap', 'No project or property has a location yet. Save coordinates on a record and it appears here.') }}</p>
           } @else {
@@ -301,9 +301,10 @@ export class AdminDashboardPage {
       const marker = L.circleMarker([point.lat, point.lng], {
         radius: point.kind === 'project' ? 9 : 6,
         color: colour,
-        weight: point.isExact ? 2 : 1,
+        weight: point.isExact ? 2 : 1.5,
+        dashArray: point.isExact ? undefined : '3 3',
         fillColor: colour,
-        fillOpacity: point.isExact ? 0.55 : 0.12
+        fillOpacity: point.isExact ? 0.7 : 0.25
       });
       const body = document.createElement('div');
       const title = document.createElement('strong');
