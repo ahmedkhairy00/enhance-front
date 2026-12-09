@@ -1,4 +1,5 @@
 export const PROPERTY_TYPES = ['Apartment', 'Villa', 'Penthouse', 'Townhouse', 'Duplex', 'Office', 'Chalet'];
+export const LISTING_STATUSES = ['draft', 'available', 'reserved', 'sold', 'offplan'];
 
 export interface Language { code: string; name: string; nativeName: string; isRtl: boolean; isDefault: boolean }
 
@@ -52,6 +53,27 @@ export interface PropertyDetail extends PropertySummary {
   latitude: number | null; longitude: number | null; isPublished: boolean; projectId: string | null;
   projectSlug: string | null; agentId: string | null; agentName: string | null;
   features: string[]; media: Media[]; createdAt: string; updatedAt: string;
+}
+
+/**
+ * The back office list. It carries two facts the public summary leaves out: whether a unit is published, and the
+ * project id, so the list can filter by project instead of matching on a name two projects could share.
+ */
+export interface PropertyAdminSummary {
+  id: string; slug: string; title: string; excerpt: string | null; type: string; status: string;
+  price: number; currency: string; bedrooms: number; bathrooms: number; areaSqm: number;
+  city: string; district: string; isFeatured: boolean; coverUrl: string | null;
+  coverLqip: string | null; projectName: string | null; mediaCount: number;
+  projectId: string | null; isPublished: boolean;
+}
+
+/** Exactly the body POST and PUT /api/admin/properties take, so the form cannot invent a field. */
+export interface PropertyUpsert {
+  title: string; description: string | null; type: string; status: string; price: number; currency: string;
+  bedrooms: number; bathrooms: number; areaSqm: number; parkingSpaces: number | null; floor: number | null;
+  city: string; district: string; address: string | null; latitude: number | null; longitude: number | null;
+  projectId: string | null; agentId: string | null; isPublished: boolean; isFeatured: boolean;
+  features: string[] | null; slug: string | null;
 }
 
 export interface PagedResult<T> { items: T[]; page: number; pageSize: number; total: number; totalPages: number }
