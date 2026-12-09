@@ -125,7 +125,10 @@ export interface Campaign {
   startedAt: string | null; completedAt: string | null;
 }
 
-export interface SessionUser { id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean; roles: string[]; createdAt: string }
+/** The workspace the session is signed into. A server one commit behind sends none, so it is optional. */
+export interface WorkspaceRef { id: string; name: string; slug: string }
+
+export interface SessionUser { id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean; roles: string[]; createdAt: string; tenant?: WorkspaceRef | null }
 export interface Session { token: string; expiresAt: string; user: SessionUser }
 
 export interface ComponentState {

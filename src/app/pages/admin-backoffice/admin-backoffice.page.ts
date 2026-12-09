@@ -64,7 +64,10 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
           </div>
           <h1 class="type-h1">{{ t('admin.title', 'Everything, in one place') }}</h1>
-          <p class="muted-on-dark">{{ overview()?.tenant }} · {{ auth.user()?.fullName }} · {{ auth.user()?.roles?.join(', ') }}</p>
+          <p class="muted-on-dark">
+            @if (auth.workspaceName(); as workspace) { <span class="top__workspace">{{ workspace }}</span> · }
+            {{ auth.user()?.fullName }} · {{ auth.user()?.roles?.join(', ') }}
+          </p>
         </div>
         <div class="top__actions">
           <a class="top__link" routerLink="/admin/hero">{{ t('admin.heroEdit', 'Hero') }}</a>

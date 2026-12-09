@@ -10,6 +10,9 @@ export class AuthService {
   readonly token = signal<string | null>(localStorage.getItem('enhance.token'));
   readonly isAuthenticated = computed(() => !!this.token());
   readonly isAdmin = computed(() => this.user()?.roles.includes('Admin') ?? false);
+  /** The workspace this session is in, for anything that needs to name it. Null when the server does not send one. */
+  readonly workspace = computed(() => this.user()?.tenant ?? null);
+  readonly workspaceName = computed(() => this.workspace()?.name?.trim() || null);
 
   async login(email: string, password: string): Promise<void> {
     const session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
