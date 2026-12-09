@@ -32,7 +32,9 @@ export class App {
   readonly isPlatformRoot = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map(event => event.urlAfterRedirects === '/' && siteSlug() === null)
+      // The path decides it, not the whole address: a root carrying ?utm_source=... is still the platform's own page,
+    // and it must not bring a customer site's header and footer back with it.
+    map(event => event.urlAfterRedirects.split('?')[0] === '/' && siteSlug() === null)
     ),
     { initialValue: true }
   );
