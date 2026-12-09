@@ -6,10 +6,11 @@ import { ApiService } from '../../core/api.service';
 import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
-import { QueryStream } from '../../core/query-stream';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
+import { describeApiError } from '../../core/api-error';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { focusFirstInvalid } from '../../core/focus';
@@ -24,6 +25,32 @@ interface ContentPageSummary { id: string; slug: string; title: string; isPublis
 interface ItemDraft { id: string; title: string; body: string; label: string; value: string; url: string }
 
 interface SectionDraft { id: string; key: string; kind: string; eyebrow: string; title: string; subtitle: string; body: string; imageUrl: string; items: ItemDraft[] }
+
+interface PrivilegeComponentRef { key: string; label: string; description: string }
+
+interface PrivilegeModuleRef { key: string; label: string; components: PrivilegeComponentRef[] }
+
+interface PrivilegeCatalogue { componentCount: number; modules: PrivilegeModuleRef[]; roles: { name: string; userCount: number }[] }
+
+interface RolePrivilegePayload {
+  role: string;
+  components: { key: string; label: string; group: string; description: string; visible: boolean; source: string }[];
+  on: number; total: number; set: number;
+}
+
+interface UserPrivilegePayload {
+  user: { id: string; fullName: string; email: string; roles: string[] };
+  role: string | null;
+  components: { key: string; moduleKey: string; moduleLabel: string; label: string; description: string;
+    visible: boolean; source: 'user' | 'role' | 'default'; inheritedFrom: string | null }[];
+  counts: { on: number; total: number; overrides: number };
+}
+
+interface PrivilegeRow { key: string; label: string; description: string; visible: boolean; source: 'user' | 'role' | 'default'; inheritedFrom: string | null }
+
+interface PrivilegeModuleView { key: string; label: string; rows: PrivilegeRow[]; on: number; total: number; allOn: boolean; mixed: boolean }
+
+interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key?: string; label?: string }
 
 @Component({
   selector: 'app-admin-backoffice',
@@ -507,72 +534,175 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
       <section class="panel" id="privileges">
         <header class="panel__head">
           <div>
-            <h2 class="type-h2">{{ t('admin.permissionsTitle', 'Privilege management') }}</h2>
+            <h2 class="type-h2">{{ t('admin.privilegesTitle', 'Privilege management') }}</h2>
             <p class="muted-on-dark">{{ t('admin.permissionsHint', 'Assign and manage what each role and each person can open. The server checks every request.') }}</p>
           </div>
-          <span class="panel__tag">{{ components().length }} {{ t('admin.privilegesCount', 'privileges') }}</span>
+          <span class="panel__tag">{{ catalogue()?.componentCount ?? 0 }} {{ t('admin.privilegesCount', 'privileges') }}</span>
         </header>
 
         <div class="privilege-card">
           <div class="privilege-card__head">
             <span class="privilege-card__mark" aria-hidden="true"></span>
-            <h3 class="privilege-card__title">{{ t('admin.assignTitle', 'Assign privileges') }}</h3>
+            <h3 class="privilege-card__title">{{ t('admin.assignTitle', 'Who gets what') }}</h3>
           </div>
 
-          <div class="field">
-            <label class="field__label" for="permissionSubject">
-              {{ t('admin.selectUser', 'Select user or role') }} <span class="field__required" aria-hidden="true">**</span>
-            </label>
-            <select id="permissionSubject" class="field__control" [class.field__control--invalid]="permissionRequired()"
-              [value]="permissionSubject()" (change)="setPermissionSubject($any($event.target).value)">
-              <option value="" [selected]="permissionSubject() === ''">{{ t('admin.selectPlaceholder', 'Choose a role or a person') }}</option>
-              <optgroup [label]="t('admin.rolesGroup', 'Role templates')">
-                @for (role of permissionRoles; track role) {
-                  <option [value]="'role:' + role" [selected]="permissionSubject() === 'role:' + role">{{ t('admin.rolePrefix', 'Role') }}: {{ role }}</option>
-                }
-              </optgroup>
-              <optgroup [label]="t('admin.usersGroup', 'One person only')">
-                @for (user of users(); track user.id) {
-                  <option [value]="'user:' + user.id" [selected]="permissionSubject() === 'user:' + user.id">{{ user.fullName }} · {{ user.roles.join(', ') }}</option>
-                }
-              </optgroup>
-            </select>
-            @if (permissionRequired()) {
-              <p class="field__error" role="alert">{{ t('admin.selectRequired', 'A role or a person is required.') }}</p>
-            }
+          <div class="segmented" role="tablist" [attr.aria-label]="t('admin.privilegesTitle', 'Privilege management')">
+            <button type="button" role="tab" class="segmented__item" [class.segmented__item--on]="privilegeMode() === 'role'"
+              [attr.aria-selected]="privilegeMode() === 'role'" (click)="setPrivilegeMode('role')">
+              {{ t('admin.modeRole', 'By role') }}
+            </button>
+            <button type="button" role="tab" class="segmented__item" [class.segmented__item--on]="privilegeMode() === 'person'"
+              [attr.aria-selected]="privilegeMode() === 'person'" (click)="setPrivilegeMode('person')">
+              {{ t('admin.modePerson', 'By person') }}
+            </button>
           </div>
 
-          <div class="privileges">
-            <h4 class="privileges__title">{{ t('admin.availablePrivileges', 'Available privileges') }}</h4>
-            <p class="privileges__intro">{{ t('admin.availableHint', 'Switch a privilege on or off for the selection above. A person override wins over the role.') }}</p>
+          @if (privilegeMode() === 'role') {
+            <div class="field">
+              <label class="field__label" for="privilegeRole">{{ t('admin.roleLabel', 'Role') }}</label>
+              <select id="privilegeRole" class="field__control" [value]="privilegeRole()" (change)="pickPrivilegeRole($any($event.target).value)">
+                <option value="" [selected]="privilegeRole() === ''">{{ t('admin.rolePlaceholder', 'Choose a role') }}</option>
+                @for (role of catalogue()?.roles ?? []; track role.name) {
+                  <option [value]="role.name" [selected]="privilegeRole() === role.name">{{ role.name }} · {{ role.userCount }}</option>
+                }
+              </select>
+              <p class="hint">{{ t('admin.templateHint', 'Everyone with this role starts with this set. A person can still be given more or less.') }}</p>
+            </div>
+          } @else {
+            <div class="picker">
+              <div class="field">
+                <label class="field__label" for="privilegeRoleFilter">{{ t('admin.roleFilter', 'Filter by role') }}</label>
+                <select id="privilegeRoleFilter" class="field__control" [value]="privilegeRoleFilter()" (change)="privilegeRoleFilter.set($any($event.target).value)">
+                  <option value="">{{ t('admin.allRoles', 'All roles') }}</option>
+                  @for (role of catalogue()?.roles ?? []; track role.name) {
+                    <option [value]="role.name" [selected]="privilegeRoleFilter() === role.name">{{ role.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="privilegePerson">{{ t('admin.personLabel', 'Person') }}</label>
+                <select id="privilegePerson" class="field__control" [value]="privilegePerson()" (change)="pickPrivilegePerson($any($event.target).value)">
+                  <option value="" [selected]="privilegePerson() === ''">{{ t('admin.personPlaceholder', 'Choose a person') }}</option>
+                  @for (person of filteredPeople(); track person.id) {
+                    <option [value]="person.id" [selected]="privilegePerson() === person.id" [title]="person.email">{{ person.fullName }}</option>
+                  }
+                </select>
+                @if (privilegePersonEmail()) {
+                  <p class="hint">{{ privilegePersonEmail() }}</p>
+                }
+              </div>
+            </div>
+          }
 
-            @if (permissionSubject() === '') {
-              <p class="privileges__empty">{{ t('admin.privilegesEmpty', 'The list unlocks once you choose a role or a person.') }}</p>
-            } @else {
-              <ul class="privileges__list">
-                @for (component of components(); track component.key) {
-                  <li class="privilege">
-                    <button type="button" role="switch" class="switch" [class.switch--on]="visibleFor(component.key)"
-                      [attr.aria-checked]="visibleFor(component.key)" [attr.aria-label]="component.label"
-                      (click)="togglePermission(component.key)">
-                      <span class="switch__knob" aria-hidden="true"></span>
-                    </button>
-                    <div class="privilege__text">
-                      <span class="privilege__name">
-                        {{ component.label }}
-                        @if (isOverride(component.key)) {
-                          <em class="privilege__tag">{{ t('admin.overrideTag', 'Override') }}</em>
-                        }
+          @if (privilegeLoading()) {
+            <div class="skeleton" aria-live="polite">
+              <p class="skeleton__line">{{ t('admin.privilegeLoading', 'Reading the privileges') }}…</p>
+              <span class="skeleton__bar"></span>
+              <span class="skeleton__bar"></span>
+              <span class="skeleton__bar skeleton__bar--short"></span>
+            </div>
+          } @else if (privilegeError()) {
+            <div class="error-block" role="alert">
+              <p class="error-block__text">{{ privilegeError() }}</p>
+              <button type="button" class="ghost" (click)="loadPrivileges()">{{ t('admin.retry', 'Try again') }}</button>
+            </div>
+          } @else if (!privilegeReady()) {
+            <p class="privileges__empty">{{ privilegeMode() === 'role' ? t('admin.emptyRole', 'Choose a role to see what it can open.') : t('admin.emptyPerson', 'Choose a person to see what they can open.') }}</p>
+          } @else {
+            <div class="privileges">
+              <div class="privileges__bar">
+                <p class="privileges__count" aria-live="polite">
+                  <strong>{{ privilegeOn() }}</strong> / {{ privilegeTotal() }} {{ t('admin.on', 'on') }}
+                  @if (privilegeMode() === 'person') {
+                    <span class="privileges__note">· {{ privilegeOverrides() }} {{ t('admin.setForPerson', 'set for this person, the rest come from') }} {{ privilegeRoleName() ?? t('admin.defaultTag', 'Default') }}</span>
+                  }
+                </p>
+                <div class="privileges__tools">
+                  @if (privilegeMode() === 'person' && privilegeOverrides() > 0) {
+                    <button type="button" class="link" (click)="askResetAll()">{{ t('admin.resetAll', 'Reset all overrides') }}</button>
+                  }
+                  <button type="button" class="ghost" (click)="expandAll()">{{ t('admin.expandAll', 'Expand all') }}</button>
+                  <button type="button" class="ghost" (click)="collapseAll()">{{ t('admin.collapseAll', 'Collapse all') }}</button>
+                </div>
+              </div>
+
+              @if (privilegeNotice()) {
+                <p class="error" role="status">{{ privilegeNotice() }}</p>
+              }
+
+              <ul class="modules">
+                @for (module of privilegeModules(); track module.key) {
+                  <li class="module">
+                    <div class="module__head">
+                      <button type="button" class="module__toggle" [attr.aria-expanded]="isModuleOpen(module.key)"
+                        [attr.aria-controls]="'module-' + module.key" (click)="toggleModule(module.key)">
+                        <span class="module__chevron" aria-hidden="true"></span>
+                        <span class="module__name">{{ module.label }}</span>
+                        <span class="module__count">{{ module.on }}/{{ module.total }}</span>
+                      </button>
+                      <span class="module__all">
+                        <span class="module__all-label">{{ t('admin.allSwitch', 'All') }}</span>
+                        <button type="button" role="switch" class="switch" [class.switch--on]="module.allOn" [class.switch--mixed]="module.mixed"
+                          [attr.aria-checked]="module.mixed ? 'mixed' : module.allOn" [attr.aria-label]="module.label + ' ' + t('admin.allSwitch', 'All')"
+                          [disabled]="busyKey() !== null" (click)="setModule(module)">
+                          <span class="switch__knob" aria-hidden="true"></span>
+                        </button>
                       </span>
-                      <span class="privilege__desc">{{ t('admin.accessTo', 'Access to') }} {{ component.label }}</span>
                     </div>
+                    @if (isModuleOpen(module.key)) {
+                      <ul class="rows" [id]="'module-' + module.key">
+                        @for (row of module.rows; track row.key) {
+                          <li class="row">
+                            <button type="button" role="switch" class="switch" [class.switch--on]="row.visible"
+                              [attr.aria-checked]="row.visible" [attr.aria-label]="row.label"
+                              [disabled]="busyKey() !== null" (click)="togglePrivilege(row)">
+                              <span class="switch__knob" aria-hidden="true"></span>
+                            </button>
+                            <div class="row__text">
+                              <span class="row__name">
+                                {{ row.label }}
+                                @if (privilegeMode() === 'person') {
+                                  @if (row.source === 'user') {
+                                    <em class="row__tag row__tag--own">{{ t('admin.ownTag', 'Own') }}</em>
+                                  } @else if (row.source === 'role') {
+                                    <em class="row__tag">{{ t('admin.fromRole', 'From') }} {{ row.inheritedFrom ?? privilegeRoleName() }}</em>
+                                  } @else {
+                                    <em class="row__tag">{{ t('admin.defaultTag', 'Default') }}</em>
+                                  }
+                                }
+                              </span>
+                              <span class="row__desc">{{ row.description }}</span>
+                            </div>
+                            @if (privilegeMode() === 'person' && row.source === 'user') {
+                              <button type="button" class="row__reset" [disabled]="busyKey() !== null" (click)="askResetRow(row)">
+                                {{ t('admin.resetRow', 'Reset') }}
+                              </button>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    }
                   </li>
                 }
               </ul>
-            }
-          </div>
+            </div>
+          }
         </div>
       </section>
+
+      @if (pendingReset(); as pending) {
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+          <button type="button" class="dialog__backdrop" [attr.aria-label]="t('admin.resetCancel', 'Keep it')" (click)="cancelReset()"></button>
+          <div class="dialog__panel">
+            <h3 class="dialog__title" id="reset-title">{{ resetTitle(pending) }}</h3>
+            <p class="dialog__body">{{ resetBody(pending) }}</p>
+            <div class="dialog__actions">
+              <button type="button" class="ghost" #resetCancel (click)="cancelReset()">{{ t('admin.resetCancel', 'Keep it') }}</button>
+              <button type="button" class="primary" [disabled]="busyKey() !== null" (click)="runReset()">{{ t('admin.resetConfirm', 'Reset') }}</button>
+            </div>
+          </div>
+        </div>
+      }
       }
     </div>
   `,
@@ -596,9 +726,21 @@ export class AdminBackofficePage implements OnInit {
   readonly sending = signal(false);
   readonly plan = signal<Entitlement | null>(null);
   readonly reports = signal<Reports | null>(null);
-  readonly components = signal<ComponentState[]>([]);
-  readonly permissionSubject = signal('');
-  readonly permissionRoles = ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'];
+  readonly privilegeMode = signal<'role' | 'person'>('role');
+  readonly privilegeRole = signal('');
+  readonly privilegePerson = signal('');
+  readonly privilegeRoleFilter = signal('');
+  readonly catalogue = signal<PrivilegeCatalogue | null>(null);
+  readonly roleSet = signal<RolePrivilegePayload | null>(null);
+  readonly userSet = signal<UserPrivilegePayload | null>(null);
+  readonly privilegeLoading = signal(false);
+  readonly privilegeError = signal<string | null>(null);
+  readonly privilegeNotice = signal<string | null>(null);
+  readonly openModules = signal<Set<string>>(new Set());
+  readonly busyKey = signal<string | null>(null);
+  readonly pendingReset = signal<PendingReset | null>(null);
+  private readonly resetCancelButton = viewChild<ElementRef<HTMLButtonElement>>('resetCancel');
+  readonly people = signal<AdminUser[]>([]);
   readonly uploadProgress = signal<number | null>(null);
   readonly contentPages = signal<ContentPageSummary[]>([]);
   readonly contentPage = signal('');
@@ -648,7 +790,7 @@ export class AdminBackofficePage implements OnInit {
     if (!this.auth.user()) await this.auth.restore();
     if (!this.auth.isAuthenticated()) { await this.router.navigateByUrl('/admin/login'); return; }
     await this.refresh();
-    await Promise.all([this.loadPlan(), this.loadPermissions(), this.loadReports(), this.loadRouting()]);
+    await Promise.all([this.loadPlan(), this.loadCatalogue(), this.loadReports(), this.loadRouting()]);
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -703,79 +845,245 @@ export class AdminBackofficePage implements OnInit {
     try { this.reports.set(await this.api.get<Reports>('/api/admin/reports').toPromise() ?? null); } catch { this.reports.set(null); }
   }
 
-  /** The privilege subject is a filter like any other: switching it cancels the request in flight. */
-  private readonly permissionResults = new QueryStream<string, PermissionPayload>(
-    subject => this.api.get<PermissionPayload>('/api/admin/permissions', { subject }),
-    { debounceMs: 0 }
-  );
+  // ---- Privileges: the role is the template, a person carries overrides on top of it ----
 
-  loadPermissions(): void {
-    if (!this.auth.isAdmin()) { this.components.set([]); return; }
-    this.permissionResults.select(this.permissionSubject());
-  }
+  readonly filteredPeople = computed(() => {
+    const role = this.privilegeRoleFilter();
+    if (!role) return this.people();
+    return this.people().filter(person => (person.roles ?? []).includes(role));
+  });
 
-  readonly permissionRequired = computed(() => this.permissionSubject() === '');
+  readonly privilegePersonEmail = computed(() =>
+    this.people().find(person => person.id === this.privilegePerson())?.email ?? '');
 
-  constructor() {
-    this.permissionResults.stream$.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(result => {
-      if (result.status !== 'loaded') { if (result.status === 'error') this.components.set([]); return; }
-      this.components.set(result.data?.components ?? []);
-      this.overrides.set(result.data?.overrides ?? []);
-    });
-  }
-
-  setPermissionSubject(subject: string): void {
-    this.permissionSubject.set(subject);
-    this.loadPermissions();
-  }
-
-  private subject(): { roleName: string | null; userId: string | null } {
-    const value = this.permissionSubject();
-    if (value.startsWith('user:')) return { roleName: null, userId: value.slice(5) };
-    return { roleName: value.replace('role:', ''), userId: null };
-  }
-
-  /** Visibility comes from the server, resolved for the selected subject: person, then role, then visible. */
-  visibleFor(key: string): boolean {
-    const component = this.components().find(c => c.key === key);
-    return component ? component.visible : true;
-  }
-
-  /** True when the selected person's own switch is set differently from their role template. */
-  isOverride(key: string): boolean {
-    if (!this.permissionSubject().startsWith('user:')) return false;
-    return this.components().find(c => c.key === key)?.source === 'user';
-  }
-
-  /**
-   * The switch moves the moment it is clicked, and moves back if the save fails. Re-reading the subject afterwards
-   * is not enough on its own: the list stream drops a repeated selection of the same subject, so the screen kept the
-   * old value even though the save had gone through.
-   */
-  async togglePermission(key: string): Promise<void> {
-    const next = !this.visibleFor(key);
-    const subject = this.subject();
-    this.setVisibleLocally(key, next, subject.userId ? 'user' : 'role');
-    try {
-      await this.api.put(`/api/admin/permissions`, { componentKey: key, roleName: subject.roleName, userId: subject.userId, isVisible: next }).toPromise();
-      // Read the subject back after every write. The list stream drops a repeated selection of the same subject, so
-      // asking it again is not a read: this one goes to the server and replaces what the screen is showing.
-      const fresh = await this.api.get<PermissionPayload>('/api/admin/permissions', { subject: this.permissionSubject() }).toPromise();
-      if (fresh) {
-        this.components.set(fresh.components ?? []);
-        this.overrides.set(fresh.overrides ?? []);
+  readonly privilegeModules = computed<PrivilegeModuleView[]>(() => {
+    const catalogue = this.catalogue();
+    if (!catalogue) return [];
+    const values = new Map<string, PrivilegeRow>();
+    if (this.privilegeMode() === 'role') {
+      for (const component of this.roleSet()?.components ?? []) {
+        values.set(component.key, { key: component.key, label: component.label, description: component.description,
+          visible: component.visible, source: component.source === 'role' ? 'role' : 'default', inheritedFrom: null });
       }
-      await this.permissions.load(true);
+    } else {
+      for (const component of this.userSet()?.components ?? []) {
+        values.set(component.key, { key: component.key, label: component.label, description: component.description,
+          visible: component.visible, source: component.source, inheritedFrom: component.inheritedFrom });
+      }
+    }
+    return catalogue.modules.map(module => {
+      const rows = module.components.map(component => values.get(component.key) ?? {
+        key: component.key, label: component.label, description: component.description,
+        visible: true, source: 'default' as const, inheritedFrom: null
+      });
+      const on = rows.filter(row => row.visible).length;
+      return { key: module.key, label: module.label, rows, on, total: rows.length, allOn: on === rows.length, mixed: on > 0 && on < rows.length };
+    });
+  });
+
+  readonly privilegeOn = computed(() => this.privilegeModules().reduce((sum, module) => sum + module.on, 0));
+  readonly privilegeTotal = computed(() => this.privilegeModules().reduce((sum, module) => sum + module.total, 0));
+  readonly privilegeOverrides = computed(() => this.privilegeMode() === 'person'
+    ? this.userSet()?.counts.overrides ?? 0
+    : this.roleSet()?.set ?? 0);
+  readonly privilegeRoleName = computed(() => this.privilegeMode() === 'role'
+    ? this.roleSet()?.role ?? null
+    : this.userSet()?.role ?? null);
+  readonly privilegeReady = computed(() => this.privilegeMode() === 'role' ? this.privilegeRole() !== '' : this.privilegePerson() !== '');
+
+  async setPrivilegeMode(mode: 'role' | 'person'): Promise<void> {
+    if (this.privilegeMode() === mode) return;
+    this.privilegeMode.set(mode);
+    this.privilegeNotice.set(null);
+    this.privilegeError.set(null);
+    this.roleSet.set(null);
+    this.userSet.set(null);
+    if (mode === 'person' && this.people().length === 0) await this.loadPeople();
+    if (this.privilegeReady()) await this.loadPrivileges();
+  }
+
+  async loadPeople(): Promise<void> {
+    try {
+      const page = await firstValueFrom(this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 200 }));
+      this.people.set(page.items ?? []);
     } catch {
-      this.setVisibleLocally(key, !next, undefined);
-      this.uploadMessage.set(this.t('admin.permissionFailed', 'The permission was not saved.'));
+      this.people.set([]);
     }
   }
 
-  private setVisibleLocally(key: string, visible: boolean, source: string | undefined): void {
-    this.components.update(list => list.map(component => component.key === key
-      ? { ...component, visible, source: source ?? component.source }
-      : component));
+  async loadCatalogue(): Promise<void> {
+    if (this.catalogue()) return;
+    try {
+      this.catalogue.set(await firstValueFrom(this.api.get<PrivilegeCatalogue>('/api/admin/permissions/catalogue')));
+    } catch (error) {
+      this.privilegeError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    }
+  }
+
+  /** The subject is in the path, so a request can never carry a role and a person at once. */
+  private hasPrivilegeSubject(): boolean {
+    return this.privilegeMode() === 'role' ? this.privilegeRole() !== '' : this.privilegePerson() !== '';
+  }
+
+  async pickPrivilegeRole(role: string): Promise<void> {
+    this.privilegeRole.set(role);
+    await this.loadPrivileges();
+  }
+
+  async pickPrivilegePerson(id: string): Promise<void> {
+    this.privilegePerson.set(id);
+    await this.loadPrivileges();
+  }
+
+  /** Always read the set back from the server: the answer the API enforces is the only one worth showing. */
+  async loadPrivileges(): Promise<void> {
+    await this.loadCatalogue();
+    if (!this.hasPrivilegeSubject()) {
+      this.roleSet.set(null);
+      this.userSet.set(null);
+      this.privilegeError.set(null);
+      return;
+    }
+    this.privilegeLoading.set(true);
+    this.privilegeError.set(null);
+    try {
+      if (this.privilegeMode() === 'role') {
+        this.roleSet.set(await firstValueFrom(
+          this.api.get<RolePrivilegePayload>(`/api/admin/permissions/role/${encodeURIComponent(this.privilegeRole())}`)));
+      } else {
+        this.userSet.set(await firstValueFrom(
+          this.api.get<UserPrivilegePayload>(`/api/admin/permissions/user/${this.privilegePerson()}`)));
+      }
+      if (this.openModules().size === 0) {
+        const first = this.catalogue()?.modules[0]?.key;
+        if (first) this.openModules.set(new Set([first]));
+      }
+    } catch (error) {
+      this.roleSet.set(null);
+      this.userSet.set(null);
+      this.privilegeError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    } finally {
+      this.privilegeLoading.set(false);
+    }
+  }
+
+  isModuleOpen(key: string): boolean { return this.openModules().has(key); }
+
+  toggleModule(key: string): void {
+    const next = new Set(this.openModules());
+    if (next.has(key)) next.delete(key); else next.add(key);
+    this.openModules.set(next);
+  }
+
+  expandAll(): void { this.openModules.set(new Set(this.privilegeModules().map(module => module.key))); }
+
+  collapseAll(): void { this.openModules.set(new Set()); }
+
+  /** One row, written where the server expects the subject: never a role and a person in the same request. */
+  private writeRow(key: string, isVisible: boolean): Promise<unknown> {
+    return this.privilegeMode() === 'role'
+      ? firstValueFrom(this.api.put(`/api/admin/permissions/role/${encodeURIComponent(this.privilegeRole())}/${encodeURIComponent(key)}`, { isVisible }))
+      : firstValueFrom(this.api.put(`/api/admin/permissions/user/${this.privilegePerson()}/${encodeURIComponent(key)}`, { isVisible }));
+  }
+
+  private writeModule(moduleKey: string, isVisible: boolean): Promise<unknown> {
+    return this.privilegeMode() === 'role'
+      ? firstValueFrom(this.api.put(`/api/admin/permissions/role/${encodeURIComponent(this.privilegeRole())}/module/${moduleKey}`, { isVisible }))
+      : firstValueFrom(this.api.put(`/api/admin/permissions/user/${this.privilegePerson()}/module/${moduleKey}`, { isVisible }));
+  }
+
+  private clearRow(key: string): Promise<unknown> {
+    return firstValueFrom(this.api.delete(`/api/admin/permissions/user/${this.privilegePerson()}/${encodeURIComponent(key)}`));
+  }
+
+  private clearModule(moduleKey: string): Promise<unknown> {
+    return firstValueFrom(this.api.delete(`/api/admin/permissions/user/${this.privilegePerson()}/overrides/${moduleKey}`));
+  }
+
+  private clearEverything(): Promise<unknown> {
+    return firstValueFrom(this.api.delete(`/api/admin/permissions/user/${this.privilegePerson()}/overrides`));
+  }
+
+  async togglePrivilege(row: PrivilegeRow): Promise<void> {
+    if (!this.hasPrivilegeSubject() || this.busyKey()) return;
+    this.busyKey.set(row.key);
+    this.privilegeNotice.set(null);
+    try {
+      await this.writeRow(row.key, !row.visible);
+      await this.loadPrivileges();
+      await this.permissions.load(true);
+    } catch (error) {
+      this.privilegeNotice.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    } finally {
+      this.busyKey.set(null);
+    }
+  }
+
+  async setModule(module: PrivilegeModuleView): Promise<void> {
+    if (!this.hasPrivilegeSubject() || this.busyKey()) return;
+    this.busyKey.set(`module:${module.key}`);
+    this.privilegeNotice.set(null);
+    try {
+      await this.writeModule(module.key, !module.allOn);
+      await this.loadPrivileges();
+      await this.permissions.load(true);
+    } catch (error) {
+      this.privilegeNotice.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    } finally {
+      this.busyKey.set(null);
+    }
+  }
+
+  askResetRow(row: PrivilegeRow): void {
+    this.pendingReset.set({ kind: 'row', key: row.key, label: row.label });
+    this.focusResetCancel();
+  }
+
+  /** The safe choice takes the focus, so a stray Enter keeps the privilege instead of resetting it. */
+  private focusResetCancel(): void {
+    setTimeout(() => this.resetCancelButton()?.nativeElement.focus(), 0);
+  }
+
+  askResetModule(module: PrivilegeModuleView): void {
+    this.pendingReset.set({ kind: 'module', moduleKey: module.key, label: module.label });
+    this.focusResetCancel();
+  }
+
+  askResetAll(): void {
+    this.pendingReset.set({ kind: 'all' });
+    this.focusResetCancel();
+  }
+
+  cancelReset(): void { this.pendingReset.set(null); }
+
+  resetTitle(pending: PendingReset): string {
+    if (pending.kind === 'all') return this.t('admin.resetTitleAll', 'Reset every override for this person?');
+    if (pending.kind === 'module') return `${this.t('admin.resetTitleModule', 'Reset this module?')} ${pending.label ?? ''}`.trim();
+    return `${this.t('admin.resetTitleRow', 'Reset this privilege?')} ${pending.label ?? ''}`.trim();
+  }
+
+  resetBody(pending: PendingReset): string {
+    if (pending.kind === 'all') return this.t('admin.resetBodyAll', 'The person goes back to exactly what their role gives. Nothing else changes.');
+    return this.t('admin.resetBodyRow', 'It goes back to what the role gives. Nothing else changes.');
+  }
+
+  async runReset(): Promise<void> {
+    const pending = this.pendingReset();
+    if (!pending || !this.privilegePerson() || this.privilegeMode() !== 'person') return;
+    this.busyKey.set('reset');
+    this.privilegeNotice.set(null);
+    try {
+      if (pending.kind === 'row') await this.clearRow(pending.key ?? '');
+      else if (pending.kind === 'module') await this.clearModule(pending.moduleKey ?? '');
+      else await this.clearEverything();
+      this.pendingReset.set(null);
+      await this.loadPrivileges();
+      await this.permissions.load(true);
+    } catch (error) {
+      this.privilegeNotice.set(this.t('admin.resetFailed', 'The reset did not go through.'));
+    } finally {
+      this.busyKey.set(null);
+    }
   }
 
   async uploadAvatar(userId: string, event: Event): Promise<void> {
@@ -1150,9 +1458,4 @@ export class AdminBackofficePage implements OnInit {
     catch { this.projects.set([]); }
   }
 
-}
-
-interface PermissionPayload {
-  components: ComponentState[];
-  overrides: { componentKey: string; roleName: string | null; userId: string | null; isVisible: boolean }[];
 }
