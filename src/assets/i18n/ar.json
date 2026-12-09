@@ -69,6 +69,7 @@
   "admin.title": "كل شيء في مكان واحد",
   "admin.topUsers": "الأكثر نشاطًا",
   "admin.uploadDone": "تم الرفع والتحويل إلى WebP.",
+  "admin.filesUploaded": "ملفات تم رفعها.",
   "admin.uploadFailed": "فشل الرفع.",
   "admin.uploadHint": "يضغط المتصفح الصورة أولًا ثم يرسلها على أجزاء من 10 ميجابايت. إذا انقطع الاتصال يستأنف من حيث توقف.",
   "admin.uploadNoProperty": "أنشئ عقارًا أولًا.",
