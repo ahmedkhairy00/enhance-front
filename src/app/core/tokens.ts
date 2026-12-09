@@ -114,7 +114,7 @@ export const tokens = {
         "family": "display"
       },
       "h3": {
-        "size": "1.25rem",
+        "size": "clamp(1.125rem, 0.96rem + 0.32vw, 1.4375rem)",
         "lineHeight": 1.3,
         "tracking": "0",
         "family": "body"
@@ -151,15 +151,15 @@ export const tokens = {
     "2": "8px",
     "3": "12px",
     "4": "16px",
-    "6": "24px",
-    "8": "32px",
-    "12": "48px",
-    "16": "64px",
-    "24": "96px"
+    "6": "clamp(1.125rem, 0.81rem + 0.77vw, 1.875rem)",
+    "8": "clamp(1.5rem, 1.08rem + 1.03vw, 2.5rem)",
+    "12": "clamp(2.25rem, 1.61rem + 1.54vw, 3.75rem)",
+    "16": "clamp(3rem, 2.16rem + 2.05vw, 5rem)",
+    "24": "clamp(4.5rem, 3.23rem + 3.08vw, 7.5rem)"
   },
   "size": {
-    "container": "1240px",
-    "containerNarrow": "760px",
+    "container": "clamp(1240px, 86.11vw, 1440px)",
+    "containerNarrow": "clamp(680px, 52.8vw, 840px)",
     "touchTarget": "44px",
     "headerHeight": "76px"
   },
