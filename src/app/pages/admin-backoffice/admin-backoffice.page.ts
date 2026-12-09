@@ -467,7 +467,7 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
           </select>
           <label class="upload">
             <span>{{ t('admin.pickFile', 'Choose a file') }}</span>
-            <input id="media-file" type="file" accept="image/*,video/*" [disabled]="!mediaTarget()" (change)="onFile($event)" />
+            <input id="media-file" type="file" accept="image/*,video/*" multiple [disabled]="!mediaTarget()" (change)="onFile($event)" />
           </label>
         </div>
         @if (uploadProgress() !== null) { <p class="notice">{{ uploadProgress() }}%</p> }
@@ -776,20 +776,30 @@ export class AdminBackofficePage implements OnInit {
 
   async onFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
+    const files = Array.from(input.files ?? []);
+    if (!files.length) return;
     this.uploadMessage.set(null);
     const projectId = this.mediaTarget();
     if (!projectId) { this.uploadMessage.set(this.t('admin.mediaPickProject', 'Choose a project to see and add its media.')); return; }
-    this.uploadProgress.set(0);
+    let done = 0;
     try {
-      const media = await this.uploader.upload(file, { projectId, onProgress: percent => this.uploadProgress.set(percent) });
-      this.uploadMessage.set(media.kind === 'video'
-        ? this.t('admin.uploadDoneVideo', 'Uploaded. The video is stored as sent.')
-        : this.t('admin.uploadDone', 'Uploaded and converted to WebP.') + ' ' + (media.variants?.length ?? 0) + ' ' + this.t('admin.sizes', 'sizes'));
+      for (const file of files) {
+        this.uploadProgress.set(0);
+        const media = await this.uploader.upload(file, { projectId, onProgress: percent => this.uploadProgress.set(percent) });
+        done++;
+        if (files.length === 1) {
+          this.uploadMessage.set(media.kind === 'video'
+            ? this.t('admin.uploadDoneVideo', 'Uploaded. The video is stored as sent.')
+            : this.t('admin.uploadDone', 'Uploaded and converted to WebP.') + ' ' + (media.variants?.length ?? 0) + ' ' + this.t('admin.sizes', 'sizes'));
+        }
+      }
+      if (files.length > 1) {
+        this.uploadMessage.set(done + ' ' + this.t('admin.filesUploaded', 'files uploaded.'));
+      }
       await this.loadMedia();
     } catch (error) {
-      this.uploadMessage.set(error instanceof Error ? error.message : this.t('admin.uploadFailed', 'The upload failed.'));
+      const reason = error instanceof Error ? error.message : this.t('admin.uploadFailed', 'The upload failed.');
+      this.uploadMessage.set(done ? reason + ' ' + done + ' ' + this.t('admin.filesUploaded', 'files uploaded.') : reason);
     } finally {
       this.uploadProgress.set(null);
       input.value = '';

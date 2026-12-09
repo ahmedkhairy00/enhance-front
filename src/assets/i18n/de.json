@@ -69,6 +69,7 @@
   "admin.title": "Alles an einem Ort",
   "admin.topUsers": "Aktivste",
   "admin.uploadDone": "Hochgeladen und in WebP umgewandelt.",
+  "admin.filesUploaded": "Dateien hochgeladen.",
   "admin.uploadFailed": "Der Upload ist fehlgeschlagen.",
   "admin.uploadHint": "Der Browser komprimiert das Bild und sendet es in 10-MB-Teilen. Bricht die Verbindung ab, geht es an der Stelle weiter.",
   "admin.uploadNoProperty": "Lege zuerst ein Objekt an.",

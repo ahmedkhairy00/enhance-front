@@ -69,6 +69,7 @@
   "admin.title": "Todo en un solo lugar",
   "admin.topUsers": "Más activos",
   "admin.uploadDone": "Subida y convertida a WebP.",
+  "admin.filesUploaded": "archivos subidos.",
   "admin.uploadFailed": "La subida falló.",
   "admin.uploadHint": "El navegador comprime la imagen y la envía en partes de 10 MB. Si se corta la conexión, se reanuda donde se quedó.",
   "admin.uploadNoProperty": "Crea primero una propiedad.",

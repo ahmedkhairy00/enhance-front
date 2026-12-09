@@ -69,6 +69,7 @@
   "admin.title": "Everything, in one place",
   "admin.topUsers": "Most active people",
   "admin.uploadDone": "Uploaded and converted to WebP.",
+  "admin.filesUploaded": "files uploaded.",
   "admin.uploadFailed": "The upload failed.",
   "admin.uploadHint": "The browser compresses the image first, then sends it in 10 MB parts. A dropped connection resumes where it stopped.",
   "admin.uploadNoProperty": "Create a property first.",

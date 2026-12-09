@@ -69,6 +69,7 @@
   "admin.title": "Tout au même endroit",
   "admin.topUsers": "Les plus actifs",
   "admin.uploadDone": "Téléversé et converti en WebP.",
+  "admin.filesUploaded": "fichiers importés.",
   "admin.uploadFailed": "Le téléversement a échoué.",
   "admin.uploadHint": "Le navigateur compresse l'image puis l'envoie par tranches de 10 Mo. Une connexion coupée reprend là où elle s'est arrêtée.",
   "admin.uploadNoProperty": "Créez d'abord un bien.",
