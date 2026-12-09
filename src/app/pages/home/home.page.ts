@@ -57,10 +57,8 @@ function pick(seed: string, count: number): number {
                     <span class="type-display-xl counts-band__value">{{ totals().projects }}</span>
                     <span class="type-caption counts-band__label">{{ t('home.count.projects', 'Projects') }}</span>
                   </div>
-                  <div>
-                    <span class="type-display-xl counts-band__value">{{ totals().languages }}</span>
-                    <span class="type-caption counts-band__label">{{ t('home.count.languages', 'Languages') }}</span>
-                  </div>
+                  <!-- Two figures, not three. How many languages the software speaks is a fact about the software,
+                       not about the homes, and a buyer reading a brokerage's site is not shopping for it. -->
                 </div>
               </section>
             }
@@ -233,7 +231,7 @@ function pick(seed: string, count: number): number {
                     <p class="type-body-lg muted-on-dark">{{ block.subtitle }}</p>
                   }
                   @if (block.actionLabel) {
-                    <a class="head__link head__link--light" [routerLink]="block.actionUrl || '/offering'">{{ block.actionLabel }}</a>
+                    <a class="head__link head__link--light" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
                   }
                 </div>
                 <ul class="offering__items">
@@ -289,7 +287,7 @@ function pick(seed: string, count: number): number {
                     <p class="type-body-lg muted-on-dark vision__body">{{ block.body }}</p>
                   }
                   @if (block.actionLabel) {
-                    <a class="vision__action" [routerLink]="block.actionUrl || '/offering'">{{ block.actionLabel }}</a>
+                    <a class="vision__action" [routerLink]="block.actionUrl || '/properties'">{{ block.actionLabel }}</a>
                   }
                 </div>
               </section>
@@ -443,8 +441,12 @@ export class HomePage implements OnInit {
    * A band of zeros is worse than no band: a workspace that has not added a home yet sees the empty states of
    * each section instead, and the numbers appear with the first property or development.
    */
-  readonly showCounts = computed(() =>
-    this.propertyTotal() > 0 || this.projectList().length > 0);
+  readonly showCounts = computed(() => {
+    // One band of figures, never two: a page whose own sections already carry a figures band does not get the
+    // hero's band as well, or a visitor reads the same catalogue counted twice on one screen.
+    const hasOwnFigures = (this.sections().some(section => section.kind === 'stats'));
+    return !hasOwnFigures && (this.propertyTotal() > 0 || this.projectList().length > 0);
+  });
 
   /** A row with no value is a label pointing at nothing, so only the details that exist are shown. */
   readonly contactDetails = computed(() => [
@@ -661,21 +663,23 @@ export class HomePage implements OnInit {
         items: [
           { id: 'default-stat-1', value: counts.properties, label: this.t('home.count.properties', 'Properties'), title: null, body: null, icon: null, imageUrl: null, url: null },
           { id: 'default-stat-2', value: counts.projects, label: this.t('home.count.projects', 'Projects'), title: null, body: null, icon: null, imageUrl: null, url: null },
-          { id: 'default-stat-3', value: counts.languages, label: this.t('home.count.languages', 'Languages'), title: null, body: null, icon: null, imageUrl: null, url: null }
+          // Two counters, not three: a buyer reads the catalogue's stock, and how many languages the software
+          // speaks is a fact about the software. The districts counter returns when the API can count districts.
+
         ]
       } as Section] : []),
       {
         id: 'default-offering', key: 'home-offering', kind: 'offering',
-        eyebrow: this.t('home.offering.eyebrow', 'What we offer'),
-        title: this.t('home.offering.title', 'One place for the property, the media and the client'),
-        subtitle: this.t('home.offering.subtitle', 'The same catalogue runs the public site and the back office. Nothing is typed twice, and nothing is fixed in the page.'),
+        eyebrow: this.t('home.offering.eyebrow', 'What we do for you'),
+        title: this.t('home.offering.title', 'Homes, viewings|and someone to ask'),
+        subtitle: this.t('home.offering.subtitle', "Search the catalogue, book a viewing into an advisor's diary, and keep one person on your search from the first call to the keys."),
         body: null, imageUrl: null,
-        actionLabel: this.t('home.offering.cta', 'How it works'), actionUrl: '/offering',
+        actionLabel: this.t('home.offering.cta', 'Browse homes'), actionUrl: '/properties',
         items: [
-          item(1, this.t('home.offering.item1.title', 'Property catalogue'), this.t('home.offering.item1.body', 'Properties, projects, features and media with real relations, not a flat table.')),
-          item(2, this.t('home.offering.item2.title', 'Media pipeline'), this.t('home.offering.item2.body', 'Every upload is converted to modern formats at five widths with a low-quality placeholder.')),
-          item(3, this.t('home.offering.item3.title', 'Client pipeline'), this.t('home.offering.item3.body', 'Enquiries land in the inbox with the property attached, and an advisor is assigned.')),
-          item(4, this.t('home.offering.item4.title', 'Five languages'), this.t('home.offering.item4.body', 'Content is translated in the database, not in the template.'))
+          item(1, this.t('home.offering.item1.title', 'Search the catalogue'), this.t('home.offering.item1.body', 'Filter on district, type, price and bedrooms, and open any home with its photographs, plans and the advisor who knows it.')),
+          item(2, this.t('home.offering.item2.title', 'Book a viewing'), this.t('home.offering.item2.body', "Pick a time from the advisor's diary on the unit page, and the confirmation reaches you without a phone call.")),
+          item(3, this.t('home.offering.item3.title', 'One advisor on your search'), this.t('home.offering.item3.body', 'The person who answers knows the building and stays with you from the first call to the keys.')),
+          item(4, this.t('home.offering.item4.title', 'The districts you ask for'), this.t('home.offering.item4.body', 'Written the way buyers ask: by district name, with the price in the currency you quote.'))
         ]
       },
       {

@@ -151,7 +151,15 @@ export class NxHeader {
   readonly workspaceSite = computed(() => this.onSite());
 
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
-  readonly navigation = computed(() => this.content.navigation());
+  /**
+   * The site's own menu. One row never renders on a workspace site: the platform's "What we offer" page, which sells
+   * the software to a brokerage. A buyer reading a brokerage's site is not the customer for it, so the item is
+   * dropped here rather than waiting on a seed change, and it comes back the day there is a page for the buyer.
+   */
+  readonly navigation = computed(() => {
+    const items = this.content.navigation();
+    return this.onSite() ? items.filter(item => item.url !== '/offering') : items;
+  });
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
