@@ -35,7 +35,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
             }
             @for (video of galleryVideos(); track video.id) {
               <figure class="gallery__item gallery__item--video">
-                <video [src]="video.url | mediaUrl" [attr.poster]="(video.posterUrl || p.coverUrl) | mediaUrl" controls playsinline preload="metadata"></video>
+                <video [src]="video.url | mediaUrl" [attr.poster]="(video.posterUrl || galleryImages()[0]?.url || p.coverUrl) | mediaUrl" controls playsinline preload="metadata"></video>
               </figure>
             }
           </div>
