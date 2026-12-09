@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { mediaUrl } from '../../core/media-url';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -294,6 +295,8 @@ export class AdminHeroPage implements OnInit {
   src(path: string | null | undefined): string {
     const value = (path ?? '').trim();
     if (!value) return '';
+    const stored = mediaUrl(value);
+    if (stored && stored !== value) return stored;
     if (/^https?:\/\//i.test(value) || value.startsWith('/')) return value;
     return `/${value}`;
   }

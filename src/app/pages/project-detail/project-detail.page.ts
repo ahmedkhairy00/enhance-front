@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
+import { MediaUrlPipe } from '../../core/media-url';
 import { LanguageService } from '../../core/language.service';
 import { ProjectDetail } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
@@ -10,7 +11,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink, DecimalPipe, NxSection, NxEyebrow, NxButton],
+  imports: [MediaUrlPipe, RouterLink, DecimalPipe, NxSection, NxEyebrow, NxButton],
   template: `
     @if (project(); as p) {
       <nx-section surface="dark" [tight]="true">
@@ -29,12 +30,12 @@ import { NxButton } from '../../shared/nx-button/nx-button';
           <div class="gallery" [attr.aria-label]="t('project.gallery', 'Project photographs')">
             @for (image of galleryImages(); track image.id) {
               <figure class="gallery__item">
-                <img [src]="image.url" [alt]="p.name + ' · ' + ($index + 1)" loading="lazy" width="1200" height="800" />
+                <img [src]="image.url | mediaUrl" [alt]="p.name + ' · ' + ($index + 1)" loading="lazy" width="1200" height="800" />
               </figure>
             }
             @for (video of galleryVideos(); track video.id) {
               <figure class="gallery__item gallery__item--video">
-                <video [src]="video.url" [attr.poster]="video.posterUrl || p.coverUrl" controls playsinline preload="metadata"></video>
+                <video [src]="video.url | mediaUrl" [attr.poster]="(video.posterUrl || p.coverUrl) | mediaUrl" controls playsinline preload="metadata"></video>
               </figure>
             }
           </div>
@@ -47,7 +48,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
         <div class="grid">
           @for (unit of p.properties; track unit.id) {
             <a class="unit" [routerLink]="['/properties', unit.slug]">
-              @if (unit.coverUrl) { <img [src]="unit.coverUrl" [alt]="unit.title" loading="lazy" width="800" height="500" /> }
+              @if (unit.coverUrl) { <img [src]="unit.coverUrl | mediaUrl" [alt]="unit.title" loading="lazy" width="800" height="500" /> }
               <div class="unit__body">
                 <h3 class="type-h3">{{ unit.title }}</h3>
                 <p class="unit__meta">{{ unit.bedrooms }} {{ t('property.beds', 'Bedrooms') }} · {{ unit.areaSqm }} m²</p>

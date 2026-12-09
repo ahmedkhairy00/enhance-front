@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, OnDestroy, computed, effect, injec
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
+import { mediaUrl } from '../../core/media-url';
 import { NxButton } from '../nx-button/nx-button';
 import { NxEyebrow } from '../nx-eyebrow/nx-eyebrow';
 
@@ -120,7 +121,7 @@ export class NxHero implements OnDestroy {
     // A slide saved with only a caption still shows: it takes the bundled photograph rather than vanishing.
     const usable = configured
       .filter(s => !!s.imageUrl || !!s.caption)
-      .map((s, index) => ({ ...s, imageUrl: s.imageUrl || NxHero.FallbackSlides[index % NxHero.FallbackSlides.length].imageUrl }));
+      .map((s, index) => ({ ...s, imageUrl: mediaUrl(s.imageUrl) ?? NxHero.FallbackSlides[index % NxHero.FallbackSlides.length].imageUrl }));
     return usable.length ? usable : NxHero.FallbackSlides;
   });
 
@@ -147,7 +148,7 @@ export class NxHero implements OnDestroy {
     this.heroType() === 'basic' ? this.slides().slice(0, 1) : this.slides());
 
   /** The first slide is the poster: it sits behind the video, and stays if the video is slow or broken. */
-  readonly posterUrl = computed(() => this.slides()[0]?.imageUrl ?? NxHero.FallbackSlides[0].imageUrl);
+  readonly posterUrl = computed(() => mediaUrl(this.slides()[0]?.imageUrl) ?? NxHero.FallbackSlides[0].imageUrl);
 
   private readonly configured = computed(() => (this.settings()?.isConfigured ?? false) ? this.settings() : null);
 
@@ -157,7 +158,7 @@ export class NxHero implements OnDestroy {
   readonly ctaPrimaryUrl = computed(() => this.configured()?.primary?.url || '/properties');
   readonly ctaSecondary = computed(() => this.configured()?.secondary?.label ?? this.t('hero.secondary', ''));
   readonly ctaSecondaryUrl = computed(() => this.configured()?.secondary?.url ?? '/#contact');
-  readonly videoUrl = computed(() => this.heroType() === 'video' ? (this.settings()?.videoUrl || null) : null);
+  readonly videoUrl = computed(() => this.heroType() === 'video' ? mediaUrl(this.settings()?.videoUrl) : null);
 
   /** The headline breaks where the dictionary puts a | mark; the second line is the one set in italic gold. */
   readonly lines = computed(() => {

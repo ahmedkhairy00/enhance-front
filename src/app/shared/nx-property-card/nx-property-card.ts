@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { PropertySummary } from '../../core/models';
 import { NxBadge } from '../nx-badge/nx-badge';
 import { LanguageService } from '../../core/language.service';
+import { mediaUrl } from '../../core/media-url';
 
 @Component({
   selector: 'nx-property-card',
@@ -12,7 +13,7 @@ import { LanguageService } from '../../core/language.service';
     <a class="card" [routerLink]="['/properties', property().slug]">
       <div class="card__media">
         <img [src]="image()" [alt]="property().title" loading="lazy" width="800" height="600"
-             [style.background-image]="property().coverLqip ? 'url(' + property().coverLqip + ')' : null"
+             [style.background-image]="lqip() ? 'url(' + lqip() + ')' : null"
              (error)="imageFailed($event)" />
         <div class="card__badges">
           <nx-badge [tone]="tone(property().status)">{{ statusLabel(property().status) }}</nx-badge>
@@ -84,7 +85,9 @@ export class NxPropertyCard {
    * A home without a photograph still needs one, or the grid turns into a wall of empty boxes. The bundled set
    * is picked by slug, so the same home always shows the same picture instead of changing on every render.
    */
-  readonly image = computed(() => this.property().coverUrl || this.bundled());
+  readonly image = computed(() => mediaUrl(this.property().coverUrl) ?? this.bundled());
+
+  readonly lqip = computed(() => mediaUrl(this.property().coverLqip));
 
   /** A cover that no longer resolves must not leave an empty box in the grid. */
   imageFailed(event: Event): void {

@@ -1,11 +1,12 @@
 import { Component, HostBinding, Input } from '@angular/core';
+import { mediaUrl } from '../../core/media-url';
 
 /** A person's photo, or their initials when there is none. Never an empty circle. */
 @Component({
   selector: 'nx-avatar',
   template: `
-    @if (src) {
-      <img [src]="src" [alt]="name" [width]="size" [height]="size" loading="lazy" />
+    @if (photo) {
+      <img [src]="photo" [alt]="name" [width]="size" [height]="size" loading="lazy" />
     } @else {
       <span class="initials" [style.font-size.px]="size * 0.36" aria-hidden="true">{{ initials }}</span>
     }
@@ -38,6 +39,9 @@ export class NxAvatar {
   @HostBinding('style.height.px') get height(): number { return this.size; }
   @HostBinding('attr.aria-label') get label(): string { return this.name; }
   @HostBinding('attr.role') get role(): string { return 'img'; }
+
+  /** A stored photo arrives as /media/..., which needs the API host in front of it. */
+  get photo(): string | null { return mediaUrl(this.src); }
 
   get initials(): string {
     return this.name

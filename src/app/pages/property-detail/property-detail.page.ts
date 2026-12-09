@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
+import { MediaUrlPipe } from '../../core/media-url';
 import { LanguageService } from '../../core/language.service';
 import { ContentService } from '../../core/content.service';
 import { PropertyDetail } from '../../core/models';
@@ -13,7 +14,7 @@ import { ViewingForm } from '../../shared/viewing-form/viewing-form';
 
 @Component({
   selector: 'app-property-detail',
-  imports: [RouterLink, DecimalPipe, NxSection, NxBadge, NxButton, LeadForm, ViewingForm],
+  imports: [MediaUrlPipe, RouterLink, DecimalPipe, NxSection, NxBadge, NxButton, LeadForm, ViewingForm],
   template: `
     @if (loading()) {
       <div class="container loading">{{ t('common.loading', 'Loading') }}…</div>
@@ -36,7 +37,7 @@ import { ViewingForm } from '../../shared/viewing-form/viewing-form';
         <div class="gallery">
           @for (media of p()!.media; track media.id; let first = $first) {
             @if (media.kind === 'image') {
-              <img [class.gallery__hero]="first" [src]="media.url" [alt]="p()!.title" [attr.loading]="first ? 'eager' : 'lazy'"
+              <img [class.gallery__hero]="first" [src]="media.url | mediaUrl" [alt]="p()!.title" [attr.loading]="first ? 'eager' : 'lazy'"
                    width="1600" height="1000" />
             }
           }
