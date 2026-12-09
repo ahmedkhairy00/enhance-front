@@ -7,16 +7,28 @@
   backdrop-filter: none;
   border-bottom-color: transparent;
 }
-.header__inner { display: flex; align-items: center; gap: var(--space-6); min-height: var(--size-header-height); }
-.brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-semantic-text-on-dark); }
+.header__inner { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-header-height); }
+/* A customer's name is not "Enhance": it is often two or three words, so the brand gives way first and never
+   pushes the navigation into a second line. */
+.brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-semantic-text-on-dark);
+  min-width: 0; max-width: 18rem; flex: 0 1 auto; }
+.brand nx-brand { flex: 0 0 auto; }
 .brand__name { font-family: var(--font-family-display); font-size: var(--font-h3); letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase; }
-.nav { display: none; gap: var(--space-6); margin-inline-start: var(--space-8); }
-.nav__link { text-decoration: none; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); padding-block: var(--space-2);
+  text-transform: uppercase; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The name decides its own direction: a Latin name on an Arabic page keeps its letters in order and loses the end
+   to the ellipsis, and an Arabic name loses the display tracking that would break the joins between its letters. */
+.brand__name:dir(rtl) { letter-spacing: 0; text-transform: none; }
+/* The tracked labels are set in the mono face for Latin, which has no Arabic letters: drop the tracking that
+   would split the words apart. */
+:host-context([dir='rtl']) .header__cta, :host-context([dir='rtl']) .theme-toggle { letter-spacing: 0; text-transform: none; font-family: var(--font-family-arabic); }
+.nav { display: none; gap: var(--space-4); margin-inline-start: var(--space-4); flex: 0 0 auto; }
+.nav__link { white-space: nowrap; text-decoration: none; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); padding-block: var(--space-2);
   border-bottom: 2px solid transparent; transition: color var(--motion-base) var(--motion-ease), border-color var(--motion-base) var(--motion-ease); }
 .nav__link:hover { color: var(--color-semantic-text-on-dark); }
 .nav__link--active { color: var(--color-semantic-text-on-dark); border-bottom-color: var(--color-semantic-action-primary); }
-.header__actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-4); }
+.header__actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto;
+  white-space: nowrap; }
+.header__actions .lang, .header__actions .theme-toggle, .header__cta, .header__book { white-space: nowrap; flex: 0 0 auto; }
 .lang { background: transparent; color: var(--color-semantic-text-on-dark); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   padding: var(--space-2) var(--space-3); min-height: 36px; font-family: var(--font-family-body); font-size: var(--font-small); }
 .header__cta { color: var(--color-semantic-text-accent); text-decoration: none; font-family: var(--font-family-mono); font-size: var(--font-caption);
@@ -25,6 +37,14 @@
 .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: var(--size-touch-target); height: var(--size-touch-target);
   background: transparent; border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: calc(-1 * var(--border-width-hairline)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Between the phone layout and a wide desk the row is tight: the gaps close up before anything wraps. */
+  .nav { gap: var(--space-3); margin-inline-start: var(--space-3); }
+  .header__inner { gap: var(--space-3); }
+  .header__actions { gap: var(--space-2); }
+  .nav__link { font-size: var(--font-caption); }
+  .brand { max-width: 12rem; }
+}
 @media (min-width: 1024px) {
   .nav { display: flex; }
   .menu-toggle { display: none; }

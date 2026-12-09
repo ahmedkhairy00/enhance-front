@@ -41,7 +41,7 @@ import { AuthService } from '../../core/auth.service';
       <div class="container header__inner">
         <a class="brand" routerLink="/" [attr.aria-label]="brandName()">
           <nx-brand [size]="30" />
-          <span class="brand__name">{{ brandName() }}</span>
+          <span class="brand__name" dir="auto">{{ brandName() }}</span>
         </a>
 
         @if (narrow() && !minimal()) {
