@@ -5,14 +5,15 @@ import { NavigationEnd } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { NxHeader } from './shared/nx-header/nx-header';
 import { NxFooter } from './shared/nx-footer/nx-footer';
+import { siteSlug } from './core/site-context';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, NxHeader, NxFooter],
   template: `
-    @if (!isAdmin()) { <nx-header [minimal]="isForm()" /> }
+    @if (!isAdmin() && !isPlatformRoot()) { <nx-header [minimal]="isForm()" /> }
     <main><router-outlet /></main>
-    @if (!isAdmin()) { <nx-footer /> }
+    @if (!isAdmin() && !isPlatformRoot()) { <nx-footer /> }
   `,
   styleUrl: './app.scss'
 })
@@ -26,6 +27,14 @@ export class App {
       map(event => event.urlAfterRedirects.startsWith('/signup'))
     ),
     { initialValue: false }
+  );
+  /** The platform's own front page carries its own header and footer: it is not a workspace site. */
+  readonly isPlatformRoot = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects === '/' && siteSlug() === null)
+    ),
+    { initialValue: true }
   );
   readonly isAdmin = toSignal(
     this.router.events.pipe(

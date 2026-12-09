@@ -1,8 +1,11 @@
 import { Routes } from '@angular/router';
 import { platformGuard } from './core/platform.guard';
+import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./pages/home/home.page').then(m => m.HomePage), title: 'Enhance' },
+  // A workspace's site answers at /s/<slug> and keeps the template it has; the root is the platform's own page.
+  { path: '', canMatch: [onWorkspaceSite], loadComponent: () => import('./pages/home/home.page').then(m => m.HomePage), title: 'Enhance' },
+  { path: '', canMatch: [onPlatformSite], loadComponent: () => import('./pages/platform-home/platform-home.page').then(m => m.PlatformHomePage), title: 'Enhance' },
   { path: 'properties', loadComponent: () => import('./pages/properties/properties.page').then(m => m.PropertiesPage), title: 'Properties' },
   { path: 'properties/:slug', loadComponent: () => import('./pages/property-detail/property-detail.page').then(m => m.PropertyDetailPage), title: 'Property' },
   { path: 'projects', loadComponent: () => import('./pages/projects/projects.page').then(m => m.ProjectsPage), title: 'Projects' },
