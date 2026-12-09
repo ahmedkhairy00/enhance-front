@@ -20,7 +20,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
       <a class="top__brand" routerLink="/">Enhance</a>
       <nav class="top__nav">
         <a class="top__link" routerLink="/contact">{{ secondary() }}</a>
-        <a routerLink="/signup"><nx-button size="md">{{ w('hero', 'actionLabel', 'Start a trial') }}</nx-button></a>
+        <a routerLink="/signup"><nx-button size="md">{{ primary() }}</nx-button></a>
       </nav>
     </header>
 
@@ -30,7 +30,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
         <h1 class="type-display">{{ w('hero', 'title', 'The place your brokerage works from.') }}</h1>
         <p class="hero__sub">{{ w('hero', 'subtitle', 'Listings, enquiries, viewings, contracts and the site that carries them, in one workspace your team signs into every morning.') }}</p>
         <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ w('hero', 'actionLabel', 'Start a trial') }}</nx-button></a>
+          <a routerLink="/signup"><nx-button size="lg">{{ primary() }}</nx-button></a>
           <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ secondary() }}</nx-button></a>
         </div>
       </div>
@@ -113,7 +113,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
         <h2 class="type-h2">{{ w('close', 'title', 'Start with your own workspace') }}</h2>
         <p class="lede">{{ w('close', 'subtitle', 'Publish a listing, take an enquiry and print a contract before you decide anything.') }}</p>
         <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ w('hero', 'actionLabel', 'Start a trial') }}</nx-button></a>
+          <a routerLink="/signup"><nx-button size="lg">{{ w('close', 'actionLabel', primary()) }}</nx-button></a>
           <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ secondary() }}</nx-button></a>
         </div>
       </div>
@@ -137,6 +137,9 @@ export class PlatformHomePage {
     const pages = this.content.site()?.pages ?? [];
     return (pages.find(page => page.slug === 'platform')?.sections ?? []) as Section[];
   });
+
+  /** The primary button's word: the copy table when the content route carries it, the dictionary otherwise. */
+  readonly primary = computed(() => this.w('hero', 'actionLabel', this.t('platform.startTrial', 'Start a trial')));
 
   /** The second button's word: the copy table when the content route carries it, the dictionary otherwise. */
   readonly secondary = computed(() => this.w('hero', 'secondaryLabel', this.t('platform.talkToUs', 'Talk to us')));
