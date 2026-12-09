@@ -980,7 +980,8 @@ export class AdminBackofficePage implements OnInit {
         name: project.name, description: project.description, city: project.city, district: project.district,
         developer: project.developer, completionDate: project.completionDate, status: project.status,
         isPublished: project.isPublished, isFeatured: project.isFeatured, slug: project.slug,
-        approvalReference: draft.reference.trim() || null, approvalAuthority: draft.authority.trim() || null
+        approvalReference: draft.reference.trim() || null, approvalAuthority: draft.authority.trim() || null,
+        latitude: project.latitude, longitude: project.longitude
       }).toPromise();
       // Drop the draft so the row shows what was actually saved, not the empty strings typed over it.
       const remaining = { ...this.drafts() };
