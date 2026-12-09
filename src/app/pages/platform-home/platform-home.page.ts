@@ -60,6 +60,10 @@ import { NxSection } from '../../shared/nx-section/nx-section';
       </div>
     </nx-section>
 
+    <figure class="band">
+      <img src="assets/images/hero-2.jpg" alt="" />
+    </figure>
+
     <nx-section surface="raised">
       <h2 class="type-h2">{{ t('product.dayTitle', 'A day with it') }}</h2>
       <ol class="day">

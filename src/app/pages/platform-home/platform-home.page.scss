@@ -17,6 +17,8 @@
 .evidence { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
 .evidence__shot { margin: 0; border-radius: var(--radius-lg); overflow: hidden; border: var(--border-width-hairline) solid var(--color-semantic-border-on-light); }
 .evidence__shot img { display: block; width: 100%; height: auto; }
+.band { margin: 0; max-height: 32rem; overflow: hidden; }
+.band img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .gate { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin-top: var(--space-5); }
 .gate__head { margin: 0; font-size: var(--type-size-md); }
 .gate__head--muted { color: var(--color-semantic-text-on-dark-muted); }

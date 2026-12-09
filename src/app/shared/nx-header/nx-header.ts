@@ -7,7 +7,7 @@ import { NxButton } from '../nx-button/nx-button';
 import { NxBrand } from '../nx-brand/nx-brand';
 import { ThemeService } from '../../core/theme.service';
 import { AuthService } from '../../core/auth.service';
-import { slugFromPath } from '../../core/site-context';
+import { siteSlug } from '../../core/site-context';
 
 @Component({
   selector: 'nx-header',
@@ -120,11 +120,11 @@ export class NxHeader {
 
   constructor() {
     this.home.set(this.router.url === '/' || this.router.url.startsWith('/?'));
-    this.onSite.set(slugFromPath(this.router.url) !== null);
+    this.onSite.set(siteSlug() !== null);
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         this.home.set(event.urlAfterRedirects === '/');
-        this.onSite.set(slugFromPath(event.urlAfterRedirects) !== null);
+        this.onSite.set(siteSlug() !== null);
       }
     });
     if (typeof window === 'undefined' || !window.matchMedia) return;
