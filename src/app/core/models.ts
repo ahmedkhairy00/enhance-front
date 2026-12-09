@@ -128,6 +128,12 @@ export interface StatusCount { status: string; count: number }
 export interface Reports {
   kpis: ReportKpi[]; bestSelling: PropertyPerformance[]; worstSelling: PropertyPerformance[];
   topUsers: UserPerformance[]; leaderboard: UserPerformance[]; monthly: MonthPoint[]; leadsByStatus: StatusCount[];
+  map: MapPoint[];
+}
+
+export interface MapPoint {
+  id: string; kind: string; name: string; city: string; district: string | null; slug: string;
+  lat: number; lng: number; isExact: boolean; status: string; price: number; currency: string;
 }
 
 export interface MatchItem {

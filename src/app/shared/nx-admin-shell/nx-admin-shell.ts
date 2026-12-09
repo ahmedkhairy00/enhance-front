@@ -1,0 +1,131 @@
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { AuthService } from '../../core/auth.service';
+import { LanguageService } from '../../core/language.service';
+import { NxBrand } from '../nx-brand/nx-brand';
+
+interface NavItem { key: string; label: string; link: string; fragment?: string }
+interface NavGroup { key: string; title: string; items: NavItem[] }
+
+/**
+ * The back office frame: one sidebar that stays put while the screens change inside it. Every section
+ * here points at a screen or at a block of the back office page, so nothing that used to be reachable
+ * is lost.
+ */
+@Component({
+  selector: 'nx-admin-shell',
+  imports: [RouterOutlet, RouterLink, NxBrand],
+  template: `
+    <div class="shell" [class.shell--open]="open()">
+      <aside class="rail" id="admin-nav">
+        <div class="rail__brand">
+          <nx-brand [size]="24" />
+          <p class="rail__label">{{ t('admin.navBackOffice', 'Back office') }}</p>
+        </div>
+        <nav class="rail__nav" [attr.aria-label]="t('admin.navLabel', 'Back office sections')">
+          @for (group of groups(); track group.key) {
+            <div class="rail__group">
+              <p class="rail__title">{{ t(group.key, group.title) }}</p>
+              <ul class="rail__list">
+                @for (item of group.items; track item.key) {
+                  <li>
+                    <a class="rail__link" [class.is-active]="isActive(item)" [routerLink]="item.link"
+                       [fragment]="item.fragment" (click)="close()">{{ t(item.key, item.label) }}</a>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </nav>
+        <div class="rail__foot">
+          <p class="rail__user">{{ auth.user()?.fullName }}</p>
+          <p class="rail__role">{{ auth.user()?.roles?.join(', ') }}</p>
+          <button class="rail__signout" type="button" (click)="logout()">{{ t('admin.signOut', 'Sign out') }}</button>
+        </div>
+      </aside>
+      @if (open()) { <button class="scrim" type="button" (click)="close()" [attr.aria-label]="t('admin.closeMenu', 'Close the menu')"></button> }
+      <div class="shell__main">
+        <header class="bar">
+          <button class="bar__menu" type="button" [attr.aria-expanded]="open()" aria-controls="admin-nav" (click)="toggle()">
+            <span class="bar__lines" aria-hidden="true"></span>
+            <span class="bar__menuText">{{ t('admin.menu', 'Sections') }}</span>
+          </button>
+          <p class="bar__crumb">{{ t('admin.navBackOffice', 'Back office') }}</p>
+        </header>
+        <main class="shell__content" id="admin-content"><router-outlet /></main>
+      </div>
+    </div>
+  `,
+  styleUrl: './nx-admin-shell.scss'
+})
+export class NxAdminShell {
+  private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
+  readonly auth = inject(AuthService);
+
+  readonly open = signal(false);
+  private readonly path = signal('');
+  private readonly fragment = signal('');
+
+  constructor() {
+    this.readUrl(this.router.url);
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(() => this.readUrl(this.router.url));
+  }
+
+  t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  readonly groups = signal<NavGroup[]>([
+    {
+      key: 'nav.overview', title: 'Overview',
+      items: [{ key: 'nav.dashboard', label: 'Dashboard', link: '/admin/dashboard' }]
+    },
+    {
+      key: 'nav.backOfficeGroup', title: 'Back office',
+      items: [
+        { key: 'nav.enquiries', label: 'Enquiries', link: '/admin/backoffice', fragment: 'leads' },
+        { key: 'nav.campaigns', label: 'Campaigns', link: '/admin/backoffice', fragment: 'campaigns' },
+        { key: 'nav.people', label: 'People', link: '/admin/backoffice', fragment: 'people' },
+        { key: 'nav.projects', label: 'Projects', link: '/admin/backoffice', fragment: 'projects' },
+        { key: 'nav.translations', label: 'Translations', link: '/admin/backoffice', fragment: 'translations' },
+        { key: 'nav.pageText', label: 'Page text', link: '/admin/backoffice', fragment: 'content' },
+        { key: 'nav.media', label: 'Media', link: '/admin/backoffice', fragment: 'media' },
+        { key: 'nav.privileges', label: 'Privileges', link: '/admin/backoffice', fragment: 'privileges' },
+        { key: 'nav.plan', label: 'Plan', link: '/admin/backoffice', fragment: 'plan' },
+        { key: 'nav.reports', label: 'Reports', link: '/admin/backoffice', fragment: 'reports' }
+      ]
+    },
+    {
+      key: 'nav.siteGroup', title: 'Site',
+      items: [{ key: 'nav.hero', label: 'Hero', link: '/admin/hero' }]
+    },
+    {
+      key: 'nav.workspaceGroup', title: 'Workspace',
+      items: [
+        { key: 'nav.workspaces', label: 'Workspaces', link: '/admin/companies' },
+        { key: 'nav.deleted', label: 'Deleted records', link: '/admin/deleted' }
+      ]
+    }
+  ]);
+
+  toggle(): void { this.open.update(v => !v); }
+  close(): void { this.open.set(false); }
+
+  isActive(item: NavItem): boolean {
+    if (item.fragment) return this.path() === item.link && this.fragment() === item.fragment;
+    return this.path() === item.link || (item.link !== '/admin/dashboard' && this.path().startsWith(item.link + '/'));
+  }
+
+  async logout(): Promise<void> {
+    this.auth.logout();
+    await this.router.navigateByUrl('/admin/login');
+  }
+
+  private readUrl(url: string): void {
+    const [path, fragment = ''] = url.split('#');
+    this.path.set(path.split('?')[0]);
+    this.fragment.set(fragment);
+  }
+}

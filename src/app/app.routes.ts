@@ -12,9 +12,17 @@ export const routes: Routes = [
   { path: 'sales', loadComponent: () => import('./pages/sales/sales.page').then(m => m.SalesPage), title: 'Sales desk' },
   { path: 'signup', loadComponent: () => import('./pages/signup/signup.page').then(m => m.SignupPage), title: 'Create a workspace' },
   { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
-  { path: 'admin', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Admin' },
-  { path: 'admin/deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
-  { path: 'admin/hero', loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
-  { path: 'admin/companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' },
+  {
+    path: 'admin',
+    loadComponent: () => import('./shared/nx-admin-shell/nx-admin-shell').then(m => m.NxAdminShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
+      { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
+      { path: 'deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
+      { path: 'hero', loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
+      { path: 'companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' }
+    ]
+  },
   { path: '**', redirectTo: '' }
 ];
