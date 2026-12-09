@@ -1,0 +1,108 @@
+<nx-section surface="dark" [tight]="true">
+  <header class="head">
+    <div>
+      <p class="eyebrow">{{ t('reports.eyebrow', 'BACK OFFICE') }}</p>
+      <h1 class="type-display">{{ t('reports.title', 'Scheduled reports') }}</h1>
+      <p class="hint">{{ t('reports.lead', 'Sales, projects and the money, sent on their own: every 15 days, every quarter, at the middle of the fiscal year and at its end.') }}</p>
+    </div>
+    <a class="link" routerLink="/admin/campaigns">{{ t('nav.campaigns', 'Campaigns') }}</a>
+  </header>
+
+  @if (!allowed()) {
+    <p class="error" role="alert">{{ t('reports.notAllowed', 'Scheduled reports are not part of your permissions.') }}</p>
+  } @else if (loading()) {
+    <p class="hint">{{ t('reports.loading', 'Reading the schedule…') }}</p>
+  } @else {
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+
+    <div class="grid">
+      <section class="panel">
+        <h2 class="type-h2">{{ t('reports.fiscal', 'The fiscal year starts in') }}</h2>
+        <div class="row">
+          <label class="field">
+            <span>{{ t('reports.month', 'Month') }}</span>
+            <select [value]="month()" (change)="month.set(+value($event))">
+              @for (m of months; track m) {
+                <option [value]="m" [selected]="m === month()">{{ monthName(m) }}</option>
+              }
+            </select>
+          </label>
+          <nx-button size="lg" [busy]="saving()" (pressed)="save()">{{ t('reports.save', 'Save') }}</nx-button>
+        </div>
+        <p class="hint">{{ t('reports.nextDue', 'Next report') }}: <strong>{{ day(schedule()?.nextDue ?? null) }}</strong></p>
+        <p class="hint">{{ t('reports.lastSent', 'Last report') }}: <strong>{{ day(schedule()?.lastSentAt ?? null) }}</strong></p>
+        <p class="hint">{{ t('reports.timezone', 'Reports go out on the clock of') }} {{ schedule()?.timeZone }}.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('reports.recipients', 'Who receives it') }}</h2>
+        <p class="hint">{{ t('reports.recipientsHint', 'Only an admin or a manager who holds the scheduled reports permission receives it. Turn the switch off in privileges and the name stops receiving.') }}</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ t('reports.name', 'Name') }}</th>
+                <th>{{ t('reports.email', 'Email') }}</th>
+                <th>{{ t('reports.role', 'Role') }}</th>
+                <th>{{ t('reports.receives', 'Receives') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (person of schedule()?.recipients ?? []; track person.id) {
+                <tr>
+                  <td>{{ person.name }}</td>
+                  <td>{{ person.email || '—' }}</td>
+                  <td>{{ person.role }}</td>
+                  <td>
+                    <nx-badge [tone]="person.receives ? 'available' : 'neutral'">
+                      {{ person.receives ? t('reports.yes', 'Receives it') : t('reports.no', 'Switched off') }}
+                    </nx-badge>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="hint">{{ t('reports.noRecipients', 'No admin or manager holds the permission yet, so a report would reach nobody.') }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('reports.cadences', 'When it goes out') }}</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ t('reports.cadence', 'Report') }}</th>
+                <th>{{ t('reports.cadenceLast', 'Last sent') }}</th>
+                <th>{{ t('reports.cadenceNext', 'Next') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cadence of schedule()?.cadences ?? []; track cadence.cadence) {
+                <tr>
+                  <td>{{ cadence.label }}</td>
+                  <td>{{ cadence.lastSentPeriod || '—' }}</td>
+                  <td>{{ day(cadence.nextDue) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel panel--preview">
+        <h2 class="type-h2">{{ t('reports.preview', 'The last report, as it is sent') }}</h2>
+        @if (previewHtml()) {
+          <p class="hint">{{ previewSubject() }} · {{ previewRange() }}</p>
+          <div class="frame">
+            <iframe class="frame__body" [srcdoc]="previewHtml()" sandbox="" [title]="t('reports.preview', 'The last report')"></iframe>
+          </div>
+        } @else {
+          <p class="hint">{{ t('reports.noPreview', 'No report period has closed yet, so there is nothing to show.') }}</p>
+        }
+      </section>
+    </div>
+  }
+</nx-section>

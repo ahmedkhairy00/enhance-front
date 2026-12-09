@@ -1,0 +1,331 @@
+<nx-section surface="dark" [tight]="true">
+  <header class="head">
+    <div>
+      <p class="eyebrow">{{ t('campaigns.eyebrow', 'BACK OFFICE') }}</p>
+      <h1 class="type-display">{{ t('campaigns.title', 'Campaigns') }}</h1>
+      <p class="hint">{{ t('campaigns.lead', 'Write the email in blocks. The preview beside it is the email itself: the server draws it the same way it will be drawn for every recipient.') }}</p>
+    </div>
+    <a class="link" routerLink="/admin/reports">{{ t('nav.reportSchedule', 'Scheduled reports') }}</a>
+  </header>
+
+  @if (!allowed()) {
+    <p class="error" role="alert">{{ t('campaigns.notAllowed', 'Campaigns are not part of your permissions.') }}</p>
+  } @else if (loading()) {
+    <p class="hint">{{ t('campaigns.loading', 'Opening the composer…') }}</p>
+  } @else {
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+
+    <div class="composer">
+      <div class="composer__write">
+        <section class="panel">
+          <div class="panel__head">
+            <h2 class="type-h2">{{ t('campaigns.details', 'The message') }}</h2>
+            <nx-button size="md" variant="ghost" (pressed)="startNew()">{{ t('campaigns.new', 'Start a new one') }}</nx-button>
+          </div>
+          <div class="fields">
+            <label class="field">
+              <span>{{ t('campaigns.name', 'Campaign name') }}</span>
+              <input type="text" [value]="name()" (input)="name.set(value($event))"
+                     [placeholder]="t('campaigns.namePlaceholder', 'Only you see this name')" />
+            </label>
+            <label class="field">
+              <span>{{ t('campaigns.subject', 'Subject line') }}</span>
+              <input type="text" [value]="subject()" (input)="subject.set(value($event)); queuePreview()" />
+            </label>
+            <label class="field">
+              <span>{{ t('campaigns.preheader', 'Preview line') }}</span>
+              <input type="text" [value]="preheader()" (input)="preheader.set(value($event)); queuePreview()"
+                     [placeholder]="t('campaigns.preheaderHint', 'The line an inbox shows after the subject')" />
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="type-h2">{{ t('campaigns.blocks', 'Blocks') }}</h2>
+          @if (blocks().length === 0) {
+            <p class="hint">{{ t('campaigns.none', 'No blocks yet. Add one to start.') }}</p>
+          }
+
+          @for (block of blocks(); track $index; let i = $index) {
+            <article class="block">
+              <div class="block__head">
+                <strong>{{ typeLabel(block.type) }}</strong>
+                <span class="block__tools">
+                  <button type="button" class="tool" [disabled]="i === 0" [attr.aria-label]="t('campaigns.blockUp', 'Move up')" (click)="move(i, -1)">↑</button>
+                  <button type="button" class="tool" [disabled]="i === blocks().length - 1" [attr.aria-label]="t('campaigns.blockDown', 'Move down')" (click)="move(i, 1)">↓</button>
+                  <button type="button" class="tool" [attr.aria-label]="t('campaigns.blockRemove', 'Remove')" (click)="remove(i)">✕</button>
+                </span>
+              </div>
+
+              @switch (block.type) {
+                @case ('hero') {
+                  <label class="field">
+                    <span>{{ t('campaigns.headline', 'Headline') }}</span>
+                    <input type="text" [value]="block.title ?? ''" (input)="set(i, 'title', $event)" />
+                  </label>
+                  <label class="field">
+                    <span>{{ t('campaigns.line', 'Line under the headline') }}</span>
+                    <input type="text" [value]="block.text ?? ''" (input)="set(i, 'text', $event)" />
+                  </label>
+                  <label class="field">
+                    <span>{{ t('campaigns.imageUrl', 'Picture address') }}</span>
+                    <input type="text" [value]="block.imageUrl ?? ''" (input)="set(i, 'imageUrl', $event)" placeholder="https://" />
+                  </label>
+                  <div class="row">
+                    <nx-button size="md" variant="outline" (pressed)="picking.set(picking() === i ? null : i)">{{ t('campaigns.chooseMedia', 'Choose from the library') }}</nx-button>
+                  </div>
+                  <label class="field">
+                    <span>{{ t('campaigns.alt', 'What the picture shows, for a screen reader') }}</span>
+                    <input type="text" [value]="block.alt ?? ''" (input)="set(i, 'alt', $event)" />
+                  </label>
+                }
+                @case ('heading') {
+                  <label class="field">
+                    <span>{{ t('campaigns.heading', 'Heading') }}</span>
+                    <input type="text" [value]="block.title ?? ''" (input)="set(i, 'title', $event)" />
+                  </label>
+                }
+                @case ('text') {
+                  <label class="field">
+                    <span>{{ t('campaigns.text', 'Text') }}</span>
+                    <textarea rows="5" [value]="block.text ?? ''" (input)="set(i, 'text', $event)"></textarea>
+                  </label>
+                }
+                @case ('quote') {
+                  <label class="field">
+                    <span>{{ t('campaigns.quote', 'Quote') }}</span>
+                    <textarea rows="3" [value]="block.text ?? ''" (input)="set(i, 'text', $event)"></textarea>
+                  </label>
+                }
+                @case ('image') {
+                  <label class="field">
+                    <span>{{ t('campaigns.imageUrl', 'Picture address') }}</span>
+                    <input type="text" [value]="block.imageUrl ?? ''" (input)="set(i, 'imageUrl', $event)" placeholder="https://" />
+                  </label>
+                  <div class="row">
+                    <nx-button size="md" variant="outline" (pressed)="picking.set(picking() === i ? null : i)">{{ t('campaigns.chooseMedia', 'Choose from the library') }}</nx-button>
+                  </div>
+                  <label class="field">
+                    <span>{{ t('campaigns.alt', 'What the picture shows, for a screen reader') }}</span>
+                    <input type="text" [value]="block.alt ?? ''" (input)="set(i, 'alt', $event)" />
+                  </label>
+                  <label class="field">
+                    <span>{{ t('campaigns.caption', 'Caption') }}</span>
+                    <input type="text" [value]="block.text ?? ''" (input)="set(i, 'text', $event)" />
+                  </label>
+                }
+                @case ('video') {
+                  <p class="note">{{ t('campaigns.videoNote', 'An inbox cannot play a film. The cover picture shows, and the play button opens the film in the browser.') }}</p>
+                  <label class="field">
+                    <span>{{ t('campaigns.videoCover', 'Cover picture') }}</span>
+                    <input type="text" [value]="block.imageUrl ?? ''" (input)="set(i, 'imageUrl', $event)" placeholder="https://" />
+                  </label>
+                  <div class="row">
+                    <nx-button size="md" variant="outline" (pressed)="picking.set(picking() === i ? null : i)">{{ t('campaigns.chooseMedia', 'Choose from the library') }}</nx-button>
+                  </div>
+                  <label class="field">
+                    <span>{{ t('campaigns.videoLink', 'Film link') }}</span>
+                    <input type="text" [value]="block.url ?? ''" (input)="set(i, 'url', $event)" placeholder="https://" />
+                  </label>
+                  <label class="field">
+                    <span>{{ t('campaigns.playLabel', 'Words on the play button') }}</span>
+                    <input type="text" [value]="block.title ?? ''" (input)="set(i, 'title', $event)" />
+                  </label>
+                }
+                @case ('button') {
+                  <label class="field">
+                    <span>{{ t('campaigns.label', 'Button label') }}</span>
+                    <input type="text" [value]="block.title ?? ''" (input)="set(i, 'title', $event)" />
+                  </label>
+                  <label class="field">
+                    <span>{{ t('campaigns.link', 'Link') }}</span>
+                    <input type="text" [value]="block.url ?? ''" (input)="set(i, 'url', $event)" placeholder="https://" />
+                  </label>
+                }
+                @case ('listing') {
+                  <label class="field">
+                    <span>{{ t('campaigns.unit', 'Unit from the catalogue') }}</span>
+                    <select [value]="block.propertyId ?? ''" (change)="set(i, 'propertyId', $event)">
+                      <option value="">{{ t('campaigns.chooseUnit', 'Choose a unit') }}</option>
+                      @for (property of properties(); track property.id) {
+                        <option [value]="property.id" [selected]="block.propertyId === property.id">{{ property.title }}</option>
+                      }
+                    </select>
+                  </label>
+                  <p class="hint">{{ t('campaigns.unitHint', 'The card is read from the catalogue when the email is drawn, so the price is the price on the day it is sent.') }}</p>
+                }
+                @default {
+                  <p class="hint">{{ t('campaigns.emptyBlock', 'Nothing to fill in.') }}</p>
+                }
+              }
+
+              @if (picking() === i) {
+                <div class="library">
+                  @for (asset of media(); track asset.id) {
+                    <button type="button" class="library__item" (click)="pickMedia(i, asset.url)">
+                      <img [src]="asset.url" [alt]="t('campaigns.libraryItem', 'Picture in the library')" />
+                    </button>
+                  } @empty {
+                    <p class="hint">{{ t('campaigns.libraryEmpty', 'The library has no pictures yet.') }}</p>
+                  }
+                </div>
+              }
+            </article>
+          }
+
+          <div class="add">
+            <span class="add__label">{{ t('campaigns.addBlock', 'Add a block') }}</span>
+            <div class="add__row">
+              @for (type of types; track type) {
+                <button type="button" class="chip" (click)="add(type)">+ {{ typeLabel(type) }}</button>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="type-h2">{{ t('campaigns.audience', 'Audience') }}</h2>
+          <div class="fields">
+            <label class="field">
+              <span>{{ t('campaigns.group', 'Group') }}</span>
+              <select [value]="audience()" (change)="audience.set(value($event))">
+                <option value="everyone" [selected]="audience() === 'everyone'">{{ t('campaigns.audienceEveryone', 'Everyone') }} ({{ audiences()?.everyone ?? 0 }})</option>
+                <option value="users" [selected]="audience() === 'users'">{{ t('campaigns.audienceUsers', 'Staff') }} ({{ audiences()?.users ?? 0 }})</option>
+                <option value="leads" [selected]="audience() === 'leads'">{{ t('campaigns.audienceLeads', 'People who enquired') }} ({{ audiences()?.leads ?? 0 }})</option>
+                <option value="role" [selected]="audience() === 'role'">{{ t('campaigns.audienceRole', 'One role') }}</option>
+                <option value="custom" [selected]="audience() === 'custom'">{{ t('campaigns.audienceCustom', 'Addresses typed here') }}</option>
+              </select>
+            </label>
+
+            @if (audience() === 'role') {
+              <label class="field">
+                <span>{{ t('campaigns.role', 'Role') }}</span>
+                <select [value]="audienceRole()" (change)="audienceRole.set(value($event))">
+                  <option value="">{{ t('campaigns.chooseRole', 'Choose a role') }}</option>
+                  @for (role of audiences()?.roles ?? []; track role.name) {
+                    <option [value]="role.name" [selected]="audienceRole() === role.name">{{ role.name }} ({{ role.count }})</option>
+                  }
+                </select>
+              </label>
+            }
+
+            @if (audience() === 'custom') {
+              <label class="field field--wide">
+                <span>{{ t('campaigns.customRecipients', 'One address per line') }}</span>
+                <textarea rows="4" [value]="customRecipients()" (input)="customRecipients.set(value($event))" placeholder="name@example.com"></textarea>
+              </label>
+            }
+          </div>
+
+          <p class="count">
+            {{ t('campaigns.reaches', 'Sends to') }} <strong>{{ audienceCount() }}</strong>
+            {{ audienceCount() === 1 ? t('campaigns.address', 'address') : t('campaigns.addresses', 'addresses') }}.
+          </p>
+          @if (audienceCount() === 0) {
+            <p class="warn">{{ t('campaigns.audienceEmpty', 'This group is empty. Nothing would be sent.') }}</p>
+          }
+          @if ((audiences()?.unitOwners ?? 0) > 0) {
+            <p class="hint">{{ t('campaigns.unitOwners', 'Buyers on contracts, by phone, with no address to send to:') }} {{ audiences()?.unitOwners }}</p>
+          }
+        </section>
+
+        <section class="panel">
+          <h2 class="type-h2">{{ t('campaigns.actions', 'Save and send') }}</h2>
+          <div class="row row--wrap">
+            <nx-button size="lg" variant="outline" [busy]="saving()" (pressed)="saveDraft()">{{ t('campaigns.saveDraft', 'Save draft') }}</nx-button>
+            <label class="field field--inline">
+              <span>{{ t('campaigns.testTo', 'Send a test to') }}</span>
+              <input type="email" [value]="testTo()" (input)="testTo.set(value($event))" placeholder="name@example.com" />
+            </label>
+            <nx-button size="lg" variant="outline" [busy]="testing()" (pressed)="sendTest()">{{ t('campaigns.sendTest', 'Send the test') }}</nx-button>
+          </div>
+
+          @if (!confirming()) {
+            <div class="row">
+              <nx-button size="lg" [disabled]="audienceCount() === 0" (pressed)="askToSend()">{{ t('campaigns.send', 'Send the campaign') }}</nx-button>
+            </div>
+          } @else {
+            <div class="confirm" role="alertdialog" aria-live="assertive">
+              <p>{{ t('campaigns.sendConfirm', 'Send this campaign now? It cannot be taken back.') }} {{ audienceCount() }} {{ t('campaigns.addresses', 'addresses') }}.</p>
+              <div class="row">
+                <nx-button size="lg" [busy]="sending()" (pressed)="send()">{{ t('campaigns.sendYes', 'Yes, send it') }}</nx-button>
+                <nx-button size="lg" variant="ghost" (pressed)="confirming.set(false)">{{ t('campaigns.cancel', 'Cancel') }}</nx-button>
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="panel">
+          <h2 class="type-h2">{{ t('campaigns.recent', 'Recent campaigns') }}</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>{{ t('campaigns.subject', 'Subject line') }}</th>
+                  <th>{{ t('campaigns.group', 'Group') }}</th>
+                  <th>{{ t('campaigns.status', 'Status') }}</th>
+                  <th>{{ t('campaigns.sent', 'Sent') }}</th>
+                  <th>{{ t('campaigns.date', 'Date') }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of campaigns(); track row.id) {
+                  <tr>
+                    <td>{{ row.subject }}</td>
+                    <td>{{ row.audienceRole ? row.audience + ' · ' + row.audienceRole : row.audience }}</td>
+                    <td><nx-badge [tone]="row.status === 'sent' ? 'available' : 'neutral'">{{ row.status }}</nx-badge></td>
+                    <td>{{ row.sentCount }} / {{ row.totalCount }}</td>
+                    <td>{{ when(row.createdAt) }}</td>
+                    <td>
+                      @if (row.status === 'draft' || row.status === 'failed') {
+                        <button type="button" class="tool tool--text" (click)="edit(row)">{{ t('campaigns.edit', 'Edit') }}</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="hint">{{ t('campaigns.noCampaigns', 'No campaigns yet.') }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="composer__preview" [attr.aria-label]="t('campaigns.preview', 'Preview')">
+        <div class="preview__bar">
+          <div class="segmented" role="group" [attr.aria-label]="t('campaigns.view', 'What to show')">
+            <button type="button" class="seg" [class.seg--on]="tab() === 'email'" (click)="tab.set('email')">{{ t('campaigns.rendered', 'The email') }}</button>
+            <button type="button" class="seg" [class.seg--on]="tab() === 'text'" (click)="tab.set('text')">{{ t('campaigns.plain', 'Plain text') }}</button>
+          </div>
+          <div class="segmented" role="group" [attr.aria-label]="t('campaigns.width', 'Width')">
+            <button type="button" class="seg" [class.seg--on]="width() === 'desktop'" (click)="width.set('desktop')">{{ t('campaigns.desktop', 'Desktop') }}</button>
+            <button type="button" class="seg" [class.seg--on]="width() === 'mobile'" (click)="width.set('mobile')">{{ t('campaigns.mobile', 'Phone') }}</button>
+          </div>
+          <button type="button" class="tool tool--text" (click)="refreshPreview()" [attr.aria-busy]="drawing()">{{ t('campaigns.redraw', 'Redraw') }}</button>
+        </div>
+
+        <p class="preview__meta">
+          {{ t('campaigns.size', 'Size') }} {{ sizeLabel() }} · {{ t('campaigns.drawn', 'drawn by the server') }}
+        </p>
+
+        @if (previewError()) {
+          <p class="warn" role="alert">{{ previewError() }}</p>
+        }
+
+        @if (tab() === 'email') {
+          @if (previewHtml()) {
+            <div class="frame" [class.frame--mobile]="width() === 'mobile'">
+              <iframe class="frame__body" [srcdoc]="previewHtml()" sandbox="" [title]="t('campaigns.preview', 'Preview')"></iframe>
+            </div>
+          } @else {
+            <p class="hint">{{ t('campaigns.none', 'No blocks yet. Add one to start.') }}</p>
+          }
+        } @else {
+          <pre class="plain">{{ previewText() || t('campaigns.noText', 'The plain-text part appears here once there is a block.') }}</pre>
+        }
+      </aside>
+    </div>
+  }
+</nx-section>

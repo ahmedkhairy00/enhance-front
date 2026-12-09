@@ -90,54 +90,6 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       }
 
       @if (isAdmin()) {
-      <section class="panel" id="campaigns-send">
-        <h2 class="type-h2">{{ t('admin.sendOne', 'Send one email to everyone') }}</h2>
-        <p class="muted-on-dark">{{ t('admin.sendHint', 'Users and leads in this tenant. Every recipient gets an unsubscribe link.') }}</p>
-        <form #campaignForm [formGroup]="form" (ngSubmit)="createCampaign()" class="form-grid composer">
-          <nx-field id="campaign-name" [label]="t('admin.campaignName', 'Campaign name')" [required]="true" formControlName="name" [error]="errorFor('name')" />
-          <nx-field id="campaign-subject" [label]="t('admin.subject', 'Subject')" [required]="true" formControlName="subject" [error]="errorFor('subject')" />
-          <div class="form-grid__wide">
-            <nx-field id="campaign-body" type="textarea" [label]="t('admin.body', 'Message (HTML allowed)')" [required]="true" [rows]="6" formControlName="body" [error]="errorFor('body')" />
-          </div>
-          <label class="audience">
-            <span>{{ t('admin.audience', 'Audience') }}</span>
-            <select formControlName="audience">
-              <option value="everyone">{{ t('admin.everyone', 'Everyone') }} ({{ audiences()?.everyone ?? 0 }})</option>
-              <option value="users">{{ t('admin.usersOnly', 'Users') }} ({{ audiences()?.users ?? 0 }})</option>
-              <option value="leads">{{ t('admin.leadsOnly', 'Leads') }} ({{ audiences()?.leads ?? 0 }})</option>
-            </select>
-          </label>
-          @if (campaignMessage()) { <p class="notice" role="status">{{ campaignMessage() }}</p> }
-          <nx-button type="submit" [busy]="sending()">{{ t('admin.createAndSend', 'Create and send') }}</nx-button>
-        </form>
-      </section>
-
-      }
-      @if (isAdmin()) {
-      <section class="panel" id="campaigns">
-        <h2 class="type-h2">{{ t('admin.recentCampaigns', 'Campaigns') }}</h2>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>{{ t('admin.subject', 'Subject') }}</th><th>{{ t('admin.audience', 'Audience') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.sent', 'Sent') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
-            <tbody>
-              @for (campaign of campaigns(); track campaign.id) {
-                <tr>
-                  <td>{{ campaign.subject }}</td>
-                  <td>{{ campaign.audience }}</td>
-                  <td><nx-badge [tone]="campaign.status === 'sent' ? 'available' : 'neutral'">{{ campaign.status }}</nx-badge></td>
-                  <td>{{ campaign.sentCount }} / {{ campaign.totalCount }}</td>
-                  <td>{{ campaign.createdAt | date: 'short' }}</td>
-                </tr>
-              } @empty {
-                <tr><td colspan="5" class="muted-on-dark">{{ t('admin.noCampaigns', 'No campaigns yet.') }}</td></tr>
-              }
-            </tbody>
-                  </table>
-        </div>
-      </section>
-
-      }
-      @if (isAdmin()) {
       <section class="panel" id="people">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
         <div class="table-wrap">
