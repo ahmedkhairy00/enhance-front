@@ -5,6 +5,7 @@ import { PropertySummary } from '../../core/models';
 import { NxBadge } from '../nx-badge/nx-badge';
 import { LanguageService } from '../../core/language.service';
 import { mediaUrl } from '../../core/media-url';
+import { bundledPropertyPhoto } from '../../core/bundled-photo';
 
 @Component({
   selector: 'nx-property-card',
@@ -85,7 +86,7 @@ export class NxPropertyCard {
    * A home without a photograph still needs one, or the grid turns into a wall of empty boxes. The bundled set
    * is picked by slug, so the same home always shows the same picture instead of changing on every render.
    */
-  readonly image = computed(() => mediaUrl(this.property().coverUrl) ?? this.bundled());
+  readonly image = computed(() => mediaUrl(this.property().coverUrl) ?? bundledPropertyPhoto(this.property().slug));
 
   readonly lqip = computed(() => mediaUrl(this.property().coverLqip));
 
@@ -95,14 +96,9 @@ export class NxPropertyCard {
     if (img.dataset['fallback'] === 'true') return;
     img.dataset['fallback'] = 'true';
     img.removeAttribute('style');
-    img.src = this.bundled();
+    img.src = bundledPropertyPhoto(this.property().slug);
   }
 
-  private bundled(): string {
-    let sum = 0;
-    for (const char of this.property().slug) sum = (sum * 31 + char.charCodeAt(0)) % 100003;
-    return `/assets/images/photos/property-${(sum % 5) + 1}.jpg`;
-  }
 
   tone(status: string): 'available' | 'reserved' | 'sold' | 'offplan' | 'neutral' {
     switch (status) {

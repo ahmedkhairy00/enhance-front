@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
-import { MediaUrlPipe } from '../../core/media-url';
+import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
+import { bundledPropertyPhoto } from '../../core/bundled-photo';
 import { LanguageService } from '../../core/language.service';
 import { ContentService } from '../../core/content.service';
 import { PropertyDetail } from '../../core/models';
@@ -35,11 +36,14 @@ import { ViewingForm } from '../../shared/viewing-form/viewing-form';
         </div>
 
         <div class="gallery">
-          @for (media of p()!.media; track media.id; let first = $first) {
-            @if (media.kind === 'image') {
-              <img [class.gallery__hero]="first" [src]="media.url | mediaUrl" [alt]="p()!.title" [attr.loading]="first ? 'eager' : 'lazy'"
-                   width="1600" height="1000" />
-            }
+          <!-- The hero is the unit's first photograph; with none, the bundled picture for this slug stands in, the
+               same one the listing card shows, so the page never opens on an empty space. -->
+          @if (heroImage()) {
+            <img class="gallery__hero" [src]="heroImage()" [alt]="p()!.title" loading="eager" width="1600" height="1000"
+                 (error)="heroFailed()" />
+          }
+          @for (url of restImages(); track url) {
+            <img [src]="url" [alt]="p()!.title" loading="lazy" width="1600" height="1000" />
           }
         </div>
 
@@ -81,6 +85,17 @@ export class PropertyDetailPage implements OnInit {
 
   readonly property = signal<PropertyDetail | null>(null);
   readonly loading = signal(true);
+  /** A hero that stops resolving must not leave a hole: the bundled picture takes over, as it does on the card. */
+  private readonly heroBroken = signal(false);
+  private readonly photos = computed(() => (this.property()?.media ?? [])
+    .filter(media => media.kind === 'image')
+    .map(media => mediaUrl(media.url))
+    .filter((url): url is string => !!url));
+  readonly heroImage = computed(() => {
+    const photos = this.photos();
+    return !this.heroBroken() && photos.length ? photos[0] : bundledPropertyPhoto(this.property()?.slug ?? '');
+  });
+  readonly restImages = computed(() => this.photos().slice(1));
   p(): PropertyDetail | null { return this.property(); }
 
   async ngOnInit(): Promise<void> {
@@ -93,6 +108,8 @@ export class PropertyDetailPage implements OnInit {
       this.loading.set(false);
     }
   }
+
+  heroFailed(): void { this.heroBroken.set(true); }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 }
