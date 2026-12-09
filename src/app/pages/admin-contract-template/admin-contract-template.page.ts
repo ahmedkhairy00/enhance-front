@@ -75,8 +75,12 @@ export class AdminContractTemplatePage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
 
-  /** The paper starts in the language the reader is using, so the note and the token labels come back in it. */
-  readonly lang = signal(this.language.current());
+  /**
+   * The paper starts in the reader's own language when the product prints contracts in it, and in English otherwise:
+   * a paper can only be written in a language the workspace can print, so a reader working in Spanish or German
+   * still gets a paper the server will accept.
+   */
+  readonly lang = signal(this.language.current() === 'ar' ? 'ar' : 'en');
   readonly body = signal('');
   readonly template = signal<ContractTemplate | null>(null);
   readonly catalogue = signal<ContractPlaceholders | null>(null);
