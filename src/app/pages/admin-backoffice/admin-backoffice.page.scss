@@ -147,14 +147,31 @@
   font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); text-transform: uppercase;
   color: var(--color-semantic-text-accent); border: var(--border-width-hairline) solid var(--color-semantic-text-accent); }
 
-.switch { position: relative; width: var(--space-12); height: var(--space-6); flex: none; padding: 0; cursor: pointer;
-  background: var(--color-semantic-surface-page); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+/* The privilege switch: a pill whose knob carries the state itself, so on and off are told apart at a glance
+   and not by a shade of the track. The sizes ride on the spacing scale, so the switch keeps the template's
+   proportions at every width. */
+.switch { --switch-height: calc(var(--space-6) + var(--space-1)); --switch-knob: var(--space-6);
+  position: relative; flex: none; padding: 0; cursor: pointer;
+  width: calc(var(--switch-height) * 1.85); height: var(--switch-height);
+  border-radius: calc(var(--switch-height) / 2);
+  background: var(--color-semantic-border-on-dark);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   transition: background var(--motion-base) var(--motion-ease), border-color var(--motion-base) var(--motion-ease); }
 .switch:focus-visible { outline: var(--border-width-strong) solid var(--color-semantic-text-accent); outline-offset: 2px; }
-.switch__knob { position: absolute; inset-block-start: 50%; inset-inline-start: var(--space-1); width: var(--space-4); height: var(--space-4);
-  transform: translateY(-50%); background: var(--color-semantic-text-on-dark-muted); transition: inset-inline-start var(--motion-base) var(--motion-ease), background var(--motion-base) var(--motion-ease); }
+.switch__knob { position: absolute; inset-block-start: 50%; inset-inline-start: calc(var(--space-1) / 2);
+  width: var(--switch-knob); height: var(--switch-knob); transform: translateY(-50%);
+  border-radius: calc(var(--switch-knob) / 2); background: var(--color-semantic-text-on-dark-muted);
+  transition: inset-inline-start var(--motion-base) var(--motion-ease), background var(--motion-base) var(--motion-ease); }
+/* A dash in the knob says off, a check says on: the shape, not the colour, carries the state. */
+.switch__knob::after { content: ''; position: absolute; inset: 0; margin: auto; width: 42%; height: var(--border-width-strong);
+  border-radius: calc(var(--border-width-strong) / 2); background: var(--color-semantic-surface-page); }
 .switch--on { background: var(--color-semantic-action-primary); border-color: var(--color-semantic-action-primary); }
-.switch--on .switch__knob { inset-inline-start: calc(100% - var(--space-4) - var(--space-1)); background: var(--color-semantic-action-on-primary); }
+.switch--on .switch__knob { inset-inline-start: calc(100% - var(--switch-knob) - var(--space-1) / 2);
+  background: var(--color-semantic-surface-light); }
+.switch--on .switch__knob::after { width: 30%; height: 50%; background: transparent; border-radius: 0;
+  border-right: var(--border-width-strong) solid var(--color-semantic-action-on-primary);
+  border-bottom: var(--border-width-strong) solid var(--color-semantic-action-on-primary);
+  transform: translateY(-12%) rotate(45deg); }
 
 @media (min-width: 900px) { .privilege-card { padding: var(--space-8); } }
 
