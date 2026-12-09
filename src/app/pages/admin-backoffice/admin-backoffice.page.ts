@@ -524,7 +524,7 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
               {{ t('admin.selectUser', 'Select user or role') }} <span class="field__required" aria-hidden="true">**</span>
             </label>
             <select id="permissionSubject" class="field__control" [class.field__control--invalid]="permissionRequired()"
-              (change)="setPermissionSubject($any($event.target).value)">
+              [value]="permissionSubject()" (change)="setPermissionSubject($any($event.target).value)">
               <option value="" [selected]="permissionSubject() === ''">{{ t('admin.selectPlaceholder', 'Choose a role or a person') }}</option>
               <optgroup [label]="t('admin.rolesGroup', 'Role templates')">
                 @for (role of permissionRoles; track role) {
@@ -758,6 +758,13 @@ export class AdminBackofficePage implements OnInit {
     this.setVisibleLocally(key, next, subject.userId ? 'user' : 'role');
     try {
       await this.api.put(`/api/admin/permissions`, { componentKey: key, roleName: subject.roleName, userId: subject.userId, isVisible: next }).toPromise();
+      // Read the subject back after every write. The list stream drops a repeated selection of the same subject, so
+      // asking it again is not a read: this one goes to the server and replaces what the screen is showing.
+      const fresh = await this.api.get<PermissionPayload>('/api/admin/permissions', { subject: this.permissionSubject() }).toPromise();
+      if (fresh) {
+        this.components.set(fresh.components ?? []);
+        this.overrides.set(fresh.overrides ?? []);
+      }
       await this.permissions.load(true);
     } catch {
       this.setVisibleLocally(key, !next, undefined);
