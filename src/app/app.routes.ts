@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { platformGuard } from './core/platform.guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home.page').then(m => m.HomePage), title: 'Enhance' },
@@ -27,7 +28,13 @@ export const routes: Routes = [
       { path: 'settings', loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
       { path: 'menu', loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },
       { path: 'strings', loadComponent: () => import('./pages/admin-strings/admin-strings.page').then(m => m.AdminStringsPage), title: 'Interface text' },
-      { path: 'companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' }
+      { path: 'companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' },
+      {
+        path: 'platform',
+        canActivate: [platformGuard],
+        loadComponent: () => import('./pages/admin-platform/admin-platform.page').then(m => m.AdminPlatformPage),
+        title: 'Platform'
+      }
     ]
   },
   { path: '**', redirectTo: '' }

@@ -1,0 +1,197 @@
+<div class="container page">
+  <header class="top">
+    <div>
+      <div class="top__brand">
+        <nx-brand [size]="26" />
+        <p class="eyebrow">{{ t('platform.eyebrow', 'PLATFORM') }}</p>
+      </div>
+      <h1 class="type-h1">{{ t('platform.title', 'Platform console') }}</h1>
+      <p class="muted-on-dark">{{ t('platform.subtitle', 'Every workspace on the platform, what is inside it, and the two things that belong to the platform.') }}</p>
+    </div>
+    <div class="top__actions">
+      <nx-button type="button" (pressed)="openCreate()">{{ t('platform.create', 'Create a workspace') }}</nx-button>
+    </div>
+  </header>
+
+  @if (summary(); as s) {
+    <dl class="stat-grid">
+      <div><dt>{{ t('platform.workspacesTotal', 'Workspaces') }}</dt><dd>{{ s.workspaces.total }}</dd></div>
+      <div><dt>{{ t('platform.workspacesActive', 'Active') }}</dt><dd>{{ s.workspaces.active }}</dd></div>
+      <div><dt>{{ t('platform.workspacesInactive', 'Switched off') }}</dt><dd>{{ s.workspaces.inactive }}</dd></div>
+      <div><dt>{{ t('platform.workspacesNew', 'New in 30 days') }}</dt><dd>{{ s.workspaces.createdLast30Days }}</dd></div>
+      <div><dt>{{ t('platform.users', 'People') }}</dt><dd>{{ s.users }}</dd></div>
+      <div><dt>{{ t('platform.properties', 'Properties') }}</dt><dd>{{ s.properties }}</dd></div>
+      <div><dt>{{ t('platform.projects', 'Projects') }}</dt><dd>{{ s.projects }}</dd></div>
+      <div><dt>{{ t('platform.leads', 'Enquiries') }}</dt><dd>{{ s.leads }}</dd></div>
+      <div><dt>{{ t('platform.campaigns', 'Campaigns') }}</dt><dd>{{ s.campaigns }}</dd></div>
+      <div><dt>{{ t('platform.storage', 'Stored media') }}</dt><dd>{{ storage(s.storageBytes) }}</dd></div>
+    </dl>
+  }
+
+  <section class="panel">
+    <div class="platform-filters">
+      <div class="field">
+        <label class="field__label" for="platform-search">{{ t('platform.searchLabel', 'Search') }}</label>
+        <input id="platform-search" class="field__control" type="search" [value]="search()"
+          [placeholder]="t('platform.searchPlaceholder', 'Workspace name or address')"
+          (input)="setSearch($any($event.target).value)" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="platform-status">{{ t('platform.statusLabel', 'Status') }}</label>
+        <select id="platform-status" class="field__control" [value]="status()" (change)="setStatus($any($event.target).value)">
+          <option value="">{{ t('platform.statusAll', 'All workspaces') }}</option>
+          <option value="active">{{ t('platform.statusActive', 'Active only') }}</option>
+          <option value="inactive">{{ t('platform.statusInactive', 'Switched off only') }}</option>
+        </select>
+      </div>
+    </div>
+
+    @if (toggleError()) { <p class="error" role="alert">{{ toggleError() }}</p> }
+
+    @if (error()) {
+      <div class="error-block" role="alert">
+        <p class="error-block__text">{{ error() }}</p>
+        <button type="button" class="ghost" (click)="load()">{{ t('platform.retry', 'Try again') }}</button>
+      </div>
+    } @else if (loading()) {
+      <p class="muted-on-dark" aria-live="polite">{{ t('platform.loading', 'Reading the workspaces') }}…</p>
+    } @else if (!hasRows()) {
+      <p class="platform-empty">{{ t('platform.empty', 'No workspace matches what you asked for.') }}</p>
+    } @else {
+      <div class="platform-table__wrap">
+        <table class="platform-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('platform.colWorkspace', 'Workspace') }}</th>
+              <th scope="col">{{ t('platform.colStatus', 'Status') }}</th>
+              <th scope="col">{{ t('platform.colPlan', 'Plan') }}</th>
+              <th scope="col">{{ t('platform.colCreated', 'Created') }}</th>
+              <th scope="col" class="num">{{ t('platform.users', 'People') }}</th>
+              <th scope="col" class="num">{{ t('platform.properties', 'Properties') }}</th>
+              <th scope="col" class="num">{{ t('platform.projects', 'Projects') }}</th>
+              <th scope="col" class="num">{{ t('platform.leads', 'Enquiries') }}</th>
+              <th scope="col" class="num">{{ t('platform.campaigns', 'Campaigns') }}</th>
+              <th scope="col"><span class="sr-only">{{ t('platform.colActions', 'Actions') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td>
+                  <span class="platform-name">{{ row.name }}</span>
+                  <span class="platform-slug">{{ row.slug }}</span>
+                </td>
+                <td>
+                  <span class="platform-state" [class.platform-state--off]="!row.isActive">
+                    {{ row.isActive ? t('platform.active', 'Active') : t('platform.off', 'Switched off') }}
+                  </span>
+                </td>
+                <td>{{ row.plan }}</td>
+                <td>{{ row.createdAt | date: 'd MMM y' }}</td>
+                <td class="num">{{ row.users }}</td>
+                <td class="num">{{ row.properties }}</td>
+                <td class="num">{{ row.projects }}</td>
+                <td class="num">{{ row.leads }}</td>
+                <td class="num">{{ row.campaigns }}</td>
+                <td class="platform-actions">
+                  <button type="button" class="link" [disabled]="busyId() === row.id" (click)="askToggle(row)">
+                    {{ row.isActive ? t('platform.switchOff', 'Switch off') : t('platform.switchOn', 'Switch back on') }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPages() > 1) {
+        <div class="platform-pager">
+          <button type="button" class="ghost" [disabled]="page() <= 1" (click)="goTo(page() - 1)">{{ t('platform.previous', 'Previous') }}</button>
+          <p class="muted-on-dark">{{ t('platform.showing', 'Showing') }} {{ rangeStart() }}–{{ rangeEnd() }} {{ t('platform.of', 'of') }} {{ total() }}</p>
+          <button type="button" class="ghost" [disabled]="page() >= totalPages()" (click)="goTo(page() + 1)">{{ t('platform.next', 'Next') }}</button>
+        </div>
+      }
+    }
+  </section>
+</div>
+
+@if (creating()) {
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <button type="button" class="dialog__backdrop" [attr.aria-label]="t('platform.cancel', 'Cancel')" (click)="closeCreate()"></button>
+    <div class="dialog__panel">
+      <h2 class="dialog__title" id="create-title">{{ t('platform.createTitle', 'Create a workspace') }}</h2>
+      <p class="dialog__body">{{ t('platform.createBody', 'The owner gets their own sign in, their own address and the trial plan unless you choose another.') }}</p>
+
+      <div class="field">
+        <label class="field__label" for="create-company">{{ t('platform.companyName', 'Company name') }}</label>
+        <input id="create-company" class="field__control" [class.field__control--invalid]="errorFor('companyName')"
+          [value]="draft().companyName" (input)="setField('companyName', $any($event.target).value)" />
+        @if (errorFor('companyName')) { <p class="field__error" role="alert">{{ errorFor('companyName') }}</p> }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="create-owner">{{ t('platform.ownerName', 'Owner name') }}</label>
+        <input id="create-owner" class="field__control" [class.field__control--invalid]="errorFor('fullName')"
+          [value]="draft().fullName" (input)="setField('fullName', $any($event.target).value)" />
+        @if (errorFor('fullName')) { <p class="field__error" role="alert">{{ errorFor('fullName') }}</p> }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="create-email">{{ t('platform.ownerEmail', 'Owner email') }}</label>
+        <input id="create-email" class="field__control" type="email" [class.field__control--invalid]="errorFor('email')"
+          [value]="draft().email" (input)="setField('email', $any($event.target).value)" />
+        @if (errorFor('email')) { <p class="field__error" role="alert">{{ errorFor('email') }}</p> }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="create-password">{{ t('platform.password', 'Password') }}</label>
+        <input id="create-password" class="field__control" type="password" [class.field__control--invalid]="errorFor('password')"
+          [value]="draft().password" (input)="setField('password', $any($event.target).value)" />
+        <p class="hint">{{ t('platform.passwordHint', 'At least eight characters. The owner can change it after signing in.') }}</p>
+        @if (errorFor('password')) { <p class="field__error" role="alert">{{ errorFor('password') }}</p> }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="create-plan">{{ t('platform.plan', 'Plan') }}</label>
+        <select id="create-plan" class="field__control" [value]="draft().planCode" (change)="setField('planCode', $any($event.target).value)">
+          <option value="">{{ t('platform.planDefault', 'Trial (default)') }}</option>
+          <option value="growth">{{ t('platform.planGrowth', 'Growth') }}</option>
+          <option value="scale">{{ t('platform.planScale', 'Scale') }}</option>
+        </select>
+        @if (errorFor('planCode')) { <p class="field__error" role="alert">{{ errorFor('planCode') }}</p> }
+      </div>
+
+      @if (errorFor('form')) { <p class="field__error" role="alert">{{ errorFor('form') }}</p> }
+
+      <div class="dialog__actions">
+        <button type="button" class="ghost" (click)="closeCreate()">{{ t('platform.cancel', 'Cancel') }}</button>
+        <nx-button type="button" [busy]="saving()" (pressed)="submitCreate()">{{ t('platform.createAction', 'Create it') }}</nx-button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (pendingToggle(); as row) {
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="toggle-title">
+    <button type="button" class="dialog__backdrop" [attr.aria-label]="t('platform.cancel', 'Cancel')" (click)="cancelToggle()"></button>
+    <div class="dialog__panel">
+      <h2 class="dialog__title" id="toggle-title">
+        {{ row.isActive ? t('platform.offTitle', 'Switch this workspace off?') : t('platform.onTitle', 'Switch this workspace back on?') }}
+      </h2>
+      <p class="dialog__body">
+        @if (row.isActive) {
+          {{ t('platform.offBody', 'Its website stops answering and nobody in it can sign in until it is switched back on. Nothing is deleted.') }}
+        } @else {
+          {{ t('platform.onBody', 'Its website answers again and everyone in it can sign in as before.') }}
+        }
+      </p>
+      <p class="muted-on-dark">{{ row.name }} · {{ row.slug }}</p>
+      <div class="dialog__actions">
+        <button type="button" class="ghost" (click)="cancelToggle()">{{ t('platform.cancel', 'Cancel') }}</button>
+        <nx-button type="button" [busy]="busyId() === row.id" (pressed)="confirmToggle()">
+          {{ row.isActive ? t('platform.switchOff', 'Switch off') : t('platform.switchOn', 'Switch back on') }}
+        </nx-button>
+      </div>
+    </div>
+  </div>
+}

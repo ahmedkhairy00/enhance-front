@@ -1,0 +1,209 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { ApiService } from '../../core/api.service';
+import { describeApiError } from '../../core/api-error';
+import { LanguageService } from '../../core/language.service';
+import { NxField } from '../../shared/nx-field/nx-field';
+import { NxButton } from '../../shared/nx-button/nx-button';
+import { NxBrand } from '../../shared/nx-brand/nx-brand';
+
+interface WorkspaceTotals { total: number; active: number; inactive: number; createdLast30Days: number }
+interface PlatformSummary {
+  workspaces: WorkspaceTotals; users: number; properties: number; projects: number;
+  leads: number; campaigns: number; storageBytes: number;
+}
+interface PlatformWorkspace {
+  id: string; name: string; slug: string; isActive: boolean; createdAt: string; plan: string;
+  users: number; properties: number; projects: number; leads: number; campaigns: number;
+}
+interface PlatformPage { items: PlatformWorkspace[]; page: number; pageSize: number; total: number; totalPages: number }
+
+interface CreateDraft { companyName: string; fullName: string; email: string; password: string; planCode: string }
+
+/**
+ * The operator's console: every workspace, what is inside it, and the two actions that belong to the platform
+ * rather than to a workspace. It reads the five endpoints under /api/platform and nothing else, so no screen here
+ * ever touches another workspace's data.
+ */
+@Component({
+  selector: 'app-admin-platform',
+  imports: [DatePipe, DecimalPipe, NxField, NxButton, NxBrand],
+  templateUrl: './admin-platform.page.html',
+  styleUrl: './admin-platform.page.scss'
+})
+export class AdminPlatformPage implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly language = inject(LanguageService);
+
+  readonly summary = signal<PlatformSummary | null>(null);
+  readonly rows = signal<PlatformWorkspace[]>([]);
+  readonly page = signal(1);
+  readonly pageSize = signal(25);
+  readonly total = signal(0);
+  readonly totalPages = signal(0);
+  readonly search = signal('');
+  readonly status = signal('');
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+
+  readonly creating = signal(false);
+  readonly draft = signal<CreateDraft>({ companyName: '', fullName: '', email: '', password: '', planCode: '' });
+  readonly fieldErrors = signal<Record<string, string>>({});
+  readonly saving = signal(false);
+
+  readonly pendingToggle = signal<PlatformWorkspace | null>(null);
+  readonly toggleError = signal<string | null>(null);
+  readonly busyId = signal<string | null>(null);
+
+  readonly hasRows = computed(() => this.rows().length > 0);
+  readonly rangeStart = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1));
+  readonly rangeEnd = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
+
+  ngOnInit(): void { void this.load(); }
+
+  t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  async load(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      const [summary, page] = await Promise.all([
+        firstValueFrom(this.api.get<PlatformSummary>('/api/platform/summary')),
+        firstValueFrom(this.api.get<PlatformPage>('/api/platform/workspaces', {
+          page: this.page(), pageSize: this.pageSize(), search: this.search().trim() || null, status: this.status() || null
+        }))
+      ]);
+      this.summary.set(summary);
+      this.rows.set(page.items ?? []);
+      this.total.set(page.total ?? 0);
+      this.totalPages.set(page.totalPages ?? 0);
+      this.page.set(page.page ?? 1);
+    } catch (error) {
+      this.error.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+      this.rows.set([]);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  setSearch(value: string): void {
+    this.search.set(value);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => { this.page.set(1); void this.load(); }, 300);
+  }
+
+  setStatus(value: string): void {
+    this.status.set(value);
+    this.page.set(1);
+    void this.load();
+  }
+
+  goTo(page: number): void {
+    if (page < 1 || page > this.totalPages() || page === this.page()) return;
+    this.page.set(page);
+    void this.load();
+  }
+
+  storage(bytes: number): string {
+    if (!bytes) return '0 MB';
+    const mb = bytes / (1024 * 1024);
+    return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+  }
+
+  // ---------- create ----------
+
+  openCreate(): void {
+    this.draft.set({ companyName: '', fullName: '', email: '', password: '', planCode: '' });
+    this.fieldErrors.set({});
+    this.saving.set(false);
+    this.creating.set(true);
+  }
+
+  closeCreate(): void { this.creating.set(false); }
+
+  setField(field: keyof CreateDraft, value: string): void {
+    this.draft.update(current => ({ ...current, [field]: value }));
+    if (this.fieldErrors()[field]) this.fieldErrors.update(errors => ({ ...errors, [field]: '' }));
+  }
+
+  async submitCreate(): Promise<void> {
+    if (this.saving()) return;
+    const draft = this.draft();
+    const errors: Record<string, string> = {};
+    if (!draft.companyName.trim()) errors['companyName'] = this.t('platform.errCompany', 'A company name is needed.');
+    if (!draft.fullName.trim()) errors['fullName'] = this.t('platform.errOwner', 'The owner\'s name is needed.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email.trim())) errors['email'] = this.t('platform.errEmail', 'That email address is not valid.');
+    if (draft.password.length < 8) errors['password'] = this.t('platform.errPassword', 'At least eight characters.');
+    if (Object.keys(errors).length) { this.fieldErrors.set(errors); return; }
+
+    this.saving.set(true);
+    this.fieldErrors.set({});
+    try {
+      await firstValueFrom(this.api.post<PlatformWorkspace>('/api/platform/workspaces', {
+        companyName: draft.companyName.trim(), fullName: draft.fullName.trim(), email: draft.email.trim(),
+        password: draft.password, planCode: draft.planCode || null
+      }));
+      this.creating.set(false);
+      this.page.set(1);
+      await this.load();
+    } catch (error) {
+      this.fieldErrors.set(this.readRefusal(error, draft));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  /** A refusal lands on the field it belongs to: 409 on the email, 422 on whichever field the reason names. */
+  private readRefusal(error: unknown, draft: CreateDraft): Record<string, string> {
+    if (!(error instanceof HttpErrorResponse)) return { form: this.t('platform.errUnknown', 'The workspace was not created.') };
+    const detail = String((error.error?.detail ?? error.error?.title ?? '') || '');
+    if (error.status === 409) return { email: detail || this.t('platform.errTaken', 'That email already has an account.') };
+    if (error.status === 422 || error.status === 400) {
+      const text = detail || this.t('platform.errRefused', 'The row was refused.');
+      const lower = text.toLowerCase();
+      if (lower.includes('email')) return { email: text };
+      if (lower.includes('password')) return { password: text };
+      if (lower.includes('name') || lower.includes('slug') || lower.includes('company')) return { companyName: text };
+      if (lower.includes('plan')) return { planCode: text };
+      return { form: text };
+    }
+    if (error.status === 0) return { form: this.t('error.serverUnreachable', 'The server cannot be reached right now. Check your connection and try again in a moment.') };
+    return { form: detail || this.t('platform.errUnknown', 'The workspace was not created.') };
+  }
+
+  errorFor(field: string): string | null { return this.fieldErrors()[field] || null; }
+
+  // ---------- switch off and on ----------
+
+  askToggle(row: PlatformWorkspace): void { this.toggleError.set(null); this.pendingToggle.set(row); }
+  cancelToggle(): void { this.pendingToggle.set(null); }
+
+  async confirmToggle(): Promise<void> {
+    const row = this.pendingToggle();
+    if (!row) return;
+    this.busyId.set(row.id);
+    try {
+      await firstValueFrom(this.api.patch<void>(`/api/platform/workspaces/${row.id}/active`, { isActive: !row.isActive }));
+      this.pendingToggle.set(null);
+      await this.load();
+    } catch (error) {
+      // The one refusal that needs explaining rather than reporting: the console's own workspace.
+      if (error instanceof HttpErrorResponse && error.status === 400) {
+        this.toggleError.set(this.t('platform.ownWorkspace', 'This is the workspace you are signed in to. Switching it off would close this console, so it has to be done from another workspace.'));
+        this.pendingToggle.set(null);
+      } else if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.toggleError.set(this.t('platform.notFound', 'That workspace no longer exists.'));
+        this.pendingToggle.set(null);
+      } else {
+        this.toggleError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+        this.pendingToggle.set(null);
+      }
+    } finally {
+      this.busyId.set(null);
+    }
+  }
+}

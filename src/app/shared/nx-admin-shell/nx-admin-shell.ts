@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -77,7 +77,7 @@ export class NxAdminShell {
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
-  readonly groups = signal<NavGroup[]>([
+  private readonly baseGroups: NavGroup[] = [
     {
       key: 'nav.overview', title: 'Overview',
       items: [{ key: 'nav.dashboard', label: 'Dashboard', link: '/admin/dashboard' }]
@@ -114,7 +114,17 @@ export class NxAdminShell {
         { key: 'nav.deleted', label: 'Deleted records', link: '/admin/deleted' }
       ]
     }
-  ]);
+  ];
+
+  /** The operator's console is only offered to a PlatformOwner; the route itself refuses everyone else. */
+  readonly groups = computed<NavGroup[]>(() => {
+    const groups = this.baseGroups;
+    if (!(this.auth.user()?.roles ?? []).includes('PlatformOwner')) return groups;
+    return [...groups, {
+      key: 'nav.platformGroup', title: 'Platform',
+      items: [{ key: 'nav.platformConsole', label: 'Platform console', link: '/admin/platform' }]
+    }];
+  });
 
   toggle(): void { this.open.update(v => !v); }
   close(): void { this.open.set(false); }
