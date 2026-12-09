@@ -1,7 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
+import { slugFromPath } from '../../core/site-context';
 
 interface FooterLink { label: string; url: string; }
 
@@ -107,6 +108,12 @@ export class NxFooter {
   readonly about = computed(() => this.content.settings('brand.about') || this.content.settings('footer.note')
     || this.content.settings('brand.tagline') || this.t('footer.tagline', ''));
 
+  constructor() {
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) this.onSite.set(slugFromPath(event.urlAfterRedirects) !== null);
+    });
+  }
+
   readonly address = computed(() => this.content.settings('contact.address'));
   readonly phone = computed(() => this.content.settings('contact.phone'));
   readonly email = computed(() => this.content.settings('contact.email'));
@@ -131,14 +138,22 @@ export class NxFooter {
    */
   readonly companyLinks = computed<FooterLink[]>(() => {
     const own = this.content.navigation().filter(item => item.url !== '/');
-    if (own.length) return own.map(item => ({ label: item.label, url: item.url }));
+    if (own.length) return own.filter(item => this.keep(item.url)).map(item => ({ label: item.label, url: item.url }));
     return [
       { label: this.t('nav.properties', 'Properties'), url: '/properties' },
       { label: this.t('nav.projects', 'Projects'), url: '/projects' },
       { label: this.t('nav.offering', 'What we offer'), url: '/offering' },
       { label: this.t('nav.contact', 'Contact'), url: '/contact' }
-    ];
+    ].filter(item => this.keep(item.url));
   });
+
+  /**
+   * The platform's own "What we offer" page sells the software to a brokerage. On a brokerage's site the reader is a
+   * buyer, so the link is dropped here the same way the header drops the menu item, and it comes back the day there
+   * is a page written for the buyer.
+   */
+  private readonly onSite = signal(slugFromPath(this.router.url) !== null);
+  private keep(url: string): boolean { return !(this.onSite() && url === '/offering'); }
 
   readonly socials = computed<FooterLink[]>(() => ([
     { label: 'Instagram', url: this.content.settings('social.instagram') },

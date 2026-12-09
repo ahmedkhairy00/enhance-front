@@ -1,0 +1,14 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
+await p.goto('http://127.0.0.1:4200/s/enhance', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1500);
+const txt = await p.evaluate(() => document.querySelector('header')?.innerText.replace(/\s+/g, ' '));
+console.log('site header:', txt);
+await p.screenshot({ path: '/downloads/root/site-enhance-2.png' });
+const p2 = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
+await p2.goto('http://127.0.0.1:4200/', { waitUntil: 'networkidle' });
+await p2.waitForTimeout(1200);
+console.log('root header:', await p2.evaluate(() => document.querySelector('.top')?.innerText.replace(/\s+/g, ' ')));
+await b.close();

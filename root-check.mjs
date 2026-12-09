@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 1000 } })).newPage();
+await p.goto('http://127.0.0.1:4200/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+console.log('url', p.url());
+console.log('h1', await p.locator('h1').first().textContent());
+console.log('body', (await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 200));
+await b.close();
