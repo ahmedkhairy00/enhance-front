@@ -1,0 +1,10 @@
+.page { padding-block: var(--space-8); }
+.top { display: grid; gap: var(--space-3); margin-block-end: var(--space-6); }
+.panel { max-width: 34rem; padding: var(--space-8); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+form { display: grid; gap: var(--space-4); }
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: var(--border-width-strong) solid var(--color-semantic-text-accent);
+}
+.failure { margin: 0; color: var(--color-semantic-danger); }

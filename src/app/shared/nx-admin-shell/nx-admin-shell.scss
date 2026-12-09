@@ -121,6 +121,7 @@
   cursor: pointer;
 }
 .rail__signout:hover { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }
+.rail__account { display: block; text-align: center; text-decoration: none; }
 
 .scrim {
   position: fixed;
