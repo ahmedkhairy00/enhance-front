@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
+import { DEFAULT_TENANT, TENANT_HEADER } from './api.config';
 import { Media } from './models';
 
 export interface UploadOptions { propertyId?: string; projectId?: string; isCover?: boolean; sortOrder?: number; onProgress?: (percent: number) => void }
@@ -88,7 +89,8 @@ export class UploadService {
   }
 
   private authHeaders(): Record<string, string> {
-    const headers: Record<string, string> = { 'X-Tenant': 'enhance' };
+    const headers: Record<string, string> = {};
+    if (DEFAULT_TENANT) headers[TENANT_HEADER] = DEFAULT_TENANT;
     const token = localStorage.getItem('enhance.token');
     if (token) headers['Authorization'] = `Bearer ${token}`;
     return headers;

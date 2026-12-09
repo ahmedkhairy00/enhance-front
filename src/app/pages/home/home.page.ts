@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
+import { MediaUrlPipe } from '../../core/media-url';
 import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem, TeamMember } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxHero } from '../../shared/nx-hero/nx-hero';
@@ -27,7 +28,7 @@ function pick(seed: string, count: number): number {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DecimalPipe, NxSection, NxHero, NxSearchStrip, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
+  imports: [MediaUrlPipe, RouterLink, DecimalPipe, NxSection, NxHero, NxSearchStrip, NxEyebrow, NxButton, NxPropertyCard, LeadForm, NxVisible],
   template: `
     @if (content.loading()) {
       <div class="container loading">{{ t('common.loading', 'Loading content') }}…</div>
@@ -136,7 +137,7 @@ function pick(seed: string, count: number): number {
                   @for (project of projects(); track project.id) {
                     <a class="project" [routerLink]="['/projects', project.slug]">
                       <span class="project__media">
-                        <img [src]="project.coverUrl || projectImage(project)" [alt]="project.name" loading="lazy"
+                        <img [src]="(project.coverUrl | mediaUrl) || projectImage(project)" [alt]="project.name" loading="lazy"
                           width="900" height="1125" (error)="projectImageFailed($event, project)" />
                       </span>
                       <span class="project__body">
@@ -209,7 +210,7 @@ function pick(seed: string, count: number): number {
             <nx-section surface="dark" [anchor]="block.key">
               <div class="offering">
                 <figure class="offering__figure">
-                  <img [src]="block.imageUrl || '/assets/images/photos/why-us.jpg'" [alt]="block.title" loading="lazy"
+                  <img [src]="(block.imageUrl | mediaUrl) || '/assets/images/photos/why-us.jpg'" [alt]="block.title" loading="lazy"
                     width="900" height="1200" />
                   <!-- The badge is drawn only when a workspace has put a number and a label behind it; nothing is
                        seeded, because the number would be a claim about the business. -->
@@ -270,7 +271,7 @@ function pick(seed: string, count: number): number {
                  Nothing is seeded, so until the business writes its own line this block renders nothing. -->
             @if (block.title || block.body) {
               <section class="vision" [id]="block.key">
-                <img class="vision__img" [src]="block.imageUrl || '/assets/images/photos/hero-2.jpg'" alt=""
+                <img class="vision__img" [src]="(block.imageUrl | mediaUrl) || '/assets/images/photos/hero-2.jpg'" alt=""
                   loading="lazy" width="1920" height="1080" />
                 <div class="vision__scrim" aria-hidden="true"></div>
                 <div class="container vision__inner">
@@ -354,7 +355,7 @@ function pick(seed: string, count: number): number {
 
           @case ('cta') {
             <section class="cta-band" [id]="block.key">
-              <img class="cta-band__img" [src]="block.imageUrl || '/assets/images/photos/hero-3.jpg'" alt="" loading="lazy"
+              <img class="cta-band__img" [src]="(block.imageUrl | mediaUrl) || '/assets/images/photos/hero-3.jpg'" alt="" loading="lazy"
                 width="1920" height="800" />
               <div class="cta-band__scrim" aria-hidden="true"></div>
               <div class="container cta-band__inner">

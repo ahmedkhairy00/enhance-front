@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
+import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { AdminOverview, AdminUser, Campaign, ComponentState, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
@@ -26,7 +27,7 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
 
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
   template: `
     <div class="container page">
       <header class="top">
@@ -481,9 +482,9 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
             @for (m of media(); track m.id) {
               <li class="media-card">
                 @if (thumbUrl(m); as thumb) {
-                  <img class="media-card__image" [src]="thumb" [alt]="t('admin.image', 'Photo')" loading="lazy" />
+                  <img class="media-card__image" [src]="thumb | mediaUrl" [alt]="t('admin.image', 'Photo')" loading="lazy" />
                 } @else if (m.kind === 'video' && m.url) {
-                  <video class="media-card__image" [src]="m.url" preload="metadata" muted playsinline></video>
+                  <video class="media-card__image" [src]="m.url | mediaUrl" preload="metadata" muted playsinline></video>
                 }
                 <p class="media-card__meta">
                   <span class="muted-on-dark">{{ m.kind }} · {{ m.status }}</span>
@@ -809,9 +810,9 @@ export class AdminBackofficePage implements OnInit {
   /** The smallest WebP rendition, so the grid never loads a full size original. */
   thumbUrl(asset: Media): string | null {
     // A stored-as-sent video has no poster frame; the grid shows the video element instead.
-    if (asset.kind === 'video') return asset.posterUrl ?? null;
+    if (asset.kind === 'video') return mediaUrl(asset.posterUrl);
     const smallest = [...(asset.variants ?? [])].sort((a, b) => a.width - b.width)[0];
-    return smallest?.url ?? asset.url;
+    return mediaUrl(smallest?.url ?? asset.url);
   }
 
   async setContentPage(slug: string): Promise<void> {

@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { MediaUrlPipe } from '../../core/media-url';
 import { LanguageService } from '../../core/language.service';
 import { ContentService } from '../../core/content.service';
 import { ProjectSummary } from '../../core/models';
@@ -9,7 +10,7 @@ import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 
 @Component({
   selector: 'app-projects',
-  imports: [RouterLink, NxSection, NxEyebrow],
+  imports: [MediaUrlPipe, RouterLink, NxSection, NxEyebrow],
   template: `
     <nx-section surface="dark" [tight]="true">
       <nx-eyebrow [text]="t('projects.eyebrow', 'DEVELOPMENTS')" />
@@ -20,7 +21,7 @@ import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
       <div class="grid">
         @for (project of projects(); track project.id) {
           <a class="card" [routerLink]="['/projects', project.slug]">
-            @if (project.coverUrl) { <img [src]="project.coverUrl" [alt]="project.name" loading="lazy" width="800" height="500" /> }
+            @if (project.coverUrl) { <img [src]="project.coverUrl | mediaUrl" [alt]="project.name" loading="lazy" width="800" height="500" /> }
             <div class="card__body">
               <p class="card__meta">{{ project.city }} · {{ project.status }} · {{ project.propertyCount }} {{ t('common.properties', 'properties') }}</p>
               <h2 class="type-h2">{{ project.name }}</h2>
