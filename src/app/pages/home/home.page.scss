@@ -253,6 +253,9 @@ html[dir='rtl'] .head__link {
 
 .project__media img {
   width: 100%;
+  /* The markup carries width and height attributes for the browser's aspect hint; without an explicit
+     height:auto they win, and the photograph renders 1125px tall inside a 240px card. */
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   transition: transform var(--motion-slow) var(--motion-ease);
