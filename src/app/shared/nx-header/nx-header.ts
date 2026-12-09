@@ -57,6 +57,7 @@ import { AuthService } from '../../core/auth.service';
           }
           @if (narrow()) {
             <div class="nav__actions">
+              <a class="header__cta" routerLink="/signup" (click)="open.set(false)">{{ t('nav.freeTrial', 'Free trial') }}</a>
               <ng-container [ngTemplateOutlet]="locale" />
               <ng-container [ngTemplateOutlet]="desk" />
             </div>
@@ -65,6 +66,9 @@ import { AuthService } from '../../core/auth.service';
 
         @if (!narrow() || minimal()) {
           <div class="header__actions">
+            @if (!minimal()) {
+              <a class="header__cta header__trial" routerLink="/signup">{{ t('nav.freeTrial', 'Free trial') }}</a>
+            }
             <ng-container [ngTemplateOutlet]="locale" />
             @if (!minimal()) {
               <a class="header__book" routerLink="/contact">
