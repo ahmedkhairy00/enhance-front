@@ -141,7 +141,7 @@ export class PlatformHomePage {
   /** The evidence block is a photograph of the product itself, so it is shot in the reader's language. */
   readonly evidenceShot = computed(() => {
     const lang = this.language.current();
-    return ['en', 'ar', 'de'].includes(lang) ? `assets/images/backoffice-${lang}.png` : 'assets/images/backoffice-en.png';
+    return ['en', 'ar', 'de', 'es', 'fr'].includes(lang) ? `assets/images/backoffice-${lang}.png` : 'assets/images/backoffice-en.png';
   });
 
   /** The primary button's word: the copy table when the content route carries it, the dictionary otherwise. */

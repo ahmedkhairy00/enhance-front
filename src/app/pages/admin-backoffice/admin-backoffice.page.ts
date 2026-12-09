@@ -313,7 +313,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                     {{ lead.nextStep || '—' }}
                     @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
                   </td>
-                  <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ lead.status }}</nx-badge></td>
+                  <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge></td>
                   <td>{{ lead.createdAt | date: 'short' }}</td>
                 </tr>
               }
@@ -801,6 +801,9 @@ export class AdminBackofficePage implements OnInit {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /** An enquiry's state in the reader's language, with the value the API sent as the last resort. */
+  statusLabel(status: string): string { return this.t(`lead.status.${status}`, status); }
 
   errorFor(control: 'name' | 'subject' | 'body'): string | null {
     if (!this.submitted()) return null;
