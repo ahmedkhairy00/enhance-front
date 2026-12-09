@@ -57,3 +57,37 @@
 .unit__body { padding: var(--space-4); }
 .unit__meta { color: var(--color-semantic-text-on-light-muted); font-size: var(--font-caption); }
 .unit__price { margin-top: var(--space-2); color: var(--color-semantic-text-accent); font-family: var(--font-display); font-size: var(--font-h3); }
+
+/* The project's own photographs, cover first, with its video after them when it has one. One column on a
+   phone, two from tablet up, and the first photograph takes the full width so the project opens on a
+   picture rather than a grid of thumbnails. */
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-block-start: var(--space-8);
+}
+
+.gallery__item {
+  margin: 0;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.gallery__item img,
+.gallery__item video {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.gallery__item video { background: var(--color-semantic-surface-raised); }
+
+@media (min-width: 768px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  .gallery__item:first-child,
+  .gallery__item--video { grid-column: 1 / -1; }
+  .gallery__item:first-child img { aspect-ratio: 16 / 9; }
+}

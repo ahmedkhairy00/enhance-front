@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
@@ -25,7 +25,20 @@ import { NxButton } from '../../shared/nx-button/nx-button';
           <div><dt>{{ t('project.completion', 'Completion') }}</dt><dd>{{ p.completionDate || '—' }}</dd></div>
           <div><dt>{{ t('project.units', 'Units') }}</dt><dd>{{ p.propertyCount }}</dd></div>
         </dl>
-        @if (p.coverUrl) { <img class="cover" [src]="p.coverUrl" [alt]="p.name" width="1600" height="900" /> }
+        @if (galleryImages().length || galleryVideos().length) {
+          <div class="gallery" [attr.aria-label]="t('project.gallery', 'Project photographs')">
+            @for (image of galleryImages(); track image.id) {
+              <figure class="gallery__item">
+                <img [src]="image.url" [alt]="p.name + ' · ' + ($index + 1)" loading="lazy" width="1200" height="800" />
+              </figure>
+            }
+            @for (video of galleryVideos(); track video.id) {
+              <figure class="gallery__item gallery__item--video">
+                <video [src]="video.url" [attr.poster]="video.posterUrl || p.coverUrl" controls playsinline preload="metadata"></video>
+              </figure>
+            }
+          </div>
+        }
       </nx-section>
 
       <nx-section surface="light">
@@ -63,6 +76,16 @@ export class ProjectDetailPage implements OnInit {
 
   readonly project = signal<ProjectDetail | null>(null);
   readonly loading = signal(true);
+
+  /** Everything the project has that is ready to show: the cover first, then the rest in the order saved. */
+  readonly galleryImages = computed(() => {
+    const media = this.project()?.media ?? [];
+    return media
+      .filter(item => item.kind === 'image' && !!item.url)
+      .sort((a, b) => Number(b.isCover) - Number(a.isCover));
+  });
+
+  readonly galleryVideos = computed(() => (this.project()?.media ?? []).filter(item => item.kind === 'video' && !!item.url));
 
   async ngOnInit(): Promise<void> {
     const slug = this.route.snapshot.paramMap.get('slug');
