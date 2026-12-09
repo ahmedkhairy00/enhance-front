@@ -444,7 +444,9 @@ export class HomePage implements OnInit {
   readonly showCounts = computed(() => {
     // One band of figures, never two: a page whose own sections already carry a figures band does not get the
     // hero's band as well, or a visitor reads the same catalogue counted twice on one screen.
-    const hasOwnFigures = this.blocks().some(block => block.kind === 'stats');
+    // A stats section with nothing behind it renders an empty band, so it does not count as the page's own
+    // figures; the catalogue totals take the slot instead of leaving the hero with no figures at all.
+    const hasOwnFigures = this.blocks().some(block => block.kind === 'stats' && (block.items?.length ?? 0) > 0);
     return !hasOwnFigures && (this.propertyTotal() > 0 || this.projectList().length > 0);
   });
 
