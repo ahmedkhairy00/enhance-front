@@ -150,7 +150,9 @@ const setMix = async () => {
     const on = await ev(`document.querySelectorAll('.switch')[${index}]?.getAttribute('aria-checked') === 'true'`);
     const want = index >= 3;
     if (on !== want) {
-      await ev(`document.querySelectorAll('.switch')[${index}].click(); true`);
+      const box = await ev(`(()=>{ const b = document.querySelectorAll('.switch')[${index}].getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
       await sleep(800);
     }
   }
