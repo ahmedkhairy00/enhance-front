@@ -2,6 +2,7 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, vi
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
+import { RoleLabels } from '../../core/role-label';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { AdminOverview, MapPoint, Reports } from '../../core/models';
@@ -133,7 +134,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                   <li class="rows__item">
                     <span class="rows__rank">{{ i + 1 }}</span>
                     <span class="rows__name">{{ row.name }}</span>
-                    <span class="rows__meta">{{ row.role }} · {{ row.properties }} {{ t('dash.listings', 'listings') }}</span>
+                    <span class="rows__meta">{{ roleLabels.one(row.role) }} · {{ row.properties }} {{ t('dash.listings', 'listings') }}</span>
                     <span class="rows__value">{{ row.closedValue | number: '1.0-0' }}</span>
                   </li>
                 }
@@ -177,6 +178,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
 export class AdminDashboardPage {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  readonly roleLabels = inject(RoleLabels);
   readonly auth = inject(AuthService);
   private readonly mapHost = viewChild<ElementRef<HTMLDivElement>>('mapHost');
 
@@ -271,8 +273,15 @@ export class AdminDashboardPage {
       this.reports.set(reports ?? null);
       this.overview.set(overview ?? null);
       if (!reports) this.error.set(this.t('dash.noData', 'The figures could not be read just now.'));
-    } catch {
-      this.error.set(this.t('dash.failed', 'The figures could not be read just now. Refresh to try again.'));
+    } catch (error) {
+      // A refusal is not a fault: refreshing will never fix it, and telling somebody to refresh turns a
+      // permission into a broken product. Say which of the two happened.
+      const status = (error as { status?: number })?.status;
+      this.error.set(
+        status === 403 || status === 401
+          ? this.t('dash.refused', 'This workspace has not given your role the figures. Ask an owner to turn them on.')
+          : this.t('dash.failed', 'The figures could not be read just now. Refresh to try again.')
+      );
     }
   }
 

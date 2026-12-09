@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
+import { RoleLabels } from '../../core/role-label';
 import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
@@ -30,7 +31,7 @@ interface PrivilegeComponentRef { key: string; label: string; description: strin
 
 interface PrivilegeModuleRef { key: string; label: string; components: PrivilegeComponentRef[] }
 
-interface PrivilegeCatalogue { componentCount: number; modules: PrivilegeModuleRef[]; roles: { name: string; userCount: number }[] }
+interface PrivilegeCatalogue { componentCount: number; modules: PrivilegeModuleRef[]; roles: { name: string; userCount: number; label?: string }[] }
 
 interface RolePrivilegePayload {
   role: string;
@@ -39,7 +40,7 @@ interface RolePrivilegePayload {
 }
 
 interface UserPrivilegePayload {
-  user: { id: string; fullName: string; email: string; roles: string[] };
+  user: { id: string; fullName: string; email: string; roles: string[]; roleLabels?: string[] };
   role: string | null;
   components: { key: string; moduleKey: string; moduleLabel: string; label: string; description: string;
     visible: boolean; source: 'user' | 'role' | 'default'; inheritedFrom: string | null }[];
@@ -148,7 +149,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                   <td><nx-avatar [src]="user.avatarUrl" [name]="user.fullName" [size]="36" /></td>
                   <td>{{ user.fullName }}</td>
                   <td>{{ user.email }}</td>
-                  <td>{{ user.roles.join(', ') }}</td>
+                  <td>{{ roleLabels.text(user.roles, user.roleLabels) }}</td>
                   <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
                   <td>
                     <label class="avatar-pick">
@@ -384,7 +385,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.properties', 'Properties') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th><th>{{ t('admin.closedValue', 'Closed value') }}</th></tr></thead>
               <tbody>
                 @for (person of r.leaderboard; track person.id) {
-                  <tr><td>{{ person.name }}</td><td>{{ person.role }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
+                  <tr><td>{{ person.name }}</td><td>{{ roleLabels.one(person.role) }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
                 } @empty {
                   <tr><td colspan="6" class="muted-on-dark">{{ t('admin.noSales', 'No sales activity yet.') }}</td></tr>
                 }
@@ -395,7 +396,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <h3 class="type-h3">{{ t('admin.topUsers', 'Most active people') }}</h3>
           <ul class="people">
             @for (person of r.topUsers; track person.id) {
-              <li><strong>{{ person.name }}</strong> · {{ person.role }} · {{ person.properties }} {{ t('admin.properties', 'Properties') }} · {{ person.leads }} {{ t('admin.leads', 'Leads') }}</li>
+              <li><strong>{{ person.name }}</strong> · {{ roleLabels.one(person.role) }} · {{ person.properties }} {{ t('admin.properties', 'Properties') }} · {{ person.leads }} {{ t('admin.leads', 'Leads') }}</li>
             }
           </ul>
         </section>
@@ -566,7 +567,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               <select id="privilegeRole" class="field__control" [value]="privilegeRole()" (change)="pickPrivilegeRole($any($event.target).value)">
                 <option value="" [selected]="privilegeRole() === ''">{{ t('admin.rolePlaceholder', 'Choose a role') }}</option>
                 @for (role of catalogue()?.roles ?? []; track role.name) {
-                  <option [value]="role.name" [selected]="privilegeRole() === role.name">{{ role.name }} · {{ role.userCount }}</option>
+                  <option [value]="role.name" [selected]="privilegeRole() === role.name">{{ roleLabels.one(role.name, role.label) }} · {{ role.userCount }}</option>
                 }
               </select>
               <p class="hint">{{ t('admin.templateHint', 'Everyone with this role starts with this set. A person can still be given more or less.') }}</p>
@@ -578,7 +579,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                 <select id="privilegeRoleFilter" class="field__control" [value]="privilegeRoleFilter()" (change)="privilegeRoleFilter.set($any($event.target).value)">
                   <option value="">{{ t('admin.allRoles', 'All roles') }}</option>
                   @for (role of catalogue()?.roles ?? []; track role.name) {
-                    <option [value]="role.name" [selected]="privilegeRoleFilter() === role.name">{{ role.name }}</option>
+                    <option [value]="role.name" [selected]="privilegeRoleFilter() === role.name">{{ roleLabels.one(role.name, role.label) }}</option>
                   }
                 </select>
               </div>
@@ -717,6 +718,9 @@ export class AdminBackofficePage implements OnInit {
   private readonly fb = inject(FormBuilder);
   readonly language = inject(LanguageService);
   readonly auth = inject(AuthService);
+
+  /** The label the API sent for a role, printed instead of the internal identifier. */
+  readonly roleLabels = inject(RoleLabels);
 
   readonly isAdmin = computed(() => this.auth.user()?.roles.includes('Admin') ?? false);
   readonly isManager = computed(() => this.isAdmin() || (this.auth.user()?.roles.includes('Manager') ?? false));

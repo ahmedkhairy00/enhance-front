@@ -97,7 +97,7 @@ export interface RoutingRow {
 
 export interface AdminUser {
   id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean;
-  roles: string[]; createdAt: string; avatarUrl: string | null;
+  roles: string[]; roleLabels?: string[]; createdAt: string; avatarUrl: string | null;
 }
 
 export interface AdminOverview {
@@ -128,7 +128,7 @@ export interface Campaign {
 /** The workspace the session is signed into. A server one commit behind sends none, so it is optional. */
 export interface WorkspaceRef { id: string; name: string; slug: string }
 
-export interface SessionUser { id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean; roles: string[]; createdAt: string; tenant?: WorkspaceRef | null }
+export interface SessionUser { id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean; roles: string[]; roleLabels?: string[]; createdAt: string; tenant?: WorkspaceRef | null }
 export interface Session { token: string; expiresAt: string; user: SessionUser }
 
 export interface ComponentState {

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { RoleLabels } from '../../core/role-label';
 import { PermissionsService } from '../../core/permissions.service';
 import { canUsePlatformConsole } from '../../core/platform-access';
 import { LanguageService } from '../../core/language.service';
@@ -43,7 +44,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
         </nav>
         <div class="rail__foot">
           <p class="rail__user">{{ auth.user()?.fullName }}</p>
-          <p class="rail__role">{{ auth.user()?.roles?.join(', ') }}</p>
+          <p class="rail__role">{{ roleLabels.text(auth.user()?.roles, auth.user()?.roleLabels) }}</p>
           <a class="rail__signout rail__account" routerLink="/admin/account" (click)="close()">{{ t('admin.account', 'Your password') }}</a>
           <button class="rail__signout" type="button" (click)="logout()">{{ t('admin.signOut', 'Sign out') }}</button>
         </div>
@@ -68,6 +69,9 @@ export class NxAdminShell {
   private readonly language = inject(LanguageService);
   readonly auth = inject(AuthService);
   private readonly permissions = inject(PermissionsService);
+
+  /** The label the API sent for a role, so the line under the name never prints an internal identifier. */
+  readonly roleLabels = inject(RoleLabels);
 
   readonly open = signal(false);
   private readonly path = signal('');
