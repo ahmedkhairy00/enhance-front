@@ -277,7 +277,10 @@ export class AdminDashboardPage {
     const leaflet = await import('leaflet');
     const L = (leaflet as any).default ?? leaflet;
     if (!this.map) {
-      this.map = L.map(host, { scrollWheelZoom: false, attributionControl: true }).setView([26.82, 30.8], 6);
+      // Leaflet's own prefix carries its logo, which reads as a foreign flag on this site. The credit line
+      // that matters is the map data's, and that stays.
+      this.map = L.map(host, { scrollWheelZoom: false, attributionControl: false }).setView([26.82, 30.8], 6);
+      L.control.attribution({ prefix: false }).addTo(this.map);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19

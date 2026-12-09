@@ -84,48 +84,52 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
       @if (isAdmin()) {
       <section class="panel" id="campaigns">
         <h2 class="type-h2">{{ t('admin.recentCampaigns', 'Campaigns') }}</h2>
-        <table class="table">
-          <thead><tr><th>{{ t('admin.subject', 'Subject') }}</th><th>{{ t('admin.audience', 'Audience') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.sent', 'Sent') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
-          <tbody>
-            @for (campaign of campaigns(); track campaign.id) {
-              <tr>
-                <td>{{ campaign.subject }}</td>
-                <td>{{ campaign.audience }}</td>
-                <td><nx-badge [tone]="campaign.status === 'sent' ? 'available' : 'neutral'">{{ campaign.status }}</nx-badge></td>
-                <td>{{ campaign.sentCount }} / {{ campaign.totalCount }}</td>
-                <td>{{ campaign.createdAt | date: 'short' }}</td>
-              </tr>
-            } @empty {
-              <tr><td colspan="5" class="muted-on-dark">{{ t('admin.noCampaigns', 'No campaigns yet.') }}</td></tr>
-            }
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{{ t('admin.subject', 'Subject') }}</th><th>{{ t('admin.audience', 'Audience') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.sent', 'Sent') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+            <tbody>
+              @for (campaign of campaigns(); track campaign.id) {
+                <tr>
+                  <td>{{ campaign.subject }}</td>
+                  <td>{{ campaign.audience }}</td>
+                  <td><nx-badge [tone]="campaign.status === 'sent' ? 'available' : 'neutral'">{{ campaign.status }}</nx-badge></td>
+                  <td>{{ campaign.sentCount }} / {{ campaign.totalCount }}</td>
+                  <td>{{ campaign.createdAt | date: 'short' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="muted-on-dark">{{ t('admin.noCampaigns', 'No campaigns yet.') }}</td></tr>
+              }
+            </tbody>
+                  </table>
+        </div>
       </section>
 
       }
       @if (isAdmin()) {
       <section class="panel" id="people">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
-        <table class="table">
-          <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
-          <tbody>
-            @for (user of users(); track user.id) {
-              <tr>
-                <td><nx-avatar [src]="user.avatarUrl" [name]="user.fullName" [size]="36" /></td>
-                <td>{{ user.fullName }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.roles.join(', ') }}</td>
-                <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
-                <td>
-                  <label class="avatar-pick">
-                    <input type="file" accept="image/*" (change)="uploadAvatar(user.id, $event)" />
-                    <span>{{ t('admin.choose', 'Choose') }}</span>
-                  </label>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr>
+                  <td><nx-avatar [src]="user.avatarUrl" [name]="user.fullName" [size]="36" /></td>
+                  <td>{{ user.fullName }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.roles.join(', ') }}</td>
+                  <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
+                  <td>
+                    <label class="avatar-pick">
+                      <input type="file" accept="image/*" (change)="uploadAvatar(user.id, $event)" />
+                      <span>{{ t('admin.choose', 'Choose') }}</span>
+                    </label>
+                  </td>
+                </tr>
+              }
+            </tbody>
+                  </table>
+        </div>
       </section>
 
       }
@@ -133,14 +137,16 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
         <section class="panel" id="routing">
           <h2 class="type-h2">{{ t('admin.routingTitle', 'Who works which enquiry') }}</h2>
           <p class="muted-on-dark">{{ t('admin.routingHint', 'Each enquiry goes to the property advisor, or to whoever has the fewest open enquiries.') }}</p>
-          <table class="table">
-            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.openLeads', 'Open enquiries') }}</th><th>{{ t('admin.overdue', 'Overdue') }}</th><th>{{ t('admin.closedMonth', 'Closed (30 days)') }}</th></tr></thead>
-            <tbody>
-              @for (row of routing(); track row.ownerId) {
-                <tr><td>{{ row.name }}</td><td>{{ row.openLeads }}</td><td>{{ row.overdue }}</td><td>{{ row.closedThisMonth }}</td></tr>
-              }
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.openLeads', 'Open enquiries') }}</th><th>{{ t('admin.overdue', 'Overdue') }}</th><th>{{ t('admin.closedMonth', 'Closed (30 days)') }}</th></tr></thead>
+              <tbody>
+                @for (row of routing(); track row.ownerId) {
+                  <tr><td>{{ row.name }}</td><td>{{ row.openLeads }}</td><td>{{ row.overdue }}</td><td>{{ row.closedThisMonth }}</td></tr>
+                }
+              </tbody>
+                      </table>
+          </div>
         </section>
       }
       @if (isAdmin()) {
@@ -187,36 +193,37 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
               </nx-button>
             </form>
           }
-          <table class="table">
-            <thead>
-              <tr>
-                <th>{{ t('admin.project', 'Project') }}</th>
-                <th>{{ t('admin.status', 'Status') }}</th>
-                <th>{{ t('admin.advertisable', 'Advertisable') }}</th>
-                <th>{{ t('admin.approvalReference', 'Approval reference') }}</th>
-                <th>{{ t('admin.approvalAuthority', 'Issued by') }}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (p of projects(); track p.id) {
-                <tr>
-                  <td>{{ p.name }}<br /><span class="muted-on-dark">{{ p.city }} · {{ p.propertyCount }} {{ t('admin.units', 'units') }}</span></td>
-                  <td><nx-badge [tone]="p.isPublished ? 'available' : 'neutral'" [onLight]="theme.theme() === 'light'">{{ p.status }}</nx-badge></td>
-                  <td>
-                    <nx-badge [tone]="p.isAdvertisable ? 'sold' : 'neutral'" [onLight]="theme.theme() === 'light'">{{ p.isAdvertisable ? t('admin.yes', 'Yes') : t('admin.no', 'No') }}</nx-badge>
-                    @if (!p.isAdvertisable && p.notAdvertisableReason) { <span class="muted-on-dark">{{ p.notAdvertisableReason }}</span> }
-                  </td>
-                  <td><input class="field__control approval" [value]="draftFor(p).reference" (input)="setDraft(p.id, 'reference', $any($event.target).value)" [attr.aria-label]="t('admin.approvalReference', 'Approval reference')" /></td>
-                  <td><input class="field__control approval" [value]="draftFor(p).authority" (input)="setDraft(p.id, 'authority', $any($event.target).value)" [attr.aria-label]="t('admin.approvalAuthority', 'Issued by')" /></td>
-                  <td>
-                    <nx-button size="md" variant="outline" [busy]="savingProject() === p.id" (click)="saveApproval(p)">{{ t('admin.save', 'Save') }}</nx-button>
-                    <nx-button size="md" variant="ghost" (click)="editProject(p)">{{ t('admin.edit', 'Edit') }}</nx-button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <ul class="approval-list">
+            @for (p of projects(); track p.id) {
+              <li class="approval-row">
+                <div class="approval-row__project">
+                  <p class="approval-row__name">{{ p.name }}</p>
+                  <p class="approval-row__meta">{{ p.city }} · {{ p.propertyCount }} {{ t('admin.units', 'units') }}</p>
+                </div>
+                <div class="approval-row__badges">
+                  <nx-badge [tone]="p.isPublished ? 'available' : 'neutral'" [onLight]="theme.theme() === 'light'">{{ p.status }}</nx-badge>
+                  <nx-badge [tone]="p.isAdvertisable ? 'sold' : 'neutral'" [onLight]="theme.theme() === 'light'">{{ p.isAdvertisable ? t('admin.yes', 'Yes') : t('admin.no', 'No') }}</nx-badge>
+                  @if (!p.isAdvertisable && p.notAdvertisableReason) {
+                    <span class="approval-row__reason">{{ p.notAdvertisableReason }}</span>
+                  }
+                </div>
+                <div class="approval-row__field">
+                  <label class="approval-row__label" [attr.for]="'approval-ref-' + p.id">{{ t('admin.approvalReference', 'Approval reference') }}</label>
+                  <input [id]="'approval-ref-' + p.id" class="field__control approval" [value]="draftFor(p).reference"
+                    (input)="setDraft(p.id, 'reference', $any($event.target).value)" />
+                </div>
+                <div class="approval-row__field">
+                  <label class="approval-row__label" [attr.for]="'approval-auth-' + p.id">{{ t('admin.approvalAuthority', 'Issued by') }}</label>
+                  <input [id]="'approval-auth-' + p.id" class="field__control approval" [value]="draftFor(p).authority"
+                    (input)="setDraft(p.id, 'authority', $any($event.target).value)" />
+                </div>
+                <div class="approval-row__actions">
+                  <nx-button size="md" variant="outline" [busy]="savingProject() === p.id" (click)="saveApproval(p)">{{ t('admin.save', 'Save') }}</nx-button>
+                  <nx-button size="md" variant="ghost" (click)="editProject(p)">{{ t('admin.edit', 'Edit') }}</nx-button>
+                </div>
+              </li>
+            }
+          </ul>
         </section>
       }
       @if (isAdmin()) {
@@ -237,46 +244,50 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
             <p class="muted-on-dark">{{ t('admin.translationsComplete', 'Nothing missing in this language.') }}</p>
           } @else {
             <p class="muted-on-dark">{{ missingTranslations().length }} {{ t('admin.translationsMissing', 'strings have no translation yet.') }}</p>
-            <table class="table">
-              <thead><tr><th>{{ t('admin.string', 'String') }}</th><th>{{ t('admin.english', 'English') }}</th><th>{{ t('admin.translation', 'Translation') }}</th><th></th></tr></thead>
-              <tbody>
-                @for (row of missingTranslations(); track translationKey(row)) {
-                  <tr>
-                    <td><span class="muted-on-dark">{{ row.namespace }} · {{ row.field }}</span><br />{{ row.entityKey }}</td>
-                    <td>{{ row.defaultValue }}</td>
-                    <td>
-                      <input class="field__control approval" [value]="draftTranslation(row)"
-                        (input)="setTranslationDraft(row, $any($event.target).value)"
-                        [attr.aria-label]="t('admin.translation', 'Translation') + ' ' + row.entityKey" />
-                    </td>
-                    <td><nx-button size="md" variant="outline" [busy]="savingTranslation() === translationKey(row)" (click)="saveTranslation(row)">{{ t('admin.save', 'Save') }}</nx-button></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>{{ t('admin.string', 'String') }}</th><th>{{ t('admin.english', 'English') }}</th><th>{{ t('admin.translation', 'Translation') }}</th><th></th></tr></thead>
+                <tbody>
+                  @for (row of missingTranslations(); track translationKey(row)) {
+                    <tr>
+                      <td><span class="muted-on-dark">{{ row.namespace }} · {{ row.field }}</span><br />{{ row.entityKey }}</td>
+                      <td>{{ row.defaultValue }}</td>
+                      <td>
+                        <input class="field__control approval" [value]="draftTranslation(row)"
+                          (input)="setTranslationDraft(row, $any($event.target).value)"
+                          [attr.aria-label]="t('admin.translation', 'Translation') + ' ' + row.entityKey" />
+                      </td>
+                      <td><nx-button size="md" variant="outline" [busy]="savingTranslation() === translationKey(row)" (click)="saveTranslation(row)">{{ t('admin.save', 'Save') }}</nx-button></td>
+                    </tr>
+                  }
+                </tbody>
+                          </table>
+            </div>
           }
         </section>
       }
       <section class="panel" id="leads">
         <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
-        <table class="table">
-          <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
-          <tbody>
-            @for (lead of leads(); track lead.id) {
-              <tr>
-                <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
-                <td>{{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}</td>
-                <td>{{ lead.propertyTitle || '—' }}</td>
-                <td>
-                  {{ lead.nextStep || '—' }}
-                  @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
-                </td>
-                <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ lead.status }}</nx-badge></td>
-                <td>{{ lead.createdAt | date: 'short' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+            <tbody>
+              @for (lead of leads(); track lead.id) {
+                <tr>
+                  <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
+                  <td>{{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}</td>
+                  <td>{{ lead.propertyTitle || '—' }}</td>
+                  <td>
+                    {{ lead.nextStep || '—' }}
+                    @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
+                  </td>
+                  <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ lead.status }}</nx-badge></td>
+                  <td>{{ lead.createdAt | date: 'short' }}</td>
+                </tr>
+              }
+            </tbody>
+                  </table>
+        </div>
       </section>
 
       @if (isAdmin() && plan(); as p) {
@@ -310,39 +321,45 @@ interface SectionDraft { id: string; key: string; kind: string; eyebrow: string;
           <div class="reports-grid">
             <div>
               <h3 class="type-h3">{{ t('admin.bestSelling', 'Best selling') }}</h3>
-              <table class="table">
-                <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th></tr></thead>
-                <tbody>
-                  @for (item of r.bestSelling; track item.id) {
-                    <tr><td>{{ item.title }}<br /><span class="muted-on-dark">{{ item.city }}</span></td><td>{{ item.leads }}</td><td>{{ item.closedLeads }}</td></tr>
-                  }
-                </tbody>
-              </table>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th></tr></thead>
+                  <tbody>
+                    @for (item of r.bestSelling; track item.id) {
+                      <tr><td>{{ item.title }}<br /><span class="muted-on-dark">{{ item.city }}</span></td><td>{{ item.leads }}</td><td>{{ item.closedLeads }}</td></tr>
+                    }
+                  </tbody>
+                              </table>
+              </div>
             </div>
             <div>
               <h3 class="type-h3">{{ t('admin.worstSelling', 'Needs attention') }}</h3>
-              <table class="table">
-                <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.status', 'Status') }}</th></tr></thead>
-                <tbody>
-                  @for (item of r.worstSelling; track item.id) {
-                    <tr><td>{{ item.title }}<br /><span class="muted-on-dark">{{ item.city }}</span></td><td>{{ item.leads }}</td><td>{{ item.status }}</td></tr>
-                  }
-                </tbody>
-              </table>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.status', 'Status') }}</th></tr></thead>
+                  <tbody>
+                    @for (item of r.worstSelling; track item.id) {
+                      <tr><td>{{ item.title }}<br /><span class="muted-on-dark">{{ item.city }}</span></td><td>{{ item.leads }}</td><td>{{ item.status }}</td></tr>
+                    }
+                  </tbody>
+                              </table>
+              </div>
             </div>
           </div>
 
           <h3 class="type-h3">{{ t('admin.leaderboard', 'Sales leaderboard') }}</h3>
-          <table class="table">
-            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.properties', 'Properties') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th><th>{{ t('admin.closedValue', 'Closed value') }}</th></tr></thead>
-            <tbody>
-              @for (person of r.leaderboard; track person.id) {
-                <tr><td>{{ person.name }}</td><td>{{ person.role }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
-              } @empty {
-                <tr><td colspan="6" class="muted-on-dark">{{ t('admin.noSales', 'No sales activity yet.') }}</td></tr>
-              }
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.properties', 'Properties') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th><th>{{ t('admin.closedValue', 'Closed value') }}</th></tr></thead>
+              <tbody>
+                @for (person of r.leaderboard; track person.id) {
+                  <tr><td>{{ person.name }}</td><td>{{ person.role }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
+                } @empty {
+                  <tr><td colspan="6" class="muted-on-dark">{{ t('admin.noSales', 'No sales activity yet.') }}</td></tr>
+                }
+              </tbody>
+                      </table>
+          </div>
 
           <h3 class="type-h3">{{ t('admin.topUsers', 'Most active people') }}</h3>
           <ul class="people">
