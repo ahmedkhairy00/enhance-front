@@ -8,6 +8,8 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
+import { PermissionsService } from '../../core/permissions.service';
+import { PLATFORM_CREATE, PLATFORM_DEACTIVATE, allows } from '../../core/platform-access';
 
 interface WorkspaceTotals { total: number; active: number; inactive: number; createdLast30Days: number }
 interface PlatformSummary {
@@ -16,11 +18,12 @@ interface PlatformSummary {
 }
 interface PlatformWorkspace {
   id: string; name: string; slug: string; isActive: boolean; createdAt: string; plan: string;
+  planCode: string | null; isTrial: boolean; trialEndsAt: string | null;
   users: number; properties: number; projects: number; leads: number; campaigns: number;
 }
 interface PlatformPage { items: PlatformWorkspace[]; page: number; pageSize: number; total: number; totalPages: number }
 
-interface CreateDraft { companyName: string; fullName: string; email: string; password: string; planCode: string }
+interface CreateDraft { companyName: string; fullName: string; email: string; password: string }
 
 /**
  * The operator's console: every workspace, what is inside it, and the two actions that belong to the platform
@@ -36,6 +39,20 @@ interface CreateDraft { companyName: string; fullName: string; email: string; pa
 export class AdminPlatformPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  private readonly permissions = inject(PermissionsService);
+
+  /** The API refuses per route, so the screen only offers what this person can actually do. */
+  readonly canCreate = computed(() => allows(this.permissions.states(), PLATFORM_CREATE));
+  readonly canDeactivate = computed(() => allows(this.permissions.states(), PLATFORM_DEACTIVATE));
+
+  /**
+   * How long the trial runs, in days. It is one binding on purpose: the number comes from the API, never from this
+   * file, and until the public field that carries it is live the sentence says a free trial without a number.
+   */
+  readonly trialDays = signal<number | null>(null);
+
+  /** A trial this close to its end is the one thing in the table that should catch the eye. */
+  readonly trialSoonDays = 7;
 
   readonly summary = signal<PlatformSummary | null>(null);
   readonly rows = signal<PlatformWorkspace[]>([]);
@@ -49,7 +66,7 @@ export class AdminPlatformPage implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly creating = signal(false);
-  readonly draft = signal<CreateDraft>({ companyName: '', fullName: '', email: '', password: '', planCode: '' });
+  readonly draft = signal<CreateDraft>({ companyName: '', fullName: '', email: '', password: '' });
   readonly fieldErrors = signal<Record<string, string>>({});
   readonly saving = signal(false);
 
@@ -61,7 +78,7 @@ export class AdminPlatformPage implements OnInit {
   readonly rangeStart = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1));
   readonly rangeEnd = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
 
-  ngOnInit(): void { void this.load(); }
+  ngOnInit(): void { void this.permissions.load(); void this.load(); }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
@@ -117,7 +134,8 @@ export class AdminPlatformPage implements OnInit {
   // ---------- create ----------
 
   openCreate(): void {
-    this.draft.set({ companyName: '', fullName: '', email: '', password: '', planCode: '' });
+    if (!this.canCreate()) return;
+    this.draft.set({ companyName: '', fullName: '', email: '', password: '' });
     this.fieldErrors.set({});
     this.saving.set(false);
     this.creating.set(true);
@@ -143,9 +161,10 @@ export class AdminPlatformPage implements OnInit {
     this.saving.set(true);
     this.fieldErrors.set({});
     try {
+      // The console starts a free trial and nothing else, so there is no plan to choose: the API takes four fields.
       await firstValueFrom(this.api.post<PlatformWorkspace>('/api/platform/workspaces', {
         companyName: draft.companyName.trim(), fullName: draft.fullName.trim(), email: draft.email.trim(),
-        password: draft.password, planCode: draft.planCode || null
+        password: draft.password
       }));
       this.creating.set(false);
       this.page.set(1);
@@ -168,7 +187,6 @@ export class AdminPlatformPage implements OnInit {
       if (lower.includes('email')) return { email: text };
       if (lower.includes('password')) return { password: text };
       if (lower.includes('name') || lower.includes('slug') || lower.includes('company')) return { companyName: text };
-      if (lower.includes('plan')) return { planCode: text };
       return { form: text };
     }
     if (error.status === 0) return { form: this.t('error.serverUnreachable', 'The server cannot be reached right now. Check your connection and try again in a moment.') };
@@ -179,7 +197,26 @@ export class AdminPlatformPage implements OnInit {
 
   // ---------- switch off and on ----------
 
-  askToggle(row: PlatformWorkspace): void { this.toggleError.set(null); this.pendingToggle.set(row); }
+  /** The plan a workspace is on, with the trial named as a trial rather than as a plan nobody chose. */
+  planLabel(row: PlatformWorkspace): string { return row.planCode || row.plan; }
+
+  /** True while a trial is running and close enough to its end to be worth flagging in the list. */
+  trialSoon(row: PlatformWorkspace): boolean {
+    const days = this.trialDaysLeft(row);
+    return days !== null && days >= 0 && days <= this.trialSoonDays;
+  }
+
+  trialDaysLeft(row: PlatformWorkspace): number | null {
+    if (!row.isTrial || !row.trialEndsAt) return null;
+    const end = new Date(row.trialEndsAt).getTime();
+    if (Number.isNaN(end)) return null;
+    return Math.ceil((end - Date.now()) / 86400000);
+  }
+
+  askToggle(row: PlatformWorkspace): void {
+    if (!this.canDeactivate()) return;
+    this.toggleError.set(null); this.pendingToggle.set(row);
+  }
   cancelToggle(): void { this.pendingToggle.set(null); }
 
   async confirmToggle(): Promise<void> {

@@ -16,6 +16,6 @@ export const platformGuard: CanActivateFn = async () => {
   if (!auth.token()) return router.createUrlTree(['/admin/login']);
   if (!auth.user()) await auth.restore();
   await permissions.load();
-  const allowed = canUsePlatformConsole(permissions.states(), auth.user()?.roles ?? []);
+  const allowed = canUsePlatformConsole(permissions.states());
   return allowed ? true : router.createUrlTree(['/admin/dashboard']);
 };

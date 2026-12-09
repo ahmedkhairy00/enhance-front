@@ -8,9 +8,11 @@
       <h1 class="type-h1">{{ t('platform.title', 'Platform console') }}</h1>
       <p class="muted-on-dark">{{ t('platform.subtitle', 'Every workspace on the platform, what is inside it, and the two things that belong to the platform.') }}</p>
     </div>
-    <div class="top__actions">
-      <nx-button type="button" (pressed)="openCreate()">{{ t('platform.create', 'Create a workspace') }}</nx-button>
-    </div>
+    @if (canCreate()) {
+      <div class="top__actions">
+        <nx-button type="button" (pressed)="openCreate()">{{ t('platform.create', 'Create a workspace') }}</nx-button>
+      </div>
+    }
   </header>
 
   @if (summary(); as s) {
@@ -64,7 +66,7 @@
             <tr>
               <th scope="col">{{ t('platform.colWorkspace', 'Workspace') }}</th>
               <th scope="col">{{ t('platform.colStatus', 'Status') }}</th>
-              <th scope="col">{{ t('platform.colPlan', 'Plan') }}</th>
+              <th scope="col">{{ t('platform.colPlanTrial', 'Plan and trial') }}</th>
               <th scope="col">{{ t('platform.colCreated', 'Created') }}</th>
               <th scope="col" class="num">{{ t('platform.users', 'People') }}</th>
               <th scope="col" class="num">{{ t('platform.properties', 'Properties') }}</th>
@@ -86,7 +88,15 @@
                     {{ row.isActive ? t('platform.active', 'Active') : t('platform.off', 'Switched off') }}
                   </span>
                 </td>
-                <td>{{ row.plan }}</td>
+                <td>
+                  <span class="platform-plan">{{ planLabel(row) }}</span>
+                  @if (row.isTrial && row.trialEndsAt) {
+                    <span class="platform-trial" [class.platform-trial--soon]="trialSoon(row)">
+                      {{ (trialSoon(row) ? t('platform.trialEndsSoon', 'Trial ends soon') : t('platform.trialEnds', 'Trial ends')) }}
+                      {{ row.trialEndsAt | date: 'd MMM y' }}
+                    </span>
+                  }
+                </td>
                 <td>{{ row.createdAt | date: 'd MMM y' }}</td>
                 <td class="num">{{ row.users }}</td>
                 <td class="num">{{ row.properties }}</td>
@@ -94,9 +104,11 @@
                 <td class="num">{{ row.leads }}</td>
                 <td class="num">{{ row.campaigns }}</td>
                 <td class="platform-actions">
-                  <button type="button" class="link" [disabled]="busyId() === row.id" (click)="askToggle(row)">
-                    {{ row.isActive ? t('platform.switchOff', 'Switch off') : t('platform.switchOn', 'Switch back on') }}
-                  </button>
+                  @if (canDeactivate()) {
+                    <button type="button" class="link" [disabled]="busyId() === row.id" (click)="askToggle(row)">
+                      {{ row.isActive ? t('platform.switchOff', 'Switch off') : t('platform.switchOn', 'Switch back on') }}
+                    </button>
+                  }
                 </td>
               </tr>
             }
@@ -120,7 +132,12 @@
     <button type="button" class="dialog__backdrop" [attr.aria-label]="t('platform.cancel', 'Cancel')" (click)="closeCreate()"></button>
     <div class="dialog__panel">
       <h2 class="dialog__title" id="create-title">{{ t('platform.createTitle', 'Create a workspace') }}</h2>
-      <p class="dialog__body">{{ t('platform.createBody', 'The owner gets their own sign in, their own address and the trial plan unless you choose another.') }}</p>
+      <p class="dialog__body">
+        {{ t('platform.createBody', 'This creates a free trial workspace. The owner gets their own sign in and their own address.') }}
+        @if (trialDays(); as days) {
+          <span class="dialog__trial">{{ t('platform.createTrialLength', 'The trial runs for') }} {{ days }} {{ t('platform.days', 'days') }}.</span>
+        }
+      </p>
 
       <div class="field">
         <label class="field__label" for="create-company">{{ t('platform.companyName', 'Company name') }}</label>
@@ -149,16 +166,6 @@
           [value]="draft().password" (input)="setField('password', $any($event.target).value)" />
         <p class="hint">{{ t('platform.passwordHint', 'At least eight characters. The owner can change it after signing in.') }}</p>
         @if (errorFor('password')) { <p class="field__error" role="alert">{{ errorFor('password') }}</p> }
-      </div>
-
-      <div class="field">
-        <label class="field__label" for="create-plan">{{ t('platform.plan', 'Plan') }}</label>
-        <select id="create-plan" class="field__control" [value]="draft().planCode" (change)="setField('planCode', $any($event.target).value)">
-          <option value="">{{ t('platform.planDefault', 'Trial (default)') }}</option>
-          <option value="growth">{{ t('platform.planGrowth', 'Growth') }}</option>
-          <option value="scale">{{ t('platform.planScale', 'Scale') }}</option>
-        </select>
-        @if (errorFor('planCode')) { <p class="field__error" role="alert">{{ errorFor('planCode') }}</p> }
       </div>
 
       @if (errorFor('form')) { <p class="field__error" role="alert">{{ errorFor('form') }}</p> }

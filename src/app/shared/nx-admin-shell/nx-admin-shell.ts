@@ -128,7 +128,7 @@ export class NxAdminShell {
   /** The console is offered on its permission component; the route asks the same question before it opens. */
   readonly groups = computed<NavGroup[]>(() => {
     const groups = this.baseGroups;
-    if (!canUsePlatformConsole(this.permissions.states(), this.auth.user()?.roles ?? [])) return groups;
+    if (!canUsePlatformConsole(this.permissions.states())) return groups;
     return [...groups, {
       key: 'nav.platformGroup', title: 'Platform',
       items: [{ key: 'nav.platformConsole', label: 'Platform console', link: '/admin/platform' }]
