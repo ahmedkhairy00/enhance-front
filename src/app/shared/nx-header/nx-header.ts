@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ContentService } from '../../core/content.service';
@@ -44,14 +44,14 @@ import { AuthService } from '../../core/auth.service';
           <span class="brand__name">{{ brandName() }}</span>
         </a>
 
-        @if (narrow()) {
+        @if (narrow() && !minimal()) {
           <button class="menu-toggle" type="button" [attr.aria-expanded]="open()" aria-controls="primary-nav" (click)="open.set(!open())">
             <span class="sr-only">{{ t('nav.menu', 'Menu') }}</span>
             <span aria-hidden="true">{{ open() ? '✕' : '☰' }}</span>
           </button>
         }
 
-        <nav id="primary-nav" class="nav" [class.nav--open]="open()">
+        <nav id="primary-nav" class="nav" [class.nav--open]="open()" [class.nav--hidden]="minimal()">
           @for (item of navigation(); track item.id) {
             <a class="nav__link" [routerLink]="item.url" routerLinkActive="nav__link--active" (click)="open.set(false)">{{ item.label }}</a>
           }
@@ -63,12 +63,14 @@ import { AuthService } from '../../core/auth.service';
           }
         </nav>
 
-        @if (!narrow()) {
+        @if (!narrow() || minimal()) {
           <div class="header__actions">
             <ng-container [ngTemplateOutlet]="locale" />
-            <a class="header__book" routerLink="/contact">
-              <nx-button>{{ t('nav.bookViewing', '') }}</nx-button>
-            </a>
+            @if (!minimal()) {
+              <a class="header__book" routerLink="/contact">
+                <nx-button>{{ t('nav.bookViewing', '') }}</nx-button>
+              </a>
+            }
           </div>
         }
       </div>
@@ -77,6 +79,12 @@ import { AuthService } from '../../core/auth.service';
   styleUrl: './nx-header.scss'
 })
 export class NxHeader {
+  /**
+   * A page whose whole job is one form keeps the brand and the language picker and nothing else: a menu and a
+   * second call to action above the form are louder than the thing the visitor came to do.
+   */
+  readonly minimal = input(false);
+
   readonly content = inject(ContentService);
   readonly language = inject(LanguageService);
   readonly open = signal(false);

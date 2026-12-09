@@ -70,3 +70,6 @@
 
 /* The gold slot at the end of the row: the one action a visitor is meant to take. */
 .header__book { display: inline-flex; }
+
+/* The register page keeps the brand and the language picker; the menu and the second call to action stay out. */
+.nav--hidden { display: none; }
