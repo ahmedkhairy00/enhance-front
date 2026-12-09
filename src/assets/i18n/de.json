@@ -320,7 +320,7 @@
   "validate.required": "Dieses Feld ist erforderlich.",
   "validate.tooShort": "Verwenden Sie mindestens {min} Zeichen.",
   "validate.tooLong": "Verwenden Sie höchstens {max} Zeichen.",
-  "validate.markup": "Entfernen Sie das HTML: Dieses Feld nimmt reinen Text.",
+  "validate.markup": "Dieses Feld nimmt reinen Text auf, entfernen Sie daher das HTML.",
   "validate.sql": "Dieses Feld darf keine Datenbankanweisung enthalten.",
   "validate.name": "Verwenden Sie Buchstaben, Leerzeichen, einen Bindestrich oder ein Apostroph. Keine Ziffern.",
   "validate.email": "Geben Sie eine Adresse wie name@beispiel.de ein.",

@@ -109,16 +109,16 @@ export function markupIssue(value: string): FieldIssue | null {
   const text = decodeEscapes(value);
 
   if (/<\/?[a-z][a-z0-9-]*(\s[^<>]*)?\/?>/i.test(text)) {
-    return { key: 'validate.markup', message: 'Remove the HTML tag: this field takes plain text.' };
+    return { key: 'validate.markup', message: 'This field takes plain text, so remove the HTML.' };
   }
   if (/\son[a-z]+\s*=/i.test(text)) {
-    return { key: 'validate.markup', message: 'Remove the event handler: this field takes plain text.' };
+    return { key: 'validate.markup', message: 'This field takes plain text, so remove the event handler.' };
   }
   if (/(javascript|vbscript)\s*:/i.test(text) || /data\s*:\s*text\/html/i.test(text)) {
-    return { key: 'validate.markup', message: 'Links here cannot run code. Remove the script address.' };
+    return { key: 'validate.markup', message: 'Links here cannot run code, so remove the script address.' };
   }
   if (/\{\{[\s\S]*\}\}/.test(text)) {
-    return { key: 'validate.markup', message: 'Remove the template expression: this field takes plain text.' };
+    return { key: 'validate.markup', message: 'This field takes plain text, so remove the template expression.' };
   }
   return null;
 }

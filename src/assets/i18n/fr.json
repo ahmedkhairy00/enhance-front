@@ -320,7 +320,7 @@
   "validate.required": "Ce champ est obligatoire.",
   "validate.tooShort": "Utilisez au moins {min} caractères.",
   "validate.tooLong": "Utilisez au plus {max} caractères.",
-  "validate.markup": "Retirez le HTML : ce champ attend du texte simple.",
+  "validate.markup": "Ce champ attend du texte simple, retirez donc le HTML.",
   "validate.sql": "Ce champ ne peut pas contenir une requête de base de données.",
   "validate.name": "Utilisez des lettres, des espaces, un trait d'union ou une apostrophe. Sans chiffres.",
   "validate.email": "Saisissez une adresse comme nom@exemple.com.",

@@ -320,7 +320,7 @@
   "validate.required": "هذا الحقل مطلوب.",
   "validate.tooShort": "استخدم {min} حرفًا على الأقل.",
   "validate.tooLong": "استخدم {max} حرفًا كحد أقصى.",
-  "validate.markup": "أزل تعليمات HTML: هذا الحقل للنص العادي.",
+  "validate.markup": "هذا الحقل للنص العادي، لذا أزل تعليمات HTML.",
   "validate.sql": "لا يمكن أن يحتوي هذا الحقل على أمر قاعدة بيانات.",
   "validate.name": "استخدم حروفًا ومسافات وشرطة أو فاصلة عليا، دون أرقام.",
   "validate.email": "أدخل بريدًا إلكترونيًا مثل name@example.com.",

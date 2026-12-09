@@ -320,7 +320,7 @@
   "validate.required": "Este campo es obligatorio.",
   "validate.tooShort": "Usa al menos {min} caracteres.",
   "validate.tooLong": "Usa como máximo {max} caracteres.",
-  "validate.markup": "Quita el HTML: este campo es para texto normal.",
+  "validate.markup": "Este campo es para texto normal, así que quita el HTML.",
   "validate.sql": "Este campo no puede contener una sentencia de base de datos.",
   "validate.name": "Usa letras, espacios, un guion o un apóstrofo. Sin cifras.",
   "validate.email": "Escribe un correo como nombre@ejemplo.com.",
