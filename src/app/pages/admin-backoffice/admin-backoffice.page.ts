@@ -747,16 +747,28 @@ export class AdminBackofficePage implements OnInit {
     return this.components().find(c => c.key === key)?.source === 'user';
   }
 
+  /**
+   * The switch moves the moment it is clicked, and moves back if the save fails. Re-reading the subject afterwards
+   * is not enough on its own: the list stream drops a repeated selection of the same subject, so the screen kept the
+   * old value even though the save had gone through.
+   */
   async togglePermission(key: string): Promise<void> {
     const next = !this.visibleFor(key);
     const subject = this.subject();
+    this.setVisibleLocally(key, next, subject.userId ? 'user' : 'role');
     try {
       await this.api.put(`/api/admin/permissions`, { componentKey: key, roleName: subject.roleName, userId: subject.userId, isVisible: next }).toPromise();
-      await this.loadPermissions();
       await this.permissions.load(true);
     } catch {
+      this.setVisibleLocally(key, !next, undefined);
       this.uploadMessage.set(this.t('admin.permissionFailed', 'The permission was not saved.'));
     }
+  }
+
+  private setVisibleLocally(key: string, visible: boolean, source: string | undefined): void {
+    this.components.update(list => list.map(component => component.key === key
+      ? { ...component, visible, source: source ?? component.source }
+      : component));
   }
 
   async uploadAvatar(userId: string, event: Event): Promise<void> {
