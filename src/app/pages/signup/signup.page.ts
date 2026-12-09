@@ -29,7 +29,8 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
         <p class="signup__lede">
           @if (trialDays(); as days) {
             {{ t('signup.ledeTrial', 'Free trial:') }} {{ days }} {{ t('signup.days', 'days') }}
-            @if (trialPlanName(); as planName) { {{ t('signup.onPlan', 'on') }} {{ planName }} }{{ t('signup.ledeTail', '. No card, and your data stays when the trial ends.') }}
+            @if (trialPlanName(); as planName) { {{ t('signup.onPlan', 'on') }} {{ planName }}. }
+            {{ t('signup.ledeTail', 'No card, and your data stays when the trial ends.') }}
           } @else {
             {{ t('signup.lede', 'A free trial, no card, and your data stays when the trial ends.') }}
           }
@@ -40,13 +41,7 @@ import { NxBrand } from '../../shared/nx-brand/nx-brand';
             formControlName="companyName" [error]="errorFor('companyName')" autocomplete="organization"
             (valueChange)="onCompanyChange()" />
 
-          <p class="signup__slug" aria-live="polite">
-            <span class="type-caption signup__slug-label">{{ t('signup.slugLabel', 'Workspace address') }}</span>
-            <span class="signup__slug-value">{{ slugPreview() }}</span>
-          </p>
-          <p class="signup__slug-rule">
-            {{ t('signup.slugRule', 'The address is built from the company name: lowercase, and anything that is not a letter or a digit becomes a dash. It cannot be changed later, and the site only finds the workspace when the address matches.') }}
-          </p>
+
 
           <nx-field id="signup-name" [label]="t('signup.fullName', 'Your name')" [required]="true"
             formControlName="fullName" [error]="errorFor('fullName')" autocomplete="name" />
@@ -169,13 +164,15 @@ export class SignupPage implements OnInit {
     this.sending.set(true);
     const email = this.form.controls.email.value.trim();
     const password = this.form.controls.password.value;
+    let tenantSlug: string | null = null;
     try {
-      await firstValueFrom(this.api.post('/api/auth/signup', {
+      const created = await firstValueFrom(this.api.post<{ tenantSlug: string }>('/api/auth/signup', {
         companyName: this.form.controls.companyName.value.trim(),
         fullName: this.form.controls.fullName.value.trim(),
         email,
         password
       }));
+      tenantSlug = created?.tenantSlug ?? null;
     } catch (error: unknown) {
       const body = (error as { error?: { errors?: Record<string, string[]>; detail?: string } })?.error;
       if (body?.errors && Object.keys(body.errors).length) {
@@ -190,7 +187,7 @@ export class SignupPage implements OnInit {
     // The workspace exists from here on. The signup answer carries no session, so the same credentials are used to
     // open one: a visitor who has just created a workspace should be inside it, not asked to type the password again.
     try {
-      await this.auth.login(email, password);
+      await this.auth.login(email, password, tenantSlug);
       this.sending.set(false);
       await this.router.navigate(['/admin/dashboard']);
     } catch {

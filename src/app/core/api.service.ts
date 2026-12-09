@@ -7,6 +7,21 @@ import { API_BASE_URL, DEFAULT_TENANT, TENANT_HEADER } from './api.config';
 export class ApiService {
   private readonly http = inject(HttpClient);
 
+  /**
+   * The workspace this browser is signed in to. A build is served from one address and normally has one workspace,
+   * but a visitor who registers from the landing page is inside a workspace the build was not made for, so every
+   * request after that sign-in has to name it. Kept in storage so a reload stays in the same workspace.
+   */
+  private sessionTenant: string | null = localStorage.getItem('enhance.tenant');
+
+  setSessionTenant(slug: string | null): void {
+    this.sessionTenant = slug;
+    if (slug) localStorage.setItem('enhance.tenant', slug);
+    else localStorage.removeItem('enhance.tenant');
+  }
+
+  getSessionTenant(): string | null { return this.sessionTenant; }
+
   url(path: string): string {
     return `${API_BASE_URL.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
   }
@@ -42,7 +57,8 @@ export class ApiService {
 
   private headers(json = false): HttpHeaders {
     let headers = new HttpHeaders();
-    if (DEFAULT_TENANT) headers = headers.set(TENANT_HEADER, DEFAULT_TENANT);
+    const tenant = this.sessionTenant || DEFAULT_TENANT;
+    if (tenant) headers = headers.set(TENANT_HEADER, tenant);
     if (json) headers = headers.set('Content-Type', 'application/json');
     const token = localStorage.getItem('enhance.token');
     if (token) headers = headers.set('Authorization', `Bearer ${token}`);

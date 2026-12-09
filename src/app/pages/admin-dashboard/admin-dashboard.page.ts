@@ -24,6 +24,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
           <h1 class="type-h1">{{ t('dash.title', 'Today at a glance') }}</h1>
           <p class="head__sub">
             {{ overview()?.tenant || t('dash.workspace', 'Workspace') }}
+            @if (auth.workspace()?.slug; as slug) { · {{ slug }} }
             @if (auth.user()?.fullName) { · {{ auth.user()?.fullName }} }
             · {{ today | date: 'd MMM y' }}
           </p>

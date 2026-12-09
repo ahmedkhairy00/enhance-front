@@ -14,8 +14,26 @@ export class AuthService {
   readonly workspace = computed(() => this.user()?.tenant ?? null);
   readonly workspaceName = computed(() => this.workspace()?.name?.trim() || null);
 
-  async login(email: string, password: string): Promise<void> {
-    const session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
+  /**
+   * Opens a session. A visitor who has just registered belongs to a workspace this build was not made for, so the
+   * workspace can be named for this sign-in; every later request then carries it too.
+   *
+   * If the named workspace refuses the credentials, the name is dropped and the sign-in is tried once more against
+   * the address this build belongs to, so a browser that last held someone else's workspace is not a dead end.
+   */
+  async login(email: string, password: string, tenantSlug?: string | null): Promise<void> {
+    const previous = this.api.getSessionTenant();
+    if (tenantSlug) this.api.setSessionTenant(tenantSlug);
+    let session: Session;
+    try {
+      session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
+    } catch (error) {
+      if (!tenantSlug) throw error;
+      this.api.setSessionTenant(previous);
+      session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
+    }
+    // The answer names the workspace the credentials belong to, and that is the one the session is pinned to.
+    this.api.setSessionTenant(session.user?.tenant?.slug ?? previous);
     localStorage.setItem('enhance.token', session.token);
     this.token.set(session.token);
     this.user.set(session.user);
@@ -32,6 +50,7 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem('enhance.token');
+    this.api.setSessionTenant(null);
     this.token.set(null);
     this.user.set(null);
   }
