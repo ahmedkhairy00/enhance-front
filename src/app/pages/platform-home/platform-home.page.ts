@@ -85,7 +85,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
           <p class="lede">{{ w('evidence', 'subtitle', 'The enquiries screen from a workspace: each one with the unit it came from, the advisor who owns it and where it stands.') }}</p>
         </div>
         <figure class="evidence__shot">
-          <img src="assets/images/backoffice.png" alt="The back office of a workspace, with its enquiries and the team's figures." />
+          <img [src]="evidenceShot()" alt="The back office of a workspace, with its enquiries and the team's figures." />
         </figure>
       </div>
     </nx-section>
@@ -136,6 +136,12 @@ export class PlatformHomePage {
   private readonly page = computed<Section[]>(() => {
     const pages = this.content.site()?.pages ?? [];
     return (pages.find(page => page.slug === 'platform')?.sections ?? []) as Section[];
+  });
+
+  /** The evidence block is a photograph of the product itself, so it is shot in the reader's language. */
+  readonly evidenceShot = computed(() => {
+    const lang = this.language.current();
+    return ['en', 'ar', 'de'].includes(lang) ? `assets/images/backoffice-${lang}.png` : 'assets/images/backoffice-en.png';
   });
 
   /** The primary button's word: the copy table when the content route carries it, the dictionary otherwise. */
