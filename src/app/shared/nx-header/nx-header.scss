@@ -11,9 +11,9 @@
 /* A customer's name is not "Enhance": it is often two or three words, so the brand gives way first and never
    pushes the navigation into a second line. */
 .brand { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-semantic-text-on-dark);
-  min-width: 0; max-width: 18rem; flex: 0 1 auto; }
+  min-width: 0; max-width: 24rem; flex: 0 1 auto; }
 .brand nx-brand { flex: 0 0 auto; }
-.brand__name { font-family: var(--font-family-display); font-size: var(--font-h3); letter-spacing: var(--font-caption-tracking);
+.brand__name { font-family: var(--font-family-display); font-size: var(--font-h3);
   text-transform: uppercase; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The name decides its own direction: a Latin name on an Arabic page keeps its letters in order and loses the end
    to the ellipsis, and an Arabic name loses the display tracking that would break the joins between its letters. */
@@ -37,19 +37,11 @@
 .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: var(--size-touch-target); height: var(--size-touch-target);
   background: transparent; border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: calc(-1 * var(--border-width-hairline)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  /* Between the phone layout and a wide desk the row is tight: the gaps close up before anything wraps. */
-  .nav { gap: var(--space-3); margin-inline-start: var(--space-3); }
-  .header__inner { gap: var(--space-3); }
-  .header__actions { gap: var(--space-2); }
-  .nav__link { font-size: var(--font-caption); }
-  .brand { max-width: 12rem; }
-}
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .nav { display: flex; }
   .menu-toggle { display: none; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   /* One row on a phone: brand on one side, the menu button on the other. The language picker, the theme
      switch and the desk link move inside the opened menu, which covers the screen below the header. */
   .header__inner { flex-wrap: nowrap; position: static; }
@@ -93,3 +85,12 @@
 
 /* The register page keeps the brand and the language picker; the menu and the second call to action stay out. */
 .nav--hidden { display: none; }
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* A laptop row cannot hold the whole menu, the controls and a customer's own name at a readable size. The name
+     is the one thing on their site that must not be cut in half, so the menu goes behind the button here and the
+     pickers and the booking button stay in the row. */
+  .header__actions { gap: var(--space-2); order: 1; }
+  /* The menu button belongs beside the controls, not stranded between the name and them. */
+  .menu-toggle { order: 2; margin-inline-start: var(--space-2); }
+}

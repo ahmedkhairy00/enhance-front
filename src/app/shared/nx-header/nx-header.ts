@@ -7,6 +7,7 @@ import { NxButton } from '../nx-button/nx-button';
 import { NxBrand } from '../nx-brand/nx-brand';
 import { ThemeService } from '../../core/theme.service';
 import { AuthService } from '../../core/auth.service';
+import { slugFromPath } from '../../core/site-context';
 
 @Component({
   selector: 'nx-header',
@@ -44,7 +45,7 @@ import { AuthService } from '../../core/auth.service';
           <span class="brand__name" dir="auto">{{ brandName() }}</span>
         </a>
 
-        @if (narrow() && !minimal()) {
+        @if (collapsed() && !minimal()) {
           <button class="menu-toggle" type="button" [attr.aria-expanded]="open()" aria-controls="primary-nav" (click)="open.set(!open())">
             <span class="sr-only">{{ t('nav.menu', 'Menu') }}</span>
             <span aria-hidden="true">{{ open() ? '✕' : '☰' }}</span>
@@ -57,7 +58,9 @@ import { AuthService } from '../../core/auth.service';
           }
           @if (narrow()) {
             <div class="nav__actions">
-              <a class="header__cta" routerLink="/signup" (click)="open.set(false)">{{ t('nav.freeTrial', 'Free trial') }}</a>
+              @if (!workspaceSite()) {
+                <a class="header__cta" routerLink="/signup" (click)="open.set(false)">{{ t('nav.freeTrial', 'Free trial') }}</a>
+              }
               <ng-container [ngTemplateOutlet]="locale" />
               <ng-container [ngTemplateOutlet]="desk" />
             </div>
@@ -66,7 +69,7 @@ import { AuthService } from '../../core/auth.service';
 
         @if (!narrow() || minimal()) {
           <div class="header__actions">
-            @if (!minimal()) {
+            @if (!minimal() && !workspaceSite()) {
               <a class="header__cta header__trial" routerLink="/signup">{{ t('nav.freeTrial', 'Free trial') }}</a>
             }
             <ng-container [ngTemplateOutlet]="locale" />
@@ -109,12 +112,20 @@ export class NxHeader {
 
   /** Phone widths get the one-line header: brand and menu button, everything else inside the menu. */
   readonly narrow = signal(false);
+  /** A laptop row that cannot hold the menu and a customer's own name side by side keeps the name and puts the
+   *  menu behind the button. The pickers and the booking button stay in the row. */
+  readonly collapsed = signal(false);
   private query?: MediaQueryList;
+  private wide?: MediaQueryList;
 
   constructor() {
     this.home.set(this.router.url === '/' || this.router.url.startsWith('/?'));
+    this.onSite.set(slugFromPath(this.router.url) !== null);
     this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) this.home.set(event.urlAfterRedirects === '/');
+      if (event instanceof NavigationEnd) {
+        this.home.set(event.urlAfterRedirects === '/');
+        this.onSite.set(slugFromPath(event.urlAfterRedirects) !== null);
+      }
     });
     if (typeof window === 'undefined' || !window.matchMedia) return;
     this.query = window.matchMedia('(max-width: 1023px)');
@@ -123,10 +134,21 @@ export class NxHeader {
       this.narrow.set(event.matches);
       if (!event.matches) this.open.set(false);
     });
+    this.wide = window.matchMedia('(max-width: 1279px)');
+    this.collapsed.set(this.wide.matches);
+    this.wide.addEventListener('change', event => {
+      this.collapsed.set(event.matches);
+      if (!event.matches) this.open.set(false);
+    });
   }
 
   @HostListener('document:keydown.escape')
   closeMenu(): void { this.open.set(false); }
+
+  /** The free trial belongs to our own marketing site. On a customer's site it is our advertisement inside their
+   *  navigation, pointing their buyers at our signup, so it stays at the root and nowhere else. */
+  private readonly onSite = signal(false);
+  readonly workspaceSite = computed(() => this.onSite());
 
   readonly brandName = computed(() => this.content.settings('brand.name', 'Enhance'));
   readonly navigation = computed(() => this.content.navigation());
