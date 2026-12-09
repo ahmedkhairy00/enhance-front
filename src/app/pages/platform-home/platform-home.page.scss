@@ -23,8 +23,8 @@
 .gate__head { margin: 0; font-size: var(--type-size-md); }
 .gate__head--muted { color: var(--color-semantic-text-on-dark-muted); }
 .gate__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-.gate__list li { padding-left: var(--space-4); position: relative; }
-.gate__list li::before { content: '+'; position: absolute; left: 0; color: var(--color-semantic-text-accent); }
+.gate__list li { padding-inline-start: var(--space-4); position: relative; }
+.gate__list li::before { content: '+'; position: absolute; inset-inline-start: 0; color: var(--color-semantic-text-accent); }
 .gate__list--muted li { color: var(--color-semantic-text-on-dark-muted); }
 .gate__list--muted li::before { content: '·'; color: var(--color-semantic-text-on-dark-muted); }
 .close { max-width: 44rem; }

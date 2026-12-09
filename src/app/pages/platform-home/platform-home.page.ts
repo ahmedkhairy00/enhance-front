@@ -1,6 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
+import { Section, SectionItem } from '../../core/models';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxSection } from '../../shared/nx-section/nx-section';
@@ -15,29 +17,29 @@ import { NxSection } from '../../shared/nx-section/nx-section';
   imports: [RouterLink, NxSection, NxEyebrow, NxButton],
   template: `
     <header class="top">
-      <a class="top__brand" routerLink="/">{{ t('product.brand', 'Enhance') }}</a>
+      <a class="top__brand" routerLink="/">Enhance</a>
       <nav class="top__nav">
-        <a class="top__link" routerLink="/contact">{{ t('product.talk', 'Talk to us') }}</a>
-        <a routerLink="/signup"><nx-button size="md">{{ t('product.trial', 'Start a trial') }}</nx-button></a>
+        <a class="top__link" routerLink="/contact">{{ secondary() }}</a>
+        <a routerLink="/signup"><nx-button size="md">{{ w('hero', 'actionLabel', 'Start a trial') }}</nx-button></a>
       </nav>
     </header>
 
     <nx-section surface="dark" [tight]="true">
       <div class="hero">
-        <nx-eyebrow>{{ t('product.eyebrow', 'FOR REAL ESTATE BROKERAGES') }}</nx-eyebrow>
-        <h1 class="type-display">{{ t('product.title', 'The place your brokerage works from.') }}</h1>
-        <p class="hero__sub">{{ t('product.sub', 'Listings, enquiries, viewings, contracts and the site that carries them, in one workspace your team signs into every morning.') }}</p>
+        <nx-eyebrow [text]="w('hero', 'eyebrow', 'FOR REAL ESTATE BROKERAGES')" />
+        <h1 class="type-display">{{ w('hero', 'title', 'The place your brokerage works from.') }}</h1>
+        <p class="hero__sub">{{ w('hero', 'subtitle', 'Listings, enquiries, viewings, contracts and the site that carries them, in one workspace your team signs into every morning.') }}</p>
         <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ t('product.trial', 'Start a trial') }}</nx-button></a>
-          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('product.talk', 'Talk to us') }}</nx-button></a>
+          <a routerLink="/signup"><nx-button size="lg">{{ w('hero', 'actionLabel', 'Start a trial') }}</nx-button></a>
+          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ secondary() }}</nx-button></a>
         </div>
       </div>
     </nx-section>
 
     <nx-section surface="light">
-      <h2 class="type-h2">{{ t('product.whatTitle', 'What the workspace holds') }}</h2>
+      <h2 class="type-h2">{{ w('holds', 'title', 'What the workspace holds') }}</h2>
       <ul class="cards">
-        @for (card of cards; track card.title) {
+        @for (card of cardList(); track card.title) {
           <li class="card">
             <h3 class="card__title">{{ card.title }}</h3>
             <p class="card__body">{{ card.body }}</p>
@@ -49,11 +51,11 @@ import { NxSection } from '../../shared/nx-section/nx-section';
     <nx-section surface="dark">
       <div class="split">
         <div>
-          <h2 class="type-h2">{{ t('product.whoTitle', 'Who it is for') }}</h2>
-          <p class="lede">{{ t('product.whoBody', 'Brokerages selling at the top of the market in Egypt, the UAE and the Gulf. The owner signs, the sales director runs the desk, the advisors work the enquiries, and marketing publishes the site.') }}</p>
+          <h2 class="type-h2">{{ w('who', 'title', 'Who it is for') }}</h2>
+          <p class="lede">{{ w('who', 'subtitle', 'Brokerages selling at the top of the market in Egypt, the UAE and the Gulf. The owner signs, the sales director runs the desk, the advisors work the enquiries, and marketing publishes the site.') }}</p>
         </div>
         <ul class="roles">
-          @for (role of roles; track role.name) {
+          @for (role of roleList(); track role.name) {
             <li><strong>{{ role.name }}</strong><span>{{ role.line }}</span></li>
           }
         </ul>
@@ -65,9 +67,9 @@ import { NxSection } from '../../shared/nx-section/nx-section';
     </figure>
 
     <nx-section surface="raised">
-      <h2 class="type-h2">{{ t('product.dayTitle', 'A day with it') }}</h2>
+      <h2 class="type-h2">{{ w('day', 'title', 'A day with it') }}</h2>
       <ol class="day">
-        @for (step of day; track step.when) {
+        @for (step of dayList(); track step.when) {
           <li>
             <span class="day__when">{{ step.when }}</span>
             <p class="day__what">{{ step.what }}</p>
@@ -79,8 +81,8 @@ import { NxSection } from '../../shared/nx-section/nx-section';
     <nx-section surface="light">
       <div class="evidence">
         <div>
-          <h2 class="type-h2">{{ t('product.evidenceTitle', 'What the desk looks like') }}</h2>
-          <p class="lede">{{ t('product.evidenceBody', 'The enquiries screen from a workspace: each one with the unit it came from, the advisor who owns it and where it stands.') }}</p>
+          <h2 class="type-h2">{{ w('evidence', 'title', 'What the desk looks like') }}</h2>
+          <p class="lede">{{ w('evidence', 'subtitle', 'The enquiries screen from a workspace: each one with the unit it came from, the advisor who owns it and where it stands.') }}</p>
         </div>
         <figure class="evidence__shot">
           <img src="assets/images/backoffice.png" alt="The back office of a workspace, with its enquiries and the team's figures." />
@@ -89,18 +91,18 @@ import { NxSection } from '../../shared/nx-section/nx-section';
     </nx-section>
 
     <nx-section surface="dark">
-      <h2 class="type-h2">{{ t('product.gateTitle', 'What it does, and what it does not') }}</h2>
+      <h2 class="type-h2">{{ w('gate', 'title', t('platform.gate.title', 'What it does, and what it does not')) }}</h2>
       <div class="gate">
         <div>
-          <h3 class="gate__head">{{ t('product.gets', 'What a brokerage gets') }}</h3>
+          <h3 class="gate__head">{{ w('gate-gets', 'title', t('platform.gate.gets', 'What a brokerage gets')) }}</h3>
           <ul class="gate__list">
-            @for (line of gets; track line) { <li>{{ line }}</li> }
+            @for (line of getsList(); track line) { <li>{{ line }}</li> }
           </ul>
         </div>
         <div>
-          <h3 class="gate__head gate__head--muted">{{ t('product.nots', 'What it does not do') }}</h3>
+          <h3 class="gate__head gate__head--muted">{{ w('gate-nots', 'title', t('platform.gate.nots', 'What it does not do')) }}</h3>
           <ul class="gate__list gate__list--muted">
-            @for (line of nots; track line) { <li>{{ line }}</li> }
+            @for (line of notsList(); track line) { <li>{{ line }}</li> }
           </ul>
         </div>
       </div>
@@ -108,25 +110,72 @@ import { NxSection } from '../../shared/nx-section/nx-section';
 
     <nx-section surface="raised">
       <div class="close">
-        <h2 class="type-h2">{{ t('product.closeTitle', 'Start with your own workspace') }}</h2>
-        <p class="lede">{{ t('product.closeBody', 'Publish a listing, take an enquiry and print a contract before you decide anything.') }}</p>
+        <h2 class="type-h2">{{ w('close', 'title', 'Start with your own workspace') }}</h2>
+        <p class="lede">{{ w('close', 'subtitle', 'Publish a listing, take an enquiry and print a contract before you decide anything.') }}</p>
         <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ t('product.trial', 'Start a trial') }}</nx-button></a>
-          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('product.talk', 'Talk to us') }}</nx-button></a>
+          <a routerLink="/signup"><nx-button size="lg">{{ w('hero', 'actionLabel', 'Start a trial') }}</nx-button></a>
+          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ secondary() }}</nx-button></a>
         </div>
       </div>
     </nx-section>
 
     <footer class="foot">
-      <p class="foot__brand">{{ t('product.brand', 'Enhance') }}</p>
-      <p class="foot__line">{{ t('product.foot', 'A workspace for real estate brokerages.') }}</p>
+      <p class="foot__brand">Enhance</p>
+      <p class="foot__line">{{ t('platform.foot', 'A workspace for real estate brokerages.') }}</p>
     </footer>
   `,
   styleUrl: './platform-home.page.scss'
 })
 export class PlatformHomePage {
   private readonly language = inject(LanguageService);
+  private readonly content = inject(ContentService);
+
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /** The platform's own page, written in the copy table so the seeder owns the words and a translator sees them. */
+  private readonly page = computed<Section[]>(() => {
+    const pages = this.content.site()?.pages ?? [];
+    return (pages.find(page => page.slug === 'platform')?.sections ?? []) as Section[];
+  });
+
+  /** The second button's word: the copy table when the content route carries it, the dictionary otherwise. */
+  readonly secondary = computed(() => this.w('hero', 'secondaryLabel', this.t('platform.talkToUs', 'Talk to us')));
+
+  private sec(key: string): Section | null { return this.page().find(section => section.key === key) ?? null; }
+
+  /** One field of one section, in the reader's language, with the word this file carries as the last resort. */
+  w(key: string, field: string, fallback: string): string {
+    const value = (this.sec(key) as unknown as Record<string, unknown> | null)?.[field];
+    return typeof value === 'string' && value.trim().length > 0 ? value : fallback;
+  }
+
+  /** The items the copy table holds for a section, or none when the page has not been seeded yet. */
+  private items(key: string): SectionItem[] { return (this.sec(key)?.items ?? []) as SectionItem[]; }
+
+  readonly cardList = computed(() => {
+    const items = this.items('holds');
+    return items.length ? items.map(item => ({ title: item.title, body: item.body ?? '' })) : this.cards;
+  });
+
+  readonly roleList = computed(() => {
+    const items = this.items('who');
+    return items.length ? items.map(item => ({ name: item.title, line: item.body ?? '' })) : this.roles;
+  });
+
+  readonly dayList = computed(() => {
+    const items = this.items('day');
+    return items.length ? items.map(item => ({ when: item.title, what: item.body ?? '' })) : this.day;
+  });
+
+  readonly getsList = computed(() => {
+    const items = this.items('gate-gets');
+    return items.length ? items.map(item => item.title) : this.gets;
+  });
+
+  readonly notsList = computed(() => {
+    const items = this.items('gate-nots');
+    return items.length ? items.map(item => item.title) : this.nots;
+  });
 
   readonly cards = [
     { title: 'Listings and projects', body: 'Units and off-plan projects with their photographs, plans, price and status, published to your own site the moment you save them.' },
