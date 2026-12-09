@@ -11,6 +11,10 @@ import { NxButton } from '../../shared/nx-button/nx-button';
  * The paper. Everything above the sheet is screen furniture and disappears in the browser's own print dialog; what is
  * left is one A4 page in the direction the contract was written in. The text comes from the stored copy, so printing
  * it again next year shows the same words.
+ *
+ * Each line is laid out in the direction its own words call for, and each value the render dropped into a line sits in
+ * its own <bdi>, so an English amount inside an Arabic sentence keeps its order instead of dragging the sentence
+ * around it. The direction is decided where the copy is frozen, not guessed here from the page language.
  */
 @Component({
   selector: 'app-contract-print',
@@ -40,12 +44,16 @@ import { NxButton } from '../../shared/nx-button/nx-button';
         </header>
         <h1 class="sheet__title">{{ paper.title }}</h1>
         <div class="sheet__body">
-          @for (line of paper.lines; track $index) {
-            @if (line.trim() === '') { <div class="sheet__gap"></div> } @else { <p class="sheet__line">{{ line }}</p> }
+          @for (line of paper.sheet; track $index) {
+            @if (line.parts.length === 0) {
+              <div class="sheet__gap"></div>
+            } @else {
+              <p class="sheet__line" [attr.dir]="line.direction">@for (part of line.parts; track $index) {@if (part.isValue) {<bdi>{{ part.text }}</bdi>} @else {<span>{{ part.text }}</span>}}</p>
+            }
           }
         </div>
         <footer class="sheet__foot">
-          <span>{{ t('contracts.frozen', 'Frozen copy') }} · {{ t('contracts.version', 'version') }} {{ paper.contractVersion }}</span>
+          <span>{{ frozenLine(paper) }}</span>
           <span class="sheet__stamp" dir="ltr">{{ when(paper.createdAt) }}</span>
         </footer>
       </article>
@@ -81,8 +89,20 @@ export class ContractPrintPage implements OnInit {
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
+  /** The foot of the sheet is part of the paper, so it is written in the paper's language, not the reader's. */
+  frozenLine(paper: ContractDocument): string {
+    return paper.languageCode === 'ar'
+      ? `نسخة محفوظة · إصدار ${paper.contractVersion}`
+      : `Frozen copy · version ${paper.contractVersion}`;
+  }
+
+  /**
+   * The moment the copy was frozen, written the one way both this page and the PDF write it: a month name and digits,
+   * so the paper in the drawer and the file that was mailed carry the same date in the same order.
+   */
   when(iso: string): string {
-    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return new Intl.DateTimeFormat('en-GB',
+      { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
       .format(new Date(iso))
       .replace(',', ' at');
   }

@@ -230,8 +230,14 @@ export interface ContractSummary {
 export interface ContractDocument {
   id: string; contractId: string; referenceNumber: string; languageCode: string;
   direction: 'ltr' | 'rtl'; contractVersion: number; title: string; body: string; lines: string[];
-  createdAt: string; createdByName: string | null;
+  sheet: ContractLine[]; createdAt: string; createdByName: string | null;
 }
+
+/** One line of the frozen copy, in the direction its own words call for. */
+export interface ContractLine { direction: 'ltr' | 'rtl'; parts: ContractLinePart[] }
+
+/** A piece of a line: the workspace's own words, or one value the render dropped in. */
+export interface ContractLinePart { text: string; isValue: boolean }
 
 export interface ContractDetail extends ContractSummary {
   unitSlug: string | null; leadId: string | null; leadName: string | null;
