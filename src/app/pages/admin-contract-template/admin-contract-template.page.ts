@@ -21,7 +21,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
         <div>
           <p class="eyebrow">{{ t('contracts.eyebrow', 'BACK OFFICE') }}</p>
           <h1 class="type-display">{{ t('contracts.templateTitle', 'Contract wording') }}</h1>
-          <p class="hint">{{ catalogue()?.note ?? t('contracts.templateLead', 'Write the body of the contract in your own words.') }}</p>
+          <p class="hint">{{ t('contracts.note', catalogue()?.note ?? 'Write the body of the contract in your own words.') }}</p>
         </div>
         <a class="link" routerLink="/admin/contracts">{{ t('contracts.back', 'All contracts') }}</a>
       </header>
@@ -58,7 +58,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
               <li>
                 <button class="token" type="button" (click)="insert(item)">
                   <code>{{ '{{' + item.key + '}}' }}</code>
-                  <span>{{ item.label }}</span>
+                  <span>{{ t('contracts.token.' + item.key, item.label) }}</span>
                   <em>{{ item.sample }}</em>
                 </button>
               </li>
