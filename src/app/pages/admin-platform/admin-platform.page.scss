@@ -4,7 +4,13 @@
 .stat-grid dt { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); text-transform: uppercase; color: var(--color-semantic-text-on-dark-muted); }
 .stat-grid dd { margin: var(--space-2) 0 0; font-size: var(--font-h3); }
 .platform-filters { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-block-end: var(--space-6); }
-.platform-table__wrap { overflow-x: auto; min-width: 0; max-width: 100%; }
+/*
+ * The table scrolls sideways on a phone. Paint containment keeps the columns that sit outside the visible part of
+ * that scroller from counting towards the width of the document, which they did in a right-to-left page: the
+ * scroller moved them out to the left and the page measured wider than the window even though nothing on it could
+ * be reached by scrolling.
+ */
+.platform-table__wrap { overflow-x: auto; min-width: 0; max-width: 100%; contain: paint; }
 .platform-table { width: 100%; border-collapse: collapse; font-size: var(--font-small); }
 .platform-table th, .platform-table td { text-align: start; padding: var(--space-3) var(--space-3); border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); vertical-align: top; }
 .platform-table th { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); text-transform: uppercase; color: var(--color-semantic-text-on-dark-muted); }

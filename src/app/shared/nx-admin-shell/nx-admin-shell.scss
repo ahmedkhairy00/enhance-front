@@ -23,12 +23,22 @@
   background: var(--color-semantic-surface-header);
   border-inline-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   height: 100dvh;
-  transform: translateX(-100%);
-  transition: transform 160ms ease;
+  transition: clip-path 160ms ease;
   overflow: hidden;
 }
-:host-context([dir='rtl']) .rail { transform: translateX(100%); }
-.shell--open .rail { transform: none; }
+
+/*
+ * Below the desktop breakpoint the rail is a drawer. Closed, it stays inside the window and is clipped away
+ * instead of being pushed past the edge. Pushed past the edge it widened the document: to the right in a
+ * right-to-left page, where the inline-start edge is the right one. Clipping keeps every box inside the viewport,
+ * and the reveal still travels out of the edge the drawer is anchored to.
+ */
+@media (max-width: 1023px) {
+  .rail { clip-path: inset(0 100% 0 0); }
+  :host-context([dir='rtl']) .rail { clip-path: inset(0 0 0 100%); }
+  .shell--open .rail,
+  :host-context([dir='rtl']) .shell--open .rail { clip-path: none; }
+}
 
 .rail__brand { display: flex; align-items: center; gap: var(--space-3); padding-inline: var(--space-2); }
 .rail__label {
@@ -162,7 +172,7 @@
 
 @media (min-width: 1024px) {
   .shell { grid-template-columns: var(--rail) minmax(0, 1fr); }
-  .rail { position: sticky; top: 0; height: 100vh; transform: none; }
+  .rail { position: sticky; top: 0; height: 100vh; }
   .rail__nav { scrollbar-width: auto; -ms-overflow-style: auto; }
   .rail__nav::-webkit-scrollbar { display: initial; width: auto; }
   .bar__menu { display: none; }
