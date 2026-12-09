@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
@@ -133,10 +133,14 @@ export interface HeroSettings {
 export class NxHero implements OnDestroy {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly settings = signal<HeroSettings | null>(null);
   readonly index = signal(0);
   private timer: ReturnType<typeof setInterval> | null = null;
+  /** A visitor reading the hero, or tabbing through its controls, is not asking for it to move under them. */
+  private hovering = false;
+  private focusWithin = false;
 
   private static readonly FallbackSlides: HeroSlide[] = [
     { imageUrl: 'assets/images/photos/hero-1.jpg' },
@@ -252,6 +256,39 @@ export class NxHero implements OnDestroy {
     this.start();
   }
 
+  @HostListener('pointerenter')
+  pauseOnPointerOver(): void {
+    this.hovering = true;
+    this.start();
+  }
+
+  @HostListener('pointerleave')
+  resumeOnPointerOut(): void {
+    this.hovering = false;
+    this.start();
+  }
+
+  /** Watched on the document, not on the host: a focus event from a control inside the hero reaches the
+   *  document either way, and the target is what tells us the visitor is reading the hero. */
+  @HostListener('document:focusin', ['$event'])
+  pauseOnFocus(event: FocusEvent): void {
+    if (!this.ownsFocus(event.target as Node | null)) return;
+    this.focusWithin = true;
+    this.start();
+  }
+
+  @HostListener('document:focusout', ['$event'])
+  resumeOnFocusOut(event: FocusEvent): void {
+    if (this.ownsFocus(event.relatedTarget as Node | null)) return;
+    this.focusWithin = false;
+    this.start();
+  }
+
+  @HostListener('document:visibilitychange')
+  resumeWhenVisible(): void {
+    this.start();
+  }
+
   ngOnDestroy(): void {
     if (this.timer) clearInterval(this.timer);
   }
@@ -296,13 +333,26 @@ export class NxHero implements OnDestroy {
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
+  private ownsFocus(node: Node | null): boolean {
+    const host = this.host.nativeElement;
+    return !!node && node !== host && host.contains(node);
+  }
+
   private start(): void {
     if (this.timer) clearInterval(this.timer);
     const total = this.slides().length;
     // Only a slider advances on its own: a video plays itself and a basic hero has nothing to advance to.
     if (this.heroType() !== 'slider' || total < 2) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Paused: over the hero, focus inside it, or the tab is in the background. The timer is cleared above, so
+    // the interval restarts from zero when the visitor lets go, and no slide moves while they are reading.
+    if (this.hovering || this.focusWithin || document.hidden) return;
     const interval = Math.min(Math.max(this.settings()?.intervalMs ?? 7000, 2000), 20000);
-    this.timer = setInterval(() => this.index.update(i => (i + 1) % total), interval);
+    this.timer = setInterval(() => {
+      // Checked again on every tick, so a focus or a hidden tab that arrived without an event still holds it still.
+      if (this.hovering || this.focusWithin || document.hidden) return;
+      if (this.ownsFocus(document.activeElement)) return;
+      this.index.update(i => (i + 1) % total);
+    }, interval);
   }
 }

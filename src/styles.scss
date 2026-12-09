@@ -63,6 +63,12 @@ button { font: inherit; }
   .container { padding-inline: var(--space-8); }
 }
 
+/* A large monitor should get a gutter that grows with it, not a fixed column parked in the middle of the
+   screen. Below this breakpoint the container and its gutters are exactly what they were. */
+@media (min-width: 1536px) {
+  .container { max-width: min(1440px, 100% - var(--space-12) * 2); }
+}
+
 .surface-dark { background: var(--color-semantic-surface-page); color: var(--color-semantic-text-on-dark); }
 .surface-raised { background: var(--color-semantic-surface-raised); color: var(--color-semantic-text-on-dark); }
 .surface-light { background: var(--color-semantic-surface-light); color: var(--color-semantic-text-on-light); }
