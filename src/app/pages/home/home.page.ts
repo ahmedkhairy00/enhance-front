@@ -446,7 +446,8 @@ export class HomePage implements OnInit {
     // hero's band as well, or a visitor reads the same catalogue counted twice on one screen.
     // A stats section with nothing behind it renders an empty band, so it does not count as the page's own
     // figures; the catalogue totals take the slot instead of leaving the hero with no figures at all.
-    const hasOwnFigures = this.blocks().some(block => block.kind === 'stats' && (block.items?.length ?? 0) > 0);
+    // The page's own content only: blocks() is built from this answer, so asking it here would recurse.
+    const hasOwnFigures = this.sections().some(section => section.kind === 'stats' && (section.items?.length ?? 0) > 0);
     return !hasOwnFigures && (this.propertyTotal() > 0 || this.projectList().length > 0);
   });
 

@@ -1,0 +1,17 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en' });
+const p = await c.newPage();
+const errs = [];
+p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
+p.on('pageerror', e => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
+let siteBody = null;
+p.on('response', async r => { if (r.url().includes('/api/content/site')) { try { siteBody = (await r.text()).slice(0, 400); } catch {} } });
+await p.addInitScript(() => localStorage.setItem('enhance.lang', 'en'));
+await p.goto('https://enhance-front.vercel.app/s/enhance', { waitUntil: 'networkidle', timeout: 45000 });
+await p.waitForTimeout(4000);
+console.log('ERRS', JSON.stringify(errs.slice(0, 5), null, 1));
+console.log('SITE', siteBody);
+console.log('BODY', JSON.stringify((await p.evaluate(() => document.body.innerText)).slice(0, 400)));
+await b.close();
