@@ -45,7 +45,10 @@ export interface HeroSettings {
           <!-- The first slide stays behind the video, so a file that is slow or broken leaves the photograph in
                place instead of an empty band. The poster attribute covers the wait before the first frame. -->
           <img class="hero__img is-active" [src]="posterUrl()" alt="" loading="eager" fetchpriority="high" />
-          <video class="hero__video" [src]="videoUrl()!" [attr.poster]="posterUrl()" autoplay muted loop playsinline></video>
+          <!-- [muted] as a property, not the muted attribute: an element built by the framework keeps the
+               attribute but not the muted state, and an unmuted video is what the browser refuses to autoplay. -->
+          <video class="hero__video" [src]="videoUrl()!" [muted]="true" [attr.poster]="posterUrl()"
+            autoplay loop playsinline></video>
         } @else {
           @for (slide of shownSlides(); track slide.imageUrl; let i = $index) {
             <img class="hero__img" [class.is-active]="i === index()" [src]="slide.imageUrl" alt=""
@@ -58,24 +61,35 @@ export interface HeroSettings {
       <!-- The visitor's own switch. It names the type that is rendering and changes it for this visit only:
            nothing is stored, so a reload goes back to the type the workspace saved. -->
       <div class="hero__switch">
-        <button class="hero__pill" type="button" [attr.aria-expanded]="menuOpen()" aria-haspopup="true"
-          [attr.aria-label]="switchLabel()" (click)="toggleMenu()">
-          <span class="hero__pill-dot" aria-hidden="true"></span>
-          <span class="hero__pill-text">{{ typeName() }}</span>
-          <span class="hero__pill-caret" aria-hidden="true">⌄</span>
-        </button>
-        @if (menuOpen()) {
-          <ul class="hero__menu" role="menu" [attr.aria-label]="switchLabel()">
-            @for (option of typeOptions; track option.value) {
-              <li role="none">
-                <button class="hero__menu-item" type="button" role="menuitemradio"
-                  [attr.aria-checked]="heroType() === option.value" (click)="choose(option.value)">
-                  <span>{{ t(option.labelKey, option.label) }}</span>
-                  <span class="hero__menu-mark" aria-hidden="true"></span>
-                </button>
-              </li>
-            }
-          </ul>
+        @if (switchable()) {
+          <button class="hero__pill" type="button" [attr.aria-expanded]="menuOpen()" aria-haspopup="true"
+            [attr.aria-label]="switchLabel()" (click)="toggleMenu()">
+            <span class="hero__pill-dot" aria-hidden="true"></span>
+            <span class="hero__pill-text">{{ typeName() }}</span>
+            <!-- Drawn rather than typed: the ⌄ glyph sits on its own baseline and never lines up with the words. -->
+            <span class="hero__pill-caret" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 4.5 6 7.75 9.25 4.5" /></svg>
+            </span>
+          </button>
+          @if (menuOpen()) {
+            <ul class="hero__menu" role="menu" [attr.aria-label]="switchLabel()">
+              @for (option of availableTypes(); track option.value) {
+                <li role="none">
+                  <button class="hero__menu-item" type="button" role="menuitemradio"
+                    [attr.aria-checked]="heroType() === option.value" (click)="choose(option.value)">
+                    <span>{{ t(option.labelKey, option.label) }}</span>
+                    <span class="hero__menu-mark" aria-hidden="true"></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="hero__pill">
+            <span class="hero__pill-dot" aria-hidden="true"></span>
+            <span class="hero__pill-text">{{ typeName() }}</span>
+          </p>
         }
       </div>
 
@@ -166,6 +180,17 @@ export class NxHero implements OnDestroy {
     { value: 'basic', labelKey: 'hero.type.basic', label: 'Basic' }
   ];
 
+  /**
+   * Only the types this workspace can actually render. A workspace with no video link has no video to play and
+   * a single photograph has nothing to slide to, so offering those would be a switch that does nothing.
+   */
+  readonly availableTypes = computed(() => this.typeOptions.filter(option =>
+    option.value === 'video' ? !!this.settings()?.videoUrl
+      : option.value === 'slider' ? this.slides().length > 1
+        : true));
+
+  readonly switchable = computed(() => this.availableTypes().length > 1);
+
   /** The pill reads the type that is actually rendering, so it cannot say Slider while a video plays. */
   readonly typeName = computed(() => {
     const option = this.typeOptions.find(item => item.value === this.heroType());
@@ -215,6 +240,9 @@ export class NxHero implements OnDestroy {
     try {
       const hero = await this.api.get<HeroSettings>('/api/content/hero', { lang }).toPromise();
       if (hero) this.settings.set(hero);
+      // A visitor may have picked Video on a page whose workspace has since lost its video link.
+      const chosen = this.chosen();
+      if (chosen && !this.availableTypes().some(option => option.value === chosen)) this.chosen.set(null);
     } catch {
       // The dictionary and the bundled slides above are the fallback; a settings outage must not empty the page.
     }
