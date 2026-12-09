@@ -75,7 +75,8 @@ export class AdminContractTemplatePage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
 
-  readonly lang = signal('en');
+  /** The paper starts in the language the reader is using, so the note and the token labels come back in it. */
+  readonly lang = signal(this.language.current());
   readonly body = signal('');
   readonly template = signal<ContractTemplate | null>(null);
   readonly catalogue = signal<ContractPlaceholders | null>(null);
