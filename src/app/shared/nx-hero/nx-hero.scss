@@ -5,7 +5,10 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  align-content: center;
+  /* safe center: centred while it fits, but pushed to the top rather than overflowing upward when the words
+     are taller than the band. Without it a short viewport let the eyebrow slide under the header, which the
+     taller Arabic ascenders made visible. */
+  align-content: safe center;
   min-block-size: 45rem;
   /* The header floats over this band, so the band starts underneath it and keeps its words clear of it. */
   margin-block-start: calc(-1 * var(--size-header-height));
@@ -136,7 +139,9 @@
   .hero {
     align-content: end;
     min-block-size: 0;
-    padding-block: var(--space-24) var(--space-12);
+    /* Clear of the floating header, plus a gap: the band starts under it, and the Arabic ascenders reach the
+       top of the line box where the Latin ones do not, so a bare header-height padding let them show through. */
+    padding-block: calc(var(--size-header-height) + var(--space-6)) var(--space-12);
   }
 
   .hero__title {
@@ -169,4 +174,10 @@
     inline-size: var(--space-6);
     block-size: var(--border-width-hairline);
   }
+}
+
+/* Browsers that ignore `safe` fall back to plain centring; on a short viewport that puts the eyebrow under
+   the header again, so pin the content to the top there instead. */
+@media (max-height: 46rem) {
+  .hero { align-content: start; }
 }
