@@ -25,7 +25,12 @@ export interface SitePage { id: string; slug: string; title: string; metaDescrip
 export interface SiteContent {
   language: string; isRtl: boolean; defaultLanguage: string; languages: Language[];
   settings: Record<string, string>; navigation: NavItem[]; pages: SitePage[];
+  strings?: Record<string, string>;
 }
+
+export interface SiteSetting { key: string; value: string; group: string }
+
+export interface NavAdmin { id: string; label: string; url: string; sortOrder: number; isPublished: boolean }
 
 export interface MediaVariant { label: string; width: number; height: number; url: string; contentType: string }
 

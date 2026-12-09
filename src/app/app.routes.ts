@@ -21,6 +21,9 @@ export const routes: Routes = [
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
       { path: 'deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
       { path: 'hero', loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
+      { path: 'settings', loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
+      { path: 'menu', loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },
+      { path: 'strings', loadComponent: () => import('./pages/admin-strings/admin-strings.page').then(m => m.AdminStringsPage), title: 'Interface text' },
       { path: 'companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' }
     ]
   },

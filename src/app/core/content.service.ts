@@ -24,6 +24,7 @@ export class ContentService {
       );
       this.site.set(content);
       this.language.languages.set(content.languages);
+      this.language.applyOverrides(content.strings ?? {});
     } catch (error) {
       // A workspace that does not exist yet answers 404, and that is not a fault to put in front of a visitor:
       // site stays null and every screen renders its own built-in content instead.

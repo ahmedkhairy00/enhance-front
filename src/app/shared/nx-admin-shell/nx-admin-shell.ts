@@ -99,7 +99,12 @@ export class NxAdminShell {
     },
     {
       key: 'nav.siteGroup', title: 'Site',
-      items: [{ key: 'nav.hero', label: 'Hero', link: '/admin/hero' }]
+      items: [
+        { key: 'nav.hero', label: 'Hero', link: '/admin/hero' },
+        { key: 'nav.settings', label: 'Site details', link: '/admin/settings' },
+        { key: 'nav.menuAdmin', label: 'Menu', link: '/admin/menu' },
+        { key: 'nav.strings', label: 'Interface text', link: '/admin/strings' }
+      ]
     },
     {
       key: 'nav.workspaceGroup', title: 'Workspace',
