@@ -159,6 +159,7 @@ export interface ProjectAdmin {
   developer: string | null; status: string; isPublished: boolean; isFeatured: boolean;
   completionDate: string | null; propertyCount: number; approvalReference: string | null;
   approvalAuthority: string | null; isAdvertisable: boolean; notAdvertisableReason: string | null;
+  latitude: number | null; longitude: number | null;
 }
 
 export interface MissingTranslation { namespace: string; entityKey: string; field: string; defaultValue: string }
