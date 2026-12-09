@@ -67,7 +67,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <h1 class="type-h1">{{ t('admin.title', 'Everything, in one place') }}</h1>
           <p class="muted-on-dark">
             @if (auth.workspaceName(); as workspace) { <span class="top__workspace">{{ workspace }}</span> · }
-            {{ auth.user()?.fullName }} · {{ auth.user()?.roles?.join(', ') }}
+            {{ auth.user()?.fullName }} · {{ roleLabels.text(auth.user()?.roles, auth.user()?.roleLabels) }}
           </p>
         </div>
         <div class="top__actions">
