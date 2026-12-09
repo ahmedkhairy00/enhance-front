@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL, DEFAULT_TENANT, TENANT_HEADER } from './api.config';
+import { siteSlug } from './site-context';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -57,7 +58,9 @@ export class ApiService {
 
   private headers(json = false): HttpHeaders {
     let headers = new HttpHeaders();
-    const tenant = this.sessionTenant || DEFAULT_TENANT;
+    // A visitor reading a workspace's own site names it on every anonymous call; a signed-in person names the
+    // workspace their session belongs to; otherwise the build talks to the workspace it was made for.
+    const tenant = siteSlug() || this.sessionTenant || DEFAULT_TENANT;
     if (tenant) headers = headers.set(TENANT_HEADER, tenant);
     if (json) headers = headers.set('Content-Type', 'application/json');
     const token = localStorage.getItem('enhance.token');

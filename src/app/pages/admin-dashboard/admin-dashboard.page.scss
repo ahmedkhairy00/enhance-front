@@ -163,3 +163,7 @@
   .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .map { height: 30rem; }
 }
+
+/* The address of this workspace's own site, so its owner can open it or copy it to share. */
+.head__site { color: var(--color-semantic-text-accent); text-decoration: none; }
+.head__site:hover { text-decoration: underline; }

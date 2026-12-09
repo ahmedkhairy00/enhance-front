@@ -61,3 +61,14 @@
 }
 .platform-trial--soon { color: var(--color-semantic-warning); }
 .dialog__trial { display: block; margin-block-start: var(--space-2); color: var(--color-semantic-text-accent); }
+
+/* The workspace's own address, so an operator can open or copy the site the row is about. */
+.platform-site {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--color-semantic-text-accent);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  text-decoration: none;
+}
+.platform-site:hover { text-decoration: underline; }

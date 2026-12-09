@@ -82,6 +82,7 @@
                 <td>
                   <span class="platform-name">{{ row.name }}</span>
                   <span class="platform-slug">{{ row.slug }}</span>
+                  <a class="platform-site" [href]="'/s/' + row.slug" target="_blank" rel="noopener">/s/{{ row.slug }}</a>
                 </td>
                 <td>
                   <span class="platform-state" [class.platform-state--off]="!row.isActive">
