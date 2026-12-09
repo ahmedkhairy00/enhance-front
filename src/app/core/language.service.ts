@@ -45,12 +45,23 @@ export class LanguageService {
   async use(code: string): Promise<void> {
     this.current.set(code);
     const strings = await this.load(code);
-    this.strings.set(strings);
+    this.strings.set({ ...strings, ...(this.overrides.get(code) ?? {}) });
     localStorage.setItem(STORAGE_KEY, code);
     const html = this.document.documentElement;
     const rtl = this.languages().find(l => l.code === code)?.isRtl ?? false;
     html.setAttribute('lang', code);
     html.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+  }
+
+  /**
+   * Wording the workspace has rewritten in the back office. It sits over the shipped dictionary for the
+   * current language, so an edited label reaches every screen without a release.
+   */
+  private readonly overrides = new Map<string, Record<string, string>>();
+
+  applyOverrides(strings: Record<string, string>): void {
+    this.overrides.set(this.current(), strings);
+    this.strings.set({ ...(this.strings()), ...strings });
   }
 
   t(key: string, fallback?: string): string {
