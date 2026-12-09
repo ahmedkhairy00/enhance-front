@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
@@ -122,9 +122,19 @@ function pick(seed: string, count: number): number {
               </header>
 
               @if (projects().length) {
-                <div class="projects">
-                  @for (project of projects(); track project.id; let i = $index) {
-                    <a class="project" [class.project--flip]="i % 2 === 1" [routerLink]="['/projects', project.slug]">
+                <div class="rail__head">
+                  <button type="button" class="rail__arrow" [disabled]="railAtStart()" (click)="scrollRail(-1)"
+                    [attr.aria-label]="t('common.previous', 'Previous')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button type="button" class="rail__arrow" [disabled]="railAtEnd()" (click)="scrollRail(1)"
+                    [attr.aria-label]="t('common.next', 'Next')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="projects" #rail (scroll)="updateRail()">
+                  @for (project of projects(); track project.id) {
+                    <a class="project" [routerLink]="['/projects', project.slug]">
                       <span class="project__media">
                         <img [src]="project.coverUrl || projectImage(project)" [alt]="project.name" loading="lazy"
                           width="900" height="1125" (error)="projectImageFailed($event, project)" />
@@ -512,6 +522,8 @@ export class HomePage implements OnInit {
       this.propertyTotal.set(catalogue?.total ?? properties?.total ?? properties?.items?.length ?? 0);
       this.projectTotal.set(everyProject?.length ?? projects?.length ?? 0);
       this.projectList.set(projects ?? []);
+      // The arrows' disabled state depends on the rendered rail, which does not exist until this list paints.
+      setTimeout(() => this.updateRail());
       const counts = await Promise.all(this.propertyTypes.map(async type => {
         const page = await this.api.get<PagedResult<PropertySummary>>('/api/properties',
           { pageSize: 1, type, lang: this.language.current() }).toPromise();
@@ -540,6 +552,39 @@ export class HomePage implements OnInit {
   }
 
   /** A development without a cover of its own borrows one from the bundled set, chosen by its slug. */
+  /** The projects rail: a real scroller, so touch and trackpad work without the arrows. */
+  private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
+  readonly railAtStart = signal(true);
+  readonly railAtEnd = signal(false);
+
+  updateRail(): void {
+    const el = this.rail()?.nativeElement;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const pos = Math.abs(el.scrollLeft);
+    this.railAtStart.set(pos <= 2);
+    this.railAtEnd.set(pos >= max - 2);
+  }
+
+  constructor() {
+    afterNextRender(() => this.updateRail());
+  }
+
+  scrollRail(direction: number): void {
+    const el = this.rail()?.nativeElement;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('.project');
+    const step = card ? card.getBoundingClientRect().width + 24 : Math.round(el.clientWidth * 0.8);
+    // In Arabic the rail starts on the right, so the arrows mirror with it.
+    const mirrored = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+    el.scrollBy({ left: mirrored * direction * step, behavior: 'smooth' });
+  }
+
+  @HostListener('window:resize')
+  onRailResize(): void {
+    this.updateRail();
+  }
+
   projectImage(project: ProjectSummary): string {
     return `/assets/images/project-${pick(project.slug, 3)}.jpg`;
   }
