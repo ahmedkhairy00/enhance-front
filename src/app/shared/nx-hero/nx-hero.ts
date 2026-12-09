@@ -146,7 +146,10 @@ export class NxHero implements OnDestroy {
 
   readonly slides = computed<HeroSlide[]>(() => {
     const configured = this.settings()?.slides ?? [];
-    const usable = configured.filter(s => !!s.imageUrl);
+    // A slide saved with only a caption still shows: it takes the bundled photograph rather than vanishing.
+    const usable = configured
+      .filter(s => !!s.imageUrl || !!s.caption)
+      .map((s, index) => ({ ...s, imageUrl: s.imageUrl || NxHero.FallbackSlides[index % NxHero.FallbackSlides.length].imageUrl }));
     return usable.length ? usable : NxHero.FallbackSlides;
   });
 

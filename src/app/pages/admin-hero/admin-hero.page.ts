@@ -117,9 +117,10 @@ interface LangDraft { code: string; name: string; nativeName: string; isRtl: boo
           <ul class="slides" formArrayName="slides">
             @for (slide of slides.controls; track slide; let i = $index) {
               <li class="slide" [formGroupName]="i">
-                <img class="slide__thumb" [src]="src(slide.value.imageUrl)" alt="" />
+                <img class="slide__thumb" [src]="src(slide.value.imageUrl || defaultPhoto(i))" alt="" />
                 <div class="slide__fields">
-                  <nx-field [id]="'hero-slide-url-' + i" [label]="t('heroAdmin.slideImage', 'Image path or link')" [required]="true"
+                  <nx-field [id]="'hero-slide-url-' + i" [label]="t('heroAdmin.slideImage', 'Image path or link')"
+                    [hint]="t('heroAdmin.slideImageHint', 'Leave it empty to use the bundled photograph.')"
                     formControlName="imageUrl" [error]="slideError(i, 'imageUrl')" />
                   <nx-field [id]="'hero-slide-caption-' + i" [label]="t('heroAdmin.slideCaption', 'Caption (read out by screen readers)')"
                     formControlName="caption" />
@@ -254,7 +255,7 @@ export class AdminHeroPage implements OnInit {
     secondaryLabel: [''],
     secondaryUrl: ['/#contact', [urlValidator]],
     intervalSeconds: [7, [Validators.required, Validators.min(2), Validators.max(20)]],
-    videoUrl: ['', [urlValidator]],
+    videoUrl: ['', [urlValidator, mediaFileValidator]],
     isPublished: [true],
     slides: this.fb.array<FormGroup>([])
   });
@@ -304,6 +305,7 @@ export class AdminHeroPage implements OnInit {
     if (field.hasError('required')) return this.t('form.required', 'This is needed.');
     if (field.hasError('min') || field.hasError('max')) return this.t('heroAdmin.intervalError', 'Between 2 and 20 seconds.');
     if (field.hasError('url')) return this.t('heroAdmin.urlError', 'Use a path starting with / or a full https link.');
+    if (field.hasError('mediaFile')) return this.t('heroAdmin.videoFileError', 'That is a page address, not a video file. Paste the direct link that ends in .mp4.');
     return this.t('form.required', 'This is needed.');
   }
 
@@ -316,7 +318,7 @@ export class AdminHeroPage implements OnInit {
 
   addSlide(): void {
     if (this.slides.length >= 8) return;
-    this.slides.push(this.slideGroup({ imageUrl: '', caption: '' }));
+    this.slides.push(this.slideGroup({ imageUrl: this.defaultPhoto(this.slides.length), caption: '' }));
   }
 
   removeSlide(index: number): void {
@@ -411,12 +413,12 @@ export class AdminHeroPage implements OnInit {
         isPublished: hero.isPublished ?? true
       });
       this.slides.clear();
-      for (const slide of hero.slides ?? []) {
-        this.slides.push(this.slideGroup({ imageUrl: slide.imageUrl ?? '', caption: slide.caption ?? '' }));
-      }
+      (hero.slides ?? []).forEach((slide, index) => {
+        this.slides.push(this.slideGroup({ imageUrl: slide.imageUrl || this.defaultPhoto(index), caption: slide.caption ?? '' }));
+      });
     }
     if (!this.slides.length) {
-      this.slides.push(this.slideGroup({ imageUrl: '/assets/images/hero-1.jpg', caption: '' }));
+      this.slides.push(this.slideGroup({ imageUrl: this.defaultPhoto(0), caption: '' }));
     }
     this.syncShape();
 
@@ -435,12 +437,23 @@ export class AdminHeroPage implements OnInit {
       }));
   }
 
+  /** The photograph the site already ships, so a slide with only a caption still has a picture. */
+  defaultPhoto(index: number): string { return `/assets/images/photos/hero-${(index % 3) + 1}.jpg`; }
+
   private slideGroup(slide: { imageUrl: string; caption: string }): FormGroup {
     return this.fb.group({
-      imageUrl: [slide.imageUrl, [Validators.required]],
+      // A slide may be a caption over the bundled photograph, so an empty image is not an error.
+      imageUrl: [slide.imageUrl],
       caption: [slide.caption]
     });
   }
+}
+
+/** A video has to be the file itself: a link to a page that plays it cannot be used in a <video> tag. */
+function mediaFileValidator(control: { value: string | null }): Record<string, boolean> | null {
+  const value = (control.value ?? '').trim();
+  if (!value) return null;
+  return /\.(mp4|webm|m4v)(\?|#|$)/i.test(value) ? null : { mediaFile: true };
 }
 
 /** A button link: a path from the site root, or a full http(s) address. */
