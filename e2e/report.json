@@ -1,0 +1,340 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/tmp/ef/node_modules/.bin/playwright",
+      "test",
+      "--project=desk-1440",
+      "e2e/validation.spec.ts"
+    ],
+    "configFile": "/tmp/ef/playwright.config.ts",
+    "rootDir": "/tmp/ef/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/ef/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desk-1440",
+        "name": "desk-1440",
+        "testDir": "/tmp/ef/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/tmp/ef/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "phone-390",
+        "name": "phone-390",
+        "testDir": "/tmp/ef/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/ef/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "desk-1440",
+        "testDir": "/tmp/ef/e2e",
+        "snapshotDir": "/tmp/ef/e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://localhost:4200",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome",
+            "args": [
+              "--no-sandbox",
+              "--disable-gpu"
+            ]
+          },
+          "screenshot": "off",
+          "trace": "off",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desk-1440"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "e2e/report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "validation.spec.ts",
+      "file": "validation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "sign up form",
+          "file": "validation.spec.ts",
+          "line": 23,
+          "column": 6,
+          "specs": [
+            {
+              "title": "an ordinary name passes and a script does not",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desk-1440",
+                  "projectName": "desk-1440",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2097,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T17:51:19.359Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1c599a7f4afdfa3cc2e4-2942dfcb1cd0ed5aa301",
+              "file": "validation.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "the same sentence arrives in Arabic",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desk-1440",
+                  "projectName": "desk-1440",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1524,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T17:51:22.572Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1c599a7f4afdfa3cc2e4-33e2650ca371b3b67e8e",
+              "file": "validation.spec.ts",
+              "line": 40,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "property editor",
+          "file": "validation.spec.ts",
+          "line": 52,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a real description passes and a payload does not",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desk-1440",
+                  "projectName": "desk-1440",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2966,
+                      "error": {
+                        "message": "Error: locator.fill: Error: Cannot type text into input[type=number]\nCall log:\n\u001b[2m  - waiting for locator('#price-input')\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"number\" placeholder=\"\" id=\"price-input\" aria-invalid=\"false\" aria-required=\"true\" class=\"field__control\" _ngcontent-ng-c3639244294=\"\" aria-describedby=\"price-hint\"/>\u001b[22m\n\u001b[2m    - fill(\"one million\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n",
+                        "stack": "Error: locator.fill: Error: Cannot type text into input[type=number]\nCall log:\n\u001b[2m  - waiting for locator('#price-input')\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"number\" placeholder=\"\" id=\"price-input\" aria-invalid=\"false\" aria-required=\"true\" class=\"field__control\" _ngcontent-ng-c3639244294=\"\" aria-describedby=\"price-hint\"/>\u001b[22m\n\u001b[2m    - fill(\"one million\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n\n    at fill (/tmp/ef/e2e/validation.spec.ts:12:15)\n    at /tmp/ef/e2e/validation.spec.ts:82:11",
+                        "location": {
+                          "file": "/tmp/ef/e2e/validation.spec.ts",
+                          "column": 15,
+                          "line": 12
+                        },
+                        "snippet": " \u001b[90m 10 |\u001b[39m \u001b[36masync\u001b[39m \u001b[36mfunction\u001b[39m fill(page\u001b[33m:\u001b[39m \u001b[36mimport\u001b[39m(\u001b[32m'@playwright/test'\u001b[39m)\u001b[33m.\u001b[39m\u001b[33mPage\u001b[39m\u001b[33m,\u001b[39m id\u001b[33m:\u001b[39m string\u001b[33m,\u001b[39m value\u001b[33m:\u001b[39m string)\u001b[33m:\u001b[39m \u001b[33mPromise\u001b[39m\u001b[33m<\u001b[39m\u001b[36mvoid\u001b[39m\u001b[33m>\u001b[39m {\n \u001b[90m 11 |\u001b[39m   \u001b[36mconst\u001b[39m field \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m`#${id}-input`\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 12 |\u001b[39m   \u001b[36mawait\u001b[39m field\u001b[33m.\u001b[39mfill(value)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 13 |\u001b[39m   \u001b[36mawait\u001b[39m field\u001b[33m.\u001b[39mblur()\u001b[33m;\u001b[39m\n \u001b[90m 14 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m150\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 15 |\u001b[39m }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/tmp/ef/e2e/validation.spec.ts",
+                            "column": 15,
+                            "line": 12
+                          },
+                          "message": "Error: locator.fill: Error: Cannot type text into input[type=number]\nCall log:\n\u001b[2m  - waiting for locator('#price-input')\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"number\" placeholder=\"\" id=\"price-input\" aria-invalid=\"false\" aria-required=\"true\" class=\"field__control\" _ngcontent-ng-c3639244294=\"\" aria-describedby=\"price-hint\"/>\u001b[22m\n\u001b[2m    - fill(\"one million\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n\n\n  10 | async function fill(page: import('@playwright/test').Page, id: string, value: string): Promise<void> {\n  11 |   const field = page.locator(`#${id}-input`);\n> 12 |   await field.fill(value);\n     |               ^\n  13 |   await field.blur();\n  14 |   await page.waitForTimeout(150);\n  15 | }\n    at fill (/tmp/ef/e2e/validation.spec.ts:12:15)\n    at /tmp/ef/e2e/validation.spec.ts:82:11"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T17:51:24.154Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/tmp/ef/test-results/validation-property-editor-215a6-sses-and-a-payload-does-not-desk-1440/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/tmp/ef/e2e/validation.spec.ts",
+                        "column": 15,
+                        "line": 12
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "1c599a7f4afdfa3cc2e4-2d6c86701b611b546add",
+              "file": "validation.spec.ts",
+              "line": 53,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "the enquiry form on the public site",
+          "file": "validation.spec.ts",
+          "line": 90,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a phone number is checked and a long message is not treated as a keyword field",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desk-1440",
+                  "projectName": "desk-1440",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1657,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T17:51:27.790Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1c599a7f4afdfa3cc2e4-e4a461dece5f68cd6cde",
+              "file": "validation.spec.ts",
+              "line": 91,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-09T17:51:18.684Z",
+    "duration": 12060.386999999999,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

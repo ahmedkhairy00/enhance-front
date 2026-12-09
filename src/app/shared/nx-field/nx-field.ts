@@ -1,22 +1,23 @@
 import { Component, computed, forwardRef, inject, input, model, output, signal } from '@angular/core';
 import { LanguageService } from '../../core/language.service';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FieldKind, messageFor, validate } from '../../core/validators';
 
 @Component({
   selector: 'nx-field',
   template: `
-    <div class="field" [class.field--invalid]="!!error()" [class.field--disabled]="disabled()">
+    <div class="field" [class.field--invalid]="!!shownError()" [class.field--disabled]="disabled()">
       @if (label()) {
-        <label class="field__label" [attr.for]="id()">{{ label() }}@if (required()) { <span aria-hidden="true"> *</span> }</label>
+        <label class="field__label" [attr.for]="controlId()">{{ label() }}@if (required()) { <span aria-hidden="true"> *</span> }</label>
       }
       @if (type() === 'textarea') {
-        <textarea class="field__control" [id]="id()" [rows]="rows()" [placeholder]="placeholder()" [value]="value()"
-          [attr.aria-invalid]="!!error()" [attr.aria-describedby]="describedBy()" [attr.aria-required]="required()"
+        <textarea class="field__control" [id]="controlId()" [rows]="rows()" [placeholder]="placeholder()" [value]="value()"
+          [attr.aria-invalid]="!!shownError()" [attr.aria-describedby]="describedBy()" [attr.aria-required]="required()"
           [disabled]="disabled() || controlDisabled()" (input)="onInput($event)" (blur)="onBlur()"></textarea>
       } @else if (type() === 'password') {
         <div class="field__wrap">
-          <input class="field__control" [id]="id()" [type]="inputType()" [placeholder]="placeholder()" [value]="value()"
-            [attr.dir]="latinOrder()" [class.field__control--latin-rtl]="latinAlignRtl()" [attr.autocomplete]="autocomplete()" [attr.aria-invalid]="!!error()" [attr.aria-describedby]="describedBy()"
+          <input class="field__control" [id]="controlId()" [type]="inputType()" [placeholder]="placeholder()" [value]="value()"
+            [attr.dir]="latinOrder()" [class.field__control--latin-rtl]="latinAlignRtl()" [attr.autocomplete]="autocomplete()" [attr.aria-invalid]="!!shownError()" [attr.aria-describedby]="describedBy()"
             [attr.aria-required]="required()" [disabled]="disabled() || controlDisabled()" (input)="onInput($event)" (blur)="onBlur()" />
           <button class="field__reveal" type="button" [attr.aria-label]="revealLabel()"
             [attr.aria-pressed]="revealed()" [title]="revealLabel()"
@@ -29,12 +30,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           </button>
         </div>
       } @else {
-        <input class="field__control" [id]="id()" [type]="type()" [placeholder]="placeholder()" [value]="value()"
-          [attr.dir]="latinOrder()" [class.field__control--latin-rtl]="latinAlignRtl()" [attr.autocomplete]="autocomplete()" [attr.aria-invalid]="!!error()" [attr.aria-describedby]="describedBy()"
+        <input class="field__control" [id]="controlId()" [type]="type()" [placeholder]="placeholder()" [value]="value()"
+          [attr.dir]="latinOrder()" [class.field__control--latin-rtl]="latinAlignRtl()" [attr.autocomplete]="autocomplete()" [attr.aria-invalid]="!!shownError()" [attr.aria-describedby]="describedBy()"
           [attr.aria-required]="required()" [disabled]="disabled() || controlDisabled()" (input)="onInput($event)" (blur)="onBlur()" />
       }
-      @if (error()) {
-        <p class="field__error" [id]="id() + '-error'" role="alert">{{ error() }}</p>
+      @if (shownError()) {
+        <p class="field__error" [id]="id() + '-error'" role="alert">{{ shownError() }}</p>
       } @else if (hint()) {
         <p class="field__hint" [id]="id() + '-hint'">{{ hint() }}</p>
       }
@@ -56,6 +57,15 @@ export class NxField implements ControlValueAccessor {
   readonly rows = input(5);
   readonly autocomplete = input<string | null>(null);
   readonly value = model('');
+  /**
+   * What this field is. The shared checks in core/validators decide what a value may contain, and every form that
+   * uses the field gets the same answer in the same words. Long free text is a different kind from a name.
+   */
+  readonly kind = input<FieldKind>('shortText');
+  /** A cap the screen wants tighter than the kind's own, such as a page title of 90 characters. */
+  readonly maxLength = input<number | null>(null);
+  /** True once the person has left the field, so a form does not shout at somebody who has not typed yet. */
+  private readonly touched = signal(false);
   readonly controlDisabled = model(false);
 
   /**
@@ -79,8 +89,20 @@ export class NxField implements ControlValueAccessor {
 
   toggleReveal(): void { this.revealed.update(v => !v); }
 
+  /** The shared check, run on the value the person has typed. A screen's own message always wins. */
+  readonly localError = computed<string | null>(() => {
+    if (!this.touched()) return null;
+    const issue = validate(this.kind(), this.value(), { required: this.required(), max: this.maxLength() ?? undefined });
+    return issue ? messageFor(issue, (key, fallback) => this.language.t(key, fallback)) : null;
+  });
+  readonly shownError = computed(() => this.error() ?? this.localError());
+
+  /** The id on the control itself. The element the page placed keeps the id it was given, so a document never
+   *  carries two elements with the same id, and a label always points at the control and not at the wrapper. */
+  readonly controlId = computed(() => `${this.id()}-input`);
+
   readonly describedBy = computed(() => {
-    if (this.error()) return `${this.id()}-error`;
+    if (this.shownError()) return `${this.id()}-error`;
     if (this.hint()) return `${this.id()}-hint`;
     return null;
   });
@@ -98,7 +120,10 @@ export class NxField implements ControlValueAccessor {
     this.valueChange.emit(target.value);
   }
 
-  onBlur(): void { this.onTouched(); }
+  onBlur(): void {
+    this.touched.set(true);
+    this.onTouched();
+  }
 
   writeValue(value: string | null): void { this.value.set(value ?? ''); }
   registerOnChange(fn: (value: string) => void): void { this.onChange = fn; }
