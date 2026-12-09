@@ -167,7 +167,7 @@
         <label class="field__label" for="create-password">{{ t('platform.password', 'Password') }}</label>
         <input id="create-password" class="field__control" type="password" [class.field__control--invalid]="errorFor('password')"
           [value]="draft().password" (input)="setField('password', $any($event.target).value)" />
-        <p class="hint">{{ t('platform.passwordHint', 'At least eight characters.') }}</p>
+        <p class="hint">{{ t('platform.passwordHint', '8 to 128 characters, with at least one number. The owner can change it after signing in.') }}</p>
         @if (errorFor('password')) { <p class="field__error" role="alert">{{ errorFor('password') }}</p> }
       </div>
 

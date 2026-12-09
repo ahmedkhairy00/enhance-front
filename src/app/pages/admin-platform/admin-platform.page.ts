@@ -168,7 +168,9 @@ export class AdminPlatformPage implements OnInit {
     if (!draft.companyName.trim()) errors['companyName'] = this.t('platform.errCompany', 'A company name is needed.');
     if (!draft.fullName.trim()) errors['fullName'] = this.t('platform.errOwner', 'The owner\'s name is needed.');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email.trim())) errors['email'] = this.t('platform.errEmail', 'That email address is not valid.');
-    if (draft.password.length < 8) errors['password'] = this.t('platform.errPassword', 'At least eight characters.');
+    if (draft.password.length < 8 || draft.password.length > 128 || !/[0-9]/.test(draft.password)) {
+      errors['password'] = this.t('platform.errPassword', '8 to 128 characters, with at least one number.');
+    }
     if (Object.keys(errors).length) { this.fieldErrors.set(errors); return; }
 
     this.saving.set(true);

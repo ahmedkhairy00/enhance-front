@@ -29,7 +29,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
             formControlName="currentPassword" [error]="errorFor('currentPassword')" autocomplete="current-password" />
           <nx-field id="account-new" type="password" [label]="t('account.new', 'New password')" [required]="true"
             formControlName="newPassword" [error]="errorFor('newPassword')" autocomplete="new-password"
-            [hint]="t('account.newHint', 'At least 8 characters.')" />
+            [hint]="t('account.newHint', '8 to 128 characters, with at least one number.')" />
           <nx-field id="account-confirm" type="password" [label]="t('account.confirm', 'Repeat the new password')" [required]="true"
             formControlName="confirmPassword" [error]="errorFor('confirmPassword')" autocomplete="new-password" />
 
@@ -56,7 +56,7 @@ export class AdminAccountPage {
 
   readonly form = this.fb.nonNullable.group({
     currentPassword: ['', [Validators.required]],
-    newPassword: ['', [Validators.required, Validators.minLength(8)]],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/[0-9]/)]],
     confirmPassword: ['', [Validators.required]]
   });
 
@@ -68,7 +68,12 @@ export class AdminAccountPage {
     if (!this.submitted()) return null;
     const control = this.form.controls[field];
     if (control.hasError('required')) return this.t('form.required', 'This field is required.');
-    if (field === 'newPassword' && control.hasError('minlength')) return this.t('account.tooShort', 'At least 8 characters.');
+    if (field === 'newPassword' && (control.hasError('minlength') || control.hasError('maxlength'))) {
+      return this.t('account.tooShort', '8 to 128 characters, with at least one number.');
+    }
+    if (field === 'newPassword' && control.hasError('pattern')) {
+      return this.t('account.needsNumber', 'Include at least one number.');
+    }
     if (field === 'confirmPassword' && control.value !== this.form.controls.newPassword.value) {
       return this.t('account.mismatch', 'The two new passwords do not match.');
     }
@@ -94,8 +99,15 @@ export class AdminAccountPage {
       // A wrong current password comes back as one sentence, a short new one as an error on its own field.
       const body = (error as HttpErrorResponse)?.error as { errors?: Record<string, string[]>; detail?: string } | undefined;
       const newPasswordError = body?.errors?.['newPassword']?.[0];
-      if (newPasswordError) this.serverErrors.set({ newPassword: newPasswordError });
-      else this.failure.set(body?.detail || this.t('account.failed', 'The password was not changed. Check the current password and try again.'));
+      const detail = body?.detail ?? '';
+      if (newPasswordError) {
+        this.serverErrors.set({ newPassword: newPasswordError });
+      } else if (/current password|incorrect password/i.test(detail)) {
+        // The API answers a wrong current password in one sentence; it belongs on the field it is about.
+        this.serverErrors.set({ currentPassword: detail });
+      } else {
+        this.failure.set(detail || this.t('account.failed', 'The password was not changed. Check the current password and try again.'));
+      }
     } finally {
       this.saving.set(false);
     }
