@@ -541,6 +541,7 @@
   "platform.trialEndsSoon": "Testphase endet bald",
   "platform.createTrialLength": "Die Testphase dauert",
   "platform.days": "Tage",
+  "platform.onPlan": "auf",
   "platform.colStatus": "Status",
   "platform.colWorkspace": "Arbeitsbereich",
   "platform.companyName": "Firmenname",

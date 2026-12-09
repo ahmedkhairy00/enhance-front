@@ -46,10 +46,12 @@ export class AdminPlatformPage implements OnInit {
   readonly canDeactivate = computed(() => allows(this.permissions.states(), PLATFORM_DEACTIVATE));
 
   /**
-   * How long the trial runs, in days. It is one binding on purpose: the number comes from the API, never from this
-   * file, and until the public field that carries it is live the sentence says a free trial without a number.
+   * How long the trial runs, in days, read from the same public answer the register page promises it from, so the
+   * console cannot promise a length the workspace does not get. Null until the answer arrives, and the dialog says
+   * "a free trial" without a number rather than inventing one.
    */
   readonly trialDays = signal<number | null>(null);
+  readonly trialPlanName = signal<string | null>(null);
 
   /** A trial this close to its end is the one thing in the table that should catch the eye. */
   readonly trialSoonDays = 7;
@@ -78,7 +80,18 @@ export class AdminPlatformPage implements OnInit {
   readonly rangeStart = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1));
   readonly rangeEnd = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
 
-  ngOnInit(): void { void this.permissions.load(); void this.load(); }
+  ngOnInit(): void { void this.permissions.load(); void this.load(); void this.loadTrialTerms(); }
+
+  /** The trial terms are public and anonymous; the console reads them rather than holding a copy of the number. */
+  private async loadTrialTerms(): Promise<void> {
+    try {
+      const offer = await firstValueFrom(this.api.get<{ planCode: string; planName: string; trialDays: number }>('/api/public/trial'));
+      if (typeof offer?.trialDays === 'number' && offer.trialDays > 0) this.trialDays.set(offer.trialDays);
+      this.trialPlanName.set(offer?.planName ?? null);
+    } catch {
+      this.trialDays.set(null);
+    }
+  }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 

@@ -541,6 +541,7 @@
   "platform.trialEndsSoon": "L'essai se termine bientôt",
   "platform.createTrialLength": "L'essai dure",
   "platform.days": "jours",
+  "platform.onPlan": "sur",
   "platform.colStatus": "Statut",
   "platform.colWorkspace": "Espace de travail",
   "platform.companyName": "Nom de la société",

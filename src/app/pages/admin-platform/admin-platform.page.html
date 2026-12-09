@@ -135,7 +135,10 @@
       <p class="dialog__body">
         {{ t('platform.createBody', 'This creates a free trial workspace. The owner gets their own sign in and their own address.') }}
         @if (trialDays(); as days) {
-          <span class="dialog__trial">{{ t('platform.createTrialLength', 'The trial runs for') }} {{ days }} {{ t('platform.days', 'days') }}.</span>
+          <span class="dialog__trial">
+            {{ t('platform.createTrialLength', 'The trial runs for') }} {{ days }} {{ t('platform.days', 'days') }}
+            @if (trialPlanName(); as planName) { {{ t('platform.onPlan', 'on') }} {{ planName }} }
+          </span>
         }
       </p>
 
