@@ -77,8 +77,6 @@ export interface HeroSettings {
           @if (ctaSecondary()) {
             <a [routerLink]="ctaSecondaryUrl()"><nx-button variant="outline" size="lg">{{ ctaSecondary() }}</nx-button></a>
           }
-          <!-- The way in for a visitor who is not looking at a property but at the product: it starts a workspace. -->
-          <a class="hero__trial" routerLink="/signup"><nx-button variant="outline" size="lg">{{ t('hero.freeTrial', 'Free trial') }}</nx-button></a>
         </div>
       </div>
 
