@@ -27,8 +27,13 @@ export class PermissionsService {
     }
   }
 
+  /**
+   * A component is allowed only when the answer says so. A key the answer does not carry, or a question asked before
+   * the answer has arrived, is not a yes - the same rule platform-access.ts applies. Failing open here let a Manager
+   * without the grant keep the Properties link, because the first read raced the session restore and came back empty.
+   */
   visible(key: string): boolean {
-    return this.states()[key] ?? true;
+    return this.states()[key] === true;
   }
 
   reset(): void {

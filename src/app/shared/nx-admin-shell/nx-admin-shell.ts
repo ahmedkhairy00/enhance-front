@@ -82,11 +82,19 @@ export class NxAdminShell {
     // the session: without this the user is only restored by whichever page happens to ask for it, so the console
     // entry and the name stayed empty until that page had been visited.
     if (this.auth.token() && !this.auth.user()) void this.auth.restore();
-    // The nav asks the permission components whether the console belongs here, so they are read with the frame.
-    void this.permissions.load();
+    // The nav asks the permission components whether the console belongs here, so they are read with the frame -
+    // after the session is back, or the read comes back empty and every gated entry disappears.
+    void (async () => {
+      if (this.auth.token() && !this.auth.user()) await this.auth.restore();
+      await this.permissions.load(true);
+    })();
     this.readUrl(this.router.url);
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe(() => this.readUrl(this.router.url));
+      .subscribe(() => {
+        this.readUrl(this.router.url);
+        // A grant or a revoke reaches the person who holds it on their next move, not only after a full reload.
+        void this.permissions.load(true);
+      });
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }

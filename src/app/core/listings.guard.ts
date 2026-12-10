@@ -14,6 +14,7 @@ export const listingsGuard: CanActivateFn = async () => {
   const permissions = inject(PermissionsService);
   if (!auth.token()) return router.createUrlTree(['/admin/login']);
   if (!auth.user()) await auth.restore();
-  await permissions.load();
+  // Read the answer fresh: a grant given while this person was signed in has to open the screen on the next visit.
+  await permissions.load(true);
   return permissions.visible('admin.listings') ? true : router.createUrlTree(['/admin/dashboard']);
 };
