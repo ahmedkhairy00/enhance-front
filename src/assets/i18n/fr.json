@@ -602,6 +602,8 @@
   "home.projects.subtitle": "Les programmes que nous représentons, avec disponibilité et dates de livraison.",
   "home.projects.title": "Projets phares",
   "home.stats.title": "Le catalogue maintenant",
+  "home.teamPause": "Arrêter le défilement des conseillers",
+  "home.teamPlay": "Reprendre le défilement des conseillers",
   "home.whatWeOffer": "Ce que nous offrons",
   "lead.status.closed": "Clôturé",
   "lead.status.contacted": "Contacté",

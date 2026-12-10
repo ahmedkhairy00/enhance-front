@@ -332,6 +332,18 @@ function pick(seed: string, count: number): number {
                   <!-- The arrows are the hand control; the row also walks itself and holds still while it is being read. -->
                   @if (teamMembers().length > 1) {
                     <div class="rail__head head__rail">
+                      <!-- A keyboard user has no hover, so the walk gets a real control: stop it, and it stays stopped. -->
+                      @if (teamOverflows() || teamPaused()) {
+                        <button type="button" class="rail__arrow rail__play" (click)="toggleTeam()"
+                          [attr.aria-pressed]="teamPaused()"
+                          [attr.aria-label]="teamPaused() ? t('home.teamPlay', 'Play the advisors row') : t('home.teamPause', 'Pause the advisors row')">
+                          @if (teamPaused()) {
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                          }
+                        </button>
+                      }
                       <button type="button" class="rail__arrow" [disabled]="teamAtStart()" (click)="scrollTeam(-1)"
                         [attr.aria-label]="t('common.previous', 'Previous')">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -615,6 +627,10 @@ export class HomePage implements OnInit {
   readonly teamAtEnd = signal(false);
   private teamTimer: ReturnType<typeof setInterval> | null = null;
   private teamHeld = false;
+  /** Whether the row is wider than its box, which is the only time the walk can move and the only time a stop control means anything. */
+  readonly teamOverflows = signal(false);
+  /** The keyboard stop: once pressed it stays stopped until the visitor presses it again. */
+  readonly teamPaused = signal(false);
 
   updateTeamRail(): void {
     const el = this.teamRail()?.nativeElement;
@@ -623,6 +639,12 @@ export class HomePage implements OnInit {
     const pos = Math.abs(el.scrollLeft);
     this.teamAtStart.set(pos <= 2);
     this.teamAtEnd.set(pos >= max - 2);
+    this.teamOverflows.set(max > 4);
+  }
+
+  toggleTeam(): void {
+    this.teamPaused.set(!this.teamPaused());
+    if (!this.teamPaused()) this.startTeam();
   }
 
   scrollTeam(direction: number): void {
@@ -641,11 +663,13 @@ export class HomePage implements OnInit {
 
   private startTeam(): void {
     this.stopTeam();
+    // The stop control appears only once the row is known to be wider than its box, and that is a post-paint fact.
+    setTimeout(() => this.updateTeamRail());
     // Someone who asked the system for less motion gets a row they drive themselves, not one that moves under them.
     if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (this.teamMembers().length < 2) return;
     this.teamTimer = setInterval(() => {
-      if (this.teamHeld || document.visibilityState === 'hidden') return;
+      if (this.teamHeld || this.teamPaused() || document.visibilityState === 'hidden') return;
       const el = this.teamRail()?.nativeElement;
       if (!el) return;
       const max = el.scrollWidth - el.clientWidth;
