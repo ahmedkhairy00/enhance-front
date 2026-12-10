@@ -5,6 +5,8 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
+import { firstValueFrom, timeout } from 'rxjs';
+import { ApiService } from '../../core/api.service';
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /**
@@ -49,9 +51,16 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
 
     <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
       <div class="hero__media" aria-hidden="true">
-        @for (slide of slides; track slide.key; let i = $index) {
-          <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
-            [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+        @for (slide of slides(); track slide.key; let i = $index) {
+          <!-- The operator can put a video where the photograph was. It plays muted and looping with no controls,
+               because it is the page's background rather than something a visitor is meant to operate. -->
+          @if (slide.video) {
+            <video class="hero__img" [class.is-active]="i === index()" [src]="slide.video" [attr.poster]="slide.poster"
+              autoplay muted loop playsinline [attr.preload]="i === 0 ? 'auto' : 'metadata'"></video>
+          } @else {
+            <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
+              [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+          }
         }
       </div>
       <div class="hero__scrim" aria-hidden="true"></div>
@@ -62,13 +71,13 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
              runs again and a screen reader reads the new headline rather than the old one. -->
         @for (slide of active(); track slide.key) {
           <div class="hero__words">
-            <h1 class="type-display-xl hero__title">{{ t(slide.titleKey, '') }}</h1>
-            <p class="type-body-lg hero__sub">{{ t(slide.bodyKey, '') }}</p>
+            <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
+            <p class="type-body-lg hero__sub">{{ slide.body }}</p>
             <div class="hero__actions">
               @if (slide.isAnchor) {
-                <a [href]="slide.url"><nx-button size="lg">{{ t(slide.actionKey, '') }}</nx-button></a>
+                <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
               } @else {
-                <a [routerLink]="slide.url"><nx-button size="lg">{{ t(slide.actionKey, '') }}</nx-button></a>
+                <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
               }
             </div>
           </div>
@@ -77,7 +86,7 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
 
       <div class="container hero__bar">
         <div class="hero__dots">
-          @for (slide of slides; track slide.key; let i = $index) {
+          @for (slide of slides(); track slide.key; let i = $index) {
             <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
               [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
               [attr.aria-current]="i === index() ? 'true' : null"></button>
@@ -219,11 +228,54 @@ export class PlatformHomePage implements OnDestroy {
   readonly language = inject(LanguageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly slides = PLATFORM_SLIDES;
+  private readonly api = inject(ApiService);
+
+  /** What the operator saved, when they have saved anything. Null means the page is showing its own slider. */
+  private readonly saved = signal<{ intervalSeconds: number; slides: PlatformHeroSlideDto[] } | null>(null);
+
+  /**
+   * The slides on the page: the operator's, when the API carries them, and the built-in three when it does not.
+   * A workspace - or a platform - that has never saved a slide must still have a front page, so the fallback is the
+   * whole slider rather than an empty hero.
+   */
+  readonly slides = computed<Slide[]>(() => {
+    const saved = this.saved();
+    if (saved?.slides?.length) {
+      return saved.slides.map(slide => {
+        const video = slide.videoUrl ?? (/\.(mp4|webm)(\?|$)/i.test(slide.imageUrl) ? slide.imageUrl : null);
+        return {
+          key: slide.id,
+          image: video ? '' : slide.imageUrl,
+          video,
+          poster: slide.posterUrl ?? null,
+          title: slide.title,
+          body: slide.body ?? '',
+          actionLabel: slide.actionLabel ?? '',
+          url: slide.url ?? '',
+          isAnchor: (slide.url ?? '').startsWith('#')
+        };
+      });
+    }
+    return PLATFORM_SLIDES.map(slide => ({
+      key: slide.key,
+      image: slide.image,
+      video: slide.video ?? null,
+      poster: slide.poster ?? null,
+      title: this.t(slide.titleKey, ''),
+      body: this.t(slide.bodyKey, ''),
+      actionLabel: this.t(slide.actionKey, ''),
+      url: slide.url,
+      isAnchor: slide.isAnchor
+    }));
+  });
+
   readonly index = signal(0);
 
   /** The slide on screen. Handed back as a one-item list so the template can key it and rebuild its block. */
-  readonly active = computed(() => [this.slides[this.index()] ?? this.slides[0]]);
+  readonly active = computed(() => {
+    const list = this.slides();
+    return [list[this.index()] ?? list[0]];
+  });
 
   private timer: ReturnType<typeof setInterval> | null = null;
   /** A visitor reading the hero, or tabbing through it, is not asking for it to move under them. */
@@ -273,13 +325,32 @@ export class PlatformHomePage implements OnDestroy {
   ];
 
   readonly counter = computed(() => {
-    const total = this.slides.length;
+    const total = this.slides().length;
     const current = Math.min(this.index() + 1, total);
     return `${String(current).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   });
 
   constructor() {
     this.start();
+    void this.loadSavedHero();
+  }
+
+  /**
+   * The operator's own slider, read from the API. A page that has never been given slides answers isConfigured false
+   * and keeps the built-in three, so this call failing or being empty changes nothing a visitor sees.
+   */
+  private async loadSavedHero(): Promise<void> {
+    try {
+      const hero = await firstValueFrom(
+        this.api.get<PlatformHeroDto>('/api/content/platform/hero', { lang: this.language.current() }).pipe(timeout(6000))
+      );
+      if (!hero?.isConfigured || !hero.slides?.length) return;
+      this.saved.set({ intervalSeconds: hero.intervalSeconds || PLATFORM_SLIDE_SECONDS, slides: hero.slides });
+      this.index.set(0);
+      this.start();
+    } catch {
+      // The built-in slider stands.
+    }
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -287,6 +358,8 @@ export class PlatformHomePage implements OnDestroy {
   async switchLanguage(event: Event): Promise<void> {
     const code = (event.target as HTMLSelectElement).value;
     await this.language.use(code);
+    // The operator's slides carry their words per language, so they are read again in the language just picked.
+    if (this.saved()) await this.loadSavedHero();
     // The words changed under the same slide, so the count is still right; nothing else on the page is stored.
   }
 
@@ -297,7 +370,7 @@ export class PlatformHomePage implements OnDestroy {
 
   /** Moves by one, wrapping at either end, and restarts the clock so the click is not cut short. */
   step(direction: number): void {
-    const total = this.slides.length;
+    const total = this.slides().length;
     if (total < 2) return;
     this.index.update(i => (i + direction + total) % total);
     this.start();
@@ -353,6 +426,38 @@ export class PlatformHomePage implements OnDestroy {
       if (this.hovering || this.focusWithin || document.hidden) return;
       if (this.owns(document.activeElement)) return;
       this.index.update(i => (i + 1) % total);
-    }, Math.max(2, PLATFORM_SLIDE_SECONDS) * 1000);
+    }, Math.max(2, this.saved()?.intervalSeconds ?? PLATFORM_SLIDE_SECONDS) * 1000);
   }
+}
+
+/** One slide as the API returns it, in the language the page asked for. */
+interface PlatformHeroSlideDto {
+  id: string;
+  sortOrder: number;
+  imageUrl: string;
+  title: string;
+  body: string | null;
+  actionLabel: string | null;
+  url: string | null;
+  videoUrl?: string | null;
+  posterUrl?: string | null;
+}
+
+interface PlatformHeroDto {
+  isConfigured: boolean;
+  intervalSeconds: number;
+  slides: PlatformHeroSlideDto[];
+}
+
+/** A slide as the page renders it: words resolved, and either a photograph or a video. */
+interface Slide {
+  key: string;
+  image: string;
+  video: string | null;
+  poster: string | null;
+  title: string;
+  body: string;
+  actionLabel: string;
+  url: string;
+  isAnchor: boolean;
 }

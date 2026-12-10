@@ -21,6 +21,10 @@ export interface PlatformSlide {
   /** Where the one call to action goes. A hash stays on this page; a path is a route. */
   url: string;
   isAnchor: boolean;
+  /** A video for this slide instead of the photograph. The hero plays it muted, looping and without controls. */
+  video?: string | null;
+  /** The frame shown while a video loads, and where a browser refuses to play it. */
+  poster?: string | null;
 }
 
 export const PLATFORM_SLIDES: PlatformSlide[] = [
