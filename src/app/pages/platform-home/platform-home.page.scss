@@ -463,6 +463,10 @@ html[dir='rtl'] .chip {
   padding-inline-start: var(--space-4);
 }
 
+.price__list strong { display: block; color: var(--color-semantic-text-on-light); font-weight: var(--font-weight-medium, 600); }
+
+.price__lineBody { display: block; color: var(--color-semantic-text-on-light-muted); }
+
 .price__list li::before {
   content: '+';
   position: absolute;
