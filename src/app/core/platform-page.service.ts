@@ -1,0 +1,53 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom, timeout } from 'rxjs';
+import { ApiService } from './api.service';
+import { ConsolePage, PageWrite } from './platform-page.models';
+
+/** A refused save, with the box the server pointed at when it said which field was wrong. */
+export class PageSaveError extends Error {
+  constructor(message: string, readonly fieldPath: string | null) {
+    super(message);
+    this.name = 'PageSaveError';
+  }
+}
+
+/**
+ * The platform page: one read for the console, one write that carries the whole page, and one public read.
+ * The write is a single transaction on the server, so a page half saved is not a state this can produce.
+ */
+@Injectable({ providedIn: 'root' })
+export class PlatformPageService {
+  private readonly api = inject(ApiService);
+
+  /** Every block, including the ones switched off, with every language on the block and on each item. */
+  async read(): Promise<ConsolePage> {
+    return firstValueFrom(this.api.get<ConsolePage>('/api/platform/page').pipe(timeout(15000)));
+  }
+
+  async save(page: PageWrite): Promise<ConsolePage> {
+    try {
+      return await firstValueFrom(this.api.put<ConsolePage>('/api/platform/page', page).pipe(timeout(20000)));
+    } catch (error) {
+      throw this.describe(error);
+    }
+  }
+
+  /**
+   * What the server said, kept whole. A validation refusal carries the path of the field it refused -
+   * sections[4].items[2].translations.ar.title - so the screen can put the message on that box instead of at the top.
+   */
+  private describe(error: unknown): PageSaveError {
+    if (error instanceof HttpErrorResponse) {
+      const body = error.error as { message?: string; error?: string; title?: string; fieldPath?: string; errors?: Record<string, string[]> } | string | null;
+      const fieldPath =
+        (typeof body === 'object' && body && (body.fieldPath ?? (body.errors ? Object.keys(body.errors)[0] : undefined))) || null;
+      const message =
+        (typeof body === 'string' && body) ||
+        (typeof body === 'object' && body && (body.message ?? body.error ?? body.title)) ||
+        (error.status === 0 ? 'The API could not be reached.' : `The save was refused (${error.status}).`);
+      return new PageSaveError(String(message), fieldPath ?? null);
+    }
+    return new PageSaveError(error instanceof Error ? error.message : 'The save failed.', null);
+  }
+}

@@ -56,7 +56,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin-platform/admin-platform.page').then(m => m.AdminPlatformPage),
         title: 'Platform'
       },
-      // The slider on the platform's own front page. Same guard as the console: it is the operator's page.
+      // The platform's own front page, block by block. Same guard as the console: it is the operator's page.
+      {
+        path: 'platform/page',
+        canActivate: [platformGuard],
+        loadComponent: () => import('./pages/admin-platform-page-editor/admin-platform-page-editor.page').then(m => m.AdminPlatformPageEditorPage),
+        title: 'Front page'
+      },
+      // The slider on its own, kept reachable while the page screen takes over the hero block.
       {
         path: 'platform/hero',
         canActivate: [platformGuard],
