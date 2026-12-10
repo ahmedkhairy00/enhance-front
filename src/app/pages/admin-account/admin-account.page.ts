@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
+import { NxPhoneField } from '../../shared/nx-phone-field/nx-phone-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 
 /**
@@ -14,7 +15,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
  */
 @Component({
   selector: 'app-admin-account',
-  imports: [ReactiveFormsModule, NxField, NxButton],
+  imports: [ReactiveFormsModule, NxField, NxPhoneField, NxButton],
   template: `
     <div class="container page">
       <header class="top">
@@ -46,9 +47,13 @@ import { NxButton } from '../../shared/nx-button/nx-button';
         <h2 class="type-h2">{{ t('account.phoneTitle', 'Mobile number') }}</h2>
         <p class="muted-on-dark">{{ t('account.phoneLede', 'When you forget your password, the link comes by email and a six digit code comes to this number. Without one, the emailed link alone gets you back in.') }}</p>
         <form [formGroup]="phoneForm" (ngSubmit)="savePhone()" novalidate>
-          <nx-field id="account-phone" type="tel" [label]="t('account.phone', 'Mobile number')" formControlName="phone"
-            [error]="phoneError()" autocomplete="tel"
-            [hint]="t('account.phoneHint', 'In international format with the country code, for example +20 100 000 0000. Leave it empty to remove it.')" />
+          <!-- The country sits in the field, so what will be dialled is never in doubt, and the API's own refusal
+               of a number that is the wrong length for its country lands under the field rather than as a banner. -->
+          <nx-phone-field id="account-phone" [label]="t('account.phone', 'Mobile number')"
+            [value]="phoneForm.controls.phone.value"
+            (valueChange)="phoneForm.controls.phone.setValue($event)"
+            [error]="phoneError() || phoneRefusal()"
+            [hint]="t('account.phoneHint', 'Pick the country, then type the number without its code. Leave it empty to remove it.')" />
           @if (phoneSaved()) { <p class="notice" role="status">{{ t('account.phoneSaved', 'Your mobile number has been saved.') }}</p> }
           @if (phoneFailure()) { <p class="failure" role="alert">{{ phoneFailure() }}</p> }
           <nx-button type="submit" [busy]="savingPhone()">{{ t('account.phoneSubmit', 'Save the number') }}</nx-button>
@@ -78,6 +83,8 @@ export class AdminAccountPage implements OnInit {
   readonly savingPhone = signal(false);
   readonly phoneSaved = signal(false);
   readonly phoneFailure = signal<string | null>(null);
+  /** What the API said about the number itself, shown on the field rather than beside the form. */
+  readonly phoneRefusal = signal<string | null>(null);
   readonly phoneForm = this.fb.nonNullable.group({ phone: [''] });
 
   async ngOnInit(): Promise<void> {
@@ -90,17 +97,21 @@ export class AdminAccountPage implements OnInit {
     }
   }
 
+  /**
+   * Only what this screen can know: the number has digits in it. Whether those digits are the right length for the
+   * country they carry is the API's rule, and its answer is what the field shows.
+   */
   phoneError(): string | null {
     const value = this.phoneForm.controls.phone.value.trim();
     if (!value) return null;
-    return /^\+?[0-9][0-9\s\-()]{6,18}[0-9]$/.test(value)
-      ? null
-      : this.t('account.phoneInvalid', 'Include the country code, for example +20 100 000 0000.');
+    const digits = value.replace(/\D/g, '');
+    return digits.length >= 4 ? null : this.t('account.phoneInvalid', 'Type the number after the country code.');
   }
 
   async savePhone(): Promise<void> {
     this.phoneSaved.set(false);
     this.phoneFailure.set(null);
+    this.phoneRefusal.set(null);
     if (this.phoneError()) return;
     this.savingPhone.set(true);
     try {
@@ -110,8 +121,10 @@ export class AdminAccountPage implements OnInit {
       this.phoneSaved.set(true);
     } catch (error) {
       const body = (error as HttpErrorResponse)?.error as { errors?: Record<string, string[]>; detail?: string } | undefined;
-      this.phoneFailure.set(body?.errors?.['phone']?.[0] ?? body?.detail
-        ?? this.t('account.phoneFailed', 'The number was not saved. Use the international format and try again.'));
+      const said = body?.errors?.['phone']?.[0] ?? body?.detail;
+      // A refusal of the number goes on the field; anything else (a dropped connection) stays a plain failure.
+      if (said) this.phoneRefusal.set(said);
+      else this.phoneFailure.set(this.t('account.phoneFailed', 'The number was not saved. Try again.'));
     } finally {
       this.savingPhone.set(false);
     }
