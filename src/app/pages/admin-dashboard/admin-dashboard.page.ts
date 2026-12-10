@@ -114,7 +114,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 @for (row of r.bestSelling; track row.id) {
                   <li class="rows__item">
                     <span class="rows__name">{{ row.title }}</span>
-                    <span class="rows__meta">{{ row.city }} · {{ row.status }}</span>
+                    <span class="rows__meta">{{ row.city }} · {{ propertyStatus(row.status) }}</span>
                     <span class="rows__value">{{ row.leads }} {{ t('dash.leadsShort', 'enquiries') }}</span>
                   </li>
                 }
@@ -248,10 +248,21 @@ export class AdminDashboardPage {
     });
   });
 
+  /** A property's state is a token too: available, reserved, sold. Same rule, its own dictionary family. */
+  propertyStatus(status: string): string {
+    return this.t(`property.status.${status.toLowerCase()}`, status);
+  }
+
   readonly pipeline = computed(() => {
     const rows = this.reports()?.leadsByStatus ?? [];
     const max = Math.max(1, ...rows.map(row => row.count));
-    return rows.map(row => ({ label: row.status, count: row.count, pct: Math.round((row.count / max) * 100) }));
+    // The status comes back from the API as a token. It is a word on the screen, so it is read from the
+    // dictionary in the reader's language, and an unknown token falls back to itself rather than to nothing.
+    return rows.map(row => ({
+      label: this.t(`lead.status.${row.status.toLowerCase()}`, row.status),
+      count: row.count,
+      pct: Math.round((row.count / max) * 100)
+    }));
   });
 
   /** An older API has no map on the reports payload; the card then says there is nothing to place. */
