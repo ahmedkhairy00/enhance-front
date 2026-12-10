@@ -1285,5 +1285,16 @@
   "contracts.shelf": "Formulierung nach Vertragsart",
   "contracts.characters": "Zeichen",
   "contracts.emptyBody": "Leer",
-  "contracts.shelfHint": "Jede Vertragsart hat ihre eigene Formulierung. Ein Vertrag druckt die Formulierung seiner Art."
+  "contracts.shelfHint": "Jede Vertragsart hat ihre eigene Formulierung. Ein Vertrag druckt die Formulierung seiner Art.",
+  "dash.needsLook": "Braucht einen Blick",
+  "dash.needsLook.leads": "Anfragen ohne Bearbeitung",
+  "dash.needsLook.leadsHint": "Niemand hat sie bisher bearbeitet.",
+  "dash.needsLook.units": "Einheiten ohne Anfragen",
+  "dash.needsLook.unitsHint": "Veröffentlicht, und keine Anfrage ist eingegangen.",
+  "dash.needsLook.none": "Heute braucht nichts einen Blick.",
+  "dash.needsLook.open": "Das Brett öffnen",
+  "dash.compareLast": "Letzten Monat",
+  "dash.compareNow": "Diesen Monat",
+  "dash.compareLeads": "Anfragen",
+  "dash.compareClosed": "abgeschlossen"
 }

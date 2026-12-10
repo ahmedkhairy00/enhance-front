@@ -1285,5 +1285,16 @@
   "contracts.shelf": "Wording by type",
   "contracts.characters": "characters",
   "contracts.emptyBody": "Empty",
-  "contracts.shelfHint": "Every type keeps its own wording. A contract prints the wording of its own type."
+  "contracts.shelfHint": "Every type keeps its own wording. A contract prints the wording of its own type.",
+  "dash.needsLook": "Needs a look",
+  "dash.needsLook.leads": "Enquiries still new",
+  "dash.needsLook.leadsHint": "Nobody has worked them yet.",
+  "dash.needsLook.units": "Units with no enquiries",
+  "dash.needsLook.unitsHint": "Published, and no enquiry has reached them.",
+  "dash.needsLook.none": "Nothing needs a look today.",
+  "dash.needsLook.open": "Open the board",
+  "dash.compareLast": "Last month",
+  "dash.compareNow": "This month",
+  "dash.compareLeads": "enquiries",
+  "dash.compareClosed": "closed"
 }

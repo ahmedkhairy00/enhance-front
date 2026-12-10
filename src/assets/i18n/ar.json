@@ -1285,5 +1285,16 @@
   "contracts.shelf": "الصياغة حسب النوع",
   "contracts.characters": "حرف",
   "contracts.emptyBody": "فارغ",
-  "contracts.shelfHint": "لكل نوع صياغته. العقد يطبع صياغة نوعه."
+  "contracts.shelfHint": "لكل نوع صياغته. العقد يطبع صياغة نوعه.",
+  "dash.needsLook": "يحتاج إلى نظرة",
+  "dash.needsLook.leads": "استفسارات لم تُعالج بعد",
+  "dash.needsLook.leadsHint": "لم يتواصل معها أحد بعد.",
+  "dash.needsLook.units": "وحدات بلا استفسارات",
+  "dash.needsLook.unitsHint": "منشورة، ولم يصلها أي استفسار.",
+  "dash.needsLook.none": "لا شيء يحتاج إلى نظرة اليوم.",
+  "dash.needsLook.open": "افتح اللوحة",
+  "dash.compareLast": "الشهر الماضي",
+  "dash.compareNow": "هذا الشهر",
+  "dash.compareLeads": "استفسارًا",
+  "dash.compareClosed": "مغلقًا"
 }

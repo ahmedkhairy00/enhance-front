@@ -1285,5 +1285,16 @@
   "contracts.shelf": "Redacción por tipo",
   "contracts.characters": "caracteres",
   "contracts.emptyBody": "Vacío",
-  "contracts.shelfHint": "Cada tipo tiene su propia redacción. Un contrato imprime la redacción de su tipo."
+  "contracts.shelfHint": "Cada tipo tiene su propia redacción. Un contrato imprime la redacción de su tipo.",
+  "dash.needsLook": "Requiere atención",
+  "dash.needsLook.leads": "Consultas aún sin atender",
+  "dash.needsLook.leadsHint": "Nadie las ha trabajado todavía.",
+  "dash.needsLook.units": "Unidades sin consultas",
+  "dash.needsLook.unitsHint": "Publicadas, y ninguna consulta ha llegado.",
+  "dash.needsLook.none": "Hoy no hay nada que requiera atención.",
+  "dash.needsLook.open": "Abrir el tablero",
+  "dash.compareLast": "El mes pasado",
+  "dash.compareNow": "Este mes",
+  "dash.compareLeads": "consultas",
+  "dash.compareClosed": "cerradas"
 }
