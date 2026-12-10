@@ -194,7 +194,12 @@ export class AdminDashboardPage {
   private map: any = null;
 
   constructor() {
-    this.load();
+    // The figures are picked by what the API allows, so the answer has to be in hand before the first call: asked any
+    // earlier, both routes look refused and the panel shows an error on a screen the person is allowed to open.
+    void (async () => {
+      await this.permissions.load();
+      await this.load();
+    })();
     effect(() => {
       const host = this.mapHost()?.nativeElement;
       const points = this.mapPoints();
@@ -290,6 +295,9 @@ export class AdminDashboardPage {
       ]);
       this.reports.set(reports ?? null);
       this.overview.set(overview ?? null);
+      // No figures route at all is not a fault to report: a role with no reports access simply has no figures block,
+      // and a notice saying the numbers could not be read would read as a broken product on the screen they land on.
+      if (!figures) { this.error.set(null); return; }
       if (!reports) this.error.set(this.t('dash.noData', 'The figures could not be read just now.'));
     } catch (error) {
       // A refusal is not a fault: refreshing will never fix it, and telling somebody to refresh turns a

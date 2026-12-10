@@ -128,12 +128,21 @@ const shot = async (file, label) => {
 };
 
 const overflow = () => ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
+/**
+ * A page that loads with a 200 and then shows a failure panel is not a pass: the 403 assertion above only sees the
+ * navigation, not the fetch the screen makes for itself. So the panel is read too, by role and by the words the
+ * product uses when a read fails.
+ */
+const FAILURE = /could not be read|could not be loaded|not given your role|Something went wrong|failed to load|تعذر|لم يتم تحميل/i;
 const content = () => ev(`(()=>{
   const main = document.querySelector('#admin-content');
-  if (!main) return { text: '', sections: [], actions: [] };
+  if (!main) return { text: '', sections: [], actions: [], alerts: [] };
   const text = main.innerText.replace(/\\s+/g, ' ').trim();
+  const alerts = [...main.querySelectorAll('[role="alert"], .panel--error, .error-panel, nx-error')]
+    .map(e => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 90)).filter(Boolean);
   return {
     text,
+    alerts,
     sections: [...main.querySelectorAll('section[id]')].map(s => s.id).filter(id => id && id !== 'null'),
     actions: [...main.querySelectorAll('button, a.rail__link, a.button')].map(b => b.textContent.trim()).filter(Boolean).slice(0, 12)
   };
@@ -194,6 +203,8 @@ for (const role of roles) {
 
     check(role.name, `${entry.label} answers without a 403`, forbidden.length === 0, forbidden.slice(0, 2).join(' '));
     check(role.name, `${entry.label} renders something`, (state.text?.length ?? 0) > 40, `${state.text?.length ?? 0} chars`);
+    const failure = (state.alerts ?? []).length ? state.alerts.join(' | ') : FAILURE.test(state.text ?? '') ? (state.text ?? '').match(FAILURE)?.[0] : '';
+    check(role.name, `${entry.label} shows no failure panel`, !failure, failure);
     check(role.name, `${entry.label} has no horizontal scroll`, wide === 0 && narrow === 0, `1440:${wide} 390:${narrow}`);
 
     seen.push({ label: entry.label, href: entry.href, sections: state.sections, actions: state.actions, text: (state.text || '').slice(0, 400) });
