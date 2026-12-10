@@ -95,6 +95,13 @@
 .chart { width: 100%; height: auto; display: block; }
 .chart__axis { stroke: var(--color-semantic-border-on-dark); stroke-width: 1; }
 .chart__bar--leads { fill: var(--color-semantic-text-accent); }
+.chart__area { fill: url(#dash-area); stroke: none; }
+.chart__line { fill: none; stroke: var(--color-semantic-text-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.chart__line--closed { stroke: var(--color-semantic-text-on-dark-muted); stroke-dasharray: 4 3; }
+.chart__dot { fill: var(--color-semantic-text-accent); }
+.chart__stop--from { stop-color: var(--color-semantic-text-accent); stop-opacity: 0.32; }
+.chart__stop--to { stop-color: var(--color-semantic-text-accent); stop-opacity: 0; }
+.rows__meta nx-badge { margin-inline-start: var(--space-2); }
 .chart__bar--closed { fill: var(--color-semantic-text-on-dark-muted); }
 .chart__label {
   fill: var(--color-semantic-text-on-dark-muted);
