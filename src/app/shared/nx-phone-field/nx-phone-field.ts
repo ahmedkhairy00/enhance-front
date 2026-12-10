@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, injec
 import { LanguageService } from '../../core/language.service';
 import { DIAL_COUNTRIES } from '../../core/dial-countries';
 
-interface Row { iso: string; dial: string; name: string; }
+interface Row { iso: string; dial: string; name: string; nameEn: string; }
 
 /**
  * A phone number with its country beside it. The country's dialling code sits in the field itself, so what will be
@@ -54,6 +54,8 @@ interface Row { iso: string; dial: string; name: string; }
               <li>
                 <button type="button" class="phone__option" role="option" [attr.aria-selected]="row.dial === dial()"
                   (click)="choose(row)">
+                  <img class="phone__flag" [src]="flagSrc(row.iso)" alt="" width="20" height="15"
+                    loading="lazy" decoding="async" (error)="flagFailed($event)" />
                   <span class="phone__name">{{ row.name }}</span>
                   <span class="phone__codeText" dir="ltr">{{ row.dial }}</span>
                 </button>
@@ -92,10 +94,14 @@ export class NxPhoneField {
   private readonly names = computed<Row[]>(() => {
     const locale = this.language.current() || 'en';
     let display: Intl.DisplayNames | null = null;
+    let english: Intl.DisplayNames | null = null;
     try { display = new Intl.DisplayNames([locale], { type: 'region' }); } catch { display = null; }
+    try { english = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { english = null; }
     const rows = DIAL_COUNTRIES.map(c => ({
       iso: c.iso, dial: c.dial,
       name: display?.of(c.iso) ?? c.iso,
+      // Kept only to search with, so somebody reading Arabic can still type "Egypt" and find مصر.
+      nameEn: english?.of(c.iso) ?? c.iso,
     }));
     const egypt = rows.filter(r => r.iso === 'EG');
     const rest = rows.filter(r => r.iso !== 'EG').sort((a, b) => a.name.localeCompare(b.name, locale));
@@ -106,7 +112,8 @@ export class NxPhoneField {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.names();
     return this.names().filter(r =>
-      r.name.toLowerCase().includes(q) || r.iso.toLowerCase().includes(q) || r.dial.replace('+', '').startsWith(q.replace('+', '')));
+      r.name.toLowerCase().includes(q) || r.nameEn.toLowerCase().includes(q) ||
+      r.iso.toLowerCase().includes(q) || r.dial.replace('+', '').startsWith(q.replace('+', '')));
   });
 
   /** A code typed by hand, offered only when the search looks like one and is not already in the list. */
@@ -169,4 +176,26 @@ export class NxPhoneField {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  flagSrc(iso: string): string { return flagSrc(iso); }
+
+  /** A code the set has no file for keeps a neutral placeholder instead of a broken image. */
+  flagFailed(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img && !img.src.endsWith(FLAG_FALLBACK)) img.src = FLAG_FALLBACK;
+  }
 }
+
+/**
+ * Each country's flag is its own small SVG, served from our own origin under /flags and named by its ISO code. It is
+ * loaded only when the list opens and only for the rows in view, so the console's first paint never waits for it and
+ * nothing is fetched from a third party. A code the set does not carry draws a neutral placeholder rather than an
+ * empty box.
+ */
+const FLAG_FALLBACK = 'flags/_none.svg';
+
+function flagSrc(iso: string): string {
+  const code = (iso ?? '').toLowerCase();
+  return /^[a-z]{2}$/.test(code) ? `flags/${code}.svg` : FLAG_FALLBACK;
+}
+
