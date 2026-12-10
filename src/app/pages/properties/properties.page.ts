@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
@@ -11,6 +12,7 @@ import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxPropertyCard } from '../../shared/nx-property-card/nx-property-card';
 import { QueryStream } from '../../core/query-stream';
+import { findPriceBand, priceBands } from '../../core/price-bands';
 
 @Component({
   selector: 'app-properties',
@@ -35,6 +37,13 @@ import { QueryStream } from '../../core/query-stream';
           <select [(ngModel)]="beds" name="beds" (ngModelChange)="onFilterChange()">
             <option value="">{{ t('properties.any', 'Any') }}</option>
             @for (option of [1,2,3,4,5]; track option) { <option [value]="option">{{ option }}+</option> }
+          </select>
+        </label>
+        <label class="filters__select">
+          <span>{{ t('properties.price', 'Price') }}</span>
+          <select [(ngModel)]="price" name="price" (ngModelChange)="onFilterChange()">
+            <option value="">{{ t('properties.any', 'Any') }}</option>
+            @for (band of bands; track band.value) { <option [value]="band.value">{{ band.label }}</option> }
           </select>
         </label>
         <nx-button type="submit">{{ t('properties.apply', 'Apply') }}</nx-button>
@@ -64,6 +73,9 @@ import { QueryStream } from '../../core/query-stream';
 export class PropertiesPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroy = inject(DestroyRef);
   readonly content = inject(ContentService);
 
   readonly types = PROPERTY_TYPES;
@@ -76,11 +88,18 @@ export class PropertiesPage implements OnInit {
   query = '';
   type = '';
   beds = '';
+  price = '';
+
+  /** The same bands the hero's search strip offers, so a search started there can be finished and widened here. */
+  readonly bands = priceBands(this.language.current());
+  /** The first read of the address bar always runs a request, even when it carries no filters at all. */
+  private started = false;
 
   /** Every filter on this screen goes through one stream: a new pick cancels the request in flight. */
   private readonly results = new QueryStream<PropertyFilters, PagedResult<PropertySummary>>(
     filters => this.api.get<PagedResult<PropertySummary>>('/api/properties', {
       q: filters.q, type: filters.type, beds: filters.beds || null,
+      minPrice: filters.minPrice, maxPrice: filters.maxPrice,
       page: filters.page, pageSize: 9, lang: filters.lang
     }),
     { debounceMs: 250 }
@@ -101,11 +120,52 @@ export class PropertiesPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     if (!this.content.site()) await this.content.load();
-    this.apply();
+    // The address bar is the filter. The hero's search strip and the home page's category chips arrive here with
+    // their choices in the query string, and a filtered list is only worth sharing if it survives being copied out
+    // of the browser. Reading it on entry and on every later change keeps a link honest in both directions.
+    this.read(this.route.snapshot.queryParamMap);
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params => this.read(params));
+  }
+
+  /** Applies the query string to the form, and runs a request only when it actually differs from what is already
+   *  on screen, so the navigation that records a filter does not re-ask for the same page. */
+  private read(params: ParamMap): void {
+    const q = params.get('q') ?? '';
+    // Back to the catalogue's own spelling of the type: a link may carry any case, but the select only knows its
+    // own options, and a value it cannot match would leave the control blank while the list is filtered.
+    const asked = params.get('type') ?? '';
+    const type = this.types.find(option => option.toLowerCase() === asked.toLowerCase()) ?? '';
+    const beds = params.get('beds') ?? '';
+    const price = params.get('price') ?? '';
+    const page = Math.max(1, Number(params.get('page') ?? 1) || 1);
+    const changed = q !== this.query || type !== this.type || beds !== this.beds || price !== this.price
+      || page !== this.page();
+    this.query = q;
+    this.type = type;
+    this.beds = beds;
+    this.price = price;
+    this.page.set(page);
+    if (changed || !this.started) {
+      this.started = true;
+      this.apply();
+    }
+  }
+
+  /** Writes the filters to the address bar without stacking a history entry behind every keystroke. */
+  private write(): void {
+    const queryParams: Record<string, string | null> = {
+      q: this.query.trim() || null,
+      type: this.type || null,
+      beds: this.beds || null,
+      price: this.price || null,
+      page: this.page() > 1 ? String(this.page()) : null
+    };
+    void this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
   }
 
   onFilterChange(): void {
     this.page.set(1);
+    this.write();
     this.apply();
   }
 
@@ -113,14 +173,18 @@ export class PropertiesPage implements OnInit {
 
   go(page: number): void {
     this.page.set(page);
+    this.write();
     this.apply();
   }
 
   private apply(): void {
+    const band = findPriceBand(this.bands, this.price || null);
     this.results.select({
       q: this.query.trim(),
       type: this.type.toLowerCase(),
       beds: this.beds,
+      minPrice: band?.min ?? null,
+      maxPrice: band?.max ?? null,
       page: this.page(),
       lang: this.language.current()
     });
@@ -129,4 +193,7 @@ export class PropertiesPage implements OnInit {
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 }
 
-interface PropertyFilters { q: string; type: string; beds: string; page: number; lang: string }
+interface PropertyFilters {
+  q: string; type: string; beds: string; minPrice: number | null; maxPrice: number | null;
+  page: number; lang: string;
+}

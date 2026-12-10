@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { PROPERTY_TYPES } from '../../core/models';
+import { priceBands } from '../../core/price-bands';
 import { NxButton } from '../nx-button/nx-button';
 
 /**
@@ -47,8 +48,8 @@ import { NxButton } from '../nx-button/nx-button';
           <span class="strip__label">{{ t('properties.price', '') }}</span>
           <select class="strip__control" name="price" [value]="price()" (change)="price.set(read($event))">
             <option value="">{{ t('properties.any', '') }}</option>
-            @for (band of bands; track band.max) {
-              <option [value]="band.max">{{ band.label }}</option>
+            @for (band of bands; track band.value) {
+              <option [value]="band.value">{{ band.label }}</option>
             }
           </select>
         </label>
@@ -75,17 +76,7 @@ export class NxSearchStrip {
    * Price bands, written as plain numbers in the reader's own digits. The catalogue's currency is the
    * workspace's, so a band says what it covers and the results page shows the prices themselves.
    */
-  readonly bands = [
-    { max: 1000000, label: this.compact(0) + ' – ' + this.compact(1000000) },
-    { max: 3000000, label: this.compact(1000000) + ' – ' + this.compact(3000000) },
-    { max: 6000000, label: this.compact(3000000) + ' – ' + this.compact(6000000) },
-    { max: 10000000, label: this.compact(6000000) + ' – ' + this.compact(10000000) },
-    { max: 0, label: this.compact(10000000) + '+' }
-  ];
-
-  private compact(value: number): string {
-    return new Intl.NumberFormat(this.language.current(), { notation: 'compact', maximumFractionDigits: 0 }).format(value);
-  }
+  readonly bands = priceBands(this.language.current());
 
   read(event: Event): string {
     return (event.target as HTMLInputElement | HTMLSelectElement).value;
@@ -99,7 +90,7 @@ export class NxSearchStrip {
     if (this.place().trim()) queryParams['q'] = this.place().trim();
     if (this.type()) queryParams['type'] = this.type();
     if (this.beds()) queryParams['beds'] = this.beds();
-    if (this.price()) queryParams['maxPrice'] = this.price();
+    if (this.price()) queryParams['price'] = this.price();
     void this.router.navigate(['/properties'], { queryParams });
   }
 }
