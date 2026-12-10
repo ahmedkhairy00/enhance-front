@@ -32,6 +32,9 @@ export interface ConsolePage {
   slug: string;
   updatedAt: string;
   sections: PageSection[];
+  /** The languages this workspace runs, and the one a missing field falls back to. */
+  languages?: string[];
+  defaultLanguage?: string;
 }
 
 /** What the write takes back: the same page, without the fields the server owns. */
@@ -87,3 +90,20 @@ export function blockFor(key: string) {
 }
 
 export function emptyMedia(): PageMedia { return { type: null, url: null, posterUrl: null }; }
+
+/** One block as the public read sends it: only the blocks that are on, in order, in one language. */
+export interface PublicPageSection {
+  id: string;
+  key: string;
+  kind: string;
+  sortOrder?: number;
+  media: PageMedia | null;
+  text: PageText;
+  items: { id?: string; sortOrder?: number; url?: string | null; media: PageMedia | null; text: PageText }[];
+}
+
+export interface PublicPage {
+  slug: string;
+  updatedAt: string;
+  sections: PublicPageSection[];
+}

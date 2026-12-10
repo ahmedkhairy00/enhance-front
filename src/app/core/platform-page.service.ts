@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
-import { ConsolePage, PageWrite } from './platform-page.models';
+import { ConsolePage, PageWrite, PublicPage } from './platform-page.models';
 
 /** A refused save, with the box the server pointed at when it said which field was wrong. */
 export class PageSaveError extends Error {
@@ -19,6 +19,16 @@ export class PageSaveError extends Error {
 @Injectable({ providedIn: 'root' })
 export class PlatformPageService {
   private readonly api = inject(ApiService);
+
+  /**
+   * What the page renders: the blocks that are on, in the order the operator put them, in the visitor's language,
+   * falling back field by field to the page's own words. Anonymous, because a visitor reads it before signing in.
+   */
+  async readPublic(lang: string): Promise<PublicPage> {
+    return firstValueFrom(
+      this.api.get<PublicPage>('/api/content/platform/page', { lang }).pipe(timeout(8000))
+    );
+  }
 
   /** Every block, including the ones switched off, with every language on the block and on each item. */
   async read(): Promise<ConsolePage> {

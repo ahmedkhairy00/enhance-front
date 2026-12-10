@@ -163,7 +163,7 @@ export class NxAdminShell {
       key: 'nav.platformGroup', title: 'Platform',
       items: [
         { key: 'nav.platformConsole', label: 'Platform console', link: '/admin/platform' },
-        { key: 'nav.platformHero', label: 'Front page slider', link: '/admin/platform/hero' }
+        { key: 'nav.platformPage', label: 'Front page', link: '/admin/platform/page' }
       ]
     }];
   });

@@ -79,7 +79,7 @@ English, so a half translated file never breaks a page. Content itself is transl
 The app serves two different things, and which one answers depends on the address:
 
 - `/` is the platform's own page: the product page a brokerage lands on, with the hero slider the operator edits
-  at `/admin/platform/hero`.
+  at `/admin/platform/page`, one block at a time.
 - `/s/<slug>` is one workspace's site: its own content, catalogue, advisors and languages, under its own address.
   A workspace with no content of its own gets a composed page rather than an empty one, and its first hero save
   keeps that page (see [docs/design.md](docs/design.md)).
