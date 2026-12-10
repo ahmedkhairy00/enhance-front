@@ -1,3 +1,6 @@
+/* A unit's name and district can arrive as one unbroken token; see the project page for why it must wrap. */
+:host { display: block; overflow-wrap: anywhere; }
+
 .loading { padding-block: var(--space-24); color: var(--color-semantic-text-on-dark-muted); }
 .back { display: inline-block; color: var(--color-semantic-text-accent); text-decoration: none; margin-block-end: var(--space-6); font-size: var(--font-small); }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-6); align-items: end; }

@@ -1,4 +1,6 @@
-:host { display: block; }
+/* A project's name and district can arrive as one unbroken token, and on a phone an unbreakable word pushes the
+   whole page sideways. The block wraps its own text rather than widening the page. */
+:host { display: block; overflow-wrap: anywhere; }
 
 .back {
   display: inline-block;
