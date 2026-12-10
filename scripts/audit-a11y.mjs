@@ -8,6 +8,7 @@ import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { join } from 'node:path';
+import { requireEnv } from './lib/env.mjs';
 
 const base = process.argv[2] ?? 'http://localhost:4200';
 const api = process.argv[3] ?? 'http://localhost:5080';
@@ -26,9 +27,11 @@ await send('Page.enable'); await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1200, deviceScaleFactor: 1, mobile: false });
 const ev = async expression => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 
+const adminPassword = requireEnv('ENHANCE_ADMIN_PASSWORD');
+
 const login = async (email) => {
   await send('Page.navigate', { url: `${base}/admin/login` }); await sleep(2500);
-  const stored = await ev(`(async()=>{const r=await fetch('${api}/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'${email}',password:'Enhance2026!'})});const d=await r.json();if(!d.token)return 'no-token';localStorage.setItem('enhance.token',d.token);return 'token-stored';})()`);
+  const stored = await ev(`(async()=>{const r=await fetch('${api}/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'${email}',password:'${adminPassword}'})});const d=await r.json();if(!d.token)return 'no-token';localStorage.setItem('enhance.token',d.token);return 'token-stored';})()`);
   await sleep(500);
   return stored;
 };

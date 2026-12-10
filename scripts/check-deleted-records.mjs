@@ -9,6 +9,7 @@ import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { requireEnv } from './lib/env.mjs';
 
 const PORT = 9387;
 const chrome = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, '--window-size=1440,1400', 'about:blank'], { stdio: 'ignore' });
@@ -46,7 +47,7 @@ const apiCall = async (path, init = {}) => {
 };
 
 // 1. sign in as the admin
-const login = await (await fetch(`${api}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tenant': 'enhance' }, body: JSON.stringify({ email: 'admin@enhance.local', password: 'Enhance2026!' }) })).json();
+const login = await (await fetch(`${api}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tenant': 'enhance' }, body: JSON.stringify({ email: 'admin@enhance.local', password: requireEnv('ENHANCE_ADMIN_PASSWORD') }) })).json();
 report.token = login.token;
 if (!report.token) { failures.push('admin login failed'); }
 

@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+const srv = spawn('node', ['/tmp/ef/site-harness.mjs','cfg'], { stdio:'inherit', env: {...process.env, PORT:'4332'} });
+await new Promise(r=>setTimeout(r,1500));
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox','--disable-gpu'] });
+const p = await b.newPage();
+await p.goto('http://localhost:4332/s/enhance', { waitUntil:'domcontentloaded' });
+console.log('cfg', JSON.stringify(await p.evaluate(()=>window.__ENHANCE_CONFIG__)));
+const r = await p.evaluate(async()=>{ const x = await fetch('/runtime-config.js'); return (await x.text()).slice(0,120); });
+console.log('served', r);
+await b.close(); srv.kill();

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(here, '..');
-const apiRoot = process.env.API_ROOT || path.resolve(webRoot, '..', 'enhance-api');
+const apiRoot = process.env.API_ROOT || path.resolve(webRoot, '..', 'enhance-backend');
 const problems = [];
 
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');

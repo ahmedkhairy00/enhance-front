@@ -10,6 +10,10 @@
  */
 import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
+import { requireEnv } from './lib/env.mjs';
+
+// Read before anything else runs: a check with no credential should say so, not fail at the login screen.
+const adminPassword = requireEnv('ENHANCE_ADMIN_PASSWORD');
 const PORT = 9381;
 const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -53,7 +57,7 @@ const loginResult = await ev(`(async()=>{
   document.querySelector('form button').click();
   await new Promise(r=>setTimeout(r,2500));
   const rejected = !!document.querySelector('form .failure, form .field__error');
-  set(1,'Enhance2026!');
+  set(1,'${adminPassword}');
   document.querySelector('form button').click();
   await new Promise(r=>setTimeout(r,3000));
   return JSON.stringify({rejected, token: !!localStorage.getItem('enhance.token'), url: location.pathname});

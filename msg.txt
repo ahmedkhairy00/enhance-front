@@ -1,0 +1,14 @@
+Landing page: header, hero height, real desk table, benefits grid, closing CTA
+
+- header: brand, nav to the desk, price and limits, talk to us, language picker
+- hero fills the viewport below the header (dvh with a vh fallback)
+- desk is a real table of six enquiries instead of a screenshot; overdue status
+  reads as a chip in its own column, so rows keep an even height and the phone
+  layout becomes labelled cards
+- what a brokerage gets is a real grid: five points, four columns, the fifth
+  closing the row; titles reserve their leading so bodies align
+- closing CTA is one panel, not two stacked blocks in a dead band
+- limits: publishing to the portals (WhatsApp desk line removed)
+- language picker reflects the page's own language and switches both ways
+
+Written by the landing agent as faa01cdcd85104f6da9c3697df4b1c6ec286545e.

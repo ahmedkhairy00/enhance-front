@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const PORT = Number(process.env.PORT || 4331);
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--disable-gpu'] });
+const p = await b.newPage({ viewport:{width:1440,height:900} });
+const reqs = [];
+p.on('request', r => { if (r.url().includes('/api/')) reqs.push(r.method()+' '+new URL(r.url()).pathname); });
+p.on('response', r => { if (r.url().includes('/api/')) reqs.push('  -> '+r.status()+' '+new URL(r.url()).pathname); });
+p.on('console', m => { if (m.type()==='error') reqs.push('ERR '+m.text().slice(0,120)); });
+await p.goto('http://localhost:4331/s/enhance', { waitUntil:'networkidle' });
+await p.waitForTimeout(1500);
+console.log('URL', p.url());
+console.log('title', await p.title());
+console.log('h1/h2', await p.evaluate(()=>[...document.querySelectorAll('h1,h2')].map(h=>h.textContent.trim().slice(0,40)).slice(0,8)));
+console.log('sections', await p.evaluate(()=>[...document.querySelectorAll('section, nx-section')].map(s=>s.id||s.getAttribute('class')).slice(0,12)));
+console.log('reqs', reqs.slice(0,14));
+await b.close();

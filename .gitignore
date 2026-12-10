@@ -5,3 +5,10 @@ dist/
 
 # generated check output
 artifacts/
+
+# playwright output
+test-results/
+playwright-report/
+
+# local credentials for the checks; see .env.example
+.env.local
