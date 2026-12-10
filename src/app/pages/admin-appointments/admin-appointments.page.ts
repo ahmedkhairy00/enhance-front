@@ -164,7 +164,7 @@ interface SlotGroup { label: string; slots: { value: string; label: string }[] }
                       {{ t('appointments.move', 'Move') }}
                     </nx-button>
                   }
-                  @if (canAssign()) {
+                  @if (canAssign(appointment)) {
                     <nx-button variant="ghost" (pressed)="startAssign(appointment)">
                       {{ t('appointments.assign', 'Assign') }}
                     </nx-button>
@@ -461,10 +461,11 @@ export class AdminAppointmentsPage implements OnInit {
   /**
    * Handing an appointment to somebody is the team's work, so the action is offered only to a caller holding the
    * team calendar, and only the people the calendar already returned are on the list. Picking up work nobody owns
-   * for yourself is a different question and is not offered here.
+   * for yourself is a different question and is not offered here. A settled appointment keeps its owner for the same
+   * reason it keeps its time: there is nobody left to hand it to.
    */
-  canAssign(): boolean {
-    return this.canSeeEveryone();
+  canAssign(appointment: Viewing): boolean {
+    return this.canSeeEveryone() && this.canMove(appointment.status);
   }
 
   assignable(appointment: Viewing): AppointmentBroker[] {
