@@ -56,9 +56,6 @@ interface ResetPreview { email: string; phoneHint: string | null; requiresCode: 
                   formControlName="code" [error]="errorFor('code')" autocomplete="one-time-code"
                   [hint]="codeHint()" />
                 <div class="reset__resend">
-                  @if (codeSent()) {
-                    <p class="reset__sent" role="status">{{ t('reset.sentTo', 'We sent a code to') }} {{ preview()?.phoneHint }}</p>
-                  }
                   @if (resendIn() > 0) {
                     <p class="reset__wait">{{ t('reset.resendIn', 'Send it again in') }} {{ resendIn() }}s</p>
                   } @else {
