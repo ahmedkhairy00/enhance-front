@@ -91,3 +91,78 @@
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: start; padding: var(--space-2); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); }
 .table th { color: var(--color-semantic-text-on-dark-muted); font-family: var(--font-caption); font-size: var(--font-caption); }
+
+.shelf { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.shelf__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.shelf__tabs { display: flex; gap: var(--space-1); }
+.shelf__search {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-raised);
+  color: var(--color-semantic-text-on-raised);
+  font-family: var(--font-body);
+  font-size: var(--font-body);
+}
+.shelf__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-2); max-height: 340px; overflow: auto; }
+.card {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-2);
+  text-align: start;
+  border-radius: var(--radius-sm);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: transparent;
+  color: var(--color-semantic-text-on-dark);
+  cursor: pointer;
+  overflow: hidden;
+}
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.card--on { border-color: var(--color-semantic-text-accent); box-shadow: inset 0 0 0 1px var(--color-semantic-text-accent); }
+.card__title { padding: 0 var(--space-2); font-size: var(--font-caption); }
+.card__meta { padding: 0 var(--space-2); color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-caption); }
+
+/* The VIP mark on a card: quiet until it is on, so a wall of cards still reads as a catalogue. */
+.card { position: relative; }
+.card__vip {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-page);
+  color: var(--color-semantic-text-on-dark-muted);
+  font-family: var(--font-caption);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  cursor: pointer;
+  /* A wall of cards should read as a catalogue: the mark shows on the records that carry it, and the control to set it
+     appears when the pointer is on the card. */
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.card:hover .card__vip,
+.card:focus-within .card__vip { opacity: 1; }
+.card__vip--on {
+  opacity: 1;
+  border-color: var(--color-semantic-text-accent);
+  color: var(--color-semantic-text-accent);
+  background: var(--color-semantic-surface-raised);
+}
+
+/* The copy-to-me tick sits with the send buttons, so the option is next to the thing it changes. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-semantic-text-on-dark);
+  font-family: var(--font-body);
+  font-size: var(--font-body);
+  cursor: pointer;
+}
+.check input { inline-size: auto; margin: 0; }
+.check-row { margin-top: var(--space-3); }
+.check-row .hint { max-width: 46ch; }

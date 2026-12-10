@@ -21,10 +21,19 @@ interface Block {
   imageUrl?: string;
   alt?: string;
   propertyId?: string;
+  projectId?: string;
 }
 
 interface AudienceRole { name: string; count: number }
-interface Audiences { users: number; leads: number; everyone: number; roles: AudienceRole[]; unitOwners: number }
+interface ProjectRow {
+  id: string; name: string; city: string; district: string; status: string; isPublished: boolean;
+  propertyCount: number; imageUrl: string | null; isVip: boolean;
+}
+interface Audiences {
+  users: number; leads: number; everyone: number; roles: AudienceRole[]; unitOwners: number;
+  /** Leads an admin marked by hand. Not inferred from anything the lead did. */
+  vips: number;
+}
 interface PreviewDto { html: string; text: string; blockCount: number; sizeBytes: number }
 interface StarterDto { subject: string; preheader: string | null; blocks: Block[] }
 interface TestDto { to: string; provider: string; subject: string; sentAt: string }
@@ -36,7 +45,7 @@ interface CampaignDetail extends CampaignRow {
   preheader: string | null; htmlBody: string; textBody: string | null; blocks: Block[];
 }
 
-const TYPES = ['hero', 'heading', 'text', 'image', 'video', 'button', 'listing', 'quote', 'divider', 'spacer'];
+const TYPES = ['hero', 'heading', 'text', 'image', 'video', 'button', 'listing', 'project', 'quote', 'divider', 'spacer'];
 
 /**
  * The composer. A campaign is a list of blocks, and the preview beside it is not a drawing of the email: it is the
@@ -73,12 +82,21 @@ export class AdminCampaignsPage implements OnInit {
   readonly preheader = signal('');
   readonly blocks = signal<Block[]>([]);
 
+  /** A copy of the campaign to the signed-in admin, so he can see exactly what went out. */
+  readonly copyToMe = signal(false);
   readonly audience = signal('everyone');
   readonly audienceRole = signal('');
   readonly customRecipients = signal('');
   readonly audiences = signal<Audiences | null>(null);
 
   readonly properties = signal<PropertyAdminSummary[]>([]);
+  readonly projects = signal<ProjectRow[]>([]);
+
+  /** The picker: which shelf is open, what is being searched for, and what is ticked. */
+  readonly shelf = signal<'units' | 'projects'>('units');
+  readonly shelfOpen = signal(false);
+  readonly shelfSearch = signal('');
+  readonly picked = signal<string[]>([]);
   readonly media = signal<Media[]>([]);
   readonly picking = signal<number | null>(null);
 
@@ -98,6 +116,10 @@ export class AdminCampaignsPage implements OnInit {
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
   /** One reader for every input, so a field and its signal cannot disagree about how the value is taken. */
+  checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
   value(event: Event): string {
     return (event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
   }
@@ -105,7 +127,7 @@ export class AdminCampaignsPage implements OnInit {
   async ngOnInit(): Promise<void> {
     await this.permissions.load();
     if (!this.allowed()) { this.loading.set(false); return; }
-    await Promise.all([this.loadAudiences(), this.loadProperties(), this.loadMedia(), this.loadCampaigns()]);
+    await Promise.all([this.loadAudiences(), this.loadProperties(), this.loadProjects(), this.loadMedia(), this.loadCampaigns()]);
     this.testTo.set(this.auth.user()?.email ?? '');
     await this.startFromStarter();
     this.loading.set(false);
@@ -123,6 +145,11 @@ export class AdminCampaignsPage implements OnInit {
       const page = await firstValueFrom(this.api.get<PagedResult<PropertyAdminSummary>>('/api/admin/properties', { pageSize: 100 }));
       this.properties.set(page.items ?? []);
     } catch { this.properties.set([]); }
+  }
+
+  private async loadProjects(): Promise<void> {
+    try { this.projects.set(await firstValueFrom(this.api.get<ProjectRow[]>('/api/admin/projects')) ?? []); }
+    catch { this.projects.set([]); }
   }
 
   private async loadMedia(): Promise<void> {
@@ -197,6 +224,66 @@ export class AdminCampaignsPage implements OnInit {
     this.queuePreview();
   }
 
+  /** The units on the open shelf, narrowed by what has been typed. A price and a photo are what he picks from. */
+  /** The admin's own VIP marks come first, then the catalogue in its usual order: the picker opens on his picks. */
+  private vipFirst<T extends { isVip?: boolean }>(rows: T[]): T[] {
+    return [...rows].sort((a, b) => Number(!!b.isVip) - Number(!!a.isVip));
+  }
+
+  readonly shelfUnits = computed(() => {
+    const term = this.shelfSearch().trim().toLowerCase();
+    const all = this.vipFirst(this.properties());
+    if (!term) return all.slice(0, 60);
+    return all.filter(p => `${p.title} ${p.city} ${p.district}`.toLowerCase().includes(term)).slice(0, 60);
+  });
+
+  readonly shelfProjects = computed(() => {
+    const term = this.shelfSearch().trim().toLowerCase();
+    const all = this.vipFirst(this.projects());
+    if (!term) return all.slice(0, 60);
+    return all.filter(p => `${p.name} ${p.city} ${p.district}`.toLowerCase().includes(term)).slice(0, 60);
+  });
+
+  /**
+   * The VIP mark, set from the picker itself so it is one click away from the thing being picked. It is his mark on
+   * a record, not something the system works out, so the row only changes once the server has taken it.
+   */
+  async toggleVip(kind: 'unit' | 'project', id: string, next: boolean): Promise<void> {
+    const path = kind === 'unit' ? `/api/admin/properties/${id}/vip` : `/api/admin/projects/${id}/vip`;
+    try {
+      await firstValueFrom(this.api.patch(path, { isVip: next }));
+      if (kind === 'unit') this.properties.set(this.properties().map(p => p.id === id ? { ...p, isVip: next } : p));
+      else this.projects.set(this.projects().map(p => p.id === id ? { ...p, isVip: next } : p));
+    } catch (error) {
+      this.error.set(describeApiError(error, (k, f) => this.t(k, f)));
+    }
+  }
+
+  isPicked(id: string): boolean { return this.picked().includes(id); }
+
+  togglePick(id: string): void {
+    this.picked.set(this.isPicked(id) ? this.picked().filter(x => x !== id) : [...this.picked(), id]);
+  }
+
+  openShelf(shelf: 'units' | 'projects'): void {
+    this.shelf.set(shelf);
+    this.shelfOpen.set(true);
+    this.shelfSearch.set('');
+    this.picked.set([]);
+  }
+
+  /** Everything ticked goes into the email in the order it was ticked, as blocks the renderer already knows. */
+  addPicked(): void {
+    const shelf = this.shelf();
+    const added: Block[] = this.picked().map(id =>
+      shelf === 'units' ? { type: 'listing', propertyId: id } : { type: 'project', projectId: id });
+    if (added.length === 0) return;
+    this.blocks.set([...this.blocks(), ...added]);
+    this.picked.set([]);
+    this.shelfOpen.set(false);
+    this.queuePreview();
+  }
+
   typeLabel(type: string): string {
     return this.t(`campaigns.block.${type}`, type);
   }
@@ -208,6 +295,7 @@ export class AdminCampaignsPage implements OnInit {
     switch (this.audience()) {
       case 'users': return data?.users ?? 0;
       case 'leads': return data?.leads ?? 0;
+      case 'vip': return data?.vips ?? 0;
       case 'role': return data?.roles.find(r => r.name === this.audienceRole())?.count ?? 0;
       case 'custom': return this.customRecipients().split(/[\s,;]+/).filter(line => line.includes('@')).length;
       default: return data?.everyone ?? 0;
@@ -249,7 +337,7 @@ export class AdminCampaignsPage implements OnInit {
 
   private clean(block: Block): Block {
     const out: Block = { type: block.type };
-    for (const key of ['title', 'text', 'url', 'imageUrl', 'alt', 'propertyId'] as (keyof Block)[]) {
+    for (const key of ['title', 'text', 'url', 'imageUrl', 'alt', 'propertyId', 'projectId'] as (keyof Block)[]) {
       const value = block[key];
       if (typeof value === 'string' && value.trim() !== '') (out as unknown as Record<string, unknown>)[key] = value.trim();
     }
@@ -341,8 +429,11 @@ export class AdminCampaignsPage implements OnInit {
     this.error.set(null);
     this.notice.set(null);
     try {
-      await firstValueFrom(this.api.post(`/api/admin/campaigns/${id}/send`, {}));
-      this.notice.set(this.t('campaigns.queued', 'The campaign is queued. It sends in the background.'));
+      const result = await firstValueFrom(this.api.post<{ copyWarning?: string | null }>(
+        `/api/admin/campaigns/${id}/send`, { copyToMe: this.copyToMe() }));
+      this.notice.set(result?.copyWarning
+        ? this.t('campaigns.queuedNoCopy', 'The campaign is queued, but the copy to you could not be sent.')
+        : this.t('campaigns.queued', 'The campaign is queued. It sends in the background.'));
       this.confirming.set(false);
       await this.loadCampaigns();
     } catch (error) {
@@ -385,6 +476,12 @@ export class AdminCampaignsPage implements OnInit {
       if (first?.length) return first[0];
     }
     return body?.detail || body?.title || describeApiError(error, (key, fallback) => this.t(key, fallback));
+  }
+
+  /** A price the way a person reads it, in the currency the unit is priced in. */
+  money(value: number, currency: string): string {
+    try { return new Intl.NumberFormat(this.language.current(), { style: 'currency', currency, maximumFractionDigits: 0 }).format(value); }
+    catch { return `${value} ${currency}`; }
   }
 
   sizeLabel(): string {

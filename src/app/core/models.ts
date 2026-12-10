@@ -65,7 +65,7 @@ export interface PropertyAdminSummary {
   price: number; currency: string; bedrooms: number; bathrooms: number; areaSqm: number;
   city: string; district: string; isFeatured: boolean; coverUrl: string | null;
   coverLqip: string | null; projectName: string | null; mediaCount: number;
-  projectId: string | null; isPublished: boolean;
+  projectId: string | null; isPublished: boolean; isVip: boolean;
 }
 
 /** Exactly the body POST and PUT /api/admin/properties take, so the form cannot invent a field. */
@@ -117,7 +117,7 @@ export interface Lead {
   id: string; name: string; email: string; phone: string | null; message: string | null; status: string;
   source: string | null; propertyId: string | null; propertyTitle: string | null; createdAt: string;
   ownerId: string | null; ownerName: string | null; nextStep: string | null; nextStepDueAt: string | null;
-  routingReason: string | null; followUpCount: number; isOverdue: boolean;
+  routingReason: string | null; followUpCount: number; isOverdue: boolean; isVip: boolean;
   assistantContext?: AssistantContext | null;
 }
 

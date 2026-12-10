@@ -347,3 +347,16 @@
   .picker { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
   .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* The VIP mark in the enquiry row: quiet until it is on, because it is a judgement, not a status. */
+.vip {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: transparent;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-family: var(--font-caption);
+  font-size: var(--font-caption);
+  cursor: pointer;
+}
+.vip--on { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }

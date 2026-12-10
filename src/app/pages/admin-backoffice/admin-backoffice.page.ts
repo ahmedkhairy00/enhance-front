@@ -254,7 +254,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
         <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
               @for (lead of leads(); track lead.id) {
                 <tr>
@@ -266,6 +266,13 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                     @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
                   </td>
                   <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge></td>
+                  <td>
+                    <button type="button" class="vip" [class.vip--on]="lead.isVip"
+                            [title]="lead.isVip ? t('admin.vipOff', 'Remove the VIP mark') : t('admin.vipOn', 'Mark as VIP')"
+                            (click)="toggleLeadVip(lead)">
+                      {{ t('admin.vip', 'VIP') }}
+                    </button>
+                  </td>
                   <td>{{ lead.createdAt | date: 'short' }}</td>
                 </tr>
               }
@@ -680,6 +687,19 @@ export class AdminBackofficePage implements OnInit {
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
   readonly leads = signal<Lead[]>([]);
+
+  /**
+   * The VIP mark on a person, set from the row he is on. It is the admin's own judgement and it is what the VIP
+   * campaign goes to, so it is saved the moment it is pressed and the row only changes once the server has taken it.
+   */
+  async toggleLeadVip(lead: Lead): Promise<void> {
+    try {
+      await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/vip`, { isVip: !lead.isVip }));
+      this.leads.set(this.leads().map(row => row.id === lead.id ? { ...row, isVip: !lead.isVip } : row));
+    } catch (error) {
+      this.privilegeError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    }
+  }
   readonly campaigns = signal<Campaign[]>([]);
   readonly audiences = signal<{ users: number; leads: number; everyone: number } | null>(null);
   readonly sending = signal(false);
