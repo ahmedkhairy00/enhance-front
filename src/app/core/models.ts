@@ -189,6 +189,7 @@ export interface ProjectAdmin {
   completionDate: string | null; propertyCount: number; approvalReference: string | null;
   approvalAuthority: string | null; isAdvertisable: boolean; notAdvertisableReason: string | null;
   latitude: number | null; longitude: number | null; imageUrl: string | null;
+  isVip?: boolean;
 }
 
 export interface MissingTranslation { namespace: string; entityKey: string; field: string; defaultValue: string }

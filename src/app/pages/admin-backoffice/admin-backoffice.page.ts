@@ -254,7 +254,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
         <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
+            <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.date', 'Date') }}</th><th>{{ t('admin.vip', 'VIP') }}</th></tr></thead>
             <tbody>
               @for (lead of leads(); track lead.id) {
                 <tr>
@@ -266,6 +266,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                     @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
                   </td>
                   <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge></td>
+                  <td>{{ lead.createdAt | date: 'short' }}</td>
                   <td>
                     <button type="button" class="vip" [class.vip--on]="lead.isVip"
                             [title]="lead.isVip ? t('admin.vipOff', 'Remove the VIP mark') : t('admin.vipOn', 'Mark as VIP')"
@@ -273,7 +274,6 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                       {{ t('admin.vip', 'VIP') }}
                     </button>
                   </td>
-                  <td>{{ lead.createdAt | date: 'short' }}</td>
                 </tr>
               }
             </tbody>
