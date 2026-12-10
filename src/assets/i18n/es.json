@@ -1313,5 +1313,9 @@
   "appointments.save": "Reservar",
   "appointments.saveFailed": "No se guardó esa cita.",
   "appointments.unit": "Unidad",
-  "appointments.when": "Hora"
+  "appointments.when": "Hora",
+  "appointments.move": "Mover",
+  "appointments.moveFailed": "No se movió esa cita.",
+  "appointments.moveSave": "Mover",
+  "appointments.moveTitle": "Mover a otra hora"
 }

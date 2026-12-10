@@ -159,7 +159,43 @@ interface SlotGroup { label: string; slots: { value: string; label: string }[] }
                   </span>
                   <span class="row__owner">{{ appointment.ownerName || t('appointments.unassignedShort', 'Nobody yet') }}</span>
                   <nx-badge [tone]="tone(appointment.status)">{{ statusLabel(appointment.status) }}</nx-badge>
+                  @if (canMove(appointment.status)) {
+                    <nx-button variant="ghost" (pressed)="startMove(appointment)">
+                      {{ t('appointments.move', 'Move') }}
+                    </nx-button>
+                  }
                 </li>
+                @if (movingId() === appointment.id) {
+                  <li class="row row--move">
+                    <span class="row__main">
+                      <span class="book__label">{{ t('appointments.moveTitle', 'Move to another time') }}</span>
+                      @if (moveGroups().length) {
+                        <select class="book__select" [value]="movePick()"
+                                (change)="movePick.set($any($event.target).value)">
+                          <option value="">{{ t('appointments.pickTime', 'Choose a time') }}</option>
+                          @for (group of moveGroups(); track group.label) {
+                            <optgroup [label]="group.label">
+                              @for (slot of group.slots; track slot.value) {
+                                <option [value]="slot.value">{{ slot.label }}</option>
+                              }
+                            </optgroup>
+                          }
+                        </select>
+                      } @else {
+                        <span class="row__sub">{{ t('appointments.noSlots', 'Choose a unit to see the free times') }}</span>
+                      }
+                      @if (moveError()) { <span class="row__sub">{{ moveError() }}</span> }
+                    </span>
+                    <span class="book__actions">
+                      <nx-button [disabled]="moveSaving() || !movePick()" (pressed)="saveMove()">
+                        {{ t('appointments.moveSave', 'Move it') }}
+                      </nx-button>
+                      <nx-button variant="ghost" (pressed)="cancelMove()">
+                        {{ t('appointments.cancel', 'Cancel') }}
+                      </nx-button>
+                    </span>
+                  </li>
+                }
               }
             </ul>
           </section>
@@ -210,13 +246,23 @@ export class AdminAppointmentsPage implements OnInit {
   readonly guestPhone = signal('');
   readonly guestNotes = signal('');
 
+  // ---- moving an existing appointment to another time ----
+  readonly movingId = signal<string | null>(null);
+  readonly moving = signal<ViewingAvailability | null>(null);
+  readonly movePick = signal('');
+  readonly moveSaving = signal(false);
+  readonly moveError = signal<string | null>(null);
+  readonly moveGroups = computed<SlotGroup[]>(() => this.groups(this.moving()));
+
   /**
    * The free times, grouped by the day they fall on in the workspace's own clock. The labels are formatted in the
    * workspace's time zone rather than the browser's, so a person working from another country still reads the hours
    * the desk keeps.
    */
-  readonly slotGroups = computed<SlotGroup[]>(() => {
-    const availability = this.availability();
+  readonly slotGroups = computed<SlotGroup[]>(() => this.groups(this.availability()));
+
+  /** The free times of a unit, grouped by the day they fall on in the workspace's own clock. */
+  private groups(availability: ViewingAvailability | null): SlotGroup[] {
     if (!availability) return [];
     const locale = this.locale();
     const zone = availability.timeZone || undefined;
@@ -232,7 +278,7 @@ export class AdminAppointmentsPage implements OnInit {
       groups.get(label)!.slots.push({ value: slot.startsAt, label: timeFormat.format(at) });
     }
     return [...groups.values()];
-  });
+  }
 
   async ngOnInit(): Promise<void> {
     try {
@@ -325,6 +371,51 @@ export class AdminAppointmentsPage implements OnInit {
         this.api.get<ViewingAvailability>('/api/viewings/availability', { propertyId: unitId, days: 14 })));
     } catch {
       this.bookingError.set(this.t('appointments.noSlots', 'Choose a unit to see the free times'));
+    }
+  }
+
+  /** A settled appointment keeps its time: the API refuses the move, so the screen does not offer it. */
+  canMove(status: string): boolean {
+    return status === 'requested' || status === 'confirmed';
+  }
+
+  async startMove(appointment: Viewing): Promise<void> {
+    this.movingId.set(appointment.id);
+    this.moving.set(null);
+    this.movePick.set('');
+    this.moveError.set(null);
+    try {
+      this.moving.set(await firstValueFrom(
+        this.api.get<ViewingAvailability>('/api/viewings/availability',
+          { propertyId: appointment.propertyId, days: 14 })));
+    } catch {
+      this.moveError.set(this.t('appointments.noSlots', 'Choose a unit to see the free times'));
+    }
+  }
+
+  cancelMove(): void {
+    this.movingId.set(null);
+    this.moving.set(null);
+    this.movePick.set('');
+    this.moveError.set(null);
+  }
+
+  async saveMove(): Promise<void> {
+    const id = this.movingId();
+    if (!id || !this.movePick()) return;
+    this.moveSaving.set(true);
+    this.moveError.set(null);
+    try {
+      await firstValueFrom(this.api.patch<Viewing>(`/api/admin/appointments/${id}/time`,
+        { startsAt: this.movePick() }));
+      this.cancelMove();
+      await this.load();
+    } catch (error) {
+      const body = (error as { error?: { detail?: string; title?: string } })?.error;
+      this.moveError.set(body?.detail ?? body?.title
+        ?? this.t('appointments.moveFailed', 'That appointment was not moved.'));
+    } finally {
+      this.moveSaving.set(false);
     }
   }
 
