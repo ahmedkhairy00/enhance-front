@@ -58,9 +58,57 @@ for (const file of files) {
   });
 }
 
+// Contrast, in both themes. A second theme is where an unreadable pair hides, so the pairs that carry text are
+// checked against WCAG: 4.5:1 for body text, 3:1 for the accent, which is used for values and rules, not paragraphs.
+const tokensCss = fs.readFileSync(path.join(root, 'src/styles/_tokens.css'), 'utf8');
+const vars = { root: {}, light: {}, dark: {} };
+let scope = null;
+for (const line of tokensCss.split('\n')) {
+  if (line.startsWith(':root {')) { scope = 'root'; continue; }
+  if (line.startsWith("[data-theme='light']")) { scope = 'light'; continue; }
+  if (line.startsWith("[data-theme='dark']")) { scope = 'dark'; continue; }
+  if (line.trim() === '}') { scope = null; continue; }
+  const hit = /^\s*(--[\w-]+):\s*([^;]+);/.exec(line);
+  if (hit && scope) vars[scope][hit[1]] = hit[2].trim();
+}
+const rgb = value => {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value ?? '');
+  if (!hex) return null;
+  const n = parseInt(hex[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const luminance = channels => channels
+  .map(c => (c / 255 <= 0.03928 ? c / 255 / 12.92 : Math.pow((c / 255 + 0.055) / 1.055, 2.4)))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => {
+  const one = luminance(a), two = luminance(b);
+  return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
+};
+const pairs = [
+  ['--color-semantic-text-on-dark', '--color-semantic-surface-page', 4.5],
+  ['--color-semantic-text-on-dark', '--color-semantic-surface-raised', 4.5],
+  ['--color-semantic-text-on-dark-muted', '--color-semantic-surface-page', 4.5],
+  ['--color-semantic-text-on-raised', '--color-semantic-surface-raised', 4.5],
+  ['--color-semantic-text-on-raised-muted', '--color-semantic-surface-raised', 4.5],
+  ['--color-semantic-feedback-danger-on-dark', '--color-semantic-surface-page', 4.5],
+  ['--color-semantic-feedback-success-on-dark', '--color-semantic-surface-page', 4.5],
+  ['--color-semantic-text-accent', '--color-semantic-surface-page', 3]
+];
+let checked = 0;
+for (const theme of ['dark', 'light']) {
+  for (const [ink, paper, min] of pairs) {
+    const inkRgb = rgb(vars[theme][ink] ?? vars.root[ink]);
+    const paperRgb = rgb(vars[theme][paper] ?? vars.root[paper]);
+    if (!inkRgb || !paperRgb) { problems.push(`${theme}: ${ink} or ${paper} is not a solid colour, so contrast cannot be checked`); continue; }
+    const value = ratio(inkRgb, paperRgb);
+    checked++;
+    if (value < min) problems.push(`${theme}: ${ink} on ${paper} is ${value.toFixed(2)}:1, under the ${min}:1 floor`);
+  }
+}
+
 if (problems.length) {
   console.error(`design system: ${problems.length} hardcoded value(s)`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log(`design system: ok, ${files.length} stylesheets, every value comes from a token`);
+console.log(`design system: ok, ${files.length} stylesheets and ${checked} contrast pairs across both themes, every value comes from a token`);

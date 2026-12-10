@@ -101,6 +101,7 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
 /* Leaflet draws its own elements outside any component view, so the map chrome is styled here.
    The tiles arrive light and the back office is dark: the tile pane is toned down to sit inside it. */
 .nx-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.4); }
+[data-theme='light'] .nx-map .leaflet-tile-pane { filter: none; }
 .nx-map.leaflet-container { background: var(--color-semantic-surface-page); font-family: var(--font-family-body); }
 .nx-map .leaflet-popup-content-wrapper, .nx-map .leaflet-popup-tip {
   background: var(--color-semantic-surface-raised);

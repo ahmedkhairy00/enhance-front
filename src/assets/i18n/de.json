@@ -1296,5 +1296,6 @@
   "dash.compareLast": "Letzten Monat",
   "dash.compareNow": "Diesen Monat",
   "dash.compareLeads": "Anfragen",
-  "dash.compareClosed": "abgeschlossen"
+  "dash.compareClosed": "abgeschlossen",
+  "admin.themeLight": "Helles Design"
 }

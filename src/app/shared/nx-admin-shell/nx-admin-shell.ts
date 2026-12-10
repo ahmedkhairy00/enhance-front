@@ -7,6 +7,7 @@ import { RoleLabels } from '../../core/role-label';
 import { PermissionsService } from '../../core/permissions.service';
 import { canUsePlatformConsole } from '../../core/platform-access';
 import { LanguageService } from '../../core/language.service';
+import { ThemeService } from '../../core/theme.service';
 import { NxBrand } from '../nx-brand/nx-brand';
 
 interface NavItem { key: string; label: string; link: string; fragment?: string; route?: string; routes?: string[] }
@@ -57,6 +58,9 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
             <span class="bar__menuText">{{ t('admin.menu', 'Sections') }}</span>
           </button>
           <p class="bar__crumb">{{ t('admin.navBackOffice', 'Back office') }}</p>
+          <button class="bar__theme" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
+            {{ t('admin.themeLight', 'Light theme') }}
+          </button>
         </header>
         <main class="shell__content" id="admin-content"><router-outlet /></main>
       </div>
@@ -67,6 +71,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
 export class NxAdminShell {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
+  readonly theme = inject(ThemeService);
   readonly auth = inject(AuthService);
   private readonly permissions = inject(PermissionsService);
 
