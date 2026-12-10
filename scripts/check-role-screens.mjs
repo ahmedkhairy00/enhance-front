@@ -134,7 +134,7 @@ const content = () => ev(`(()=>{
   const text = main.innerText.replace(/\\s+/g, ' ').trim();
   return {
     text,
-    sections: [...main.querySelectorAll('section[id]')].map(s => s.id),
+    sections: [...main.querySelectorAll('section[id]')].map(s => s.id).filter(id => id && id !== 'null'),
     actions: [...main.querySelectorAll('button, a.rail__link, a.button')].map(b => b.textContent.trim()).filter(Boolean).slice(0, 12)
   };
 })()`);
@@ -233,7 +233,12 @@ const lines = ['# What each role can see', ''];
 for (const role of summary) {
   lines.push(`## ${role.role} (${role.email})`, '', '| entry | address | what renders |', '| --- | --- | --- |');
   for (const entry of role.entries) {
-    const what = entry.sections.length ? entry.sections.map(s => `#${s}`).join(', ') : 'the screen itself';
+    const fragment = entry.href.includes('#') ? entry.href.split('#')[1] : null;
+    const what = fragment
+      ? entry.sections.includes(fragment)
+        ? `the ${entry.label.toLowerCase()} block of the back office`
+        : `the back office, without the ${entry.label.toLowerCase()} block`
+      : entry.sections.length ? entry.sections.map(s => `#${s}`).join(', ') : 'the screen itself';
     lines.push(`| ${entry.label} | \`${entry.href}\` | ${what} |`);
   }
   const refused = role.routes.filter(r => !r.allowed).map(r => `\`${r.path}\``);

@@ -314,6 +314,11 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       @if (reports(); as r) {
         <section class="panel" id="reports">
           <h2 class="type-h2">{{ t('admin.reportsTitle', 'Reports') }}</h2>
+          <p class="muted-on-dark" id="reports-scope">
+            {{ reportsMine()
+              ? t('admin.reportsOwn', 'These are the numbers for your own book. A manager or an admin sees the whole team.')
+              : t('admin.reportsTeam', 'These are the numbers for the whole team.') }}
+          </p>
           <dl class="stat-grid">
             @for (kpi of r.kpis; track kpi.key) {
               <div><dt>{{ kpi.label }}</dt><dd>{{ kpi.value }} <span>{{ kpi.hint }}</span></dd></div>

@@ -120,6 +120,7 @@ export class AdminDeletedPage implements OnInit {
       { kind: 'project' as const, label: this.t('trash.projects', 'Projects'), count: count('project') },
       { kind: 'property' as const, label: this.t('trash.units', 'Units'), count: count('property') },
       { kind: 'lead' as const, label: this.t('trash.leads', 'Leads'), count: count('lead') },
+      { kind: 'contract' as const, label: this.t('trash.contracts', 'Contracts'), count: count('contract') },
       { kind: 'user' as const, label: this.t('trash.people', 'People'), count: count('user') }
     ];
   });
@@ -153,6 +154,7 @@ export class AdminDeletedPage implements OnInit {
       case 'project': return this.t('trash.project', 'Project');
       case 'property': return this.t('trash.unit', 'Unit');
       case 'lead': return this.t('trash.leadOne', 'Lead');
+      case 'contract': return this.t('trash.contract', 'Contract');
       default: return this.t('trash.person', 'Person');
     }
   }
