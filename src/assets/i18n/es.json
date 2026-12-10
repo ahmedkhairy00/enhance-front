@@ -1255,5 +1255,7 @@
   "viewing.status.completed": "Completada",
   "viewing.status.confirmed": "Confirmada",
   "viewing.status.noshow": "No se presentó",
-  "viewing.status.requested": "Solicitada"
+  "viewing.status.requested": "Solicitada",
+  "home.team.eyebrow": "Las personas",
+  "home.team.title": "Conozca a nuestros|asesores"
 }

@@ -74,7 +74,9 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 2400, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: webUrl + '/' }); await sleep(2500);
   await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(session.token)})`);
-  await send('Page.navigate', { url: webUrl + '/admin' }); await sleep(10000);
+  // The page-text editor lives in the back office, not on the dashboard: it moved there when the dashboard was
+  // rebuilt, and this check kept loading /admin and finding no panel, which failed every assertion below it.
+  await send('Page.navigate', { url: webUrl + '/admin/backoffice' }); await sleep(10000);
 
   check('page text panel present', await ev(`!!${panel}`));
   const options = await ev(`document.querySelectorAll('#content-page option').length`);

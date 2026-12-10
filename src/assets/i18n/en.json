@@ -1255,5 +1255,7 @@
   "viewing.status.completed": "Completed",
   "viewing.status.confirmed": "Confirmed",
   "viewing.status.noshow": "No show",
-  "viewing.status.requested": "Requested"
+  "viewing.status.requested": "Requested",
+  "home.team.eyebrow": "The people",
+  "home.team.title": "Meet our|advisors"
 }

@@ -209,6 +209,8 @@ html[dir='rtl'] .head__link {
 /* ---------- projects ---------- */
 
 .rail__head { display: flex; justify-content: end; gap: var(--space-2); margin-block-start: var(--space-6); }
+/* Beside a section title the arrows belong on the title's baseline, not a step below it. */
+.head__rail { margin-block-start: 0; }
 .rail__arrow {
   display: inline-flex; align-items: center; justify-content: center;
   inline-size: var(--size-touch-target); block-size: var(--size-touch-target);
@@ -220,6 +222,8 @@ html[dir='rtl'] .head__link {
 .rail__arrow:hover:not(:disabled) { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }
 .rail__arrow:disabled { opacity: 0.35; cursor: default; }
 .rail__arrow:focus-visible { outline: var(--border-width-strong) solid var(--color-semantic-text-accent); outline-offset: 2px; }
+/* In Arabic the row runs the other way, so the arrows turn with it: the forward arrow points left. */
+:host-context([dir='rtl']) .rail__arrow svg { transform: scaleX(-1); }
 
 /* A real scroller: a trackpad, a finger or the arrows all move the same rail, and the snap points are the cards. */
 .projects {
@@ -329,9 +333,13 @@ html[dir='rtl'] .project__more {
 
 /* ---------- the team: staff accounts, never seeded people ---------- */
 
-.team { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: grid; gap: var(--space-6);
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-.team__card { display: grid; gap: var(--space-2); align-content: start; }
+/* One row, never two: the track scrolls, the snap points are the cards, and the arrows or a finger move the same rail. */
+.team-rail { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  overscroll-behavior-x: contain; margin-block-start: var(--space-12); }
+.team-rail::-webkit-scrollbar { inline-size: 0; block-size: 0; }
+.team { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column;
+  grid-auto-columns: clamp(12rem, 17vw, 16.5rem); gap: var(--space-6); }
+.team__card { scroll-snap-align: start; display: grid; gap: var(--space-2); align-content: start; }
 .team__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; display: grid; place-items: center;
   background: var(--color-semantic-surface-raised); }
 .team__media img { inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -363,6 +371,21 @@ html[dir='rtl'] .project__more {
   background: var(--color-semantic-action-primary); color: var(--color-semantic-text-on-action);
   text-decoration: none; font-size: var(--font-small); letter-spacing: 0.12em; text-transform: uppercase; }
 
+/* On a phone the photograph runs behind the words from top to bottom, and a scrim built for a wide band leaves
+   the body copy on the brightest part of the image with nothing behind it. Narrow screens get a scrim that is
+   darkest where the words are and lets the photograph through only at the top. */
+@media (max-width: 47.99rem) {
+  .vision__scrim,
+  :host-context([dir='rtl']) .vision__scrim,
+  .vision-band__scrim,
+  :host-context([dir='rtl']) .vision-band__scrim {
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--color-semantic-surface-page) 35%, transparent) 0%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 88%, transparent) 42%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 97%, transparent) 100%);
+  }
+}
+
 /* ---------- the figures band ---------- */
 
 .stats-band { background: var(--color-semantic-surface-raised); padding-block: var(--space-6); }
@@ -372,6 +395,15 @@ html[dir='rtl'] .project__more {
 .stats-band .stats__item + .stats__item { border-block-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
 .stats-band .stats__value { font-size: var(--font-display-xl); line-height: var(--font-display-xl-line);
   letter-spacing: var(--font-display-xl-tracking); }
+
+/* On a phone the figures stacked as three tall rows: a display-sized number, then its label, three times over.
+   Set as figure and label on one line they are three tight rows and the band reads as a summary, not a wall. */
+@media (max-width: 47.99rem) {
+  .stats-band .stats__item { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4);
+    padding-block: var(--space-3); }
+  .stats-band .stats__value { font-size: var(--font-display); }
+  .stats-band .stats__label { margin-block-start: 0; }
+}
 
 @media (min-width: 48rem) {
   .stats-band .stats__grid { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
@@ -713,6 +745,12 @@ html[dir='rtl'] .project__more {
 
 .categories { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: grid; gap: var(--space-6);
   grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Below the wide grid an odd number of types leaves the last one alone under the first column. It takes the
+   whole row instead, the way the fifth point closes the grid on the platform page. Above that the types are
+   one row already, so the rule would break that row in two. */
+@media (max-width: 63.99rem) {
+  .categories__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .categories__tile a { display: grid; justify-items: center; gap: var(--space-1); text-decoration: none;
   padding-block: var(--space-6); color: var(--color-semantic-text-on-dark); }
 .categories__icon { inline-size: var(--space-6); block-size: var(--space-6); fill: none;
@@ -734,6 +772,14 @@ html[dir='rtl'] .project__more {
 /* A narrow phone gives each of the three figures about 90px. "Properties" at the caption tracking is wider
    than that and was being cut off mid-word, so the label tightens its tracking and padding there and is
    allowed to break as a last resort rather than being clipped or dropped. */
+/* On a phone the type filter wrapped to three rows before the first home. One swipeable row keeps it a filter
+   rather than a wall between the visitor and the catalogue. */
+@media (max-width: 47.99rem) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .chips::-webkit-scrollbar { block-size: 0; }
+  .chip { flex: 0 0 auto; white-space: nowrap; }
+}
+
 @media (max-width: 479px) {
   .counts-band__inner > div { padding-inline: var(--space-1); }
   .counts-band__label { letter-spacing: 0.06em; }

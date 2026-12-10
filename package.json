@@ -6,6 +6,7 @@
     "check:a11y": "node scripts/audit-a11y.mjs",
     "check:all": "node scripts/check-all.mjs",
     "check:assistant": "node scripts/check-assistant.mjs",
+    "check:console": "node scripts/check-console.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:contracts": "node scripts/check-contracts.mjs",
     "check:deleted": "node scripts/check-deleted-records.mjs",

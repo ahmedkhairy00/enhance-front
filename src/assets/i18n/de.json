@@ -1255,5 +1255,7 @@
   "viewing.status.completed": "Abgeschlossen",
   "viewing.status.confirmed": "Bestätigt",
   "viewing.status.noshow": "Nicht erschienen",
-  "viewing.status.requested": "Angefragt"
+  "viewing.status.requested": "Angefragt",
+  "home.team.eyebrow": "Die Menschen",
+  "home.team.title": "Lernen Sie unsere|Berater kennen"
 }

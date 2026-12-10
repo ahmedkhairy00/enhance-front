@@ -33,6 +33,7 @@ WEB_URL=... API_URL=... npm run check:all
 | `check:a11y` | `scripts/audit-a11y.mjs` | web + api | the accessibility audit passes on the screens it walks |
 | `check:keyboard` | `scripts/check-keyboard.mjs` | web + api | every interactive control is reachable and operable by keyboard |
 | `check:errors` | `scripts/check-errors.mjs` | web + api | a form submitted empty moves focus to the first invalid field, marks it `aria-invalid`, and points `aria-describedby` at text with `role="alert"` |
+| `check:console` | `scripts/check-console.mjs` | web + api | `/admin` and `/admin/campaigns` load with no console error and no failed API request |
 | `check:e2e-forms` | `scripts/e2e-forms.mjs` | web + api | the real forms submit and do what they say |
 | `check:content` | `scripts/check-content.mjs` | web + api | the content screens read and write through the API |
 | `check:media` | `scripts/check-media.mjs` | web + api | media uploads land and render |
@@ -47,7 +48,7 @@ A check that cannot run is reported as not run. It is never counted as passed.
 
 The browser checks assume a local stack seeded the usual way, with `admin@enhance.local` and the password `Enhance2026!`; several of them sign in through the API with those credentials. A stack seeded with a different password fails them for the wrong reason, so seed it as the repository does.
 
-Known red, and it is the check that is wrong rather than the product: `check:errors` still asserts a campaign composer as `form.composer` on `/admin`, and the dashboard now has no form at all. The composer is a `div.composer` on `/admin/campaigns`. That case needs re-pointing at the real screen, or retiring with the reason written down, and it fails loudly until then.
+A check that asserts something the product stopped doing is retargeted with the reason written down here, never quietly dropped. One case has been through that: `check:errors` used to submit `form.composer` on `/admin` and expect field errors. The dashboard has had no form since it was rebuilt, so the case was asserting nothing that existed. It was removed, and `check:console` now asserts what is worth asserting about those two screens instead - that they load with a quiet console and no failed request.
 
 ## Language
 

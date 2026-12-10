@@ -1255,5 +1255,7 @@
   "viewing.status.completed": "مكتمل",
   "viewing.status.confirmed": "مؤكد",
   "viewing.status.noshow": "لم يحضر",
-  "viewing.status.requested": "مطلوب"
+  "viewing.status.requested": "مطلوب",
+  "home.team.eyebrow": "الفريق",
+  "home.team.title": "تعرّف على|مستشارينا"
 }

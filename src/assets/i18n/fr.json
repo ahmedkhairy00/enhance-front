@@ -1255,5 +1255,7 @@
   "viewing.status.completed": "Terminé",
   "viewing.status.confirmed": "Confirmé",
   "viewing.status.noshow": "Absent",
-  "viewing.status.requested": "Demandé"
+  "viewing.status.requested": "Demandé",
+  "home.team.eyebrow": "Les personnes",
+  "home.team.title": "Rencontrez nos|conseillers"
 }
