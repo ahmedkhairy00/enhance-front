@@ -89,7 +89,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
         </dl>
       }
 
-      @if (isAdmin()) {
+      @if (can('/api/admin/users')) {
       <section class="panel" id="people">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
         <div class="table-wrap">
@@ -117,7 +117,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       </section>
 
       }
-      @if (isManager() && routing().length) {
+      @if (can('/api/admin/leads/routing') && routing().length) {
         <section class="panel" id="routing">
           <h2 class="type-h2">{{ t('admin.routingTitle', 'Who works which enquiry') }}</h2>
           <p class="muted-on-dark">{{ t('admin.routingHint', 'Each enquiry goes to the property advisor, or to whoever has the fewest open enquiries.') }}</p>
@@ -133,7 +133,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           </div>
         </section>
       }
-      @if (isAdmin()) {
+      @if (can('/api/admin/projects')) {
         <section class="panel" id="projects">
           <h2 class="type-h2">{{ t('admin.projectsTitle', 'Projects and their advertising approval') }}</h2>
           <p class="muted-on-dark">{{ t('admin.projectsHint', 'A project cannot be advertised until its approval is on file: the decree, or the city agency statement that authorises advertising it.') }}</p>
@@ -228,7 +228,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           </ul>
         </section>
       }
-      @if (isAdmin()) {
+      @if (can('/api/admin/content/translations')) {
         <section class="panel" id="translations">
           <h2 class="type-h2">{{ t('admin.translationsTitle', 'Content in every language') }}</h2>
           <p class="muted-on-dark">{{ t('admin.translationsHint', 'Every string on the site that has no translation yet, with the English text beside it. Adding one changes the site without a deploy.') }}</p>
@@ -292,7 +292,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
         </div>
       </section>
 
-      @if (isAdmin() && plan(); as p) {
+      @if (can('/api/billing/subscription') && plan(); as p) {
         <section class="panel" id="plan">
           <h2 class="type-h2">{{ t('admin.planTitle', 'Plan and limits') }}</h2>
           <p class="muted-on-dark">
@@ -372,7 +372,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
         </section>
       }
 
-      @if (isAdmin()) {
+      @if (can('/api/admin/content/pages')) {
       <section class="panel" id="content">
         <h2 class="type-h2">{{ t('admin.contentTitle', 'Page text') }}</h2>
         <p class="muted-on-dark">{{ t('admin.contentHint', 'Every section title, subtitle and paragraph on the site is edited here. English is the base text; another language is stored as a translation of that section, and an empty field falls back to English.') }}</p>
@@ -455,7 +455,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       </section>
 
       }
-      @if (isAdmin()) {
+      @if (can('/api/admin/media')) {
       <section class="panel" id="media">
         <h2 class="type-h2">{{ t('admin.mediaTitle', 'Media library') }}</h2>
         <p class="muted-on-dark">{{ t('admin.mediaHint', 'Photos and videos attached to a project. The browser compresses each image, then sends it in 10 MB parts, and a dropped connection resumes where it stopped.') }}</p>
@@ -504,7 +504,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       </section>
 
       }
-      @if (isAdmin()) {
+      @if (can('/api/admin/permissions')) {
       <section class="panel" id="privileges">
         <header class="panel__head">
           <div>
@@ -697,8 +697,13 @@ export class AdminBackofficePage implements OnInit {
   /** The label the API sent for a role, printed instead of the internal identifier. */
   readonly roleLabels = inject(RoleLabels);
 
-  readonly isAdmin = computed(() => this.auth.user()?.roles.includes('Admin') ?? false);
-  readonly isManager = computed(() => this.isAdmin() || (this.auth.user()?.roles.includes('Manager') ?? false));
+
+  /**
+   * Whether this person may reach a route, answered by the API. Each block on this page asks about the route it reads,
+   * so a section is shown to whoever the server will answer for - not to a role name spelled out here, which is how
+   * People, Projects, Media, Privileges and the rest came to render for a Sales user the API refuses.
+   */
+  can(path: string): boolean { return this.permissions.can('GET', path); }
   readonly overview = signal<AdminOverview | null>(null);
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
@@ -831,8 +836,8 @@ export class AdminBackofficePage implements OnInit {
   }
 
   async loadReports(): Promise<void> {
-    const role = this.auth.user()?.roles ?? [];
-    if (!role.includes('Admin') && !role.includes('Manager')) { this.reports.set(null); return; }
+    // The route decides, not a role name spelled here: /api/admin/reports answers for whoever the API allows.
+    if (!this.can('/api/admin/reports')) { this.reports.set(null); return; }
     try { this.reports.set(await this.api.get<Reports>('/api/admin/reports').toPromise() ?? null); } catch { this.reports.set(null); }
   }
 
@@ -911,6 +916,7 @@ export class AdminBackofficePage implements OnInit {
 
   async loadCatalogue(): Promise<void> {
     if (this.catalogue()) return;
+    if (!this.can('/api/admin/permissions')) { return; }
     try {
       this.catalogue.set(await firstValueFrom(this.api.get<PrivilegeCatalogue>('/api/admin/permissions/catalogue')));
     } catch (error) {
@@ -1294,12 +1300,15 @@ export class AdminBackofficePage implements OnInit {
   /** Each panel loads on its own: a salesperson is refused the admin panels, and that must not blank the page. */
   private async refresh(): Promise<void> {
     await this.loadContentPages();
+    // Only ask for what the API will answer for: a refused call is a 403 in the console and nothing on the screen.
+    const maybe = <T>(path: string, call: () => Promise<T | null | undefined>) =>
+      this.can(path) ? call() : Promise.resolve(null);
     const [overview, users, leads, campaigns, audiences] = await Promise.allSettled([
-      this.api.get<AdminOverview>('/api/admin/overview').toPromise(),
-      this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 20 }).toPromise(),
-      this.api.get<PagedResult<Lead>>('/api/admin/leads', { pageSize: 20 }).toPromise(),
-      this.api.get<PagedResult<Campaign>>('/api/admin/campaigns', { pageSize: 10 }).toPromise(),
-      this.api.get<{ users: number; leads: number; everyone: number }>('/api/admin/audiences').toPromise()
+      maybe<AdminOverview>('/api/admin/overview', () => this.api.get<AdminOverview>('/api/admin/overview').toPromise()),
+      maybe<PagedResult<AdminUser>>('/api/admin/users', () => this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 20 }).toPromise()),
+      maybe<PagedResult<Lead>>('/api/admin/leads', () => this.api.get<PagedResult<Lead>>('/api/admin/leads', { pageSize: 20 }).toPromise()),
+      maybe<PagedResult<Campaign>>('/api/admin/campaigns', () => this.api.get<PagedResult<Campaign>>('/api/admin/campaigns', { pageSize: 10 }).toPromise()),
+      maybe<{ users: number; leads: number; everyone: number }>('/api/admin/audiences', () => this.api.get<{ users: number; leads: number; everyone: number }>('/api/admin/audiences').toPromise())
     ]);
 
     const value = <T>(result: PromiseSettledResult<T | null | undefined>): T | null =>
@@ -1461,11 +1470,13 @@ export class AdminBackofficePage implements OnInit {
   setDeveloperFilter(id: string): void { this.filterDeveloper.set(id); }
 
   private async loadDevelopers(): Promise<void> {
+    if (!this.can('/api/admin/developers')) { this.developers.set([]); return; }
     try { this.developers.set(await this.api.get<DeveloperAdmin[]>('/api/admin/developers').toPromise() ?? []); }
     catch { this.developers.set([]); }
   }
 
   private async loadProjects(): Promise<void> {
+    if (!this.can('/api/admin/projects')) { this.projects.set([]); return; }
     try { this.projects.set(await this.api.get<ProjectAdmin[]>('/api/admin/projects').toPromise() ?? []); }
     catch { this.projects.set([]); }
   }

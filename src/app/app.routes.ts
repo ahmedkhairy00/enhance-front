@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { platformGuard } from './core/platform.guard';
 import { listingsGuard } from './core/listings.guard';
+import { routeAccessGuard } from './core/route-access.guard';
 import { workspacesGuard } from './core/workspaces.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
@@ -29,9 +30,9 @@ export const routes: Routes = [
       { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
       { path: 'appointments', loadComponent: () => import('./pages/admin-appointments/admin-appointments.page').then(m => m.AdminAppointmentsPage), title: 'Calendar' },
-      { path: 'campaigns', loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
-      { path: 'reports', loadComponent: () => import('./pages/admin-reports/admin-reports.page').then(m => m.AdminReportsPage), title: 'Scheduled reports' },
-      { path: 'deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
+      { path: 'campaigns', canActivate: [routeAccessGuard('/api/admin/campaigns')], loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
+      { path: 'reports', canActivate: [routeAccessGuard('/api/admin/reports/schedule')], loadComponent: () => import('./pages/admin-reports/admin-reports.page').then(m => m.AdminReportsPage), title: 'Scheduled reports' },
+      { path: 'deleted', canActivate: [routeAccessGuard('/api/admin/deleted')], loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
       { path: 'contracts', loadComponent: () => import('./pages/admin-contracts/admin-contracts.page').then(m => m.AdminContractsPage), title: 'Contracts' },
       { path: 'contracts/new', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'New contract' },
       { path: 'contracts/:id', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'Contract' },
