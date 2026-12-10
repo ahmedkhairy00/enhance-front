@@ -348,6 +348,10 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
 
 .desk__table tr:last-child td { border-bottom: 0; }
 
+/* A status word is a single word in every language, and German builds them long: "Abgeschlossen" is wider than
+   its column at 1024px, so the chip wraps inside its own cell instead of running into the date beside it. */
+.desk__table .chip { white-space: normal; max-inline-size: 100%; }
+
 .cell__name { display: block; color: var(--color-semantic-text-on-dark); }
 
 .cell__mail {
@@ -447,53 +451,49 @@ html[dir='rtl'] .chip {
   color: var(--color-semantic-text-accent-on-light);
 }
 
-/* The figure sits on the dark surface so the one number on the page is the one thing the eye lands on. */
+/* The card sits on the dark surface, so the thing a buyer reads first is what the price depends on rather than a
+   number nobody has approved. There is no figure anywhere on this page: the plans carry prices, the page does not
+   publish one. */
 .price__card {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding: var(--space-8);
   background: var(--color-semantic-surface-page);
   color: var(--color-semantic-text-on-dark);
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
 }
 
-.price__from {
-  margin: 0;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase;
-  color: var(--color-semantic-text-accent);
-}
-
-html[dir='rtl'] .price__from { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0; text-transform: none; }
-
-.price__figure {
+.price__cardTitle {
   margin: 0;
   font-family: var(--font-family-display);
-  font-size: var(--font-display);
-  line-height: var(--font-display-line);
-  letter-spacing: var(--font-display-tracking);
-  font-variant-numeric: tabular-nums;
-}
-
-.price__period {
-  margin: 0;
-  color: var(--color-semantic-text-on-dark-muted);
-}
-
-.price__scope {
-  margin: var(--space-2) 0 0;
+  font-size: var(--font-h3);
+  line-height: var(--font-h3-line);
   color: var(--color-semantic-text-on-dark);
-  font-size: var(--font-small);
-  padding-block-start: var(--space-3);
-  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
 }
 
-.price__annual {
+html[dir='rtl'] .price__cardTitle { font-family: var(--font-family-arabic); }
+
+.price__facts {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
   color: var(--color-semantic-text-on-dark-muted);
   font-size: var(--font-small);
+  line-height: var(--font-small-line);
+}
+
+.price__facts li {
+  position: relative;
+  padding-inline-start: var(--space-4);
+}
+
+.price__facts li::before {
+  content: '+';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-semantic-text-accent);
 }
 
 .price__actions {
@@ -504,13 +504,6 @@ html[dir='rtl'] .price__from { font-family: var(--font-family-arabic); font-size
 }
 
 .price__note {
-  margin: 0;
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-small);
-}
-
-/* What the figure covers, said plainly: tax is the first thing a buyer compares two quotes on. */
-.price__tax {
   margin: 0;
   color: var(--color-semantic-text-on-dark-muted);
   font-size: var(--font-small);

@@ -5,7 +5,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
-import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
+import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /**
  * The platform's own front page: the page a brokerage reads before it signs up. It is not a workspace site -
@@ -166,17 +166,15 @@ import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platf
           </ul>
         </div>
         <div class="price__card" nxReveal>
-          <p class="price__from">{{ t('platform.price.from', 'From') }}</p>
-          <p class="price__figure">{{ amountText() }}</p>
-          <p class="price__period">{{ t('platform.price.period', 'a month') }}</p>
-          <p class="price__scope">{{ scopeText() }}</p>
-          <p class="price__annual">{{ annualText() }}</p>
+          <p class="price__cardTitle">{{ t('platform.price.cardTitle', 'What a workspace costs') }}</p>
+          <ul class="price__facts">
+            @for (line of priceFacts; track line) { <li>{{ t(line, '') }}</li> }
+          </ul>
           <div class="price__actions">
             <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
             <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
           </div>
           <p class="price__note">{{ t('platform.price.note', '') }}</p>
-          <p class="price__tax">{{ taxText() }}</p>
         </div>
       </div>
     </nx-section>
@@ -245,6 +243,13 @@ export class PlatformHomePage implements OnDestroy {
     'platform.price.includes.support'
   ];
 
+  /** What a buyer needs to know before asking for a number. No figure: there is no approved price. */
+  readonly priceFacts = [
+    'platform.price.fact.size',
+    'platform.price.fact.users',
+    'platform.price.fact.trial'
+  ];
+
   readonly limits = [
     'platform.limits.holds',
     'platform.limits.offers',
@@ -266,31 +271,6 @@ export class PlatformHomePage implements OnDestroy {
     { name: 'Omar Fathy', email: 'omar.fathy@example.com', owner: 'Sara Mansour', property: 'Amber Grove Villa', step: 'Send the floor plans', status: 'new', date: '11/24' },
     { name: 'Mariam Adel', email: 'mariam.adel@example.com', owner: 'Sara Mansour', property: 'Nile View Penthouse', step: 'Call back about the asking price', status: 'overdue', date: '11/22' }
   ];
-
-  /** The figure and the team size, formatted the reader's way and read from one place: PLATFORM_PRICE. */
-  private readonly numbers = computed(() => {
-    const code = this.language.current();
-    // Latin digits in Arabic too: the price is the one number on the page and it must not be ambiguous.
-    const tag = code === 'ar' ? 'ar-EG-u-nu-latn' : code;
-    return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 });
-  });
-
-  private readonly currency = computed(() => this.t(PLATFORM_PRICE.currencyKey, 'EGP'));
-
-  readonly amountText = computed(() => this.money(PLATFORM_PRICE.amount));
-
-  readonly scopeText = computed(() => this.fill(
-    this.t('platform.price.scope', 'One workspace: {users} users, {units} units.'),
-    { users: this.numbers().format(PLATFORM_PRICE.users), units: this.numbers().format(PLATFORM_PRICE.units) }));
-
-  readonly annualText = computed(() => this.fill(
-    this.t('platform.price.annual', 'Or {annual} a year: {months} months for twelve.'),
-    { annual: this.money(PLATFORM_PRICE.annual), months: this.numbers().format(PLATFORM_PRICE.annualMonths) }));
-
-  /** Said either way, and said plainly: a buyer comparing two tools needs to know what the figure covers. */
-  readonly taxText = computed(() => PLATFORM_PRICE.vatIncluded
-    ? this.t('platform.price.vatIncluded', 'Prices are in EGP and include VAT.')
-    : this.t('platform.price.vatExcluded', 'Prices are in EGP and exclude VAT.'));
 
   readonly counter = computed(() => {
     const total = this.slides.length;
@@ -354,16 +334,6 @@ export class PlatformHomePage implements OnDestroy {
   ngOnDestroy(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-  }
-
-  /** A figure with its currency word, formatted the reader's way. */
-  private money(value: number): string {
-    return `${this.numbers().format(value)} ${this.currency()}`;
-  }
-
-  /** One value into a sentence, so a translated line keeps its own word order. */
-  private fill(template: string, values: Record<string, string>): string {
-    return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
   }
 
   private owns(node: Node | null): boolean {

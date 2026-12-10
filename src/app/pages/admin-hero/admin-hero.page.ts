@@ -4,6 +4,9 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
+import { ContentService } from '../../core/content.service';
+import { composedHomeSections } from '../../core/composed-home';
+import type { Section, TeamMember } from '../../core/models';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
@@ -186,6 +189,7 @@ interface LangDraft { code: string; name: string; nativeName: string; isRtl: boo
 export class AdminHeroPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  private readonly content = inject(ContentService);
   private readonly fb = inject(FormBuilder);
   private readonly formEl = viewChild<ElementRef<HTMLElement>>('heroForm');
 
@@ -194,6 +198,8 @@ export class AdminHeroPage implements OnInit {
   readonly message = signal('');
   readonly isConfigured = signal(false);
   readonly drafts = signal<LangDraft[]>([]);
+  /** Staff accounts, so the seeded page includes the advisors section only when there are advisors. */
+  private readonly teamMembers = signal<TeamMember[]>([]);
 
   private readonly submitted = signal(false);
 
@@ -287,6 +293,29 @@ export class AdminHeroPage implements OnInit {
     const hero = await this.read();
     this.fill(hero);
     this.loaded.set(true);
+    // The composed page is built from the brand settings and the staff list, so both are read before a save
+    // can seed them. A failure leaves the section out rather than failing the save.
+    if (!this.content.site()) await this.content.load().catch(() => undefined);
+    try {
+      const team = await this.api.get<TeamMember[]>('/api/content/team', { lang: this.language.current() }).toPromise();
+      this.teamMembers.set(team ?? []);
+    } catch {
+      this.teamMembers.set([]);
+    }
+  }
+
+  /**
+   * The composed home page, sent with every hero save. The API writes these sections only when the target page
+   * has none, so the first save on a brand-new workspace keeps the page the visitor was already seeing, and any
+   * later save leaves an existing page alone - nothing is duplicated and nothing the tenant deleted comes back.
+   * The hero itself is not in the list: this same request is what writes the hero section.
+   */
+  private seedSections(): Section[] {
+    return composedHomeSections({
+      t: (key, fallback) => this.t(key, fallback),
+      setting: (key, fallback = '') => this.content.settings(key, fallback),
+      hasTeam: this.teamMembers().length > 0
+    }).filter(section => section.kind !== 'hero');
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -379,7 +408,8 @@ export class AdminHeroPage implements OnInit {
           imageUrl: slide.imageUrl.trim(),
           caption: slide.caption?.trim() || null
         })),
-        translations
+        translations,
+        seedSections: this.seedSections()
       }).toPromise();
       this.isConfigured.set(true);
       this.submitted.set(false);

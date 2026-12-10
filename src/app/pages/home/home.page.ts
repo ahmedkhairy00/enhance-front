@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
+import { composedHomeSections } from '../../core/composed-home';
 import { MediaUrlPipe } from '../../core/media-url';
 import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem, TeamMember } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
@@ -719,77 +720,12 @@ export class HomePage implements OnInit {
   }
 
   private defaultBlocks(): Section[] {
-    const item = (index: number, title: string, body: string): SectionItem => ({
-      id: `default-${index}`, title, body, value: String(index).padStart(2, '0'),
-      label: null, icon: null, imageUrl: null, url: null
+    // The composed page is defined once, in core/composed-home.ts, because the hero editor sends the same list
+    // to the API so a tenant's first hero save keeps the page rather than replacing it.
+    return composedHomeSections({
+      t: (key, fallback) => this.t(key, fallback),
+      setting: (key, fallback = '') => this.content.settings(key, fallback),
+      hasTeam: this.teamMembers().length > 0
     });
-    const counts = this.totals();
-
-    return [
-      {
-        id: 'default-hero', key: 'home-hero', kind: 'hero',
-        eyebrow: this.t('home.hero.eyebrow', 'Luxury real estate'),
-        title: this.content.settings('brand.tagline') || this.t('home.hero.title', 'Homes worth the move'),
-        subtitle: this.t('home.hero.subtitle', 'A curated catalogue of homes, with verified pricing, honest photography and an advisor who answers.'),
-        body: null, imageUrl: null,
-        actionLabel: this.t('home.hero.cta', 'Browse properties'), actionUrl: '/properties',
-        items: [
-          item(1, this.t('home.hero.point1.title', 'Verified listings'), this.t('home.hero.point1.body', 'Every home is inspected before it is published.')),
-          item(2, this.t('home.hero.point2.title', 'Direct advisors'), this.t('home.hero.point2.body', 'You talk to the advisor who knows the building.')),
-          item(3, this.t('home.hero.point3.title', 'Clear pricing'), this.t('home.hero.point3.body', 'Price, fees and payment plan stated up front.'))
-        ]
-      },
-      {
-        id: 'default-featured', key: 'home-featured', kind: 'featuredproperties',
-        eyebrow: this.t('home.featured.eyebrow', 'Selected homes'),
-        title: this.t('home.featured.title', 'Featured properties'),
-        subtitle: this.t('home.featured.subtitle', 'Hand-picked from the catalogue this week.'),
-        body: null, imageUrl: null,
-        actionLabel: this.t('home.featured.cta', 'View all properties'), actionUrl: '/properties',
-        items: []
-      },
-      {
-        id: 'default-projects', key: 'home-projects', kind: 'projects',
-        eyebrow: this.t('home.projects.eyebrow', 'Developments'),
-        title: this.t('home.projects.title', 'Landmark projects'),
-        subtitle: this.t('home.projects.subtitle', 'New developments we represent, with availability and completion dates.'),
-        body: null, imageUrl: null,
-        actionLabel: this.t('home.projects.cta', 'See all projects'), actionUrl: '/projects',
-        items: []
-      },
-      // No figures section here: the composed page counts the catalogue in the band under its hero,
-      // and the same two numbers twice on one page read as padding rather than as information.
-
-      {
-        id: 'default-offering', key: 'home-offering', kind: 'offering',
-        eyebrow: this.t('home.offering.eyebrow', 'What we do for you'),
-        title: this.t('home.offering.title', 'Homes, viewings|and someone to ask'),
-        subtitle: this.t('home.offering.subtitle', "Search the catalogue, book a viewing into an advisor's diary, and keep one person on your search from the first call to the keys."),
-        body: null, imageUrl: null,
-        actionLabel: this.t('home.offering.cta', 'Browse homes'), actionUrl: '/properties',
-        items: [
-          item(1, this.t('home.offering.item1.title', 'Search the catalogue'), this.t('home.offering.item1.body', 'Filter on district, type, price and bedrooms, and open any home with its photographs, plans and the advisor who knows it.')),
-          item(2, this.t('home.offering.item2.title', 'Book a viewing'), this.t('home.offering.item2.body', "Pick a time from the advisor's diary on the unit page, and the confirmation reaches you without a phone call.")),
-          item(3, this.t('home.offering.item3.title', 'One advisor on your search'), this.t('home.offering.item3.body', 'The person who answers knows the building and stays with you from the first call to the keys.')),
-          item(4, this.t('home.offering.item4.title', 'The districts you ask for'), this.t('home.offering.item4.body', 'Written the way buyers ask: by district name, with the price in the currency you quote.'))
-        ]
-      },
-      // Advisors are staff accounts, so a workspace that has them shows them even before anyone composes a page:
-      // the composed page is the shop front a new brokerage gets, and its people are the most human thing on it.
-      ...(this.teamMembers().length ? [{
-        id: 'default-team', key: 'home-team', kind: 'team',
-        eyebrow: this.t('home.team.eyebrow', 'The people'),
-        title: this.t('home.team.title', 'Meet our|advisors'),
-        subtitle: null, body: null, imageUrl: null, actionLabel: null, actionUrl: null, items: []
-      } as Section] : []),
-      {
-        id: 'default-contact', key: 'home-contact', kind: 'contact',
-        eyebrow: this.t('home.contact.eyebrow', 'Contact'),
-        title: this.t('home.contact.title', 'Talk to an advisor'),
-        subtitle: this.t('home.contact.subtitle', 'Tell us what you are looking for and we will come back with a short list.'),
-        body: null, imageUrl: null, actionLabel: null, actionUrl: null,
-        items: []
-      }
-    ];
   }
 }
