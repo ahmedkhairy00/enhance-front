@@ -125,6 +125,7 @@
   "admin.overrideTag": "Override",
   "admin.ownTag": "Own",
   "admin.owner": "Owner",
+  "admin.ownerCannotRestrict": "This is the workspace owner. Nobody sits above them, so nothing can be hidden from them - the switches below will refuse and stay on.",
   "admin.page": "Page",
   "admin.pageLoadFailed": "That page could not be loaded.",
   "admin.panelRefused": "Your role cannot read this part of the back office. Ask an owner for it.",

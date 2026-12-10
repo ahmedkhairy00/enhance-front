@@ -270,6 +270,7 @@
 
 .picker { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 .hint { margin: 0; font-size: var(--font-caption); color: var(--color-semantic-text-on-dark-muted); }
+.hint--owner { color: var(--color-semantic-text-accent); max-inline-size: 68ch; }
 
 .privileges__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .privileges__count { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark); }

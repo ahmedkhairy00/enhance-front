@@ -125,6 +125,7 @@
   "admin.overrideTag": "Excepción",
   "admin.ownTag": "Propio",
   "admin.owner": "Propietario",
+  "admin.ownerCannotRestrict": "Este es el propietario del espacio de trabajo. Nadie está por encima de él, así que no se le puede ocultar nada: los interruptores de abajo lo rechazarán y seguirán activos.",
   "admin.page": "Página",
   "admin.pageLoadFailed": "No se pudo cargar esa página.",
   "admin.panelRefused": "Tu rol no puede leer esta parte del panel. Pídeselo a un propietario.",

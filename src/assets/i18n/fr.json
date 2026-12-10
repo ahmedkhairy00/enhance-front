@@ -125,6 +125,7 @@
   "admin.overrideTag": "Exception",
   "admin.ownTag": "Propre",
   "admin.owner": "Propriétaire",
+  "admin.ownerCannotRestrict": "Il s’agit du propriétaire de l’espace de travail. Personne ne lui est supérieur, donc rien ne peut lui être masqué : les interrupteurs ci-dessous refuseront et resteront activés.",
   "admin.page": "Page",
   "admin.pageLoadFailed": "Cette page n'a pas pu être chargée.",
   "admin.panelRefused": "Votre rôle ne peut pas lire cette partie du back-office. Demandez-la à un propriétaire.",

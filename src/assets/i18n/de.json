@@ -125,6 +125,7 @@
   "admin.overrideTag": "Ausnahme",
   "admin.ownTag": "Eigen",
   "admin.owner": "Inhaber",
+  "admin.ownerCannotRestrict": "Dies ist der Inhaber des Arbeitsbereichs. Niemand steht über ihm, deshalb kann ihm nichts verborgen werden - die Schalter unten lehnen ab und bleiben an.",
   "admin.page": "Seite",
   "admin.pageLoadFailed": "Diese Seite konnte nicht geladen werden.",
   "admin.panelRefused": "Ihre Rolle darf diesen Teil des Backoffice nicht lesen. Bitten Sie einen Inhaber darum.",
