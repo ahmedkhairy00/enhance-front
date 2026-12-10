@@ -8,6 +8,9 @@ import { NxField } from '../../shared/nx-field/nx-field';
 import { NxPhoneField } from '../../shared/nx-phone-field/nx-phone-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 
+/** What the API answers when it refuses a number: a message under the field key, and sometimes a code. */
+interface PhoneRefusalBody { errors?: Record<string, string[]>; detail?: string; code?: string; }
+
 /**
  * Changing your own password. The API already answers this at POST /auth/change-password, and until this screen
  * existed nothing in the app called it: a person who forgot the password they signed up with had no way back in,
@@ -120,14 +123,43 @@ export class AdminAccountPage implements OnInit {
       this.phoneForm.controls.phone.setValue(saved?.phoneNumber ?? '');
       this.phoneSaved.set(true);
     } catch (error) {
-      const body = (error as HttpErrorResponse)?.error as { errors?: Record<string, string[]>; detail?: string } | undefined;
-      const said = body?.errors?.['phone']?.[0] ?? body?.detail;
+      const body = (error as HttpErrorResponse)?.error as PhoneRefusalBody | undefined;
+      const refusal = this.phoneRefusalText(body);
       // A refusal of the number goes on the field; anything else (a dropped connection) stays a plain failure.
-      if (said) this.phoneRefusal.set(said);
+      if (refusal) this.phoneRefusal.set(refusal);
+      else if (body?.detail) this.phoneRefusal.set(body.detail);
       else this.phoneFailure.set(this.t('account.phoneFailed', 'The number was not saved. Try again.'));
     } finally {
       this.savingPhone.set(false);
     }
+  }
+
+  /**
+   * The API refuses a number under the field key "phone", and its sentence comes back in English whatever language the
+   * screen is in. A screen that is Arabic has to answer in Arabic, so the refusal is looked up by the key the API
+   * answered with rather than by its wording: a code we know is translated, a code we do not know keeps the API's own
+   * sentence so a rule added on the server is never hidden behind a stale translation, and a refusal with no code at
+   * all gets the one sentence this screen can honestly write, which names both things a person can get wrong.
+   */
+  private phoneRefusalText(body: PhoneRefusalBody | undefined): string | null {
+    const errors = body?.errors;
+    if (!errors) return null;
+    const key = Object.keys(errors).find(name => name.toLowerCase() === 'phone');
+    if (!key) return null;
+    const first = (errors[key] ?? [])[0] ?? '';
+    const code = this.refusalCode(body, first);
+    if (code) {
+      const translated = this.t(`phone.code.${code}`, '');
+      return translated || first || null;
+    }
+    return this.t('phone.refused', 'That number was not accepted. Check the country code and the number of digits.');
+  }
+
+  /** A code, when the API sends one: its own field, or a bare token in place of a sentence. */
+  private refusalCode(body: PhoneRefusalBody | undefined, first: string): string | null {
+    const explicit = body?.code ?? body?.errors?.['phoneCode']?.[0];
+    if (explicit && /^[A-Za-z][A-Za-z0-9_.]*$/.test(explicit)) return explicit.toLowerCase();
+    return /^[A-Za-z][A-Za-z0-9_.]*$/.test(first.trim()) ? first.trim().toLowerCase() : null;
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
