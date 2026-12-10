@@ -9,7 +9,7 @@ import { canUsePlatformConsole } from '../../core/platform-access';
 import { LanguageService } from '../../core/language.service';
 import { NxBrand } from '../nx-brand/nx-brand';
 
-interface NavItem { key: string; label: string; link: string; fragment?: string; route?: string }
+interface NavItem { key: string; label: string; link: string; fragment?: string; route?: string; routes?: string[] }
 interface NavGroup { key: string; title: string; items: NavItem[] }
 
 /**
@@ -120,7 +120,7 @@ export class NxAdminShell {
         { key: 'nav.media', label: 'Media', link: '/admin/backoffice', fragment: 'media', route: '/api/admin/media' },
         { key: 'nav.privileges', label: 'Privileges', link: '/admin/backoffice', fragment: 'privileges', route: '/api/admin/permissions' },
         { key: 'nav.plan', label: 'Plan', link: '/admin/backoffice', fragment: 'plan', route: '/api/billing/subscription' },
-        { key: 'nav.reports', label: 'Reports', link: '/admin/backoffice', fragment: 'reports', route: '/api/admin/reports' }
+        { key: 'nav.reports', label: 'Reports', link: '/admin/backoffice', fragment: 'reports', routes: ['/api/admin/reports', '/api/admin/reports/mine'] }
       ]
     },
     {
@@ -148,7 +148,10 @@ export class NxAdminShell {
     // route of its own is one the server has nothing to gate yet.
     const groups = this.baseGroups.map(group => ({
       ...group,
-      items: group.items.filter(item => !item.route || this.permissions.can('GET', item.route))
+      items: group.items.filter(item => {
+        const paths = item.routes ?? (item.route ? [item.route] : []);
+        return paths.length === 0 || paths.some(path => this.permissions.can('GET', path));
+      })
     })).filter(group => group.items.length > 0);
     if (!canUsePlatformConsole(this.permissions.states())) return groups;
     return [...groups, {

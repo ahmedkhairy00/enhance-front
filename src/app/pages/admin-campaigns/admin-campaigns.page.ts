@@ -119,6 +119,9 @@ export class AdminCampaignsPage implements OnInit {
   }
 
   private async loadProperties(): Promise<void> {
+    // The property picker reads /api/admin/properties, which also requires admin.listings: a Manager who may write
+    // campaigns but not the inventory must not be refused on this screen. Ask before calling.
+    if (!this.permissions.can('GET', '/api/admin/properties')) { this.properties.set([]); return; }
     try {
       const page = await firstValueFrom(this.api.get<PagedResult<PropertyAdminSummary>>('/api/admin/properties', { pageSize: 100 }));
       this.properties.set(page.items ?? []);
