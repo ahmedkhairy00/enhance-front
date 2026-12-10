@@ -6,6 +6,7 @@ import { LanguageService } from './core/language.service';
 import { ContentService } from './core/content.service';
 import { SiteUrlSerializer } from './core/site-url-serializer';
 import { setSiteSlug, slugFromPath } from './core/site-context';
+import { ThemeService } from './core/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,6 +16,10 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       // Before the first anonymous request: which workspace's site is this address asking for?
       if (typeof window !== 'undefined') setSiteSlug(slugFromPath(window.location.pathname));
+      // Applied before the first paint on every route: the theme is the reader's choice, not something that depends
+      // on which component happens to inject the service. A deep link into an admin screen has neither the header nor
+      // the back office shell, and used to load with no theme attribute at all.
+      if (typeof window !== 'undefined') inject(ThemeService);
       const language = inject(LanguageService);
       const content = inject(ContentService);
       return language.initialise().then(() => content.load());
