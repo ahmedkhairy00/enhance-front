@@ -6,7 +6,7 @@ import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { ContentService } from '../../core/content.service';
 import { composedHomeSections } from '../../core/composed-home';
-import type { Section, TeamMember } from '../../core/models';
+import type { Section, ContentTeamMember } from '../../core/models';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
@@ -199,7 +199,7 @@ export class AdminHeroPage implements OnInit {
   readonly isConfigured = signal(false);
   readonly drafts = signal<LangDraft[]>([]);
   /** Staff accounts, so the seeded page includes the advisors section only when there are advisors. */
-  private readonly teamMembers = signal<TeamMember[]>([]);
+  private readonly teamMembers = signal<ContentTeamMember[]>([]);
 
   private readonly submitted = signal(false);
 
@@ -297,7 +297,7 @@ export class AdminHeroPage implements OnInit {
     // can seed them. A failure leaves the section out rather than failing the save.
     if (!this.content.site()) await this.content.load().catch(() => undefined);
     try {
-      const team = await this.api.get<TeamMember[]>('/api/content/team', { lang: this.language.current() }).toPromise();
+      const team = await this.api.get<ContentTeamMember[]>('/api/content/team', { lang: this.language.current() }).toPromise();
       this.teamMembers.set(team ?? []);
     } catch {
       this.teamMembers.set([]);
