@@ -316,8 +316,8 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <h2 class="type-h2">{{ t('admin.reportsTitle', 'Reports') }}</h2>
           <p class="muted-on-dark" id="reports-scope">
             {{ reportsMine()
-              ? t('admin.reportsOwn', 'These are the numbers for your own book. A manager or an admin sees the whole team.')
-              : t('admin.reportsTeam', 'These are the numbers for the whole team.') }}
+              ? t('admin.reportsOwn', 'Your own figures: your units, your leads and your conversion.')
+              : t('admin.reportsTeam', 'The figures for the whole workspace.') }}
           </p>
           <dl class="stat-grid">
             @for (kpi of r.kpis; track kpi.key) {
