@@ -81,7 +81,7 @@ const LANGUAGES = [
               </div>
 
               <div class="pp__langs" role="tablist">
-                @for (l of languages; track l.code) {
+                @for (l of languages(); track l.code) {
                   <button type="button" role="tab" class="pp__lang" [class.pp__lang--on]="lang() === l.code"
                     [attr.aria-selected]="lang() === l.code" (click)="lang.set(l.code)">{{ l.name }}</button>
                 }
@@ -159,7 +159,19 @@ export class AdminPlatformPageEditorPage {
   private readonly service = inject(PlatformPageService);
   readonly language = inject(LanguageService);
 
-  readonly languages = LANGUAGES;
+  /**
+   * The languages this workspace actually runs, from the console read. Offering a tab for a language the write
+   * refuses would be a screen that cannot save, so the tabs come from the API and the shipped five are only the
+   * fallback for a read that did not carry them.
+   */
+  readonly languages = computed(() => {
+    const codes = this.pageLanguages();
+    return codes.length
+      ? codes.map(code => ({ code, name: LANGUAGES.find(l => l.code === code)?.name ?? code }))
+      : LANGUAGES;
+  });
+
+  private readonly pageLanguages = signal<string[]>([]);
   readonly sections = signal<PageSection[]>([]);
   readonly selected = signal('hero');
   readonly lang = signal('en');
@@ -180,6 +192,9 @@ export class AdminPlatformPageEditorPage {
     try {
       const page = await this.service.read();
       this.sections.set(page.sections ?? []);
+      this.pageLanguages.set(page.languages ?? []);
+      const preferred = page.defaultLanguage;
+      if (preferred && (page.languages ?? []).includes(preferred)) this.lang.set(preferred);
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
       this.status.set('');
       this.failed.set(false);
@@ -198,7 +213,7 @@ export class AdminPlatformPageEditorPage {
   /** An item is a card or a quote: a title and a body, a label and a value on a stats block, and its own media. */
   itemFields(key: string): string[] { return blockFor(key).itemFields ?? ['title', 'body']; }
   fieldLabel(field: string): string { return this.language.t(`pageEditor.field.${field}`, FIELD_LABELS[field] ?? field); }
-  languageName(): string { return LANGUAGES.find(l => l.code === this.lang())?.name ?? this.lang(); }
+  languageName(): string { return this.languages().find(l => l.code === this.lang())?.name ?? this.lang(); }
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
   text(section: PageSection, field: string): string { return section.translations[this.lang()]?.[field] ?? ''; }

@@ -32,6 +32,9 @@ export interface ConsolePage {
   slug: string;
   updatedAt: string;
   sections: PageSection[];
+  /** The languages this workspace runs, and the one a missing field falls back to. */
+  languages?: string[];
+  defaultLanguage?: string;
 }
 
 /** What the write takes back: the same page, without the fields the server owns. */
