@@ -5,8 +5,6 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
-import { firstValueFrom, timeout } from 'rxjs';
-import { ApiService } from '../../core/api.service';
 import { SeoService } from '../../core/seo.service';
 import { currentOrigin } from '../../core/browser';
 import { PlatformPageService } from '../../core/platform-page.service';
@@ -77,6 +75,9 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
         <nx-eyebrow [text]="t('platform.hero.eyebrow', 'FOR REAL ESTATE BROKERAGES')" />
         <!-- One slide at a time, keyed by the slide: the block is rebuilt on a change, so its arrival animation
              runs again and a screen reader reads the new headline rather than the old one. -->
+        <!-- On a slider the slide is the unit: the hero block's own title and body are the fallback for a hero with
+             no slides, and the console says so, so a title typed there while slides exist is not lost - it is simply
+             not what a slider shows. -->
         @for (slide of active(); track slide.key) {
           <div class="hero__words">
             <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
@@ -247,12 +248,8 @@ export class PlatformHomePage implements OnDestroy {
   readonly language = inject(LanguageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  private readonly api = inject(ApiService);
   private readonly seo = inject(SeoService);
   private readonly pendingTasks = inject(PendingTasks);
-
-  /** What the operator saved, when they have saved anything. Null means the page is showing its own slider. */
-  private readonly saved = signal<{ intervalSeconds: number; slides: PlatformHeroSlideDto[] } | null>(null);
 
   /**
    * The slides on the page: the operator's, when the API carries them, and the built-in three when it does not.
@@ -273,23 +270,6 @@ export class PlatformHomePage implements OnDestroy {
         url: item.text?.['actionUrl'] ?? '/signup',
         isAnchor: (item.text?.['actionUrl'] ?? '').startsWith('#')
       }));
-    }
-    const saved = this.saved();
-    if (saved?.slides?.length) {
-      return saved.slides.map(slide => {
-        const video = slide.videoUrl ?? (/\.(mp4|webm)(\?|$)/i.test(slide.imageUrl) ? slide.imageUrl : null);
-        return {
-          key: slide.id,
-          image: video ? '' : slide.imageUrl,
-          video,
-          poster: slide.posterUrl ?? null,
-          title: slide.title,
-          body: slide.body ?? '',
-          actionLabel: slide.actionLabel ?? '',
-          url: slide.url ?? '',
-          isAnchor: (slide.url ?? '').startsWith('#')
-        };
-      });
     }
     return PLATFORM_SLIDES.map(slide => ({
       key: slide.key,
@@ -430,7 +410,6 @@ export class PlatformHomePage implements OnDestroy {
   constructor() {
     this.start();
     void this.loadPage();
-    void this.loadSavedHero();
     this.applySeo();
   }
 
@@ -446,29 +425,6 @@ export class PlatformHomePage implements OnDestroy {
       if (page?.sections?.length) this.page.set(page);
     } catch {
       // The built-in page stands.
-    } finally {
-      done();
-    }
-  }
-
-  /**
-   * The operator's own slider, read from the API. A page that has never been given slides answers isConfigured false
-   * and keeps the built-in three, so this call failing or being empty changes nothing a visitor sees.
-   */
-  private async loadSavedHero(): Promise<void> {
-    // Registered as pending work so the build-time render waits for the operator's slides instead of writing the
-    // built-in ones into the HTML and swapping them a moment later. In a browser this changes nothing.
-    const done = this.pendingTasks.add();
-    try {
-      const hero = await firstValueFrom(
-        this.api.get<PlatformHeroDto>('/api/content/platform/hero', { lang: this.language.current() }).pipe(timeout(6000))
-      );
-      if (!hero?.isConfigured || !hero.slides?.length) return;
-      this.saved.set({ intervalSeconds: hero.intervalSeconds || PLATFORM_SLIDE_SECONDS, slides: hero.slides });
-      this.index.set(0);
-      this.start();
-    } catch {
-      // The built-in slider stands.
     } finally {
       done();
     }
@@ -504,8 +460,8 @@ export class PlatformHomePage implements OnDestroy {
   async switchLanguage(event: Event): Promise<void> {
     const code = (event.target as HTMLSelectElement).value;
     await this.language.use(code);
-    // The operator's slides carry their words per language, so they are read again in the language just picked.
-    if (this.saved()) await this.loadSavedHero();
+    // The page carries its words per language, so it is read again in the language just picked.
+    await this.loadPage();
     this.applySeo();
     // The words changed under the same slide, so the count is still right; nothing else on the page is stored.
   }
@@ -575,27 +531,8 @@ export class PlatformHomePage implements OnDestroy {
       if (this.hovering || this.focusWithin || document.hidden) return;
       if (this.owns(document.activeElement)) return;
       this.index.update(i => (i + 1) % total);
-    }, Math.max(2, this.saved()?.intervalSeconds ?? PLATFORM_SLIDE_SECONDS) * 1000);
+    }, Math.max(2, PLATFORM_SLIDE_SECONDS) * 1000);
   }
-}
-
-/** One slide as the API returns it, in the language the page asked for. */
-interface PlatformHeroSlideDto {
-  id: string;
-  sortOrder: number;
-  imageUrl: string;
-  title: string;
-  body: string | null;
-  actionLabel: string | null;
-  url: string | null;
-  videoUrl?: string | null;
-  posterUrl?: string | null;
-}
-
-interface PlatformHeroDto {
-  isConfigured: boolean;
-  intervalSeconds: number;
-  slides: PlatformHeroSlideDto[];
 }
 
 /** A slide as the page renders it: words resolved, and either a photograph or a video. */

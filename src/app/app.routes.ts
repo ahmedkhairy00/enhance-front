@@ -63,13 +63,6 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin-platform-page-editor/admin-platform-page-editor.page').then(m => m.AdminPlatformPageEditorPage),
         title: 'Front page'
       },
-      // The slider on its own, kept reachable while the page screen takes over the hero block.
-      {
-        path: 'platform/hero',
-        canActivate: [platformGuard],
-        loadComponent: () => import('./pages/admin-platform-hero/admin-platform-hero.page').then(m => m.AdminPlatformHeroPage),
-        title: 'Front page slider'
-      }
     ]
   },
   { path: '**', redirectTo: '' }

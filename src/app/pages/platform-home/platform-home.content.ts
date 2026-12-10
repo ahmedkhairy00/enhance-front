@@ -3,7 +3,7 @@
  *
  * Two things live here and nowhere else, because both are changed by a person rather than by a developer:
  *
- *  - the three hero slides, which the admin screen at /admin/platform/hero will edit once the API carries them
+ *  - the three hero slides, which the console edits on /admin/platform/page like every other block
  *    (the same shape the workspace hero already saves: an image, a headline, a line and one call to action);
  *  - the price, which is one figure with one scope.
  *

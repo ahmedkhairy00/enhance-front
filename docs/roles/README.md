@@ -33,7 +33,7 @@ Access is read from the API, not from the interface: each entry is gated on the 
 | Workspaces | `/admin/companies` | the screen itself | [workspaces-1440](admin/20-workspaces-1440.png) [workspaces-390](admin/20-workspaces-390.png) |
 | Deleted records | `/admin/deleted` | the screen itself | [deleted-records-1440](admin/21-deleted-records-1440.png) [deleted-records-390](admin/21-deleted-records-390.png) |
 | Platform console | `/admin/platform` | the screen itself | [platform-console-1440](admin/22-platform-console-1440.png) [platform-console-390](admin/22-platform-console-390.png) |
-| Front page slider | `/admin/platform/hero` | the screen itself | [front-page-slider-1440](admin/23-front-page-slider-1440.png) [front-page-slider-390](admin/23-front-page-slider-390.png) |
+| Front page | `/admin/platform/page` | the screen itself | [front-page-slider-1440](admin/23-front-page-slider-1440.png) [front-page-slider-390](admin/23-front-page-slider-390.png) |
 
 ## Manager (`omar@enhance.local`)
 
