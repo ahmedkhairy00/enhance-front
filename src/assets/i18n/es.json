@@ -1258,5 +1258,22 @@
   "platform.price.fact.size": "Tres planes. Cuál encaja depende de cuántas personas trabajan en el espacio y de cuánto contiene.",
   "platform.price.fact.users": "Todos los planes limitan el número de usuarios. No se cobra por usuario: elige el plan en el que cabe su equipo.",
   "platform.price.fact.trial": "Catorce días en el plan Growth, sin tarjeta. No se borra nada al terminar la prueba.",
-  "platform.desk.colStatus": "Estado"
+  "platform.desk.colStatus": "Estado",
+  "props.allCategories": "Todas las categorías",
+  "props.category": "Categoría",
+  "admin.allDevelopers": "Todos los promotores",
+  "admin.noDeveloper": "Sin promotor",
+  "admin.developerHint": "Elige la ficha del promotor. El proyecto muestra el nombre de esa ficha.",
+  "propEdit.category": "Categoría",
+  "propEdit.categoryNone": "Sin definir",
+  "property.category.apartment": "Apartamento",
+  "property.category.villa": "Villa",
+  "property.category.townhouse": "Adosado",
+  "property.category.duplex": "Dúplex",
+  "property.category.penthouse": "Ático",
+  "property.category.ground-floor-with-garden": "Planta baja con jardín",
+  "property.category.chalet": "Chalé",
+  "property.category.administrative-office": "Oficina administrativa",
+  "property.category.commercial": "Comercial",
+  "property.category.land": "Terreno"
 }

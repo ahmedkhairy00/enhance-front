@@ -7,7 +7,7 @@ import { RoleLabels } from '../../core/role-label';
 import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
+import { AdminOverview, AdminUser, Campaign, DeveloperAdmin, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -143,6 +143,15 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             @if (projectFormOpen()) {
               <nx-button size="md" variant="ghost" (click)="cancelProjectForm()">{{ t('admin.cancel', 'Cancel') }}</nx-button>
             }
+            <div class="field">
+              <label class="field__label" for="filter-developer">{{ t('admin.developer', 'Developer') }}</label>
+              <select id="filter-developer" class="field__control" (change)="setDeveloperFilter($any($event.target).value)">
+                <option value="" [selected]="filterDeveloper() === ''">{{ t('admin.allDevelopers', 'All developers') }}</option>
+                @for (d of developers(); track d.id) {
+                  <option [value]="d.id" [selected]="filterDeveloper() === d.id">{{ d.name }}</option>
+                }
+              </select>
+            </div>
           </div>
           @if (projectFormOpen()) {
             <form class="form-grid" [formGroup]="projectForm" (ngSubmit)="saveProjectForm()" novalidate>
@@ -151,7 +160,16 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                 [hint]="t('admin.slugHint', 'Leave empty to build it from the name.')" />
               <nx-field id="project-city" [label]="t('admin.city', 'City')" [required]="true" formControlName="city" />
               <nx-field id="project-district" [label]="t('admin.district', 'District')" formControlName="district" />
-              <nx-field id="project-developer" [label]="t('admin.developer', 'Developer')" formControlName="developer" />
+              <div class="field">
+                <label class="field__label" for="project-developer">{{ t('admin.developer', 'Developer') }}</label>
+                <select id="project-developer" class="field__control" formControlName="developerId" (change)="syncProjectDeveloper()">
+                  <option value="">{{ t('admin.noDeveloper', 'No developer') }}</option>
+                  @for (d of developers(); track d.id) {
+                    <option [value]="d.id">{{ d.name }}</option>
+                  }
+                </select>
+                <p class="muted-on-dark">{{ t('admin.developerHint', 'Pick the developer record. The project shows that record name.') }}</p>
+              </div>
               <div class="field">
                 <label class="field__label" for="project-completion">{{ t('admin.completion', 'Completion') }}</label>
                 <input id="project-completion" class="field__control" type="date" formControlName="completionDate" />
@@ -178,7 +196,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             </form>
           }
           <ul class="approval-list">
-            @for (p of projects(); track p.id) {
+            @for (p of visibleProjects(); track p.id) {
               <li class="approval-row">
                 <div class="approval-row__project">
                   <p class="approval-row__name">{{ p.name }}</p>
@@ -736,8 +754,14 @@ export class AdminBackofficePage implements OnInit {
   readonly projectFormOpen = signal(false);
   readonly editingProject = signal<string | null>(null);
   readonly savingProjectForm = signal(false);
+  readonly developers = signal<DeveloperAdmin[]>([]);
+  readonly filterDeveloper = signal('');
+  readonly visibleProjects = computed(() => {
+    const id = this.filterDeveloper();
+    return id ? this.projects().filter(p => p.developerId === id) : this.projects();
+  });
   readonly projectForm = this.fb.group({
-    name: [''], slug: [''], city: [''], district: [''], developer: [''], description: [''],
+    name: [''], slug: [''], city: [''], district: [''], developer: [''], developerId: [''], description: [''],
     completionDate: [''], status: ['selling'], approvalReference: [''], approvalAuthority: [''],
     isPublished: [true], isFeatured: [false]
   });
@@ -1286,7 +1310,7 @@ export class AdminBackofficePage implements OnInit {
     this.leads.set(value(leads)?.items ?? []);
     this.campaigns.set(value(campaigns)?.items ?? []);
     this.audiences.set(value(audiences));
-    await this.loadProjects();
+    await Promise.all([this.loadProjects(), this.loadDevelopers()]);
     await this.loadMissingTranslations();
   }
 
@@ -1374,7 +1398,7 @@ export class AdminBackofficePage implements OnInit {
 
   startCreate(): void {
     this.editingProject.set(null);
-    this.projectForm.reset({ status: 'selling', isPublished: true, isFeatured: false, name: '', slug: '', city: '', district: '', developer: '', description: '', completionDate: '', approvalReference: '', approvalAuthority: '' });
+    this.projectForm.reset({ status: 'selling', isPublished: true, isFeatured: false, name: '', slug: '', city: '', district: '', developer: '', developerId: '', description: '', completionDate: '', approvalReference: '', approvalAuthority: '' });
     this.projectFormOpen.set(true);
     this.projectNotice.set(null);
   }
@@ -1383,7 +1407,7 @@ export class AdminBackofficePage implements OnInit {
     this.editingProject.set(project.id);
     this.projectForm.reset({
       name: project.name, slug: project.slug, city: project.city, district: project.district,
-      developer: project.developer ?? '', description: project.description ?? '',
+      developer: project.developer ?? '', developerId: project.developerId ?? '', description: project.description ?? '',
       completionDate: project.completionDate ?? '', status: project.status,
       approvalReference: project.approvalReference ?? '', approvalAuthority: project.approvalAuthority ?? '',
       isPublished: project.isPublished, isFeatured: project.isFeatured
@@ -1407,7 +1431,7 @@ export class AdminBackofficePage implements OnInit {
     this.projectNotice.set(null);
     const body = {
       name: value.name.trim(), description: value.description || null, city: value.city.trim(),
-      district: value.district || '', developer: value.developer || null,
+      district: value.district || '', developer: value.developer || null, developerId: value.developerId || null,
       completionDate: value.completionDate || null, status: value.status,
       isPublished: !!value.isPublished, isFeatured: !!value.isFeatured, slug: value.slug || null,
       approvalReference: value.approvalReference?.trim() || null, approvalAuthority: value.approvalAuthority?.trim() || null
@@ -1425,6 +1449,20 @@ export class AdminBackofficePage implements OnInit {
     } finally {
       this.savingProjectForm.set(false);
     }
+  }
+
+  /** The project shows the name of the developer record, so the picker keeps the two in step. */
+  syncProjectDeveloper(): void {
+    const id = this.projectForm.value.developerId;
+    const developer = this.developers().find(d => d.id === id);
+    this.projectForm.patchValue({ developer: developer?.name ?? '' }, { emitEvent: false });
+  }
+
+  setDeveloperFilter(id: string): void { this.filterDeveloper.set(id); }
+
+  private async loadDevelopers(): Promise<void> {
+    try { this.developers.set(await this.api.get<DeveloperAdmin[]>('/api/admin/developers').toPromise() ?? []); }
+    catch { this.developers.set([]); }
   }
 
   private async loadProjects(): Promise<void> {

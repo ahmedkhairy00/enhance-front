@@ -135,7 +135,12 @@ export class NxAdminShell {
 
   /** The console is offered on its permission component; the route asks the same question before it opens. */
   readonly groups = computed<NavGroup[]>(() => {
-    const groups = this.baseGroups;
+    // The listings screens are one permission component, not a role: a Manager gets them the moment it is granted.
+    const listings = this.permissions.visible('admin.listings');
+    const groups = this.baseGroups.map(group => ({
+      ...group,
+      items: group.items.filter(item => item.key !== 'nav.properties' || listings)
+    }));
     if (!canUsePlatformConsole(this.permissions.states())) return groups;
     return [...groups, {
       key: 'nav.platformGroup', title: 'Platform',

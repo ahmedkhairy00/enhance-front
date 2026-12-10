@@ -1,5 +1,7 @@
 export const PROPERTY_TYPES = ['Apartment', 'Villa', 'Penthouse', 'Townhouse', 'Duplex', 'Office', 'Chalet'];
 export const LISTING_STATUSES = ['draft', 'available', 'reserved', 'sold', 'offplan'];
+/** The categories the API stores, exactly as it spells them. It rejects anything else with a 400 naming these. */
+export const UNIT_CATEGORIES = ['apartment', 'villa', 'townhouse', 'duplex', 'penthouse', 'ground-floor-with-garden', 'chalet', 'administrative-office', 'commercial', 'land'];
 
 export interface Language { code: string; name: string; nativeName: string; isRtl: boolean; isDefault: boolean }
 
@@ -195,6 +197,10 @@ export interface ProjectAdmin {
   latitude: number | null; longitude: number | null; imageUrl: string | null;
   developerId: string | null; developerSlug: string | null;
   isVip?: boolean;
+}
+
+export interface DeveloperAdmin {
+  id: string; slug: string; name: string; projectCount?: number;
 }
 
 export interface MissingTranslation { namespace: string; entityKey: string; field: string; defaultValue: string }

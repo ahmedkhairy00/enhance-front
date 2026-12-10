@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { platformGuard } from './core/platform.guard';
+import { listingsGuard } from './core/listings.guard';
 import { workspacesGuard } from './core/workspaces.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
@@ -35,9 +36,9 @@ export const routes: Routes = [
       { path: 'contracts/new', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'New contract' },
       { path: 'contracts/:id', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'Contract' },
       { path: 'contract-template', loadComponent: () => import('./pages/admin-contract-template/admin-contract-template.page').then(m => m.AdminContractTemplatePage), title: 'Contract wording' },
-      { path: 'properties', loadComponent: () => import('./pages/admin-properties/admin-properties.page').then(m => m.AdminPropertiesPage), title: 'Properties' },
-      { path: 'properties/new', loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'New unit' },
-      { path: 'properties/:id', loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'Edit unit' },
+      { path: 'properties', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-properties/admin-properties.page').then(m => m.AdminPropertiesPage), title: 'Properties' },
+      { path: 'properties/new', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'New unit' },
+      { path: 'properties/:id', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'Edit unit' },
       { path: 'hero', loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
       { path: 'settings', loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
       { path: 'menu', loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },

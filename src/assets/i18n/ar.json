@@ -1258,5 +1258,22 @@
   "platform.price.fact.size": "ثلاث خطط، والمناسبة منها تتحدد بعدد من يعملون في مساحة العمل وبحجم ما تحمله.",
   "platform.price.fact.users": "كل خطة تحدّ عدد المستخدمين. لا يوجد سعر لكل مستخدم: تختار الخطة التي يتسع لها فريقك.",
   "platform.price.fact.trial": "أربعة عشر يومًا على خطة Growth، دون بطاقة. ولا يُحذف شيء عند انتهاء التجربة.",
-  "platform.desk.colStatus": "الحالة"
+  "platform.desk.colStatus": "الحالة",
+  "props.allCategories": "كل الفئات",
+  "props.category": "الفئة",
+  "admin.allDevelopers": "كل المطوّرين",
+  "admin.noDeveloper": "بدون مطوّر",
+  "admin.developerHint": "اختر سجل المطوّر. يعرض المشروع اسم هذا السجل.",
+  "propEdit.category": "الفئة",
+  "propEdit.categoryNone": "غير محددة",
+  "property.category.apartment": "شقة",
+  "property.category.villa": "فيلا",
+  "property.category.townhouse": "تاون هاوس",
+  "property.category.duplex": "دوبلكس",
+  "property.category.penthouse": "بنتهاوس",
+  "property.category.ground-floor-with-garden": "دور أرضي بحديقة",
+  "property.category.chalet": "شاليه",
+  "property.category.administrative-office": "مكتب إداري",
+  "property.category.commercial": "تجاري",
+  "property.category.land": "أرض"
 }
