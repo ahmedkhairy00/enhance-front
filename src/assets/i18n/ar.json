@@ -125,6 +125,7 @@
   "admin.overrideTag": "تجاوز",
   "admin.ownTag": "خاص",
   "admin.owner": "المالك",
+  "admin.ownerCannotRestrict": "هذا هو مالك مساحة العمل. لا أحد فوقه، لذلك لا يمكن إخفاء أي عنصر عنه، وسترفض المفاتيح أدناه وتبقى مفعّلة.",
   "admin.page": "الصفحة",
   "admin.pageLoadFailed": "تعذّر تحميل هذه الصفحة.",
   "admin.panelRefused": "لا يستطيع دورك الاطلاع على هذا الجزء من لوحة الإدارة. اطلب ذلك من المالك.",
@@ -602,6 +603,8 @@
   "home.projects.subtitle": "مشاريع جديدة نمثلها، بالمتاح ومواعيد التسليم.",
   "home.projects.title": "مشاريع بارزة",
   "home.stats.title": "الكتالوج الآن",
+  "home.teamPause": "إيقاف حركة صف المستشارين",
+  "home.teamPlay": "تشغيل حركة صف المستشارين",
   "home.whatWeOffer": "ما نقدمه",
   "lead.status.closed": "مغلق",
   "lead.status.contacted": "تم التواصل",
@@ -1255,5 +1258,7 @@
   "viewing.status.completed": "مكتمل",
   "viewing.status.confirmed": "مؤكد",
   "viewing.status.noshow": "لم يحضر",
-  "viewing.status.requested": "مطلوب"
+  "viewing.status.requested": "مطلوب",
+  "home.team.eyebrow": "الفريق",
+  "home.team.title": "تعرّف على|مستشارينا"
 }

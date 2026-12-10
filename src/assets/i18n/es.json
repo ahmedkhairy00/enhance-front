@@ -125,6 +125,7 @@
   "admin.overrideTag": "Excepción",
   "admin.ownTag": "Propio",
   "admin.owner": "Propietario",
+  "admin.ownerCannotRestrict": "Este es el propietario del espacio de trabajo. Nadie está por encima de él, así que no se le puede ocultar nada: los interruptores de abajo lo rechazarán y seguirán activos.",
   "admin.page": "Página",
   "admin.pageLoadFailed": "No se pudo cargar esa página.",
   "admin.panelRefused": "Tu rol no puede leer esta parte del panel. Pídeselo a un propietario.",
@@ -602,6 +603,8 @@
   "home.projects.subtitle": "Promociones que representamos, con disponibilidad y fechas de entrega.",
   "home.projects.title": "Proyectos destacados",
   "home.stats.title": "El catálogo ahora",
+  "home.teamPause": "Detener la fila de asesores",
+  "home.teamPlay": "Reproducir la fila de asesores",
   "home.whatWeOffer": "Qué ofrecemos",
   "lead.status.closed": "Cerrado",
   "lead.status.contacted": "Contactado",
@@ -1255,5 +1258,7 @@
   "viewing.status.completed": "Completada",
   "viewing.status.confirmed": "Confirmada",
   "viewing.status.noshow": "No se presentó",
-  "viewing.status.requested": "Solicitada"
+  "viewing.status.requested": "Solicitada",
+  "home.team.eyebrow": "Las personas",
+  "home.team.title": "Conozca a nuestros|asesores"
 }

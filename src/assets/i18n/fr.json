@@ -125,6 +125,7 @@
   "admin.overrideTag": "Exception",
   "admin.ownTag": "Propre",
   "admin.owner": "Propriétaire",
+  "admin.ownerCannotRestrict": "Il s’agit du propriétaire de l’espace de travail. Personne ne lui est supérieur, donc rien ne peut lui être masqué : les interrupteurs ci-dessous refuseront et resteront activés.",
   "admin.page": "Page",
   "admin.pageLoadFailed": "Cette page n'a pas pu être chargée.",
   "admin.panelRefused": "Votre rôle ne peut pas lire cette partie du back-office. Demandez-la à un propriétaire.",
@@ -602,6 +603,8 @@
   "home.projects.subtitle": "Les programmes que nous représentons, avec disponibilité et dates de livraison.",
   "home.projects.title": "Projets phares",
   "home.stats.title": "Le catalogue maintenant",
+  "home.teamPause": "Arrêter le défilement des conseillers",
+  "home.teamPlay": "Reprendre le défilement des conseillers",
   "home.whatWeOffer": "Ce que nous offrons",
   "lead.status.closed": "Clôturé",
   "lead.status.contacted": "Contacté",
@@ -1255,5 +1258,7 @@
   "viewing.status.completed": "Terminé",
   "viewing.status.confirmed": "Confirmé",
   "viewing.status.noshow": "Absent",
-  "viewing.status.requested": "Demandé"
+  "viewing.status.requested": "Demandé",
+  "home.team.eyebrow": "Les personnes",
+  "home.team.title": "Rencontrez nos|conseillers"
 }

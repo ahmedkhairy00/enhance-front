@@ -138,9 +138,14 @@ const apiSend = async (method, path, body) => {
 const users = await apiGet('/api/admin/users?pageSize=200');
 const admin = (users.body?.items ?? []).find(u => (u.email ?? '').toLowerCase() === 'admin@enhance.local') ?? users.body?.items?.[0];
 check('the admin user is there to select', !!admin, admin?.email ?? 'none');
+// The API refuses, by design, to hide a component from the workspace owner ("there is nobody above them"), so the
+// overrides this check sets up have to live on a non-owner, or nothing lands and the screen shows a flat default set.
+const subject = (users.body?.items ?? []).find(u => (u.email ?? '').toLowerCase() === 'omar@enhance.local') ?? admin;
+check('a non-owner is there to restrict', !!subject && subject.id !== admin.id, subject?.email ?? 'none');
 
 // A clean table for the shots: every role and person row this script may have left is removed first.
 await apiSend('DELETE', '/api/admin/permissions/user/' + admin.id + '/overrides');
+await apiSend('DELETE', '/api/admin/permissions/user/' + subject.id + '/overrides');
 for (const role of ['Admin', 'Manager', 'Sales', 'Editor', 'Customer']) {
   for (const key of ['site.hero', 'site.cta', 'site.featured', 'site.projects', 'admin.reports', 'admin.billing']) {
     await apiSend('DELETE', '/api/admin/permissions/role/' + role + '/' + key);
@@ -148,10 +153,10 @@ for (const role of ['Admin', 'Manager', 'Sales', 'Editor', 'Customer']) {
 }
 
 // The mix the person mode has to show: two rows from the role, two of the person's own, the rest default.
-await apiSend('PUT', '/api/admin/permissions/role/Admin/site.hero', { isVisible: false });
-await apiSend('PUT', '/api/admin/permissions/role/Admin/site.cta', { isVisible: false });
-await apiSend('PUT', '/api/admin/permissions/user/' + admin.id + '/site.featured', { isVisible: false });
-await apiSend('PUT', '/api/admin/permissions/user/' + admin.id + '/site.projects', { isVisible: true });
+await apiSend('PUT', '/api/admin/permissions/role/Manager/site.hero', { isVisible: false });
+await apiSend('PUT', '/api/admin/permissions/role/Manager/site.cta', { isVisible: false });
+await apiSend('PUT', '/api/admin/permissions/user/' + subject.id + '/site.featured', { isVisible: false });
+await apiSend('PUT', '/api/admin/permissions/user/' + subject.id + '/site.projects', { isVisible: true });
 
 await send('Page.navigate', { url: `${web}/` });
 await sleep(1800);
@@ -217,7 +222,7 @@ const picker = await ev(`(()=>{
 console.log('picker', JSON.stringify(picker));
 check('the person picker lists the team', picker.options > 0, `${picker.options} options`);
 await ev(`(()=>{ const select = document.querySelector('#privilegePerson');
-  select.value = ${JSON.stringify(admin.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return select.value; })()`);
+  select.value = ${JSON.stringify(subject.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return select.value; })()`);
 await waitFor(`document.querySelectorAll('.row').length >= 5`, 'the person set renders');
 await ev(`(()=>{ const button = [...document.querySelectorAll('.privileges__tools button')].find(b => b.textContent.trim() === 'Expand all'); button?.click(); return true; })()`);
 await sleep(800);
@@ -295,7 +300,7 @@ await sleep(900);
 const arabicPicker = await ev(`(()=>{ const select = document.querySelector('#privilegePerson'); return [...select.options].map(o => o.value).filter(Boolean).length; })()`);
 console.log('arabic picker options', arabicPicker);
 await ev(`(()=>{ const select = document.querySelector('#privilegePerson');
-  select.value = ${JSON.stringify(admin.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  select.value = ${JSON.stringify(subject.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
 await waitFor(`document.querySelectorAll('.row').length >= 5`, 'the person set renders in Arabic');
 await ev(`(()=>{ const button = [...document.querySelectorAll('.privileges__tools button')].find(b => b.textContent.trim() === 'فتح الكل'); button?.click(); return true; })()`);
 await sleep(800);
@@ -337,7 +342,7 @@ await waitFor(`document.querySelectorAll('#privilegePerson option').length > 1`,
 // A slow network: the person read is still in flight when the frame is taken.
 await send('Network.emulateNetworkConditions', { offline: false, latency: 4000, downloadThroughput: -1, uploadThroughput: -1 });
 await ev(`(()=>{ const select = document.querySelector('#privilegePerson');
-  select.value = ${JSON.stringify(admin.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  select.value = ${JSON.stringify(subject.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
 await sleep(900);
 const loading = await ev(`(()=>{
   const skeleton = document.querySelector('.skeleton');
@@ -360,7 +365,7 @@ await ev(`(()=>{ const select = document.querySelector('#privilegePerson');
   select.value = ''; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
 await sleep(300);
 await ev(`(()=>{ const select = document.querySelector('#privilegePerson');
-  select.value = ${JSON.stringify(admin.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  select.value = ${JSON.stringify(subject.id)}; select.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
 const failed = await waitFor(`(()=>{ const e = document.querySelector('.error-block'); if (!e) return null;
   return { text: e.querySelector('.error-block__text')?.textContent.replace(/\\s+/g, ' ').trim() ?? null,
     retry: [...e.querySelectorAll('button')].map(b => b.textContent.trim()) }; })()`, 'the failed read shows an error', 20000);

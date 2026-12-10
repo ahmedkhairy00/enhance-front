@@ -125,6 +125,7 @@
   "admin.overrideTag": "Override",
   "admin.ownTag": "Own",
   "admin.owner": "Owner",
+  "admin.ownerCannotRestrict": "This is the workspace owner. Nobody sits above them, so nothing can be hidden from them - the switches below will refuse and stay on.",
   "admin.page": "Page",
   "admin.pageLoadFailed": "That page could not be loaded.",
   "admin.panelRefused": "Your role cannot read this part of the back office. Ask an owner for it.",
@@ -602,6 +603,8 @@
   "home.projects.subtitle": "New developments we represent, with availability and completion dates.",
   "home.projects.title": "Landmark projects",
   "home.stats.title": "The catalogue right now",
+  "home.teamPause": "Pause the advisors row",
+  "home.teamPlay": "Play the advisors row",
   "home.whatWeOffer": "What we offer",
   "lead.status.closed": "Closed",
   "lead.status.contacted": "Contacted",
@@ -1255,5 +1258,7 @@
   "viewing.status.completed": "Completed",
   "viewing.status.confirmed": "Confirmed",
   "viewing.status.noshow": "No show",
-  "viewing.status.requested": "Requested"
+  "viewing.status.requested": "Requested",
+  "home.team.eyebrow": "The people",
+  "home.team.title": "Meet our|advisors"
 }

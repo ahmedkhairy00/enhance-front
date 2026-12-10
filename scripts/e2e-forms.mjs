@@ -34,7 +34,9 @@ const ev=async x=>(await send('Runtime.evaluate',{expression:x,awaitPromise:true
 const web = process.argv[2] ?? 'http://localhost:4200';
 const api = process.argv[3] ?? 'http://localhost:5080';
 const failures = [];
-await send('Page.navigate',{url:web + '/'}); await sleep(6000);
+// The enquiry form lives on the brokerage's own site, not on the platform marketing page that now owns the root
+// path. This used to load '/' and find nothing, then report five failures that were all the same missing form.
+await send('Page.navigate',{url:web + '/contact'}); await sleep(6000);
 // invalid first: bad email
 console.log('fields found', await ev(`(()=>{const els=[...document.querySelectorAll('form.lead nx-field input, form.lead nx-field textarea')]; const set=(i,v)=>{const el=els[i]; el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'A'); set(1,'ahmed@'); set(2,'123'); return els.length;})()`));
 await ev(`(()=>{const b=document.querySelector('form.lead button'); b.click(); return 1;})()`);
@@ -44,7 +46,7 @@ console.log('errors shown', shownErrors);
 if (!shownErrors || shownErrors.split('|').length < 3) failures.push('invalid input did not produce three field errors');
 // now valid
 console.log('fill valid', await ev(`(()=>{const els=[...document.querySelectorAll('form.lead nx-field input, form.lead nx-field textarea')]; const set=(i,v)=>{const el=els[i]; el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'Nour Adel'); set(1,'nour.adel@example.com'); set(2,'+20 100 555 7788'); set(3,'Looking for a duplex in New Cairo, budget around 12 million'); return 'ok';})()`));
-await ev(`(()=>{document.querySelector('form.lead button').click(); return 1;})()`);
+await ev(`(()=>{(document.querySelector('form.lead button[type=submit]') || document.querySelector('form.lead button')).click(); return 1;})()`);
 await sleep(3000);
 console.log('status text', await ev(`(document.querySelector('form.lead')?.innerText||'').replace(/\\s*\\n\\s*/g,' | ').slice(0,300)`));
 if (errors.length) failures.push('page exceptions: ' + errors.slice(0,2).join(' ; '));
@@ -54,11 +56,11 @@ const loginResult = await ev(`(async()=>{
   const els=[...document.querySelectorAll('form nx-field input')];
   const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));};
   set(0,'admin@enhance.local'); set(1,'wrong-password-1');
-  document.querySelector('form button').click();
+  (document.querySelector('form button[type=submit]') || document.querySelector('form button')).click();
   await new Promise(r=>setTimeout(r,2500));
   const rejected = !!document.querySelector('form .failure, form .field__error');
   set(1,'${adminPassword}');
-  document.querySelector('form button').click();
+  (document.querySelector('form button[type=submit]') || document.querySelector('form button')).click();
   await new Promise(r=>setTimeout(r,3000));
   return JSON.stringify({rejected, token: !!localStorage.getItem('enhance.token'), url: location.pathname});
 })()`);

@@ -550,6 +550,11 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             </div>
           }
 
+          @if (privilegeOwnerTarget()) {
+            <!-- The API refuses to hide anything from the owner. Saying so here stops the toggle reading as broken. -->
+            <p class="hint hint--owner" role="status">{{ t('admin.ownerCannotRestrict', 'This is the workspace owner. Nobody sits above them, so nothing can be hidden from them - the switches below will refuse and stay on.') }}</p>
+          }
+
           @if (privilegeLoading()) {
             <div class="skeleton" aria-live="polite">
               <p class="skeleton__line">{{ t('admin.privilegeLoading', 'Reading the privileges') }}…</p>
@@ -851,6 +856,13 @@ export class AdminBackofficePage implements OnInit {
   readonly privilegeRoleName = computed(() => this.privilegeMode() === 'role'
     ? this.roleSet()?.role ?? null
     : this.userSet()?.role ?? null);
+  /** The owner cannot be restricted by design, and the screen has to say so rather than let a toggle look broken. */
+  readonly privilegeOwnerTarget = computed(() => {
+    if (this.privilegeMode() === 'role') return this.privilegeRole() === 'Admin';
+    const person = this.people().find(p => p.id === this.privilegePerson());
+    return !!person && (person.roles ?? []).includes('Admin');
+  });
+
   readonly privilegeReady = computed(() => this.privilegeMode() === 'role' ? this.privilegeRole() !== '' : this.privilegePerson() !== '');
 
   async setPrivilegeMode(mode: 'role' | 'person'): Promise<void> {

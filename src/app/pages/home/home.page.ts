@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ContentService } from '../../core/content.service';
@@ -121,7 +121,7 @@ function pick(seed: string, count: number): number {
               </header>
 
               @if (projects().length) {
-                <div class="rail__head">
+                <div class="rail__head" [hidden]="!railOverflows()">
                   <button type="button" class="rail__arrow" [disabled]="railAtStart()" (click)="scrollRail(-1)"
                     [attr.aria-label]="t('common.previous', 'Previous')">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -329,8 +329,36 @@ function pick(seed: string, count: number): number {
                       }
                     </h2>
                   </div>
+                  <!-- The arrows are the hand control; the row also walks itself and holds still while it is being read. -->
+                  @if (teamMembers().length > 1) {
+                    <div class="rail__head head__rail">
+                      <!-- A keyboard user has no hover, so the walk gets a real control: stop it, and it stays stopped. -->
+                      @if (teamOverflows() || teamPaused()) {
+                        <button type="button" class="rail__arrow rail__play" (click)="toggleTeam()"
+                          [attr.aria-pressed]="teamPaused()"
+                          [attr.aria-label]="teamPaused() ? t('home.teamPlay', 'Play the advisors row') : t('home.teamPause', 'Pause the advisors row')">
+                          @if (teamPaused()) {
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                          }
+                        </button>
+                      }
+                      <button type="button" class="rail__arrow" [disabled]="teamAtStart()" (click)="scrollTeam(-1)"
+                        [attr.aria-label]="t('common.previous', 'Previous')">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <button type="button" class="rail__arrow" [disabled]="teamAtEnd()" (click)="scrollTeam(1)"
+                        [attr.aria-label]="t('common.next', 'Next')">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </div>
+                  }
                 </header>
-                <ul class="team">
+                <div class="team-rail" #teamRail (scroll)="updateTeamRail()"
+                  (pointerenter)="pauseTeam()" (pointerleave)="resumeTeam()"
+                  (focusin)="pauseTeam()" (focusout)="resumeTeam()">
+                <ul class="team" [attr.aria-label]="block.title">
                   @for (member of teamMembers(); track member.fullName) {
                     <li class="team__card">
                       <div class="team__media">
@@ -347,6 +375,7 @@ function pick(seed: string, count: number): number {
                     </li>
                   }
                 </ul>
+                </div>
               </nx-section>
             }
           }
@@ -519,7 +548,7 @@ export class HomePage implements OnInit {
       // The grid shows the featured few; the counters must speak for the whole catalogue, so the totals come
       // from unfiltered calls rather than from the length of the lists the page happens to render.
       const [properties, projects, catalogue, everyProject] = await Promise.all([
-        this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 6, featured: true, lang: this.language.current() }).toPromise(),
+        this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 3, featured: true, lang: this.language.current() }).toPromise(),
         this.api.get<ProjectSummary[]>('/api/projects', { featured: true, lang: this.language.current() }).toPromise(),
         this.api.get<PagedResult<PropertySummary>>('/api/properties', { pageSize: 1, lang: this.language.current() }).toPromise(),
         this.api.get<ProjectSummary[]>('/api/projects', { lang: this.language.current() }).toPromise()
@@ -562,6 +591,8 @@ export class HomePage implements OnInit {
   private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
   readonly railAtStart = signal(true);
   readonly railAtEnd = signal(false);
+  /** Arrows on a rail that fits are two dead controls; they appear only when there is something to scroll to. */
+  readonly railOverflows = signal(false);
 
   updateRail(): void {
     const el = this.rail()?.nativeElement;
@@ -570,10 +601,14 @@ export class HomePage implements OnInit {
     const pos = Math.abs(el.scrollLeft);
     this.railAtStart.set(pos <= 2);
     this.railAtEnd.set(pos >= max - 2);
+    this.railOverflows.set(max > 4);
   }
 
   constructor() {
     afterNextRender(() => this.updateRail());
+    // The advisors arrive after the page paints, so the walk starts when they land, not when the block renders.
+    effect(() => { if (this.teamMembers().length > 1) this.startTeam(); });
+    inject(DestroyRef).onDestroy(() => this.stopTeam());
   }
 
   scrollRail(direction: number): void {
@@ -586,9 +621,73 @@ export class HomePage implements OnInit {
     el.scrollBy({ left: mirrored * direction * step, behavior: 'smooth' });
   }
 
+  /** The team rail: one row of advisors that walks itself, and still answers a finger, a trackpad or the arrows. */
+  private readonly teamRail = viewChild<ElementRef<HTMLElement>>('teamRail');
+  readonly teamAtStart = signal(true);
+  readonly teamAtEnd = signal(false);
+  private teamTimer: ReturnType<typeof setInterval> | null = null;
+  private teamHeld = false;
+  /** Whether the row is wider than its box, which is the only time the walk can move and the only time a stop control means anything. */
+  readonly teamOverflows = signal(false);
+  /** The keyboard stop: once pressed it stays stopped until the visitor presses it again. */
+  readonly teamPaused = signal(false);
+
+  updateTeamRail(): void {
+    const el = this.teamRail()?.nativeElement;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const pos = Math.abs(el.scrollLeft);
+    this.teamAtStart.set(pos <= 2);
+    this.teamAtEnd.set(pos >= max - 2);
+    this.teamOverflows.set(max > 4);
+  }
+
+  toggleTeam(): void {
+    this.teamPaused.set(!this.teamPaused());
+    if (!this.teamPaused()) this.startTeam();
+  }
+
+  scrollTeam(direction: number): void {
+    const el = this.teamRail()?.nativeElement;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('.team__card');
+    const step = card ? card.getBoundingClientRect().width + 24 : Math.round(el.clientWidth * 0.8);
+    // Arabic reads right to left, so the row starts on the right and the arrows follow it.
+    const mirrored = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+    el.scrollBy({ left: mirrored * direction * step, behavior: 'smooth' });
+  }
+
+  /** A visitor reading the row, or holding it, stops the walk; it picks up again when they let go. */
+  pauseTeam(): void { this.teamHeld = true; }
+  resumeTeam(): void { this.teamHeld = false; }
+
+  private startTeam(): void {
+    this.stopTeam();
+    // The stop control appears only once the row is known to be wider than its box, and that is a post-paint fact.
+    setTimeout(() => this.updateTeamRail());
+    // Someone who asked the system for less motion gets a row they drive themselves, not one that moves under them.
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.teamMembers().length < 2) return;
+    this.teamTimer = setInterval(() => {
+      if (this.teamHeld || this.teamPaused() || document.visibilityState === 'hidden') return;
+      const el = this.teamRail()?.nativeElement;
+      if (!el) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 4) return;
+      // At the end it returns to the first advisor rather than sitting on the last one.
+      if (Math.abs(el.scrollLeft) >= max - 4) el.scrollTo({ left: 0, behavior: 'smooth' });
+      else this.scrollTeam(1);
+    }, 4500);
+  }
+
+  private stopTeam(): void {
+    if (this.teamTimer !== null) { clearInterval(this.teamTimer); this.teamTimer = null; }
+  }
+
   @HostListener('window:resize')
   onRailResize(): void {
     this.updateRail();
+    this.updateTeamRail();
   }
 
   projectImage(project: ProjectSummary): string {
@@ -658,19 +757,9 @@ export class HomePage implements OnInit {
         actionLabel: this.t('home.projects.cta', 'See all projects'), actionUrl: '/projects',
         items: []
       },
-      ...(this.showCounts() ? [{
-        id: 'default-stats', key: 'home-stats', kind: 'stats',
-        eyebrow: null,
-        title: this.t('home.stats.title', 'The catalogue right now'),
-        subtitle: null, body: null, imageUrl: null, actionLabel: null, actionUrl: null,
-        items: [
-          { id: 'default-stat-1', value: counts.properties, label: this.t('home.count.properties', 'Properties'), title: null, body: null, icon: null, imageUrl: null, url: null },
-          { id: 'default-stat-2', value: counts.projects, label: this.t('home.count.projects', 'Projects'), title: null, body: null, icon: null, imageUrl: null, url: null },
-          // Two counters, not three: a buyer reads the catalogue's stock, and how many languages the software
-          // speaks is a fact about the software. The districts counter returns when the API can count districts.
+      // No figures section here: the composed page counts the catalogue in the band under its hero,
+      // and the same two numbers twice on one page read as padding rather than as information.
 
-        ]
-      } as Section] : []),
       {
         id: 'default-offering', key: 'home-offering', kind: 'offering',
         eyebrow: this.t('home.offering.eyebrow', 'What we do for you'),
@@ -685,6 +774,14 @@ export class HomePage implements OnInit {
           item(4, this.t('home.offering.item4.title', 'The districts you ask for'), this.t('home.offering.item4.body', 'Written the way buyers ask: by district name, with the price in the currency you quote.'))
         ]
       },
+      // Advisors are staff accounts, so a workspace that has them shows them even before anyone composes a page:
+      // the composed page is the shop front a new brokerage gets, and its people are the most human thing on it.
+      ...(this.teamMembers().length ? [{
+        id: 'default-team', key: 'home-team', kind: 'team',
+        eyebrow: this.t('home.team.eyebrow', 'The people'),
+        title: this.t('home.team.title', 'Meet our|advisors'),
+        subtitle: null, body: null, imageUrl: null, actionLabel: null, actionUrl: null, items: []
+      } as Section] : []),
       {
         id: 'default-contact', key: 'home-contact', kind: 'contact',
         eyebrow: this.t('home.contact.eyebrow', 'Contact'),

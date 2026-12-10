@@ -20,6 +20,7 @@ const checks = [
   // keeps its own default of 25 tabs. Passing the API there once produced "0 focus stops", which reads as a pass.
   ['keyboard', 'scripts/check-keyboard.mjs', [web]],
   ['errors', 'scripts/check-errors.mjs', [web, api]],
+  ['console', 'scripts/check-console.mjs', [web, api]],
   ['forms', 'scripts/e2e-forms.mjs', [web, api]],
   ['content', 'scripts/check-content.mjs', [web, api]],
   ['media', 'scripts/check-media.mjs', [web, api]],
