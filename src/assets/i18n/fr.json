@@ -1317,5 +1317,10 @@
   "appointments.move": "Déplacer",
   "appointments.moveFailed": "Ce rendez-vous n'a pas été déplacé.",
   "appointments.moveSave": "Déplacer",
-  "appointments.moveTitle": "Déplacer à une autre heure"
+  "appointments.moveTitle": "Déplacer à une autre heure",
+  "appointments.assign": "Attribuer",
+  "appointments.assignFailed": "Ce rendez-vous n'a pas été confié.",
+  "appointments.assignSave": "Confier",
+  "appointments.assignTitle": "Confier ce rendez-vous à",
+  "appointments.pickBroker": "Choisir un agent"
 }

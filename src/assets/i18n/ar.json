@@ -1317,5 +1317,10 @@
   "appointments.move": "نقل",
   "appointments.moveFailed": "لم يتم نقل الموعد.",
   "appointments.moveSave": "انقل",
-  "appointments.moveTitle": "النقل إلى وقت آخر"
+  "appointments.moveTitle": "النقل إلى وقت آخر",
+  "appointments.assign": "إسناد",
+  "appointments.assignFailed": "لم يتم إسناد الموعد.",
+  "appointments.assignSave": "أسند",
+  "appointments.assignTitle": "إسناد هذا الموعد إلى",
+  "appointments.pickBroker": "اختر وسيطًا"
 }

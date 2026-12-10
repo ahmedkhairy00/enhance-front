@@ -1317,5 +1317,10 @@
   "appointments.move": "Move",
   "appointments.moveFailed": "That appointment was not moved.",
   "appointments.moveSave": "Move it",
-  "appointments.moveTitle": "Move to another time"
+  "appointments.moveTitle": "Move to another time",
+  "appointments.assign": "Assign",
+  "appointments.assignFailed": "That appointment was not handed over.",
+  "appointments.assignSave": "Hand it over",
+  "appointments.assignTitle": "Hand this appointment to",
+  "appointments.pickBroker": "Choose a broker"
 }
