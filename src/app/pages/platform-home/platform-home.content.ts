@@ -53,30 +53,6 @@ export const PLATFORM_SLIDES: PlatformSlide[] = [
   }
 ];
 
-/**
- * THE PRICE. Change a number here and every sentence on the page follows, in all five languages. Nothing else
- * on the site repeats a figure: the card, the annual line and the scope all read from this object.
- *
- *   amount        the figure only, no separators and no currency word - it is formatted for the reader's language
- *   currencyKey   the word after the figure; its translation lives in the dictionary under platform.price.currency
- *   users, units  what one workspace covers, used in the sentence under the figure
- *   annual        the yearly figure, and how many months it is worth
- *   vatIncluded   false prints "excluding VAT", true prints "including VAT"
- *
- * NOT CONFIRMED. Ahmed asked for a market investigation and this is the researched number he was given:
- * 1,500 EGP a month for a workspace with 5 users and 250 units, 15,000 EGP a year framed as ten months for
- * twelve. He has not said yes to it yet, and `vatIncluded: false` is the ordinary business convention rather
- * than something he has confirmed. Both are one word from him.
- */
-export const PLATFORM_PRICE = {
-  amount: 1500,
-  currencyKey: 'platform.price.currency',
-  users: 5,
-  units: 250,
-  annual: 15000,
-  annualMonths: 10,
-  vatIncluded: false
-};
 
 /** Seconds a slide holds before the next one. The admin screen will own this; the default is the same as the hero. */
 export const PLATFORM_SLIDE_SECONDS = 7;
