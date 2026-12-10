@@ -1,0 +1,79 @@
+/** The platform page as the console and the public read carry it. One shape on a block and on an item. */
+export type MediaType = 'image' | 'video' | null;
+
+export interface PageMedia {
+  type: MediaType;
+  url: string | null;
+  posterUrl: string | null;
+}
+
+/** The words a block or an item carries in one language. Which keys exist depends on the block's kind. */
+export type PageText = Record<string, string>;
+
+export interface PageItem {
+  id?: string;
+  sortOrder?: number;
+  media: PageMedia;
+  translations: Record<string, PageText>;
+}
+
+export interface PageSection {
+  id: string;
+  key: string;
+  kind: string;
+  isVisible: boolean;
+  sortOrder?: number;
+  media: PageMedia;
+  translations: Record<string, PageText>;
+  items: PageItem[];
+}
+
+export interface ConsolePage {
+  slug: string;
+  updatedAt: string;
+  sections: PageSection[];
+}
+
+/** What the write takes back: the same page, without the fields the server owns. */
+export interface PageWrite {
+  slug: string;
+  sections: {
+    id: string;
+    key: string;
+    kind: string;
+    isVisible: boolean;
+    media: PageMedia;
+    translations: Record<string, PageText>;
+    items: { id?: string; media: PageMedia; translations: Record<string, PageText> }[];
+  }[];
+}
+
+/**
+ * The nine blocks the page is made of, in the order a visitor reads them, with the fields each one carries.
+ * A kind outside this list is rendered by the page as plain text, so the console offers it a title and a body only.
+ */
+export const PAGE_BLOCKS: { key: string; label: string; hint: string; fields: string[]; items: boolean }[] = [
+  { key: 'hero', label: 'The opening slider', hint: 'The picture or video a visitor lands on, the headline over it and the one way in.', fields: ['eyebrow', 'title', 'body', 'buttonLabel', 'buttonUrl'], items: true },
+  { key: 'gate-gets', label: 'What a brokerage gets', hint: 'The six things the product does for a brokerage, one item each.', fields: ['title', 'body'], items: true },
+  { key: 'holds', label: 'What the workspace holds', hint: 'The four records it keeps, one item each.', fields: ['title', 'body'], items: true },
+  { key: 'who', label: 'Who it is for', hint: 'The four people it is built for, one item each.', fields: ['title', 'body'], items: true },
+  { key: 'day', label: 'A day with it', hint: 'What a working day looks like inside it.', fields: ['title', 'body'], items: true },
+  { key: 'evidence', label: 'What the desk looks like', hint: 'The screenshot block. Hidden while it carries no picture.', fields: ['title', 'body'], items: false },
+  { key: 'gate-nots', label: 'What it does not do', hint: 'The limits, stated plainly. This block is the reason people trust the rest.', fields: ['title', 'body'], items: true },
+  { key: 'price', label: 'The price', hint: 'Empty and hidden until there is a real offer to show. Nothing is ever generated here.', fields: ['title', 'body', 'buttonLabel', 'buttonUrl'], items: false },
+  { key: 'close', label: 'The closing call', hint: 'The last thing on the page, and the last way in.', fields: ['title', 'body', 'buttonLabel', 'buttonUrl'], items: false }
+];
+
+export const FIELD_LABELS: Record<string, string> = {
+  eyebrow: 'Small line above the title',
+  title: 'Title',
+  body: 'Body',
+  buttonLabel: 'Button label',
+  buttonUrl: 'Button address'
+};
+
+export function blockFor(key: string) {
+  return PAGE_BLOCKS.find(block => block.key === key) ?? { key, label: key, hint: '', fields: ['title', 'body'], items: false };
+}
+
+export function emptyMedia(): PageMedia { return { type: null, url: null, posterUrl: null }; }
