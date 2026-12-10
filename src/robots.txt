@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://enhance-front.vercel.app/sitemap.xml

@@ -1322,5 +1322,7 @@
   "appointments.assignFailed": "Ce rendez-vous n'a pas été confié.",
   "appointments.assignSave": "Confier",
   "appointments.assignTitle": "Confier ce rendez-vous à",
-  "appointments.pickBroker": "Choisir un agent"
+  "appointments.pickBroker": "Choisir un agent",
+  "platform.meta.title": "Enhance - l'espace de travail d'une agence immobilière",
+  "platform.meta.description": "Biens, demandes, visites et contrats dans un espace de travail, avec le site public qui les porte. Arabe de droite à gauche et quatre autres langues."
 }

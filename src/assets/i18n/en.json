@@ -1322,5 +1322,7 @@
   "appointments.assignFailed": "That appointment was not handed over.",
   "appointments.assignSave": "Hand it over",
   "appointments.assignTitle": "Hand this appointment to",
-  "appointments.pickBroker": "Choose a broker"
+  "appointments.pickBroker": "Choose a broker",
+  "platform.meta.title": "Enhance - the workspace a real estate brokerage runs on",
+  "platform.meta.description": "Listings, enquiries, viewings and contracts in one workspace, with the public site that carries them. Arabic right to left, and four more languages."
 }

@@ -7,6 +7,7 @@ import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { SeoService } from '../../core/seo.service';
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /**
@@ -208,6 +209,7 @@ export class PlatformHomePage implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly api = inject(ApiService);
+  private readonly seo = inject(SeoService);
 
   /** What the operator saved, when they have saved anything. Null means the page is showing its own slider. */
   private readonly saved = signal<{ intervalSeconds: number; slides: PlatformHeroSlideDto[] } | null>(null);
@@ -307,6 +309,7 @@ export class PlatformHomePage implements OnDestroy {
   constructor() {
     this.start();
     void this.loadSavedHero();
+    this.applySeo();
   }
 
   /**
@@ -329,11 +332,33 @@ export class PlatformHomePage implements OnDestroy {
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
+  /**
+   * What a search engine reads about this page. The words are the page's own, in the visitor's language, and the
+   * structured data describes the product as the page describes it: no price, because the page carries none, and no
+   * claim that is not on the page.
+   */
+  private applySeo(): void {
+    const origin = window.location.origin;
+    const description = this.t('platform.meta.description', '');
+    this.seo.apply({
+      title: this.t('platform.meta.title', 'Enhance'),
+      description,
+      path: '/',
+      origin,
+      jsonLd: [
+        { '@context': 'https://schema.org', '@type': 'Organization', name: 'Enhance', url: origin, description },
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Enhance', url: origin,
+          inLanguage: this.language.languages().map(language => language.code) }
+      ]
+    });
+  }
+
   async switchLanguage(event: Event): Promise<void> {
     const code = (event.target as HTMLSelectElement).value;
     await this.language.use(code);
     // The operator's slides carry their words per language, so they are read again in the language just picked.
     if (this.saved()) await this.loadSavedHero();
+    this.applySeo();
     // The words changed under the same slide, so the count is still right; nothing else on the page is stored.
   }
 

@@ -1322,5 +1322,7 @@
   "appointments.assignFailed": "Dieser Termin wurde nicht übergeben.",
   "appointments.assignSave": "Übergeben",
   "appointments.assignTitle": "Diesen Termin übergeben an",
-  "appointments.pickBroker": "Makler wählen"
+  "appointments.pickBroker": "Makler wählen",
+  "platform.meta.title": "Enhance - der Arbeitsbereich, in dem eine Maklerfirma arbeitet",
+  "platform.meta.description": "Objekte, Anfragen, Besichtigungen und Verträge in einem Arbeitsbereich, mit der öffentlichen Website, die sie trägt. Arabisch von rechts nach links und vier weitere Sprachen."
 }

@@ -33,6 +33,16 @@
                 "glob": "**/*",
                 "input": "public",
                 "output": ""
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src",
+                "output": "/"
+              },
+              {
+                "glob": "sitemap.xml",
+                "input": "src",
+                "output": "/"
               }
             ],
             "styles": [
