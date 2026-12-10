@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { platformGuard } from './core/platform.guard';
+import { workspacesGuard } from './core/workspaces.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
 export const routes: Routes = [
@@ -40,7 +41,12 @@ export const routes: Routes = [
       { path: 'settings', loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
       { path: 'menu', loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },
       { path: 'strings', loadComponent: () => import('./pages/admin-strings/admin-strings.page').then(m => m.AdminStringsPage), title: 'Interface text' },
-      { path: 'companies', loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage), title: 'Workspaces' },
+      {
+        path: 'companies',
+        canActivate: [workspacesGuard],
+        loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage),
+        title: 'Workspaces'
+      },
       {
         path: 'platform',
         canActivate: [platformGuard],
