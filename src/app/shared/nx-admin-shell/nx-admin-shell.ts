@@ -9,7 +9,7 @@ import { canUsePlatformConsole } from '../../core/platform-access';
 import { LanguageService } from '../../core/language.service';
 import { NxBrand } from '../nx-brand/nx-brand';
 
-interface NavItem { key: string; label: string; link: string; fragment?: string }
+interface NavItem { key: string; label: string; link: string; fragment?: string; route?: string }
 interface NavGroup { key: string; title: string; items: NavItem[] }
 
 /**
@@ -102,53 +102,54 @@ export class NxAdminShell {
   private readonly baseGroups: NavGroup[] = [
     {
       key: 'nav.overview', title: 'Overview',
-      items: [{ key: 'nav.dashboard', label: 'Dashboard', link: '/admin/dashboard' }]
+      items: [{ key: 'nav.dashboard', label: 'Dashboard', link: '/admin/dashboard', route: '/api/admin/overview' }]
     },
     {
       key: 'nav.backOfficeGroup', title: 'Back office',
       items: [
-        { key: 'nav.enquiries', label: 'Enquiries', link: '/admin/backoffice', fragment: 'leads' },
-        { key: 'nav.appointments', label: 'Calendar', link: '/admin/appointments' },
-        { key: 'nav.campaigns', label: 'Campaigns', link: '/admin/campaigns' },
-        { key: 'nav.reportSchedule', label: 'Scheduled reports', link: '/admin/reports' },
-        { key: 'nav.people', label: 'People', link: '/admin/backoffice', fragment: 'people' },
-        { key: 'nav.properties', label: 'Properties', link: '/admin/properties' },
-        { key: 'nav.contracts', label: 'Contracts', link: '/admin/contracts' },
-        { key: 'nav.projects', label: 'Projects', link: '/admin/backoffice', fragment: 'projects' },
-        { key: 'nav.translations', label: 'Translations', link: '/admin/backoffice', fragment: 'translations' },
-        { key: 'nav.pageText', label: 'Page text', link: '/admin/backoffice', fragment: 'content' },
-        { key: 'nav.media', label: 'Media', link: '/admin/backoffice', fragment: 'media' },
-        { key: 'nav.privileges', label: 'Privileges', link: '/admin/backoffice', fragment: 'privileges' },
-        { key: 'nav.plan', label: 'Plan', link: '/admin/backoffice', fragment: 'plan' },
-        { key: 'nav.reports', label: 'Reports', link: '/admin/backoffice', fragment: 'reports' }
+        { key: 'nav.enquiries', label: 'Enquiries', link: '/admin/backoffice', fragment: 'leads', route: '/api/admin/leads' },
+        { key: 'nav.appointments', label: 'Calendar', link: '/admin/appointments', route: '/api/admin/appointments' },
+        { key: 'nav.campaigns', label: 'Campaigns', link: '/admin/campaigns', route: '/api/admin/campaigns' },
+        { key: 'nav.reportSchedule', label: 'Scheduled reports', link: '/admin/reports', route: '/api/admin/reports/schedule' },
+        { key: 'nav.people', label: 'People', link: '/admin/backoffice', fragment: 'people', route: '/api/admin/users' },
+        { key: 'nav.properties', label: 'Properties', link: '/admin/properties', route: '/api/admin/properties' },
+        { key: 'nav.contracts', label: 'Contracts', link: '/admin/contracts', route: '/api/admin/contracts' },
+        { key: 'nav.projects', label: 'Projects', link: '/admin/backoffice', fragment: 'projects', route: '/api/admin/projects' },
+        { key: 'nav.translations', label: 'Translations', link: '/admin/backoffice', fragment: 'translations', route: '/api/admin/content/translations' },
+        { key: 'nav.pageText', label: 'Page text', link: '/admin/backoffice', fragment: 'content', route: '/api/admin/content/pages' },
+        { key: 'nav.media', label: 'Media', link: '/admin/backoffice', fragment: 'media', route: '/api/admin/media' },
+        { key: 'nav.privileges', label: 'Privileges', link: '/admin/backoffice', fragment: 'privileges', route: '/api/admin/permissions' },
+        { key: 'nav.plan', label: 'Plan', link: '/admin/backoffice', fragment: 'plan', route: '/api/billing/subscription' },
+        { key: 'nav.reports', label: 'Reports', link: '/admin/backoffice', fragment: 'reports', route: '/api/admin/reports' }
       ]
     },
     {
       key: 'nav.siteGroup', title: 'Site',
       items: [
-        { key: 'nav.hero', label: 'Hero', link: '/admin/hero' },
-        { key: 'nav.settings', label: 'Site details', link: '/admin/settings' },
-        { key: 'nav.menuAdmin', label: 'Menu', link: '/admin/menu' },
-        { key: 'nav.strings', label: 'Interface text', link: '/admin/strings' }
+        { key: 'nav.hero', label: 'Hero', link: '/admin/hero', route: '/api/admin/content/hero' },
+        { key: 'nav.settings', label: 'Site details', link: '/admin/settings', route: '/api/admin/content/settings' },
+        { key: 'nav.menuAdmin', label: 'Menu', link: '/admin/menu', route: '/api/admin/content/nav' },
+        { key: 'nav.strings', label: 'Interface text', link: '/admin/strings', route: '/api/admin/content/translations' }
       ]
     },
     {
       key: 'nav.workspaceGroup', title: 'Workspace',
       items: [
-        { key: 'nav.workspaces', label: 'Workspaces', link: '/admin/companies' },
-        { key: 'nav.deleted', label: 'Deleted records', link: '/admin/deleted' }
+        { key: 'nav.workspaces', label: 'Workspaces', link: '/admin/companies', route: '/api/admin/tenants' },
+        { key: 'nav.deleted', label: 'Deleted records', link: '/admin/deleted', route: '/api/admin/deleted' }
       ]
     }
   ];
 
   /** The console is offered on its permission component; the route asks the same question before it opens. */
   readonly groups = computed<NavGroup[]>(() => {
-    // The listings screens are one permission component, not a role: a Manager gets them the moment it is granted.
-    const listings = this.permissions.visible('admin.listings');
+    // Every entry reads the route it opens: the API resolves that route's role policy and its component together and
+    // answers allowed or not, so the sidebar cannot offer a section the screen behind it will refuse. An entry with no
+    // route of its own is one the server has nothing to gate yet.
     const groups = this.baseGroups.map(group => ({
       ...group,
-      items: group.items.filter(item => item.key !== 'nav.properties' || listings)
-    }));
+      items: group.items.filter(item => !item.route || this.permissions.can('GET', item.route))
+    })).filter(group => group.items.length > 0);
     if (!canUsePlatformConsole(this.permissions.states())) return groups;
     return [...groups, {
       key: 'nav.platformGroup', title: 'Platform',

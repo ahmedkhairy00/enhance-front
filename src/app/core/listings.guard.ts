@@ -16,5 +16,7 @@ export const listingsGuard: CanActivateFn = async () => {
   if (!auth.user()) await auth.restore();
   // Read the answer fresh: a grant given while this person was signed in has to open the screen on the next visit.
   await permissions.load(true);
-  return permissions.visible('admin.listings') ? true : router.createUrlTree(['/admin/dashboard']);
+  // The route itself requires admin.properties and admin.listings; asking the server about the route keeps this
+  // guard and the API from drifting apart.
+  return permissions.can('GET', '/api/admin/properties') ? true : router.createUrlTree(['/admin/dashboard']);
 };
