@@ -321,6 +321,10 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
 
 .desk__table th {
   padding-block: var(--space-3);
+  /* Cells had no side padding, so in Arabic the Latin next-step sentence ran into the property name: two strings
+     touching across a column edge is a collision with no scroll to measure it by. The gutter is what stops it, and
+     it holds in either direction because it is a physical gap between cells, not an alignment. */
+  padding-inline: var(--space-3);
   border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   text-align: start;
   font-family: var(--font-family-mono);
@@ -340,6 +344,14 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
 
 .desk__table td {
   padding-block: var(--space-4);
+  padding-inline: var(--space-3);
+  /* A sentence keeps its own reading direction inside a cell: English in an Arabic table reads left to right and
+     sits on the side it starts from, instead of being pushed against the neighbouring column. */
+  unicode-bidi: plaintext;
+  /* A long single word - "Abgeschlossen", "Qualifiziert" - has nowhere to wrap inside a fixed-width column, so it
+     ran past the cell edge and into the next column's text at 1024px. German shows it first because it builds its
+     words long; the break is allowed anywhere so the cell stays inside its own column in every language. */
+  overflow-wrap: anywhere;
   border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   vertical-align: middle;
   font-size: var(--font-small);
@@ -350,7 +362,14 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
 
 /* A status word is a single word in every language, and German builds them long: "Abgeschlossen" is wider than
    its column at 1024px, so the chip wraps inside its own cell instead of running into the date beside it. */
-.desk__table .chip { white-space: normal; max-inline-size: 100%; }
+.desk__table .chip {
+  /* The status column is narrow and German's status words are long, so the chip gives back the padding and the
+     tracking it wears elsewhere on the page, and wraps inside its own cell when even that is not enough. */
+  padding-inline: var(--space-2);
+  letter-spacing: 0.02em;
+  white-space: normal;
+  max-inline-size: 100%;
+}
 
 .cell__name { display: block; color: var(--color-semantic-text-on-dark); }
 
@@ -632,10 +651,13 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 @media (max-width: 767px) {
   .top__inner { padding-inline: var(--space-4); gap: var(--space-3); }
   .top__brand { font-size: var(--font-body); letter-spacing: 0.12em; }
-  .top__end { gap: var(--space-3); }
+  /* The row of quiet controls beside the trial button. French and German spend more letters on the same words
+     than English does, and at 390px the row was wider than the page; the language picker gives that back rather
+     than the button or the sign-in link, which are the two things a visitor needs. */
+  .top__end { gap: var(--space-2); min-inline-size: 0; }
   .top__ctaFull { display: none; }
   .top__ctaShort { display: inline; }
-  .lang { max-inline-size: 6rem; }
+  .lang { max-inline-size: 4.5rem; }
 
   .hero { padding-block: var(--space-12) var(--space-24); }
   .hero__title { max-inline-size: 12ch; }

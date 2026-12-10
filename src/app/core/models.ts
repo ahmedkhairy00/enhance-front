@@ -47,6 +47,7 @@ export interface PropertySummary {
   price: number; currency: string; bedrooms: number; bathrooms: number; areaSqm: number;
   city: string; district: string; isFeatured: boolean; coverUrl: string | null;
   coverLqip: string | null; projectName: string | null; mediaCount: number;
+  category: string | null;
 }
 
 export interface PropertyDetail extends PropertySummary {
@@ -65,7 +66,7 @@ export interface PropertyAdminSummary {
   price: number; currency: string; bedrooms: number; bathrooms: number; areaSqm: number;
   city: string; district: string; isFeatured: boolean; coverUrl: string | null;
   coverLqip: string | null; projectName: string | null; mediaCount: number;
-  projectId: string | null; isPublished: boolean;
+  projectId: string | null; isPublished: boolean; category: string | null;
   isVip?: boolean;
 }
 
@@ -75,7 +76,7 @@ export interface PropertyUpsert {
   bedrooms: number; bathrooms: number; areaSqm: number; parkingSpaces: number | null; floor: number | null;
   city: string; district: string; address: string | null; latitude: number | null; longitude: number | null;
   projectId: string | null; agentId: string | null; isPublished: boolean; isFeatured: boolean;
-  features: string[] | null; slug: string | null;
+  features: string[] | null; slug: string | null; category?: string | null;
 }
 
 export interface PagedResult<T> { items: T[]; page: number; pageSize: number; total: number; totalPages: number }
@@ -84,6 +85,7 @@ export interface ProjectSummary {
   id: string; slug: string; name: string; description: string | null; city: string; district: string;
   status: string; completionDate: string | null; isFeatured: boolean; coverUrl: string | null;
   coverLqip: string | null; propertyCount: number;
+  developerId: string | null; developerName: string | null; developerSlug: string | null;
 }
 
 export interface ProjectDetail extends ProjectSummary {
@@ -191,6 +193,7 @@ export interface ProjectAdmin {
   completionDate: string | null; propertyCount: number; approvalReference: string | null;
   approvalAuthority: string | null; isAdvertisable: boolean; notAdvertisableReason: string | null;
   latitude: number | null; longitude: number | null; imageUrl: string | null;
+  developerId: string | null; developerSlug: string | null;
   isVip?: boolean;
 }
 

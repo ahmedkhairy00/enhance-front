@@ -1257,5 +1257,6 @@
   "platform.price.cardTitle": "Lo que cuesta un espacio de trabajo",
   "platform.price.fact.size": "Tres planes. Cuál encaja depende de cuántas personas trabajan en el espacio y de cuánto contiene.",
   "platform.price.fact.users": "Todos los planes limitan el número de usuarios. No se cobra por usuario: elige el plan en el que cabe su equipo.",
-  "platform.price.fact.trial": "Catorce días en el plan Growth, sin tarjeta. No se borra nada al terminar la prueba."
+  "platform.price.fact.trial": "Catorce días en el plan Growth, sin tarjeta. No se borra nada al terminar la prueba.",
+  "platform.desk.colStatus": "Estado"
 }
