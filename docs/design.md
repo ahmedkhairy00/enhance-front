@@ -51,3 +51,33 @@ The prototype is a static preview. Anything that needs data from the API (real l
 1. Change it in the prototype, or agree the change with the design owner first.
 2. Update `design-tokens.json` (and the component SCSS if the change is structural).
 3. Run `npm run build`, which recompiles the tokens, then `npm run check:design` and the other checks in the README.
+
+## The composed home page, and what the hero save does to it
+
+A workspace with no content of its own still gets a whole front page: the home page composes one from the brand
+settings, the catalogue and the interface strings. That composed page is defined in one place,
+`src/app/core/composed-home.ts` (`composedHomeSections`), and the home page renders it whenever the workspace has
+no sections of its own.
+
+The hero editor is the only section a tenant can create from the dashboard. Before this was fixed, the first save
+there wrote a bare hero section and the composed page disappeared with it - the visitor's homepage was replaced by
+one block. The page itself was never in the database, so nothing was destroyed, but the site a brokerage buys
+vanished on the first save.
+
+So the hero save now carries the composed page with it. `AdminHeroPage.save()` sends `seedSections`: the same
+`composedHomeSections` list the home page renders, minus the hero (that request is what writes the hero). The API
+writes those sections only when the target page has no sections at all, and ignores the array on a page that has
+any. That gives three properties worth keeping:
+
+- One request, so the page cannot be half-seeded.
+- Saving the hero a second time finds a page with sections and writes nothing, so nothing is duplicated and a
+  section the tenant deliberately deleted is not resurrected.
+- A page that already has its own sections is never touched, so editing a hero cannot overwrite someone's page.
+
+The composed list stays the front's definition. The API accepts the sections it is given and does not keep its own
+copy of what a composed page looks like, so the two cannot drift apart. The section `id`s in the array are the
+front's own labels; the API assigns the stored identifiers.
+
+Two checks guard the page this touches: the document-width gate in `e2e/public.spec.ts` catches a page that
+scrolls sideways, and the adjacent-cell gate beside it catches table cells that overlap without widening the
+document - the class of defect the width gate cannot see, which is how the RTL enquiries table went unnoticed.
