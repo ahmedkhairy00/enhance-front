@@ -28,7 +28,6 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
         <a class="top__brand" routerLink="/">Enhance</a>
         <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
           <a class="top__link" href="#desk">{{ t('platform.nav.desk', 'The desk') }}</a>
-          <a class="top__link" href="#pricing">{{ t('platform.nav.price', 'Price') }}</a>
           <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
           <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
         </nav>
