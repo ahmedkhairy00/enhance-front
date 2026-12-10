@@ -1257,5 +1257,6 @@
   "platform.price.cardTitle": "What a workspace costs",
   "platform.price.fact.size": "Three plans. Which one fits depends on how many people work in the workspace and how much it holds.",
   "platform.price.fact.users": "Every plan caps the number of users. There is no per-seat charge: you pick the plan your team fits in.",
-  "platform.price.fact.trial": "Fourteen days on the Growth plan, with no card. Nothing is deleted when the trial ends."
+  "platform.price.fact.trial": "Fourteen days on the Growth plan, with no card. Nothing is deleted when the trial ends.",
+  "platform.desk.colStatus": "Status"
 }

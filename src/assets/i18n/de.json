@@ -1257,5 +1257,6 @@
   "platform.price.cardTitle": "Was ein Arbeitsbereich kostet",
   "platform.price.fact.size": "Drei Pläne. Welcher passt, hängt davon ab, wie viele Menschen im Arbeitsbereich arbeiten und wie viel er aufnimmt.",
   "platform.price.fact.users": "Jeder Plan begrenzt die Zahl der Nutzer. Es gibt keinen Preis pro Nutzer: Sie wählen den Plan, in den Ihr Team passt.",
-  "platform.price.fact.trial": "Vierzehn Tage im Plan Growth, ohne Karte. Am Ende der Testphase wird nichts gelöscht."
+  "platform.price.fact.trial": "Vierzehn Tage im Plan Growth, ohne Karte. Am Ende der Testphase wird nichts gelöscht.",
+  "platform.desk.colStatus": "Status"
 }

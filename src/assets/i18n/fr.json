@@ -1257,5 +1257,6 @@
   "platform.price.cardTitle": "Ce que coûte un espace de travail",
   "platform.price.fact.size": "Trois formules. Celle qui convient dépend du nombre de personnes dans l'espace et de ce qu'il contient.",
   "platform.price.fact.users": "Chaque formule plafonne le nombre d'utilisateurs. Il n'y a pas de tarif par utilisateur : vous choisissez la formule où votre équipe tient.",
-  "platform.price.fact.trial": "Quatorze jours sur la formule Growth, sans carte. Rien n'est supprimé à la fin de l'essai."
+  "platform.price.fact.trial": "Quatorze jours sur la formule Growth, sans carte. Rien n'est supprimé à la fin de l'essai.",
+  "platform.desk.colStatus": "Statut"
 }
