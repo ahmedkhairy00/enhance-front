@@ -9,7 +9,12 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { SeoService } from '../../core/seo.service';
 import { currentOrigin } from '../../core/browser';
+import { PlatformPageService } from '../../core/platform-page.service';
+import { PublicPage } from '../../core/platform-page.models';
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
+
+/** The order this page renders when nothing has been saved: the order it was designed in. */
+const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', 'close'];
 
 /**
  * The platform's own front page: the page a brokerage reads before it signs up. It is not a workspace site -
@@ -49,6 +54,9 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
       </div>
     </header>
 
+    @for (key of order(); track key) {
+      @switch (key) {
+        @case ('hero') {
     <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
       <div class="hero__media" aria-hidden="true">
         @for (slide of slides(); track slide.key; let i = $index) {
@@ -101,33 +109,30 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
         </div>
       </div>
     </section>
-
+        }
+        @case ('gate-gets') {
     <nx-section surface="light">
-      <h2 class="type-h2" nxReveal>{{ t('platform.benefits.title', 'What a brokerage gets') }}</h2>
+      <h2 class="type-h2" nxReveal>{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
       <ul class="benefits">
-        @for (item of benefits; track item.titleKey; let i = $index) {
-          <li class="benefit" [nxReveal]="i * 70">
-            <h3 class="benefit__title">{{ t(item.titleKey, '') }}</h3>
-            <p class="benefit__body">{{ t(item.bodyKey, '') }}</p>
+        @for (item of benefitsRows(); track $index; let i = $index) {
+          <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1" [nxReveal]="i * 70">
+            @if (item.title) { <h3 class="benefit__title">{{ item.title }}</h3> }
+            @if (item.body) { <p class="benefit__body">{{ item.body }}</p> }
           </li>
         }
-        <!-- The fifth point used to sit under the first column as a stray line. It is an item now, on its own
-             row, because "Arabic, right to left" is the reason a brokerage here picks this over a foreign tool. -->
-        <li class="benefit benefit--wide" [nxReveal]="280">
-          <h3 class="benefit__title">{{ t('platform.benefits.languages.title', 'Five languages') }}</h3>
-          <p class="benefit__body">{{ t('platform.benefits.languages.body', 'Arabic right to left, and English, French, Spanish and German.') }}</p>
-        </li>
       </ul>
     </nx-section>
 
     <!-- The desk used to be a table of invented enquiries: names, properties and dates nobody had entered, on the
          page that sells the product. Under the rule that nothing here is invented, it is a block the operator fills
          with a screenshot or a video of their own desk, and it stays off the page until they do. -->
-    @if (deskMedia(); as media) {
+        }
+        @case ('evidence') {
+    @if (evidenceMedia(); as media) {
       <nx-section surface="raised" anchor="desk">
         <div class="desk__head" nxReveal>
-          <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
-          <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
+          <h2 class="type-h2">{{ text('evidence', 'title', 'platform.desk.title', 'This is the desk.') }}</h2>
+          <p class="desk__lede">{{ text('evidence', 'body', 'platform.desk.body', '') }}</p>
         </div>
         <div class="desk__panel" nxReveal>
           @if (media.video) {
@@ -143,12 +148,14 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
     <!-- The pricing block stays, but only when it carries an offer the operator has actually made. A heading that
          says "what a workspace costs" over nothing is worse than no block at all, so it is off the page until there
          is a price to stand behind. -->
-    @if (offer(); as offer) {
+        }
+        @case ('price') {
+    @if (priceShown()) {
     <nx-section surface="light" anchor="pricing">
       <div class="price">
         <div class="price__lead" nxReveal>
-          <h2 class="type-h2">{{ t('platform.price.title', 'Priced per workspace.') }}</h2>
-          <p class="price__body">{{ t('platform.price.body', '') }}</p>
+          <h2 class="type-h2">{{ text('price', 'title', 'platform.price.title', 'Priced per workspace.') }}</h2>
+          <p class="price__body">{{ text('price', 'body', 'platform.price.body', '') }}</p>
           <ul class="price__list">
             @for (line of includes; track line) { <li>{{ t(line, '') }}</li> }
           </ul>
@@ -169,26 +176,30 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
 
     }
 
+        }
+        @case ('gate-nots') {
     <nx-section surface="dark" anchor="limits">
       <div class="limits">
         <div nxReveal>
-          <h2 class="type-h2">{{ t('platform.limits.title', 'What it does not do') }}</h2>
-          <p class="limits__body">{{ t('platform.limits.body', '') }}</p>
+          <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.limits.title', 'What it does not do') }}</h2>
+          <p class="limits__body">{{ text('gate-nots', 'body', 'platform.limits.body', '') }}</p>
         </div>
         <ul class="limits__list">
-          @for (line of limits; track line; let i = $index) {
-            <li [nxReveal]="i * 60">{{ t(line, '') }}</li>
+          @for (line of limitsRows(); track $index; let i = $index) {
+            <li [nxReveal]="i * 60">{{ line.body || line.title }}</li>
           }
         </ul>
       </div>
     </nx-section>
 
+        }
+        @case ('close') {
     <nx-section surface="raised">
       <div class="close" nxReveal>
         <div class="close__lead">
-          <p class="close__eyebrow">{{ t('platform.close.eyebrow', 'START HERE') }}</p>
-          <h2 class="type-display">{{ t('platform.close.title', 'Start with your own workspace') }}</h2>
-          <p class="close__body">{{ t('platform.close.body', '') }}</p>
+          <p class="close__eyebrow">{{ text('close', 'eyebrow', 'platform.close.eyebrow', 'START HERE') }}</p>
+          <h2 class="type-display">{{ text('close', 'title', 'platform.close.title', 'Start with your own workspace') }}</h2>
+          <p class="close__body">{{ text('close', 'body', 'platform.close.body', '') }}</p>
         </div>
         <div class="close__side">
           <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
@@ -197,6 +208,33 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
         </div>
       </div>
     </nx-section>
+        }
+        @default {
+          <!-- A block the console has that this page has no layout for yet: the words it carries are shown plainly
+               rather than dropped, so nothing an operator writes is invisible to a visitor. -->
+          <nx-section surface="raised" [attr.anchor]="key">
+            <div class="close" nxReveal>
+              <div class="close__lead">
+                @if (text(key, 'eyebrow', '', '')) { <p class="close__eyebrow">{{ text(key, 'eyebrow', '', '') }}</p> }
+                @if (text(key, 'title', '', '')) { <h2 class="type-h2">{{ text(key, 'title', '', '') }}</h2> }
+                @if (text(key, 'body', '', '')) { <p class="close__body">{{ text(key, 'body', '', '') }}</p> }
+              </div>
+            </div>
+            @if (rows(key); as items) {
+              <ul class="limits__list">
+                @for (item of items; track $index) {
+                  <li>
+                    @if (item.title) { <strong>{{ item.title }}</strong> }
+                    @if (item.body) { {{ item.body }} }
+                    @if (item.label) { <span>{{ item.label }}: {{ item.value }}</span> }
+                  </li>
+                }
+              </ul>
+            }
+          </nx-section>
+        }
+      }
+    }
 
     <footer class="foot">
       <p class="foot__brand">Enhance</p>
@@ -222,6 +260,20 @@ export class PlatformHomePage implements OnDestroy {
    * whole slider rather than an empty hero.
    */
   readonly slides = computed<Slide[]>(() => {
+    const fromPage = this.page()?.sections?.find(section => section.key === 'hero')?.items ?? [];
+    if (fromPage.length) {
+      return fromPage.map((item, i) => ({
+        key: item.id ?? `page-slide-${i}`,
+        image: item.media?.type === 'video' ? '' : (item.media?.url ?? ''),
+        video: item.media?.type === 'video' ? item.media?.url ?? null : null,
+        poster: item.media?.posterUrl ?? null,
+        title: item.text?.['title'] ?? '',
+        body: item.text?.['body'] ?? '',
+        actionLabel: item.text?.['actionLabel'] ?? '',
+        url: item.text?.['actionUrl'] ?? '/signup',
+        isAnchor: (item.text?.['actionUrl'] ?? '').startsWith('#')
+      }));
+    }
     const saved = this.saved();
     if (saved?.slides?.length) {
       return saved.slides.map(slide => {
@@ -299,8 +351,75 @@ export class PlatformHomePage implements OnDestroy {
    */
   readonly deskMedia = signal<{ image: string; video: string | null; poster: string | null } | null>(null);
 
+  private readonly pages = inject(PlatformPageService);
+
+  /**
+   * The page as the operator saved it. Null means nothing has been read - no API, or none saved yet - and every
+   * block then falls back to the words this file carries, so the page is whole either way.
+   */
+  readonly page = signal<PublicPage | null>(null);
+
+  /** The blocks this page renders, in the order the operator put them. The built-in order when nothing is saved. */
+  readonly order = computed<string[]>(() => {
+    const sections = this.page()?.sections ?? [];
+    return sections.length ? sections.map(section => section.key) : [...BUILT_IN_ORDER];
+  });
+
+  /** One block's words: the operator's when that field carries any, this file's otherwise. */
+  text(key: string, field: string, i18nKey: string, fallback: string): string {
+    const words = this.page()?.sections?.find(section => section.key === key)?.text?.[field];
+    return words && words.trim() ? words : this.t(i18nKey, fallback);
+  }
+
+  /** A block's items as rows, or null when the operator has not saved any. */
+  rows(key: string): { title: string; body: string; label: string; value: string }[] | null {
+    const items = this.page()?.sections?.find(section => section.key === key)?.items;
+    if (!items?.length) return null;
+    return items.map(item => ({
+      title: item.text?.['title'] ?? '', body: item.text?.['body'] ?? '',
+      label: item.text?.['label'] ?? '', value: item.text?.['value'] ?? ''
+    }));
+  }
+
+  /** The picture or video a block carries, if any. */
+  blockMedia(key: string): { image: string; video: string | null; poster: string | null } | null {
+    const media = this.page()?.sections?.find(section => section.key === key)?.media;
+    if (!media?.url) return null;
+    return media.type === 'video'
+      ? { image: '', video: media.url, poster: media.posterUrl ?? null }
+      : { image: media.url, video: null, poster: media.posterUrl ?? null };
+  }
+
+  /** The blocks the page renders with their own layout; anything else gets the plain block below. */
+  readonly designed = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', 'close'];
+
+  /** What a brokerage gets: the operator's items, or the four this file carries plus the languages line. */
+  readonly benefitsRows = computed(() => this.rows('gate-gets') ?? [
+    ...this.benefits.map(item => ({ title: this.t(item.titleKey, ''), body: this.t(item.bodyKey, ''), label: '', value: '' })),
+    {
+      title: this.t('platform.benefits.languages.title', 'Five languages'),
+      body: this.t('platform.benefits.languages.body', 'Arabic right to left, and English, French, Spanish and German.'),
+      label: '', value: ''
+    }
+  ]);
+
+  /** The limits, as the operator wrote them or as this file has them. */
+  readonly limitsRows = computed(() => (this.rows('gate-nots') ?? this.limits.map(line => ({
+    title: '', body: this.t(line, ''), label: '', value: ''
+  }))));
+
   /** The offer the pricing block can stand behind. Null until the operator gives one, and the block is hidden. */
   readonly offer = signal<{ label: string; detail: string } | null>(null);
+
+  /** The desk block: the operator's picture or video, or whatever the page's own signal carries. */
+  readonly evidenceMedia = computed(() => this.blockMedia('evidence') ?? this.deskMedia());
+
+  /**
+   * The price block is on the page only when it carries something a buyer can act on: a saved offer, or words the
+   * operator typed in the console. A heading over nothing is worse than no block, so it stays off until then.
+   */
+  readonly priceShown = computed(() =>
+    !!this.offer() || !!this.text('price', 'title', '', '') || !!this.text('price', 'body', '', ''));
 
   readonly counter = computed(() => {
     const total = this.slides().length;
@@ -310,8 +429,26 @@ export class PlatformHomePage implements OnDestroy {
 
   constructor() {
     this.start();
+    void this.loadPage();
     void this.loadSavedHero();
     this.applySeo();
+  }
+
+  /**
+   * The page the operator saved. This is what makes the console worth having: what they write there is what a
+   * visitor reads here, in the visitor's language, in their order, with their pictures. A read that fails leaves
+   * the page exactly as this file writes it, so the page is never empty and a build never fails on it.
+   */
+  private async loadPage(): Promise<void> {
+    const done = this.pendingTasks.add();
+    try {
+      const page = await this.pages.readPublic(this.language.current());
+      if (page?.sections?.length) this.page.set(page);
+    } catch {
+      // The built-in page stands.
+    } finally {
+      done();
+    }
   }
 
   /**
@@ -355,7 +492,11 @@ export class PlatformHomePage implements OnDestroy {
       jsonLd: [
         { '@context': 'https://schema.org', '@type': 'Organization', name: 'Enhance', url: origin, description },
         { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Enhance', url: origin,
-          inLanguage: this.language.languages().map(language => language.code) }
+          // The languages the page runs. An API that answered without a catalogue must not take the page down with
+          // it, so the five the site ships stand in rather than reading a list that is not there.
+          inLanguage: (this.language.languages() ?? []).map(language => language.code).length
+            ? (this.language.languages() ?? []).map(language => language.code)
+            : ['en', 'ar', 'es', 'de', 'fr'] }
       ]
     });
   }
