@@ -45,6 +45,10 @@ WEB_URL=... API_URL=... npm run check:all
 
 A check that cannot run is reported as not run. It is never counted as passed.
 
+The browser checks assume a local stack seeded the usual way, with `admin@enhance.local` and the password `Enhance2026!`; several of them sign in through the API with those credentials. A stack seeded with a different password fails them for the wrong reason, so seed it as the repository does.
+
+Known red, and it is the check that is wrong rather than the product: `check:errors` still asserts a campaign composer as `form.composer` on `/admin`, and the dashboard now has no form at all. The composer is a `div.composer` on `/admin/campaigns`. That case needs re-pointing at the real screen, or retiring with the reason written down, and it fails loudly until then.
+
 ## Language
 
 Arabic is Modern Standard Arabic only, never Egyptian colloquial. A new key goes into all five dictionaries - `ar`, `de`, `en`, `es`, `fr` - with identical key sets, and the Arabic written in MSA.
