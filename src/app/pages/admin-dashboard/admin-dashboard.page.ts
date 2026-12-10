@@ -4,6 +4,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { RoleLabels } from '../../core/role-label';
 import { AuthService } from '../../core/auth.service';
+import { PermissionsService } from '../../core/permissions.service';
 import { LanguageService } from '../../core/language.service';
 import { AdminOverview, MapPoint, Reports } from '../../core/models';
 
@@ -180,6 +181,7 @@ export class AdminDashboardPage {
   private readonly language = inject(LanguageService);
   readonly roleLabels = inject(RoleLabels);
   readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionsService);
   private readonly mapHost = viewChild<ElementRef<HTMLDivElement>>('mapHost');
 
   readonly reports = signal<Reports | null>(null);
@@ -277,8 +279,13 @@ export class AdminDashboardPage {
 
   private async load(): Promise<void> {
     try {
+      // Two routes, one set of figures: the team's for whoever may read them, and /mine - the same shape scoped to the
+      // person asking - for everyone else. Asking the team route anyway is a 403 on every screen they open.
+      const figures = this.permissions.can('GET', '/api/admin/reports')
+        ? '/api/admin/reports'
+        : this.permissions.can('GET', '/api/admin/reports/mine') ? '/api/admin/reports/mine' : null;
       const [reports, overview] = await Promise.all([
-        this.api.get<Reports>('/api/admin/reports').toPromise(),
+        figures ? this.api.get<Reports>(figures).toPromise() : Promise.resolve(null),
         this.api.get<AdminOverview>('/api/admin/overview').toPromise()
       ]);
       this.reports.set(reports ?? null);

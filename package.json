@@ -19,6 +19,7 @@
     "check:privileges-redesign": "node scripts/check-privileges-redesign.mjs",
     "check:privileges-switch": "node scripts/check-privileges-switch.mjs",
     "check:properties-admin": "node scripts/check-properties-admin.mjs",
+    "check:role-screens": "node scripts/check-role-screens.mjs",
     "check:viewing": "node scripts/check-viewing.mjs",
     "config:api": "node scripts/write-runtime-config.mjs",
     "ng": "ng",

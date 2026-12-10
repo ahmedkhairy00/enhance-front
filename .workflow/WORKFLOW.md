@@ -41,6 +41,7 @@ WEB_URL=... API_URL=... npm run check:all
 | `check:deleted` | `scripts/check-deleted-records.mjs` | web + api | a deleted record is restorable, not gone |
 | `check:assistant` | `scripts/check-assistant.mjs` | web + api | the assistant answers through the API |
 | `check:properties-admin` | `scripts/check-properties-admin.mjs` | web + api | the properties back office creates, edits and publishes |
+| `check:role-screens` | `scripts/check-role-screens.mjs` | web + api | each role sees exactly what the API allows, with no 403 behind a screen, at 1440 and 390 |
 | `check:privileges-redesign` | `scripts/check-privileges-redesign.mjs` | web + api | the privileges screen renders and saves |
 | `check:privileges-switch` | `scripts/check-privileges-switch.mjs` | web + api | a switch on the privileges screen changes what the API returns |
 

@@ -314,6 +314,11 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       @if (reports(); as r) {
         <section class="panel" id="reports">
           <h2 class="type-h2">{{ t('admin.reportsTitle', 'Reports') }}</h2>
+          <p class="muted-on-dark" id="reports-scope">
+            {{ reportsMine()
+              ? t('admin.reportsOwn', 'These are the numbers for your own book. A manager or an admin sees the whole team.')
+              : t('admin.reportsTeam', 'These are the numbers for the whole team.') }}
+          </p>
           <dl class="stat-grid">
             @for (kpi of r.kpis; track kpi.key) {
               <div><dt>{{ kpi.label }}</dt><dd>{{ kpi.value }} <span>{{ kpi.hint }}</span></dd></div>
@@ -713,6 +718,8 @@ export class AdminBackofficePage implements OnInit {
   readonly sending = signal(false);
   readonly plan = signal<Entitlement | null>(null);
   readonly reports = signal<Reports | null>(null);
+  /** True when the numbers on screen are the reader's own, from /api/admin/reports/mine. */
+  readonly reportsMine = signal(false);
   readonly privilegeMode = signal<'role' | 'person'>('role');
   readonly privilegeRole = signal('');
   readonly privilegePerson = signal('');
@@ -836,9 +843,13 @@ export class AdminBackofficePage implements OnInit {
   }
 
   async loadReports(): Promise<void> {
-    // The route decides, not a role name spelled here: /api/admin/reports answers for whoever the API allows.
-    if (!this.can('/api/admin/reports')) { this.reports.set(null); return; }
-    try { this.reports.set(await this.api.get<Reports>('/api/admin/reports').toPromise() ?? null); } catch { this.reports.set(null); }
+    // Two routes, one screen: the team's numbers for whoever may read them, and /mine - the same shape scoped to the
+    // person asking - for everyone else. The API answers which, so no role is named here.
+    const team = this.can('/api/admin/reports');
+    const path = team ? '/api/admin/reports' : this.can('/api/admin/reports/mine') ? '/api/admin/reports/mine' : null;
+    this.reportsMine.set(!team);
+    if (!path) { this.reports.set(null); return; }
+    try { this.reports.set(await this.api.get<Reports>(path).toPromise() ?? null); } catch { this.reports.set(null); }
   }
 
   // ---- Privileges: the role is the template, a person carries overrides on top of it ----
