@@ -114,7 +114,7 @@ html[dir='rtl'] .phone__label { font-family: var(--font-family-arabic); font-siz
 .phone__option:hover, .phone__option[aria-selected='true'] { background: var(--color-semantic-action-ghost); }
 .phone__option:focus-visible { outline: var(--border-width-strong) solid var(--color-semantic-action-primary); outline-offset: -2px; }
 
-.phone__flag { flex: 0 0 auto; font-size: var(--font-body-lg); line-height: 1; }
+.phone__flag { flex: 0 0 auto; inline-size: 1.25rem; block-size: 0.9375rem; object-fit: cover; display: block; }
 .phone__name { flex: 1; }
 .phone__codeText { color: var(--color-semantic-text-on-dark-muted); font-family: var(--font-family-mono); }
 .phone__option--manual .phone__name { color: var(--color-semantic-text-accent); }

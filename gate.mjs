@@ -26,10 +26,11 @@ for (const lang of langs) for (const width of widths) {
   await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(token)}); localStorage.setItem('enhance.tenant','enhance'); localStorage.setItem('enhance.lang','${lang}'); localStorage.setItem('enhance.lang.chosen','1'); true`);
   await send('Page.navigate',{url:'http://localhost:4200/admin/account'}); await sleep(3500);
   const closed = await ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
-  await ev(`document.querySelector('.phone__code')?.click()`); await sleep(500);
+  const openTiming = await ev(`(async()=>{const t0=performance.now(); document.querySelector('.phone__code').click(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const t1=performance.now(); await new Promise(r=>{const im=document.querySelector('.phone__flag'); if(im&&im.complete) return r(); const iv=setInterval(()=>{const i=document.querySelector('.phone__flag'); if(i&&i.complete){clearInterval(iv); r();}},10); setTimeout(()=>{clearInterval(iv); r();},2000);}); return {paint:Math.round(t1-t0), firstFlag:Math.round(performance.now()-t0)}})()`);
+  await sleep(300);
   const wide = await ev(`(()=>{const cw=document.documentElement.clientWidth; const out=[]; for(const el of document.querySelectorAll('body *')){const r=el.getBoundingClientRect(); if(r.right>cw+1||r.left<-1) out.push({tag:el.tagName.toLowerCase(), cls:(el.className&&el.className.toString().slice(0,40))||'', left:Math.round(r.left), right:Math.round(r.right)});} return out.slice(0,12)})()`);
   const m = await ev(`(()=>{const d=document.documentElement; const p=document.querySelector('.phone__panel'); const o=document.querySelector('.phone__option'); return {open:!!p, rows:document.querySelectorAll('.phone__option').length, scrollW:d.scrollWidth, clientW:d.clientWidth, bodyScrollW:document.body.scrollWidth, panelW:p?Math.round(p.getBoundingClientRect().width):0, optW:o?Math.round(o.getBoundingClientRect().width):0}})()`);
-  rows.push({lang, width, closedOverflow: closed, ...m, overflow: m.scrollW - m.clientW, wide});
+  rows.push({lang, width, closedOverflow: closed, openTiming, imgs: await ev(`document.querySelectorAll('.phone__flag').length`), ...m, overflow: m.scrollW - m.clientW});
 }
 console.log(JSON.stringify(rows));
 ws.close(); chrome.kill();
