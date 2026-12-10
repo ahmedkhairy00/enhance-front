@@ -23,7 +23,9 @@ export class NxReveal implements OnInit, OnDestroy {
     element.classList.add('nx-reveal');
     element.style.setProperty('--reveal-delay', `${Math.max(0, this.nxReveal())}ms`);
 
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    // Prerendering runs this with no window at all; the block is written in place and the browser only animates it later.
+    const reduced =
+      typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
     if (reduced || typeof IntersectionObserver === 'undefined') {
       element.classList.add('is-in');
       return;

@@ -1322,5 +1322,7 @@
   "appointments.assignFailed": "No se cedió esa cita.",
   "appointments.assignSave": "Ceder",
   "appointments.assignTitle": "Ceder esta cita a",
-  "appointments.pickBroker": "Elija un agente"
+  "appointments.pickBroker": "Elija un agente",
+  "platform.meta.title": "Enhance - el espacio de trabajo de una agencia inmobiliaria",
+  "platform.meta.description": "Propiedades, consultas, visitas y contratos en un espacio de trabajo, con la web pública que los sostiene. Árabe de derecha a izquierda y cuatro idiomas más."
 }

@@ -33,12 +33,27 @@
                 "glob": "**/*",
                 "input": "public",
                 "output": ""
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src",
+                "output": "/"
+              },
+              {
+                "glob": "sitemap.xml",
+                "input": "src",
+                "output": "/"
               }
             ],
             "styles": [
               "node_modules/leaflet/dist/leaflet.css",
               "src/styles.scss"
-            ]
+            ],
+            "server": "src/main.server.ts",
+            "prerender": {
+              "routesFile": "src/prerender-routes.txt",
+              "discoverRoutes": false
+            }
           },
           "configurations": {
             "production": {

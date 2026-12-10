@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { readStored, writeStored } from './browser';
 
 export type ThemeName = 'dark' | 'light';
 const KEY = 'enhance.theme';
@@ -14,7 +15,7 @@ export class ThemeService {
 
   set(theme: ThemeName): void {
     this.theme.set(theme);
-    localStorage.setItem(KEY, theme);
+    writeStored(KEY, theme);
     this.apply(theme);
   }
 
@@ -27,7 +28,7 @@ export class ThemeService {
   }
 
   private initial(): ThemeName {
-    const stored = localStorage.getItem(KEY);
+    const stored = readStored(KEY);
     return stored === 'light' ? 'light' : 'dark';
   }
 }

@@ -4,6 +4,7 @@ import { DOCUMENT } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { Language } from './models';
+import { readStored, writeStored } from './browser';
 
 const STORAGE_KEY = 'enhance.lang';
 
@@ -46,7 +47,7 @@ export class LanguageService {
     this.current.set(code);
     const strings = await this.load(code);
     this.strings.set({ ...strings, ...(this.overrides.get(code) ?? {}) });
-    localStorage.setItem(STORAGE_KEY, code);
+    writeStored(STORAGE_KEY, code);
     const html = this.document.documentElement;
     const rtl = this.languages().find(l => l.code === code)?.isRtl ?? false;
     html.setAttribute('lang', code);
@@ -88,9 +89,9 @@ export class LanguageService {
   }
 
   private initialCode(): string {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readStored(STORAGE_KEY);
     if (stored) return stored;
-    const browser = navigator.language?.split('-')[0] ?? 'en';
+    const browser = (typeof navigator !== 'undefined' ? navigator.language : '')?.split('-')[0] ?? 'en';
     return ['ar', 'en', 'es', 'de', 'fr'].includes(browser) ? browser : 'en';
   }
 }

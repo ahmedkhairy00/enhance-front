@@ -1,4 +1,5 @@
 import { ApplicationConfig, provideAppInitializer, inject } from '@angular/core';
+import { provideClientHydration } from '@angular/platform-browser';
 import { UrlSerializer, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { routes } from './app.routes';
@@ -10,6 +11,8 @@ import { ThemeService } from './core/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // The prerendered HTML is already the page; hydration takes it over instead of throwing it away and painting again.
+    provideClientHydration(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
     provideHttpClient(withFetch()),
     { provide: UrlSerializer, useExisting: SiteUrlSerializer },

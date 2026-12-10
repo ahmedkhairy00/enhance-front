@@ -1,10 +1,14 @@
-import { Component, ElementRef, HostListener, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
+import { firstValueFrom, timeout } from 'rxjs';
+import { ApiService } from '../../core/api.service';
+import { SeoService } from '../../core/seo.service';
+import { currentOrigin } from '../../core/browser';
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /**
@@ -25,8 +29,6 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
       <div class="top__inner">
         <a class="top__brand" routerLink="/">Enhance</a>
         <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
-          <a class="top__link" href="#desk">{{ t('platform.nav.desk', 'The desk') }}</a>
-          <a class="top__link" href="#pricing">{{ t('platform.nav.price', 'Price') }}</a>
           <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
           <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
         </nav>
@@ -49,9 +51,16 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
 
     <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
       <div class="hero__media" aria-hidden="true">
-        @for (slide of slides; track slide.key; let i = $index) {
-          <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
-            [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+        @for (slide of slides(); track slide.key; let i = $index) {
+          <!-- The operator can put a video where the photograph was. It plays muted and looping with no controls,
+               because it is the page's background rather than something a visitor is meant to operate. -->
+          @if (slide.video) {
+            <video class="hero__img" [class.is-active]="i === index()" [src]="slide.video" [attr.poster]="slide.poster"
+              autoplay muted loop playsinline [attr.preload]="i === 0 ? 'auto' : 'metadata'"></video>
+          } @else {
+            <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
+              [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+          }
         }
       </div>
       <div class="hero__scrim" aria-hidden="true"></div>
@@ -62,13 +71,13 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
              runs again and a screen reader reads the new headline rather than the old one. -->
         @for (slide of active(); track slide.key) {
           <div class="hero__words">
-            <h1 class="type-display-xl hero__title">{{ t(slide.titleKey, '') }}</h1>
-            <p class="type-body-lg hero__sub">{{ t(slide.bodyKey, '') }}</p>
+            <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
+            <p class="type-body-lg hero__sub">{{ slide.body }}</p>
             <div class="hero__actions">
               @if (slide.isAnchor) {
-                <a [href]="slide.url"><nx-button size="lg">{{ t(slide.actionKey, '') }}</nx-button></a>
+                <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
               } @else {
-                <a [routerLink]="slide.url"><nx-button size="lg">{{ t(slide.actionKey, '') }}</nx-button></a>
+                <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
               }
             </div>
           </div>
@@ -77,7 +86,7 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
 
       <div class="container hero__bar">
         <div class="hero__dots">
-          @for (slide of slides; track slide.key; let i = $index) {
+          @for (slide of slides(); track slide.key; let i = $index) {
             <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
               [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
               [attr.aria-current]="i === index() ? 'true' : null"></button>
@@ -111,51 +120,30 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
       </ul>
     </nx-section>
 
-    <nx-section surface="raised" anchor="desk">
-      <div class="desk__head" nxReveal>
-        <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
-        <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
-      </div>
-      <div class="desk__panel" nxReveal>
-        <p class="desk__panelTitle">{{ t('platform.leads', 'Enquiries') }}</p>
-        <table class="desk__table">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('platform.desk.colName', 'Name') }}</th>
-              <th scope="col">{{ t('platform.desk.colOwner', 'Owner') }}</th>
-              <th scope="col">{{ t('platform.desk.colProperty', 'Property') }}</th>
-              <th scope="col">{{ t('platform.desk.colStep', 'Next step') }}</th>
-              <th scope="col">{{ t('platform.desk.colStatus', 'Status') }}</th>
-              <th scope="col">{{ t('platform.desk.colDate', 'Date') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of enquiries; track row.email) {
-              <tr>
-                <td [attr.data-label]="t('platform.desk.colName', 'Name')">
-                  <span class="cell__name">{{ row.name }}</span>
-                  <span class="cell__mail">{{ row.email }}</span>
-                </td>
-                <td [attr.data-label]="t('platform.desk.colOwner', 'Owner')">
-                  @if (row.owner) { {{ row.owner }} } @else { <span class="cell__muted">{{ t('platform.desk.unassigned', 'Unassigned') }}</span> }
-                </td>
-                <td [attr.data-label]="t('platform.desk.colProperty', 'Property')">{{ row.property }}</td>
-                <td [attr.data-label]="t('platform.desk.colStep', 'Next step')">
-                  <span class="cell__step">{{ row.step || '—' }}</span>
-                </td>
-                <td [attr.data-label]="t('platform.desk.colStatus', 'Status')">
-                  <span class="chip" [class.chip--overdue]="row.status === 'overdue'"
-                    [class.chip--quiet]="row.status === 'closed'">{{ t('lead.status.' + row.status, row.status) }}</span>
-                </td>
-                <td class="cell--date" [attr.data-label]="t('platform.desk.colDate', 'Date')">{{ row.date }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <p class="desk__caption">{{ t('platform.desk.caption', '') }}</p>
-      </div>
-    </nx-section>
+    <!-- The desk used to be a table of invented enquiries: names, properties and dates nobody had entered, on the
+         page that sells the product. Under the rule that nothing here is invented, it is a block the operator fills
+         with a screenshot or a video of their own desk, and it stays off the page until they do. -->
+    @if (deskMedia(); as media) {
+      <nx-section surface="raised" anchor="desk">
+        <div class="desk__head" nxReveal>
+          <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
+          <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
+        </div>
+        <div class="desk__panel" nxReveal>
+          @if (media.video) {
+            <video class="desk__media" [src]="media.video" [attr.poster]="media.poster || null"
+              muted loop playsinline autoplay></video>
+          } @else {
+            <img class="desk__media" [src]="media.image" [alt]="t('platform.desk.caption', '')" />
+          }
+        </div>
+      </nx-section>
+    }
 
+    <!-- The pricing block stays, but only when it carries an offer the operator has actually made. A heading that
+         says "what a workspace costs" over nothing is worse than no block at all, so it is off the page until there
+         is a price to stand behind. -->
+    @if (offer(); as offer) {
     <nx-section surface="light" anchor="pricing">
       <div class="price">
         <div class="price__lead" nxReveal>
@@ -178,6 +166,8 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
         </div>
       </div>
     </nx-section>
+
+    }
 
     <nx-section surface="dark" anchor="limits">
       <div class="limits">
@@ -219,11 +209,56 @@ export class PlatformHomePage implements OnDestroy {
   readonly language = inject(LanguageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly slides = PLATFORM_SLIDES;
+  private readonly api = inject(ApiService);
+  private readonly seo = inject(SeoService);
+  private readonly pendingTasks = inject(PendingTasks);
+
+  /** What the operator saved, when they have saved anything. Null means the page is showing its own slider. */
+  private readonly saved = signal<{ intervalSeconds: number; slides: PlatformHeroSlideDto[] } | null>(null);
+
+  /**
+   * The slides on the page: the operator's, when the API carries them, and the built-in three when it does not.
+   * A workspace - or a platform - that has never saved a slide must still have a front page, so the fallback is the
+   * whole slider rather than an empty hero.
+   */
+  readonly slides = computed<Slide[]>(() => {
+    const saved = this.saved();
+    if (saved?.slides?.length) {
+      return saved.slides.map(slide => {
+        const video = slide.videoUrl ?? (/\.(mp4|webm)(\?|$)/i.test(slide.imageUrl) ? slide.imageUrl : null);
+        return {
+          key: slide.id,
+          image: video ? '' : slide.imageUrl,
+          video,
+          poster: slide.posterUrl ?? null,
+          title: slide.title,
+          body: slide.body ?? '',
+          actionLabel: slide.actionLabel ?? '',
+          url: slide.url ?? '',
+          isAnchor: (slide.url ?? '').startsWith('#')
+        };
+      });
+    }
+    return PLATFORM_SLIDES.map(slide => ({
+      key: slide.key,
+      image: slide.image,
+      video: slide.video ?? null,
+      poster: slide.poster ?? null,
+      title: this.t(slide.titleKey, ''),
+      body: this.t(slide.bodyKey, ''),
+      actionLabel: this.t(slide.actionKey, ''),
+      url: slide.url,
+      isAnchor: slide.isAnchor
+    }));
+  });
+
   readonly index = signal(0);
 
   /** The slide on screen. Handed back as a one-item list so the template can key it and rebuild its block. */
-  readonly active = computed(() => [this.slides[this.index()] ?? this.slides[0]]);
+  readonly active = computed(() => {
+    const list = this.slides();
+    return [list[this.index()] ?? list[0]];
+  });
 
   private timer: ReturnType<typeof setInterval> | null = null;
   /** A visitor reading the hero, or tabbing through it, is not asking for it to move under them. */
@@ -259,34 +294,78 @@ export class PlatformHomePage implements OnDestroy {
   ];
 
   /**
-   * The enquiries the desk shows. They are rows rather than a photograph of rows: a picture of a table cannot keep
-   * its own row heights, cannot be read on a phone, and cannot put "overdue" anywhere but where it was painted.
-   * The column headings and the status words are translated; the names, the properties and the dates are data.
+   * The desk block's media, when the operator has given it one. Null today, because nothing has been filled in yet:
+   * the block is off the page rather than showing invented enquiries.
    */
-  readonly enquiries = [
-    { name: 'Hana Samir', email: 'hana.samir@example.com', owner: '', property: 'Cedar Line Townhouse', step: '', status: 'new', date: '12/7' },
-    { name: 'Youssef Ibrahim', email: 'youssef.i@example.com', owner: '', property: 'Saltwind Bay Chalet', step: '', status: 'qualified', date: '12/6' },
-    { name: 'Dina Mostafa', email: 'dina.mostafa@example.com', owner: 'Sara Mansour', property: 'North Fern Duplex', step: 'Answer the mortgage question', status: 'closed', date: '12/5' },
-    { name: 'Tarek Nabil', email: 'tarek.nabil@example.com', owner: 'Sara Mansour', property: 'Marigold Walk Apartment', step: 'Confirm the viewing', status: 'new', date: '11/29' },
-    { name: 'Omar Fathy', email: 'omar.fathy@example.com', owner: 'Sara Mansour', property: 'Amber Grove Villa', step: 'Send the floor plans', status: 'new', date: '11/24' },
-    { name: 'Mariam Adel', email: 'mariam.adel@example.com', owner: 'Sara Mansour', property: 'Nile View Penthouse', step: 'Call back about the asking price', status: 'overdue', date: '11/22' }
-  ];
+  readonly deskMedia = signal<{ image: string; video: string | null; poster: string | null } | null>(null);
+
+  /** The offer the pricing block can stand behind. Null until the operator gives one, and the block is hidden. */
+  readonly offer = signal<{ label: string; detail: string } | null>(null);
 
   readonly counter = computed(() => {
-    const total = this.slides.length;
+    const total = this.slides().length;
     const current = Math.min(this.index() + 1, total);
     return `${String(current).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   });
 
   constructor() {
     this.start();
+    void this.loadSavedHero();
+    this.applySeo();
+  }
+
+  /**
+   * The operator's own slider, read from the API. A page that has never been given slides answers isConfigured false
+   * and keeps the built-in three, so this call failing or being empty changes nothing a visitor sees.
+   */
+  private async loadSavedHero(): Promise<void> {
+    // Registered as pending work so the build-time render waits for the operator's slides instead of writing the
+    // built-in ones into the HTML and swapping them a moment later. In a browser this changes nothing.
+    const done = this.pendingTasks.add();
+    try {
+      const hero = await firstValueFrom(
+        this.api.get<PlatformHeroDto>('/api/content/platform/hero', { lang: this.language.current() }).pipe(timeout(6000))
+      );
+      if (!hero?.isConfigured || !hero.slides?.length) return;
+      this.saved.set({ intervalSeconds: hero.intervalSeconds || PLATFORM_SLIDE_SECONDS, slides: hero.slides });
+      this.index.set(0);
+      this.start();
+    } catch {
+      // The built-in slider stands.
+    } finally {
+      done();
+    }
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
+  /**
+   * What a search engine reads about this page. The words are the page's own, in the visitor's language, and the
+   * structured data describes the product as the page describes it: no price, because the page carries none, and no
+   * claim that is not on the page.
+   */
+  private applySeo(): void {
+    const origin = currentOrigin();
+    const description = this.t('platform.meta.description', '');
+    this.seo.apply({
+      title: this.t('platform.meta.title', 'Enhance'),
+      description,
+      path: '/',
+      origin,
+      jsonLd: [
+        { '@context': 'https://schema.org', '@type': 'Organization', name: 'Enhance', url: origin, description },
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Enhance', url: origin,
+          inLanguage: this.language.languages().map(language => language.code) }
+      ]
+    });
+  }
+
   async switchLanguage(event: Event): Promise<void> {
     const code = (event.target as HTMLSelectElement).value;
     await this.language.use(code);
+    // The operator's slides carry their words per language, so they are read again in the language just picked.
+    if (this.saved()) await this.loadSavedHero();
+    this.applySeo();
     // The words changed under the same slide, so the count is still right; nothing else on the page is stored.
   }
 
@@ -297,7 +376,7 @@ export class PlatformHomePage implements OnDestroy {
 
   /** Moves by one, wrapping at either end, and restarts the clock so the click is not cut short. */
   step(direction: number): void {
-    const total = this.slides.length;
+    const total = this.slides().length;
     if (total < 2) return;
     this.index.update(i => (i + direction + total) % total);
     this.start();
@@ -342,6 +421,8 @@ export class PlatformHomePage implements OnDestroy {
   }
 
   private start(): void {
+    // Prerendering has no window, no document and nothing to animate; the markup is written as it stands.
+    if (typeof window === 'undefined') return;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     const total = this.slides.length;
@@ -353,6 +434,38 @@ export class PlatformHomePage implements OnDestroy {
       if (this.hovering || this.focusWithin || document.hidden) return;
       if (this.owns(document.activeElement)) return;
       this.index.update(i => (i + 1) % total);
-    }, Math.max(2, PLATFORM_SLIDE_SECONDS) * 1000);
+    }, Math.max(2, this.saved()?.intervalSeconds ?? PLATFORM_SLIDE_SECONDS) * 1000);
   }
+}
+
+/** One slide as the API returns it, in the language the page asked for. */
+interface PlatformHeroSlideDto {
+  id: string;
+  sortOrder: number;
+  imageUrl: string;
+  title: string;
+  body: string | null;
+  actionLabel: string | null;
+  url: string | null;
+  videoUrl?: string | null;
+  posterUrl?: string | null;
+}
+
+interface PlatformHeroDto {
+  isConfigured: boolean;
+  intervalSeconds: number;
+  slides: PlatformHeroSlideDto[];
+}
+
+/** A slide as the page renders it: words resolved, and either a photograph or a video. */
+interface Slide {
+  key: string;
+  image: string;
+  video: string | null;
+  poster: string | null;
+  title: string;
+  body: string;
+  actionLabel: string;
+  url: string;
+  isAnchor: boolean;
 }

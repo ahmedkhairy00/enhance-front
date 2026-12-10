@@ -1322,5 +1322,7 @@
   "appointments.assignFailed": "لم يتم إسناد الموعد.",
   "appointments.assignSave": "أسند",
   "appointments.assignTitle": "إسناد هذا الموعد إلى",
-  "appointments.pickBroker": "اختر وسيطًا"
+  "appointments.pickBroker": "اختر وسيطًا",
+  "platform.meta.title": "Enhance - مساحة العمل التي تديرها شركة الوساطة العقارية",
+  "platform.meta.description": "الوحدات والاستفسارات والمعاينات والعقود في مساحة عمل واحدة، مع الموقع العام الذي يحملها. بالعربية من اليمين إلى اليسار، وأربع لغات أخرى."
 }
