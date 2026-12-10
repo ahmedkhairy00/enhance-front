@@ -87,7 +87,9 @@ try {
   const cards = await ev(`document.querySelectorAll('.section-edit').length`);
   check('sections listed', cards === original.sections.length, `${cards} cards for ${original.sections.length} sections`);
 
-  const titleSelector = `#section-${section.id}-title`;
+  // nx-field renders the id it is given on the inner control with an -input suffix, so the field the screen shows is
+  // #section-<id>-title-input. The plain id never existed in the DOM, and every assertion below it failed on that.
+  const titleSelector = `#section-${section.id}-title-input`;
   const newTitle = 'Checked title ' + stamp;
   await typeInto(titleSelector, newTitle);
   console.log('save section:', await clickNear(titleSelector, '^save section$'));
@@ -95,7 +97,7 @@ try {
   let reloaded = await api(`/api/admin/content/pages/${page.slug}`);
   check('section title saved', reloaded.sections.find(s => s.id === section.id)?.title === newTitle, reloaded.sections.find(s => s.id === section.id)?.title);
 
-  const imageSelector = `#section-${section.id}-image`;
+  const imageSelector = `#section-${section.id}-image-input`;
   const newImage = '/media/check/image-' + stamp + '.webp';
   await typeInto(imageSelector, newImage);
   console.log('save section again:', await clickNear(titleSelector, '^save section$'));
@@ -104,7 +106,7 @@ try {
   check('section image address saved', reloaded.sections.find(s => s.id === section.id)?.imageUrl === newImage, reloaded.sections.find(s => s.id === section.id)?.imageUrl);
 
   if (item) {
-    const itemSelector = `#item-${item.id}-title`;
+    const itemSelector = `#item-${item.id}-title-input`;
     const newItemTitle = 'Checked row ' + stamp;
     await typeInto(itemSelector, newItemTitle);
     console.log('save row:', await clickNear(itemSelector, '^save row$'));
@@ -126,7 +128,7 @@ try {
   addedItemId = withNewRow.sections.flatMap(s => s.items).map(i => i.id).find(x => !knownIds.has(x)) ?? null;
 
   if (addedItemId) {
-    const rowSelector = `#item-${addedItemId}-title`;
+    const rowSelector = `#item-${addedItemId}-title-input`;
     console.log('delete row (first click):', await clickNear(rowSelector, '^delete row$'));
     await sleep(700);
     check('one click does not delete a row', await ev(`document.querySelectorAll('.section-item').length === ${afterAdd}`));
