@@ -1,24 +1,33 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { gridRange, iso, monthOf } from '../../core/calendar-range';
 import { AuthService } from '../../core/auth.service';
+import { gridRange, iso, monthOf } from '../../core/calendar-range';
 import { LanguageService } from '../../core/language.service';
 import { RoleLabels } from '../../core/role-label';
-import { AppointmentBroker, AppointmentCalendar, AppointmentDay } from '../../core/models';
+import {
+  AppointmentBroker, AppointmentCalendar, AppointmentDay, Viewing, ViewingAvailability
+} from '../../core/models';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
+import { NxField } from '../../shared/nx-field/nx-field';
 import { NxSection } from '../../shared/nx-section/nx-section';
 
+/** One option group in the time picker: the day, and the hours still free on it. */
+interface SlotGroup { label: string; slots: { value: string; label: string }[] }
+
 /**
- * The team calendar. A broker opens their own book; an admin or a manager opens everybody's, one broker at a time or
- * the whole desk at once. Which of those a person gets is decided by the server from the appointments component, so
- * this screen never decides it and never widens what the API already narrowed.
+ * The team calendar. A broker opens their own book; an admin or a manager opens everybody's they are allowed to see,
+ * one broker at a time or the whole desk at once. Which of those a person gets is decided by the server, so this
+ * screen never decides it and never widens what the API already narrowed.
+ *
+ * It can also book an appointment onto a diary. The unit, the person and the time go to the API, which checks the
+ * customer details and the slot by the same rules the public form uses and refuses a diary outside the caller's reach.
  */
 @Component({
   selector: 'app-admin-appointments',
-  imports: [NxSection, NxButton, NxBadge, NxCalendar],
+  imports: [NxSection, NxButton, NxBadge, NxCalendar, NxField],
   template: `
     <nx-section surface="dark" [tight]="true">
       <header class="head">
@@ -27,12 +36,80 @@ import { NxSection } from '../../shared/nx-section/nx-section';
           <h1 class="type-display">{{ t('appointments.title', 'Calendar') }}</h1>
           <p class="hint">{{ t('appointments.lead', 'Every appointment on the desk, by the day it happens.') }}</p>
         </div>
-        @if (calendar(); as view) {
-          <p class="head__count">{{ view.total }} {{ t('appointments.count', 'appointments this month') }}</p>
-        }
+        <div class="head__side">
+          @if (calendar(); as view) {
+            <p class="head__count">{{ view.total }} {{ t('appointments.count', 'appointments this month') }}</p>
+          }
+          <nx-button size="md" (pressed)="openBooking()">{{ t('appointments.new', 'New appointment') }}</nx-button>
+        </div>
       </header>
 
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+      @if (booking()) {
+        <form class="book" (submit)="save($event)">
+          <h2 class="type-h2">{{ t('appointments.newTitle', 'Book an appointment') }}</h2>
+
+          <div class="book__row">
+            <label class="book__label" for="book-unit">{{ t('appointments.unit', 'Unit') }}</label>
+            <select id="book-unit" class="book__select" [value]="unitId()" (change)="pickUnit($any($event.target).value)">
+              <option value="">{{ t('appointments.pickUnit', 'Choose a unit') }}</option>
+              @for (unit of units(); track unit.id) {
+                <option [value]="unit.id">{{ unit.title }}</option>
+              }
+            </select>
+
+            @if (canSeeEveryone()) {
+              <label class="book__label" for="book-broker">{{ t('appointments.broker', 'Broker') }}</label>
+              <select id="book-broker" class="book__select" [value]="brokerPick()"
+                      (change)="brokerPick.set($any($event.target).value)">
+                <option value="">{{ t('appointments.me', 'Me') }}</option>
+                @for (person of brokers(); track person.id) {
+                  <option [value]="person.id">{{ person.name }}</option>
+                }
+              </select>
+            }
+          </div>
+
+          <div class="book__row">
+            <label class="book__label" for="book-slot">{{ t('appointments.when', 'Time') }}</label>
+            <select id="book-slot" class="book__select" [value]="slotPick()"
+                    (change)="slotPick.set($any($event.target).value)" [disabled]="!slotGroups().length">
+              @if (!slotGroups().length) {
+                <option value="">{{ t('appointments.noSlots', 'Choose a unit to see the free times') }}</option>
+              } @else {
+                <option value="">{{ t('appointments.pickTime', 'Choose a time') }}</option>
+                @for (group of slotGroups(); track group.label) {
+                  <optgroup [label]="group.label">
+                    @for (slot of group.slots; track slot.value) {
+                      <option [value]="slot.value">{{ slot.label }}</option>
+                    }
+                  </optgroup>
+                }
+              }
+            </select>
+          </div>
+
+          <div class="book__fields">
+            <nx-field [label]="t('appointments.name', 'Name')" [required]="true" [value]="guestName()"
+                      [error]="fieldError('name')" (valueChange)="guestName.set($event)" />
+            <nx-field [label]="t('appointments.email', 'Email')" type="email" [required]="true" [value]="guestEmail()"
+                      [error]="fieldError('email')" (valueChange)="guestEmail.set($event)" />
+            <nx-field [label]="t('appointments.phone', 'Phone')" type="tel" [value]="guestPhone()"
+                      [error]="fieldError('phone')" (valueChange)="guestPhone.set($event)" />
+          </div>
+
+          <nx-field [label]="t('appointments.notes', 'Notes')" type="textarea" [rows]="3" [value]="guestNotes()"
+                    [error]="fieldError('notes')" (valueChange)="guestNotes.set($event)" />
+
+          @if (bookingError()) { <p class="error" role="alert">{{ bookingError() }}</p> }
+
+          <div class="book__actions">
+            <nx-button type="submit" size="md" [busy]="saving()">{{ t('appointments.save', 'Book it') }}</nx-button>
+            <nx-button type="button" size="md" variant="ghost" (pressed)="closeBooking()">{{ t('appointments.cancel', 'Cancel') }}</nx-button>
+          </div>
+        </form>
+      }
 
       @if (!ready()) {
         <p class="hint">{{ t('common.loading', 'Loading') }}…</p>
@@ -63,6 +140,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
           [days]="view.days"
           [anchor]="anchor()"
           [today]="today"
+          [zone]="view.timeZone"
           [weekStart]="weekStart()"
           [selected]="selected()"
           (picked)="selected.set($event)"
@@ -114,6 +192,47 @@ export class AdminAppointmentsPage implements OnInit {
     const date = this.selected();
     return this.calendar()?.days.find(day => day.date === date) ?? null;
   });
+  readonly canSeeEveryone = computed(() => this.calendar()?.canSeeEveryone ?? false);
+  readonly brokers = computed(() => this.calendar()?.brokers ?? []);
+
+  // ---- booking an appointment onto a diary ----
+  readonly booking = signal(false);
+  readonly saving = signal(false);
+  readonly bookingError = signal<string | null>(null);
+  readonly fieldErrors = signal<Record<string, string[]>>({});
+  readonly units = signal<{ id: string; title: string }[]>([]);
+  readonly availability = signal<ViewingAvailability | null>(null);
+  readonly unitId = signal('');
+  readonly brokerPick = signal('');
+  readonly slotPick = signal('');
+  readonly guestName = signal('');
+  readonly guestEmail = signal('');
+  readonly guestPhone = signal('');
+  readonly guestNotes = signal('');
+
+  /**
+   * The free times, grouped by the day they fall on in the workspace's own clock. The labels are formatted in the
+   * workspace's time zone rather than the browser's, so a person working from another country still reads the hours
+   * the desk keeps.
+   */
+  readonly slotGroups = computed<SlotGroup[]>(() => {
+    const availability = this.availability();
+    if (!availability) return [];
+    const locale = this.locale();
+    const zone = availability.timeZone || undefined;
+    const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: zone });
+    const timeFormat = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: zone });
+
+    const groups = new Map<string, SlotGroup>();
+    for (const slot of availability.slots) {
+      if (!slot.available) continue;
+      const at = new Date(slot.startsAt);
+      const label = dayFormat.format(at);
+      if (!groups.has(label)) groups.set(label, { label, slots: [] });
+      groups.get(label)!.slots.push({ value: slot.startsAt, label: timeFormat.format(at) });
+    }
+    return [...groups.values()];
+  });
 
   async ngOnInit(): Promise<void> {
     try {
@@ -137,15 +256,19 @@ export class AdminAppointmentsPage implements OnInit {
     return role ? `${person.name} · ${role} · ${count}` : `${person.name} · ${count}`;
   }
 
+  fieldError(field: string): string | null {
+    return this.fieldErrors()[field]?.[0] ?? null;
+  }
+
   time(isoDate: string): string {
-    const locale = this.language.current() === 'ar' ? 'ar-EG-u-nu-latn' : this.language.current();
-    return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(isoDate));
+    const zone = this.calendar()?.timeZone || undefined;
+    return new Intl.DateTimeFormat(this.locale(), { hour: '2-digit', minute: '2-digit', timeZone: zone })
+      .format(new Date(isoDate));
   }
 
   dayLabel(date: string): string {
     const [year, month, day] = date.split('-').map(Number);
-    const locale = this.language.current() === 'ar' ? 'ar-EG-u-nu-latn' : this.language.current();
-    return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+    return new Intl.DateTimeFormat(this.locale(), { weekday: 'long', day: 'numeric', month: 'long' })
       .format(new Date(year, month - 1, day));
   }
 
@@ -157,7 +280,7 @@ export class AdminAppointmentsPage implements OnInit {
     switch (status) {
       case 'requested': return 'accent';
       case 'confirmed': return 'available';
-      case 'no_show': return 'reserved';
+      case 'noshow': return 'reserved';
       case 'cancelled': return 'sold';
       default: return 'neutral';
     }
@@ -175,6 +298,100 @@ export class AdminAppointmentsPage implements OnInit {
     this.month.set(value);
     this.selected.set(null);
     void this.load();
+  }
+
+  async openBooking(): Promise<void> {
+    this.booking.set(true);
+    this.bookingError.set(null);
+    this.fieldErrors.set({});
+    // The chip the screen is already filtered by is the person the booking is most likely for.
+    this.brokerPick.set(this.broker() ?? '');
+    if (!this.units().length) await this.loadUnits();
+  }
+
+  closeBooking(): void {
+    this.booking.set(false);
+    this.bookingError.set(null);
+    this.fieldErrors.set({});
+  }
+
+  async pickUnit(unitId: string): Promise<void> {
+    this.unitId.set(unitId);
+    this.slotPick.set('');
+    this.availability.set(null);
+    if (!unitId) return;
+    try {
+      this.availability.set(await firstValueFrom(
+        this.api.get<ViewingAvailability>('/api/viewings/availability', { propertyId: unitId, days: 14 })));
+    } catch {
+      this.bookingError.set(this.t('appointments.noSlots', 'Choose a unit to see the free times'));
+    }
+  }
+
+  async save(event: Event): Promise<void> {
+    event.preventDefault();
+    this.fieldErrors.set({});
+    this.bookingError.set(null);
+
+    if (!this.unitId() || !this.slotPick()) {
+      this.bookingError.set(this.t('appointments.pickUnitTime', 'Choose a unit and a time first.'));
+      return;
+    }
+
+    this.saving.set(true);
+    try {
+      const created = await firstValueFrom(this.api.post<Viewing>('/api/admin/appointments', {
+        propertyId: this.unitId(),
+        brokerId: this.brokerPick() || null,
+        name: this.guestName(),
+        email: this.guestEmail(),
+        phone: this.guestPhone() || null,
+        startsAt: this.slotPick(),
+        notes: this.guestNotes() || null
+      }));
+
+      this.closeBooking();
+      this.resetForm();
+      await this.load();
+      // Open the day it landed on, so the person who booked it sees it where it went.
+      const day = this.calendar()?.days.find(entry => entry.appointments.some(item => item.id === created.id));
+      if (day) this.selected.set(day.date);
+      if (day) this.month.set(day.date.slice(0, 7));
+    } catch (error) {
+      const body = (error as { error?: { detail?: string; title?: string; errors?: Record<string, string[]> } })?.error;
+      this.fieldErrors.set(body?.errors ?? {});
+      this.bookingError.set(body?.detail ?? body?.title
+        ?? this.t('appointments.saveFailed', 'That appointment was not saved.'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private locale(): string {
+    const code = this.language.current();
+    // Latin digits on the Arabic calendar, beside the Latin numerals the rest of the app prints.
+    return code === 'ar' ? 'ar-EG-u-nu-latn' : code;
+  }
+
+  private resetForm(): void {
+    this.unitId.set('');
+    this.brokerPick.set('');
+    this.slotPick.set('');
+    this.availability.set(null);
+    this.guestName.set('');
+    this.guestEmail.set('');
+    this.guestPhone.set('');
+    this.guestNotes.set('');
+  }
+
+  private async loadUnits(): Promise<void> {
+    try {
+      const page = await firstValueFrom(
+        this.api.get<{ items: { id: string; title: string }[] }>('/api/admin/properties', { pageSize: 200 }));
+      this.units.set(page.items ?? []);
+    } catch {
+      this.units.set([]);
+    }
   }
 
   private async load(): Promise<void> {
