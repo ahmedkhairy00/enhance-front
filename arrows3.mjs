@@ -1,0 +1,20 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en' });
+const p = await c.newPage();
+await p.goto('http://127.0.0.1:4200/s/enhance', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+const snap = () => p.evaluate(() => {
+  const hero = document.querySelector('.hero') || document.querySelector('[class*=hero]');
+  const imgs = [...(hero?.querySelectorAll('img') || [])].map(i => (i.getAttribute('src') || '').split('/').pop() + (i.className ? '.' + i.className : ''));
+  const bg = hero ? getComputedStyle(hero).backgroundImage.slice(0, 80) : '';
+  const cls = hero ? hero.className : '';
+  return { imgs, bg, cls };
+});
+const s1 = await snap();
+await p.evaluate(() => document.querySelectorAll('.hero__arrow')[1]?.click());
+await p.waitForTimeout(2200);
+const s2 = await snap();
+console.log(JSON.stringify({ s1, s2, same: JSON.stringify(s1) === JSON.stringify(s2) }, null, 1));
+await b.close();

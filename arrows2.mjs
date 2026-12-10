@@ -1,0 +1,20 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en' });
+const p = await c.newPage();
+await p.goto('http://127.0.0.1:4200/s/enhance', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+const snap = () => p.evaluate(() => {
+  const img = document.querySelector('.hero img, header img, [class*=hero] img');
+  return { src: (img?.getAttribute('src') || '').slice(-40), count: document.querySelectorAll('.hero__arrow').length };
+});
+const before = await snap();
+await p.evaluate(() => document.querySelectorAll('.hero__arrow')[1]?.click());
+await p.waitForTimeout(1200);
+const after = await snap();
+await p.evaluate(() => document.querySelectorAll('.hero__arrow')[0]?.click());
+await p.waitForTimeout(1200);
+const back = await snap();
+console.log('before', JSON.stringify(before), 'afterNext', JSON.stringify(after), 'afterPrev', JSON.stringify(back));
+await b.close();

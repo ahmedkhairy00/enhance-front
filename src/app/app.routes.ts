@@ -52,6 +52,13 @@ export const routes: Routes = [
         canActivate: [platformGuard],
         loadComponent: () => import('./pages/admin-platform/admin-platform.page').then(m => m.AdminPlatformPage),
         title: 'Platform'
+      },
+      // The slider on the platform's own front page. Same guard as the console: it is the operator's page.
+      {
+        path: 'platform/hero',
+        canActivate: [platformGuard],
+        loadComponent: () => import('./pages/admin-platform-hero/admin-platform-hero.page').then(m => m.AdminPlatformHeroPage),
+        title: 'Front page slider'
       }
     ]
   },

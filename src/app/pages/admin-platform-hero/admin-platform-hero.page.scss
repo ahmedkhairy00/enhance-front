@@ -1,0 +1,149 @@
+.page {
+  padding-block: var(--space-16);
+  display: grid;
+  gap: var(--space-8);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-6);
+}
+
+.top__actions { display: flex; align-items: center; gap: var(--space-4); }
+
+.top__link {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+  text-decoration: none;
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+}
+
+/* What is not built yet, said before the form rather than after it. */
+.notice {
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-semantic-text-accent);
+  color: var(--color-semantic-text-on-dark);
+  background: var(--color-semantic-action-ghost);
+}
+
+form { display: grid; gap: var(--space-8); }
+
+.panel {
+  padding: var(--space-8);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.grid { display: grid; gap: var(--space-4); margin-block-start: var(--space-4); }
+
+.slides { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+
+.slide {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+  align-items: start;
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.slide__thumb {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.slide__fields { display: grid; gap: var(--space-3); }
+
+.slide__actions { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.icon {
+  inline-size: var(--size-touch-target);
+  block-size: var(--size-touch-target);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: transparent;
+  color: var(--color-semantic-text-on-dark);
+  cursor: pointer;
+}
+
+.icon:hover { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }
+
+.icon:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.lang { margin-block-start: var(--space-6); display: grid; gap: var(--space-3); }
+
+.lang__name { margin: 0; font-size: var(--font-h3); }
+
+.lang__name span {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+/* The slide as it lands: picture behind, words over it, one button. */
+.preview {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-block-size: 18rem;
+  margin-block-start: var(--space-4);
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-page);
+}
+
+.preview__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+
+.preview__words { position: relative; display: grid; gap: var(--space-2); padding: var(--space-6); }
+
+.preview__title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-h1);
+  line-height: var(--font-h1-line);
+}
+
+.preview__body { margin: 0; color: var(--color-semantic-text-on-dark-muted); max-inline-size: 44ch; }
+
+.preview__action {
+  justify-self: start;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-semantic-action-primary);
+  color: var(--color-semantic-action-on-primary);
+  font-size: var(--font-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-block-start: var(--space-6); }
+
+@media (max-width: 767px) {
+  .panel { padding: var(--space-4); }
+  .slide { grid-template-columns: minmax(0, 1fr); }
+  .slide__actions { flex-direction: row; }
+  .top__actions { flex-wrap: wrap; }
+}

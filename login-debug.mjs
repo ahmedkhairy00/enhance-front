@@ -1,0 +1,15 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en' });
+const p = await c.newPage();
+p.on('response', async r => { if (r.url().includes('/api/auth/login')) console.log('login', r.status(), (await r.text()).slice(0, 120)); });
+await p.goto('http://127.0.0.1:4200/admin/login', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+console.log('at', p.url(), 'inputs', await p.locator('input').count());
+await p.locator('input[type=email]').fill('admin@enhance.local');
+await p.locator('input[type=password]').fill('TestHero2026!');
+await p.locator('button[type=submit]').click();
+await p.waitForTimeout(3500);
+console.log('after', p.url(), 'storage', JSON.stringify(await p.evaluate(() => Object.keys(localStorage))));
+await b.close();

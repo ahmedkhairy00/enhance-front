@@ -1,37 +1,513 @@
-.hero { max-width: 56rem; }
-.hero__sub { margin: var(--space-4) 0 0; color: var(--color-semantic-text-on-dark-muted); font-size: var(--type-size-lg); max-width: 44rem; }
-.hero__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); }
-.cards { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 48rem) { .cards { grid-template-columns: minmax(0, 1fr); } }
-.card { border: var(--border-width-hairline) solid var(--color-semantic-border-on-light); padding: var(--space-5); border-radius: var(--radius-lg); }
-.card__title { margin: 0; font-size: var(--type-size-md); }
-.card__body { margin: var(--space-2) 0 0; }
-.split { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
-.lede { margin: var(--space-3) 0 0; color: var(--color-semantic-text-on-dark-muted); max-width: 40rem; }
-.roles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-.roles li { display: grid; gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
-.roles span { color: var(--color-semantic-text-on-dark-muted); }
-.day { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.day__when { color: var(--color-semantic-text-accent); text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--type-size-xs); }
-.day__what { margin: var(--space-2) 0 0; }
-.evidence { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
-.evidence__shot { margin: 0; border-radius: var(--radius-lg); overflow: hidden; border: var(--border-width-hairline) solid var(--color-semantic-border-on-light); }
-.evidence__shot img { display: block; width: 100%; height: auto; }
-.band { margin: 0; max-height: 32rem; overflow: hidden; }
-.band img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.gate { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin-top: var(--space-5); }
-.gate__head { margin: 0; font-size: var(--type-size-md); }
-.gate__head--muted { color: var(--color-semantic-text-on-dark-muted); }
-.gate__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-.gate__list li { padding-inline-start: var(--space-4); position: relative; }
-.gate__list li::before { content: '+'; position: absolute; inset-inline-start: 0; color: var(--color-semantic-text-accent); }
-.gate__list--muted li { color: var(--color-semantic-text-on-dark-muted); }
-.gate__list--muted li::before { content: '·'; color: var(--color-semantic-text-on-dark-muted); }
-.close { max-width: 44rem; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); background: var(--color-semantic-surface-dark); }
-.top__brand { font-family: var(--type-family-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-semantic-text-on-dark); text-decoration: none; }
-.top__nav { display: flex; align-items: center; gap: var(--space-4); }
-.top__link { color: var(--color-semantic-text-on-dark); text-decoration: underline; text-underline-offset: var(--space-1); }
-.foot { display: grid; gap: var(--space-1); padding: var(--space-6); border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); background: var(--color-semantic-surface-dark); }
-.foot__brand { margin: 0; font-family: var(--type-family-display); letter-spacing: 0.16em; text-transform: uppercase; }
+/* The platform's own front page. Every colour, space, size and radius comes from the token pipeline; the numbers
+   written here are layout only - a hero band height, a maximum width for the screenshot, a measure for prose. */
+
+.top {
+  position: relative;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-6);
+  background: var(--color-semantic-surface-page);
+  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.top__brand {
+  font-family: var(--font-family-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark);
+  text-decoration: none;
+}
+
+html[dir='rtl'] .top__brand { letter-spacing: 0; }
+
+.top__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.top__link {
+  color: var(--color-semantic-text-on-dark);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+/* The language picker: a visitor who lands in the wrong language has to be able to leave it. */
+.lang {
+  min-height: var(--size-touch-target);
+  padding-inline: var(--space-3);
+  background: transparent;
+  color: var(--color-semantic-text-on-dark-muted);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-none);
+  font-family: var(--font-family-body);
+  font-size: var(--font-small);
+  cursor: pointer;
+}
+
+.lang:hover { color: var(--color-semantic-text-on-dark); border-color: var(--color-semantic-text-accent); }
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: safe center;
+  min-block-size: 40rem;
+  padding-block: var(--space-24);
+  overflow: hidden;
+  background: var(--color-semantic-surface-page);
+}
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.hero__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--motion-ease);
+}
+
+/* The photograph drifts in over its turn on screen. The box around it hides the overflow, so a 2% scale cannot
+   widen the page at 320px the way a bare scaled photograph does. */
+.hero__img.is-active {
+  opacity: 1;
+  animation: heroDrift 9s var(--motion-ease) both;
+}
+
+@keyframes heroDrift {
+  from { transform: scale(1); }
+  to { transform: scale(1.02); }
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* A flat tint under the gradients: a photograph with a bright sky leaves cream type unreadable whatever the
+     gradient does, and these photographs are all shot at dusk. */
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 80%, transparent), transparent 46%),
+    linear-gradient(to top, var(--color-semantic-surface-page) 4%, color-mix(in srgb, var(--color-semantic-surface-page) 62%, transparent) 34%, transparent 80%),
+    linear-gradient(to right, color-mix(in srgb, var(--color-semantic-surface-page) 86%, transparent), color-mix(in srgb, var(--color-semantic-surface-page) 40%, transparent) 58%, transparent 92%),
+    color-mix(in srgb, var(--color-semantic-surface-page) 38%, transparent);
+}
+
+/* The words sit on the side the reader starts from, so the scrim has to cover that side. Arabic sentences run
+   longer than their English, so this one reaches further across before it lets the photograph through. */
+html[dir='rtl'] .hero__scrim {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 80%, transparent), transparent 46%),
+    linear-gradient(to top, var(--color-semantic-surface-page) 4%, color-mix(in srgb, var(--color-semantic-surface-page) 62%, transparent) 34%, transparent 80%),
+    linear-gradient(to left, color-mix(in srgb, var(--color-semantic-surface-page) 90%, transparent), color-mix(in srgb, var(--color-semantic-surface-page) 58%, transparent) 62%, transparent 98%),
+    color-mix(in srgb, var(--color-semantic-surface-page) 40%, transparent);
+}
+
+.hero__inner { display: grid; gap: var(--space-4); }
+
+.hero__words {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  animation: wordsIn var(--motion-slow) var(--motion-ease) both;
+}
+
+@keyframes wordsIn {
+  from { opacity: 0; transform: translateY(var(--space-4)); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero__title {
+  max-inline-size: 16ch;
+  text-wrap: balance;
+}
+
+/* Amiri sets taller than Cormorant, and the 1.04 leading the Latin display face wants closes the Arabic lines
+   up until the descenders touch. Arabic display type gets its own leading, here and in the closing block. */
+html[dir='rtl'] .hero__title,
+html[dir='rtl'] .close h2 { line-height: 1.32; }
+
+.hero__sub {
+  margin: 0;
+  max-inline-size: 42ch;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.hero__bar {
+  position: absolute;
+  inset-block-end: var(--space-8);
+  inset-inline: 0;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.hero__dots { display: flex; align-items: center; gap: var(--space-2); }
+
+.hero__dot {
+  inline-size: var(--space-8);
+  block-size: var(--border-width-strong);
+  padding: 0;
+  border: 0;
+  background: var(--color-semantic-border-on-dark);
+  cursor: pointer;
+  transition: background var(--motion-base) var(--motion-ease);
+}
+
+.hero__dot.is-active { background: var(--color-semantic-action-primary); }
+
+.hero__controls { display: flex; align-items: center; gap: var(--space-2); }
+
+.hero__count {
+  color: var(--color-semantic-text-on-dark-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-small);
+  letter-spacing: 0.1em;
+}
+
+.hero__arrow {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-touch-target);
+  block-size: var(--size-touch-target);
+  padding: 0;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent);
+  color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-body-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease);
+}
+
+.hero__arrow:hover {
+  border-color: var(--color-semantic-action-primary);
+  color: var(--color-semantic-action-primary);
+}
+
+/* ---------- what a brokerage gets ---------- */
+
+.benefits {
+  list-style: none;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.benefit {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-top: var(--border-width-strong) solid var(--color-semantic-text-accent-on-light);
+}
+
+.benefit__title {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-h3);
+  line-height: var(--font-h3-line);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-semantic-text-on-light);
+}
+
+.benefit__body {
+  margin: 0;
+  color: var(--color-semantic-text-on-light-muted);
+  max-inline-size: 34ch;
+}
+
+.benefits__note {
+  margin: var(--space-8) 0 0;
+  color: var(--color-semantic-text-on-light-muted);
+  font-size: var(--font-small);
+}
+
+/* ---------- the desk ---------- */
+
+.desk__head {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 52rem;
+}
+
+.desk__lede {
+  margin: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-body-lg);
+  line-height: var(--font-body-lg-line);
+  max-inline-size: 46ch;
+}
+
+.desk__shot {
+  margin: var(--space-8) 0 0;
+  max-inline-size: 70rem;
+}
+
+.desk__shot img {
+  inline-size: 100%;
+  block-size: auto;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-none);
+}
+
+.desk__caption {
+  margin-block-start: var(--space-3);
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+}
+
+/* ---------- the price ---------- */
+
+.price {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.price__lead { display: grid; gap: var(--space-4); align-content: start; }
+
+.price__body {
+  margin: 0;
+  color: var(--color-semantic-text-on-light-muted);
+  font-size: var(--font-body-lg);
+  line-height: var(--font-body-lg-line);
+  max-inline-size: 40ch;
+}
+
+.price__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-semantic-text-on-light-muted);
+}
+
+.price__list li {
+  position: relative;
+  padding-inline-start: var(--space-4);
+}
+
+.price__list li::before {
+  content: '+';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-semantic-text-accent-on-light);
+}
+
+/* The figure sits on the dark surface so the one number on the page is the one thing the eye lands on. */
+.price__card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  background: var(--color-semantic-surface-page);
+  color: var(--color-semantic-text-on-dark);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.price__from {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+}
+
+html[dir='rtl'] .price__from { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0; text-transform: none; }
+
+.price__figure {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-display);
+  line-height: var(--font-display-line);
+  letter-spacing: var(--font-display-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.price__period {
+  margin: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.price__scope {
+  margin: var(--space-2) 0 0;
+  color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-small);
+  padding-block-start: var(--space-3);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.price__annual {
+  margin: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+}
+
+.price__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+.price__note {
+  margin: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+}
+
+/* What the figure covers, said plainly: tax is the first thing a buyer compares two quotes on. */
+.price__tax {
+  margin: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+}
+
+/* ---------- what it does not do ---------- */
+
+.limits {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.limits__body {
+  margin: var(--space-3) 0 0;
+  color: var(--color-semantic-text-on-dark-muted);
+  max-inline-size: 38ch;
+}
+
+.limits__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.limits__list li {
+  position: relative;
+  padding-inline-start: var(--space-4);
+  padding-block-end: var(--space-3);
+  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.limits__list li::before {
+  content: '·';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+/* ---------- the last way in ---------- */
+
+.close {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-inline-size: 46rem;
+}
+
+.close__body {
+  margin: 0;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-body-lg);
+  line-height: var(--font-body-lg-line);
+  max-inline-size: 42ch;
+}
+
+.close__trial {
+  margin: 0;
+  color: var(--color-semantic-text-accent);
+  font-size: var(--font-small);
+  max-inline-size: 42ch;
+}
+
+/* ---------- foot ---------- */
+
+.foot {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-6);
+  padding-inline: var(--space-6);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-page);
+}
+
+.foot__brand {
+  margin: 0;
+  font-family: var(--font-family-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+html[dir='rtl'] .foot__brand { letter-spacing: 0; }
+
 .foot__line { margin: 0; color: var(--color-semantic-text-on-dark-muted); }
+
+/* ---------- narrower ---------- */
+
+@media (max-width: 1023px) {
+  .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .top { flex-wrap: wrap; padding-inline: var(--space-4); }
+  .top__nav { gap: var(--space-3); }
+  .top__link { display: none; }
+
+  .hero {
+    align-content: end;
+    min-block-size: 0;
+    padding-block: var(--space-16) var(--space-24);
+  }
+
+  .hero__title { max-inline-size: 12ch; }
+  .hero__sub { max-inline-size: 32ch; }
+  .hero__actions { flex-direction: column; align-items: stretch; }
+  .hero__bar { inset-block-end: var(--space-6); }
+
+  .benefits { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+
+  .desk__shot { overflow-x: auto; padding-block-end: var(--space-2); }
+  .desk__shot img { min-inline-size: 34rem; }
+
+  .price { grid-template-columns: minmax(0, 1fr); }
+  .price__card { padding: var(--space-6); }
+  .price__actions { flex-direction: column; align-items: stretch; }
+
+  .limits { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__img.is-active { animation: none; }
+  .hero__words { animation: none; }
+}

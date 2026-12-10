@@ -138,7 +138,10 @@ export class NxAdminShell {
     if (!canUsePlatformConsole(this.permissions.states())) return groups;
     return [...groups, {
       key: 'nav.platformGroup', title: 'Platform',
-      items: [{ key: 'nav.platformConsole', label: 'Platform console', link: '/admin/platform' }]
+      items: [
+        { key: 'nav.platformConsole', label: 'Platform console', link: '/admin/platform' },
+        { key: 'nav.platformHero', label: 'Front page slider', link: '/admin/platform/hero' }
+      ]
     }];
   });
 

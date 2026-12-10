@@ -81,9 +81,21 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
 .muted-on-dark { color: var(--color-semantic-text-on-dark-muted); }
 .muted-on-light { color: var(--color-semantic-text-on-light-muted); }
 
+/* Arriving on scroll. The nxReveal directive puts the class on the block; the movement lives here so every
+   screen that reveals does it the same way, and a visitor who asked for less motion never sees the block move. */
+.nx-reveal {
+  opacity: 0;
+  transform: translateY(var(--space-4));
+  transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.nx-reveal.is-in { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
+  .nx-reveal { opacity: 1; transform: none; }
 }
 
 /* Leaflet draws its own elements outside any component view, so the map chrome is styled here.

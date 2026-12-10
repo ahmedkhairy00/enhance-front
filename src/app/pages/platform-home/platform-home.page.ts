@@ -1,120 +1,157 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
-import { Section, SectionItem } from '../../core/models';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
+import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
+import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /**
- * The platform's own front page. It sells the product to the person who signs for it - the owner of a brokerage or
- * the sales director who runs the team - and it is not a workspace site: no property search, no listings, no
- * viewings. A customer's own site is served at /s/<slug>, which is where the template lives.
+ * The platform's own front page: the page a brokerage reads before it signs up. It is not a workspace site -
+ * there is no property search, no listings and no viewings here, and the customer's own site is served at /s/<slug>.
+ *
+ * The page sells in this order and stops: a slider that says what the thing is in one line and offers one way in,
+ * four things a brokerage gets, the desk itself at a size you can read, the price, the limits, and one more way in.
+ *
+ * Every sentence comes from the dictionary, so an Arabic page is Arabic rather than English with an Arabic
+ * direction. The slides and the figure are the two things a person changes, and both sit in platform-home.content.ts.
  */
 @Component({
   selector: 'app-platform-home',
-  imports: [RouterLink, NxSection, NxEyebrow, NxButton],
+  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal],
   template: `
     <header class="top">
       <a class="top__brand" routerLink="/">Enhance</a>
-      <nav class="top__nav">
-        <a class="top__link" routerLink="/contact">{{ secondary() }}</a>
-        <a routerLink="/signup"><nx-button size="md">{{ primary() }}</nx-button></a>
+      <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
+        <select class="lang" [value]="language.current()" (change)="switchLanguage($event)"
+          [attr.aria-label]="t('platform.langLabel', 'Language')">
+          @for (option of language.languages(); track option.code) {
+            <option [value]="option.code">{{ option.nativeName }}</option>
+          }
+        </select>
+        <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
+        <a routerLink="/signup"><nx-button size="md">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
       </nav>
     </header>
 
-    <nx-section surface="dark" [tight]="true">
-      <div class="hero">
-        <nx-eyebrow [text]="w('hero', 'eyebrow', 'FOR REAL ESTATE BROKERAGES')" />
-        <h1 class="type-display">{{ w('hero', 'title', 'The place your brokerage works from.') }}</h1>
-        <p class="hero__sub">{{ w('hero', 'subtitle', 'Listings, enquiries, viewings, contracts and the site that carries them, in one workspace your team signs into every morning.') }}</p>
-        <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ primary() }}</nx-button></a>
-          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ secondary() }}</nx-button></a>
+    <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
+      <div class="hero__media" aria-hidden="true">
+        @for (slide of slides; track slide.key; let i = $index) {
+          <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
+            [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+        }
+      </div>
+      <div class="hero__scrim" aria-hidden="true"></div>
+
+      <div class="container hero__inner">
+        <nx-eyebrow [text]="t('platform.hero.eyebrow', 'FOR REAL ESTATE BROKERAGES')" />
+        <!-- One slide at a time, keyed by the slide: the block is rebuilt on a change, so its arrival animation
+             runs again and a screen reader reads the new headline rather than the old one. -->
+        @for (slide of active(); track slide.key) {
+          <div class="hero__words">
+            <h1 class="type-display-xl hero__title">{{ t(slide.titleKey, '') }}</h1>
+            <p class="type-body-lg hero__sub">{{ t(slide.bodyKey, '') }}</p>
+            <div class="hero__actions">
+              @if (slide.isAnchor) {
+                <a [href]="slide.url"><nx-button size="lg">{{ t(slide.actionKey, '') }}</nx-button></a>
+              } @else {
+                <a [routerLink]="slide.url"><nx-button size="lg">{{ t(slide.actionKey, '') }}</nx-button></a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="container hero__bar">
+        <div class="hero__dots">
+          @for (slide of slides; track slide.key; let i = $index) {
+            <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
+              [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
+              [attr.aria-current]="i === index() ? 'true' : null"></button>
+          }
+        </div>
+        <div class="hero__controls">
+          <span class="hero__count" dir="ltr">{{ counter() }}</span>
+          <button class="hero__arrow" type="button" (click)="step(-1)"
+            [attr.aria-label]="t('common.previous', 'Previous')"><span aria-hidden="true">‹</span></button>
+          <button class="hero__arrow" type="button" (click)="step(1)"
+            [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
+        </div>
+      </div>
+    </section>
+
+    <nx-section surface="light">
+      <h2 class="type-h2" nxReveal>{{ t('platform.benefits.title', 'What a brokerage gets') }}</h2>
+      <ul class="benefits">
+        @for (item of benefits; track item.titleKey; let i = $index) {
+          <li class="benefit" [nxReveal]="i * 70">
+            <h3 class="benefit__title">{{ t(item.titleKey, '') }}</h3>
+            <p class="benefit__body">{{ t(item.bodyKey, '') }}</p>
+          </li>
+        }
+      </ul>
+      <p class="benefits__note" nxReveal>{{ t('platform.benefits.note', '') }}</p>
+    </nx-section>
+
+    <nx-section surface="raised" anchor="desk">
+      <div class="desk__head" nxReveal>
+        <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
+        <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
+      </div>
+      <figure class="desk__shot" nxReveal>
+        <img [src]="deskShot()" [alt]="t('platform.desk.alt', 'The enquiries screen of a workspace.')" loading="lazy" />
+        <figcaption class="desk__caption">{{ t('platform.desk.caption', '') }}</figcaption>
+      </figure>
+    </nx-section>
+
+    <nx-section surface="light" anchor="pricing">
+      <div class="price">
+        <div class="price__lead" nxReveal>
+          <h2 class="type-h2">{{ t('platform.price.title', 'Priced per workspace.') }}</h2>
+          <p class="price__body">{{ t('platform.price.body', '') }}</p>
+          <ul class="price__list">
+            @for (line of includes; track line) { <li>{{ t(line, '') }}</li> }
+          </ul>
+        </div>
+        <div class="price__card" nxReveal>
+          <p class="price__from">{{ t('platform.price.from', 'From') }}</p>
+          <p class="price__figure">{{ amountText() }}</p>
+          <p class="price__period">{{ t('platform.price.period', 'a month') }}</p>
+          <p class="price__scope">{{ scopeText() }}</p>
+          <p class="price__annual">{{ annualText() }}</p>
+          <div class="price__actions">
+            <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
+            <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+          </div>
+          <p class="price__note">{{ t('platform.price.note', '') }}</p>
+          <p class="price__tax">{{ taxText() }}</p>
         </div>
       </div>
     </nx-section>
 
-    <nx-section surface="light">
-      <h2 class="type-h2">{{ w('holds', 'title', 'What the workspace holds') }}</h2>
-      <ul class="cards">
-        @for (card of cardList(); track card.title) {
-          <li class="card">
-            <h3 class="card__title">{{ card.title }}</h3>
-            <p class="card__body">{{ card.body }}</p>
-          </li>
-        }
-      </ul>
-    </nx-section>
-
     <nx-section surface="dark">
-      <div class="split">
-        <div>
-          <h2 class="type-h2">{{ w('who', 'title', 'Who it is for') }}</h2>
-          <p class="lede">{{ w('who', 'subtitle', 'Brokerages selling at the top of the market in Egypt, the UAE and the Gulf. The owner signs, the sales director runs the desk, the advisors work the enquiries, and marketing publishes the site.') }}</p>
+      <div class="limits">
+        <div nxReveal>
+          <h2 class="type-h2">{{ t('platform.limits.title', 'What it does not do') }}</h2>
+          <p class="limits__body">{{ t('platform.limits.body', '') }}</p>
         </div>
-        <ul class="roles">
-          @for (role of roleList(); track role.name) {
-            <li><strong>{{ role.name }}</strong><span>{{ role.line }}</span></li>
+        <ul class="limits__list">
+          @for (line of limits; track line; let i = $index) {
+            <li [nxReveal]="i * 60">{{ t(line, '') }}</li>
           }
         </ul>
       </div>
     </nx-section>
 
-    <figure class="band">
-      <img src="assets/images/hero-2.jpg" alt="" />
-    </figure>
-
     <nx-section surface="raised">
-      <h2 class="type-h2">{{ w('day', 'title', 'A day with it') }}</h2>
-      <ol class="day">
-        @for (step of dayList(); track step.when) {
-          <li>
-            <span class="day__when">{{ step.when }}</span>
-            <p class="day__what">{{ step.what }}</p>
-          </li>
-        }
-      </ol>
-    </nx-section>
-
-    <nx-section surface="light">
-      <div class="evidence">
-        <div>
-          <h2 class="type-h2">{{ w('evidence', 'title', 'What the desk looks like') }}</h2>
-          <p class="lede">{{ w('evidence', 'subtitle', 'The enquiries screen from a workspace: each one with the unit it came from, the advisor who owns it and where it stands.') }}</p>
-        </div>
-        <figure class="evidence__shot">
-          <img [src]="evidenceShot()" alt="The back office of a workspace, with its enquiries and the team's figures." />
-        </figure>
-      </div>
-    </nx-section>
-
-    <nx-section surface="dark">
-      <h2 class="type-h2">{{ w('gate', 'title', t('platform.gate.title', 'What it does, and what it does not')) }}</h2>
-      <div class="gate">
-        <div>
-          <h3 class="gate__head">{{ w('gate-gets', 'title', t('platform.gate.gets', 'What a brokerage gets')) }}</h3>
-          <ul class="gate__list">
-            @for (line of getsList(); track line) { <li>{{ line }}</li> }
-          </ul>
-        </div>
-        <div>
-          <h3 class="gate__head gate__head--muted">{{ w('gate-nots', 'title', t('platform.gate.nots', 'What it does not do')) }}</h3>
-          <ul class="gate__list gate__list--muted">
-            @for (line of notsList(); track line) { <li>{{ line }}</li> }
-          </ul>
-        </div>
-      </div>
-    </nx-section>
-
-    <nx-section surface="raised">
-      <div class="close">
-        <h2 class="type-h2">{{ w('close', 'title', 'Start with your own workspace') }}</h2>
-        <p class="lede">{{ w('close', 'subtitle', 'Publish a listing, take an enquiry and print a contract before you decide anything.') }}</p>
+      <div class="close" nxReveal>
+        <h2 class="type-display">{{ t('platform.close.title', 'Start with your own workspace') }}</h2>
+        <p class="close__body">{{ t('platform.close.body', '') }}</p>
+        <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
         <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ w('close', 'actionLabel', primary()) }}</nx-button></a>
-          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ secondary() }}</nx-button></a>
+          <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
+          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
         </div>
       </div>
     </nx-section>
@@ -126,106 +163,164 @@ import { NxSection } from '../../shared/nx-section/nx-section';
   `,
   styleUrl: './platform-home.page.scss'
 })
-export class PlatformHomePage {
-  private readonly language = inject(LanguageService);
-  private readonly content = inject(ContentService);
+export class PlatformHomePage implements OnDestroy {
+  readonly language = inject(LanguageService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  readonly slides = PLATFORM_SLIDES;
+  readonly index = signal(0);
+
+  /** The slide on screen. Handed back as a one-item list so the template can key it and rebuild its block. */
+  readonly active = computed(() => [this.slides[this.index()] ?? this.slides[0]]);
+
+  private timer: ReturnType<typeof setInterval> | null = null;
+  /** A visitor reading the hero, or tabbing through it, is not asking for it to move under them. */
+  private hovering = false;
+  private focusWithin = false;
+
+  readonly benefits = [
+    { titleKey: 'platform.benefits.site.title', bodyKey: 'platform.benefits.site.body' },
+    { titleKey: 'platform.benefits.leads.title', bodyKey: 'platform.benefits.leads.body' },
+    { titleKey: 'platform.benefits.viewings.title', bodyKey: 'platform.benefits.viewings.body' },
+    { titleKey: 'platform.benefits.contracts.title', bodyKey: 'platform.benefits.contracts.body' }
+  ];
+
+  readonly includes = [
+    'platform.price.includes.site',
+    'platform.price.includes.desk',
+    'platform.price.includes.support'
+  ];
+
+  readonly limits = [
+    'platform.limits.holds',
+    'platform.limits.offers',
+    'platform.limits.money',
+    'platform.limits.rentals',
+    'platform.limits.portals'
+  ];
+
+  /** The screenshot is of the product in the reader's language, so an Arabic page shows an Arabic desk. */
+  readonly deskShot = computed(() => {
+    const code = this.language.current();
+    return ['en', 'ar', 'de', 'es', 'fr'].includes(code) ? `assets/images/backoffice-${code}.png` : 'assets/images/backoffice-en.png';
+  });
+
+  /** The figure and the team size, formatted the reader's way and read from one place: PLATFORM_PRICE. */
+  private readonly numbers = computed(() => {
+    const code = this.language.current();
+    // Latin digits in Arabic too: the price is the one number on the page and it must not be ambiguous.
+    const tag = code === 'ar' ? 'ar-EG-u-nu-latn' : code;
+    return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 });
+  });
+
+  private readonly currency = computed(() => this.t(PLATFORM_PRICE.currencyKey, 'EGP'));
+
+  readonly amountText = computed(() => this.money(PLATFORM_PRICE.amount));
+
+  readonly scopeText = computed(() => this.fill(
+    this.t('platform.price.scope', 'One workspace: {users} users, {units} units.'),
+    { users: this.numbers().format(PLATFORM_PRICE.users), units: this.numbers().format(PLATFORM_PRICE.units) }));
+
+  readonly annualText = computed(() => this.fill(
+    this.t('platform.price.annual', 'Or {annual} a year: {months} months for twelve.'),
+    { annual: this.money(PLATFORM_PRICE.annual), months: this.numbers().format(PLATFORM_PRICE.annualMonths) }));
+
+  /** Said either way, and said plainly: a buyer comparing two tools needs to know what the figure covers. */
+  readonly taxText = computed(() => PLATFORM_PRICE.vatIncluded
+    ? this.t('platform.price.vatIncluded', 'Prices are in EGP and include VAT.')
+    : this.t('platform.price.vatExcluded', 'Prices are in EGP and exclude VAT.'));
+
+  readonly counter = computed(() => {
+    const total = this.slides.length;
+    const current = Math.min(this.index() + 1, total);
+    return `${String(current).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  });
+
+  constructor() {
+    this.start();
+  }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
-  /** The platform's own page, written in the copy table so the seeder owns the words and a translator sees them. */
-  private readonly page = computed<Section[]>(() => {
-    const pages = this.content.site()?.pages ?? [];
-    return (pages.find(page => page.slug === 'platform')?.sections ?? []) as Section[];
-  });
-
-  /** The evidence block is a photograph of the product itself, so it is shot in the reader's language. */
-  readonly evidenceShot = computed(() => {
-    const lang = this.language.current();
-    return ['en', 'ar', 'de', 'es', 'fr'].includes(lang) ? `assets/images/backoffice-${lang}.png` : 'assets/images/backoffice-en.png';
-  });
-
-  /** The primary button's word: the copy table when the content route carries it, the dictionary otherwise. */
-  readonly primary = computed(() => this.w('hero', 'actionLabel', this.t('platform.startTrial', 'Start a trial')));
-
-  /** The second button's word: the copy table when the content route carries it, the dictionary otherwise. */
-  readonly secondary = computed(() => this.w('hero', 'secondaryLabel', this.t('platform.talkToUs', 'Talk to us')));
-
-  private sec(key: string): Section | null { return this.page().find(section => section.key === key) ?? null; }
-
-  /** One field of one section, in the reader's language, with the word this file carries as the last resort. */
-  w(key: string, field: string, fallback: string): string {
-    const value = (this.sec(key) as unknown as Record<string, unknown> | null)?.[field];
-    return typeof value === 'string' && value.trim().length > 0 ? value : fallback;
+  async switchLanguage(event: Event): Promise<void> {
+    const code = (event.target as HTMLSelectElement).value;
+    await this.language.use(code);
+    // The words changed under the same slide, so the count is still right; nothing else on the page is stored.
   }
 
-  /** The items the copy table holds for a section, or none when the page has not been seeded yet. */
-  private items(key: string): SectionItem[] { return (this.sec(key)?.items ?? []) as SectionItem[]; }
+  show(next: number): void {
+    this.index.set(next);
+    this.start();
+  }
 
-  readonly cardList = computed(() => {
-    const items = this.items('holds');
-    return items.length ? items.map(item => ({ title: item.title, body: item.body ?? '' })) : this.cards;
-  });
+  /** Moves by one, wrapping at either end, and restarts the clock so the click is not cut short. */
+  step(direction: number): void {
+    const total = this.slides.length;
+    if (total < 2) return;
+    this.index.update(i => (i + direction + total) % total);
+    this.start();
+  }
 
-  readonly roleList = computed(() => {
-    const items = this.items('who');
-    return items.length ? items.map(item => ({ name: item.title, line: item.body ?? '' })) : this.roles;
-  });
+  hold(): void {
+    this.hovering = true;
+    this.start();
+  }
 
-  readonly dayList = computed(() => {
-    const items = this.items('day');
-    return items.length ? items.map(item => ({ when: item.title, what: item.body ?? '' })) : this.day;
-  });
+  release(): void {
+    this.hovering = false;
+    this.start();
+  }
 
-  readonly getsList = computed(() => {
-    const items = this.items('gate-gets');
-    return items.length ? items.map(item => item.title) : this.gets;
-  });
+  /** Watched on the document: a focus event from a control inside the hero reaches it either way. */
+  @HostListener('document:focusin', ['$event'])
+  onFocusIn(event: FocusEvent): void {
+    if (!this.owns(event.target as Node | null)) return;
+    this.focusWithin = true;
+    this.start();
+  }
 
-  readonly notsList = computed(() => {
-    const items = this.items('gate-nots');
-    return items.length ? items.map(item => item.title) : this.nots;
-  });
+  @HostListener('document:focusout', ['$event'])
+  onFocusOut(event: FocusEvent): void {
+    if (this.owns(event.relatedTarget as Node | null)) return;
+    this.focusWithin = false;
+    this.start();
+  }
 
-  readonly cards = [
-    { title: 'Listings and projects', body: 'Units and off-plan projects with their photographs, plans, price and status, published to your own site the moment you save them.' },
-    { title: 'Enquiries', body: 'Every enquiry from the site, the portals and the phone lands in one place with the unit it came from, and is owned by a named advisor.' },
-    { title: 'Viewings', body: 'A visitor picks a time from the advisor\'s own calendar. The booking appears in the workspace and in the advisor\'s diary.' },
-    { title: 'Contracts', body: 'The paper itself: both parties, amounts, payment terms and dates, on your own wording, printed as a frozen copy or a PDF.' }
-  ];
+  @HostListener('document:visibilitychange')
+  onVisibility(): void { this.start(); }
 
-  readonly roles = [
-    { name: 'Owner', line: 'Sees the figures, sets who may do what.' },
-    { name: 'Sales director', line: 'Runs the desk and the follow-up.' },
-    { name: 'Advisor', line: 'Works the enquiries they own.' },
-    { name: 'Marketing', line: 'Publishes the site and the listings.' }
-  ];
+  ngOnDestroy(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+  }
 
-  readonly day = [
-    { when: 'Morning', what: 'The overnight enquiries are waiting, each one already tied to a unit and an advisor.' },
-    { when: 'Midday', what: 'A new unit goes up with its photographs; it is on the site before the photographer leaves.' },
-    { when: 'Afternoon', what: 'A viewing is booked into an advisor\'s calendar from the site, and confirmed.' },
-    { when: 'Evening', what: 'The owner reads the day: what came in, what was answered, what is still open.' }
-  ];
+  /** A figure with its currency word, formatted the reader's way. */
+  private money(value: number): string {
+    return `${this.numbers().format(value)} ${this.currency()}`;
+  }
 
-  readonly gets = [
-    'Listings and projects with their media, on your own site',
-    'Enquiries that reach a named advisor',
-    'Viewings booked online, into the advisor\'s calendar',
-    'Contracts: the record, your own wording, a frozen copy per print and a PDF',
-    'Reports on what the team did with what came in',
-    'Five languages, Arabic right to left',
-    'A public site for the workspace, at its own address',
-    'A team with roles and permissions'
-  ];
+  /** One value into a sentence, so a translated line keeps its own word order. */
+  private fill(template: string, values: Record<string, string>): string {
+    return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+  }
 
-  readonly nots = [
-    'Reservations or holds on a unit',
-    'Offers and counter-offers',
-    'Commission, payouts or accounting',
-    'Rentals and tenancy management',
-    'A document store beyond the contract paper',
-    'Lead activity history and duplicate detection',
-    'Portal publishing and a WhatsApp desk inside the app',
-    'A forgotten-password link: changing a password needs you signed in'
-  ];
+  private owns(node: Node | null): boolean {
+    const element = this.host.nativeElement;
+    return !!node && node !== element && element.contains(node);
+  }
+
+  private start(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    const total = this.slides.length;
+    if (total < 2) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.hovering || this.focusWithin || document.hidden) return;
+    this.timer = setInterval(() => {
+      // Checked again on every tick, so a focus or a hidden tab that arrived without an event still holds it still.
+      if (this.hovering || this.focusWithin || document.hidden) return;
+      if (this.owns(document.activeElement)) return;
+      this.index.update(i => (i + 1) % total);
+    }, Math.max(2, PLATFORM_SLIDE_SECONDS) * 1000);
+  }
 }

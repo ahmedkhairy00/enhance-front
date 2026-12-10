@@ -1,0 +1,12 @@
+import { chromium } from '@playwright/test';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const b = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const c = await b.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en' });
+const p = await c.newPage();
+p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text().slice(0, 400)); });
+p.on('pageerror', e => console.log('PAGEERR', String(e).slice(0, 400)));
+p.on('requestfailed', r => console.log('REQFAIL', r.url().slice(0, 120), r.failure()?.errorText));
+await p.goto('http://127.0.0.1:4200/properties?type=Villa', { waitUntil: 'networkidle' });
+await p.waitForTimeout(2500);
+console.log('TEXT', JSON.stringify((await p.evaluate(() => document.body.innerText)).slice(0, 300)));
+await b.close();
