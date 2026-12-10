@@ -263,3 +263,19 @@ export interface DeletedRecord {
 }
 
 export interface TeamMember { fullName: string; jobTitle?: string | null; avatarUrl?: string | null }
+
+/** One person whose appointments the calendar can show, with how many of them fall inside the range. */
+export interface AppointmentBroker { id: string; name: string; avatarUrl: string | null; role: string; count: number }
+
+/** One day of the grid. A day with nothing on it is sent too, so the screen never has to guess at a gap. */
+export interface AppointmentDay { date: string; appointments: Viewing[] }
+
+/**
+ * A whole calendar screen in one answer. `brokerId` is the scope the server actually applied; it is left out of the
+ * payload when the answer covers everyone, so a screen reads a missing value as "the whole team".
+ */
+export interface AppointmentCalendar {
+  timeZone: string; from: string; to: string; viewerId: string; canSeeEveryone: boolean;
+  brokerId?: string | null; unassigned: number; total: number;
+  brokers: AppointmentBroker[]; days: AppointmentDay[];
+}

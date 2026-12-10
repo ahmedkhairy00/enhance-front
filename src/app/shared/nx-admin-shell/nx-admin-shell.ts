@@ -100,6 +100,7 @@ export class NxAdminShell {
       key: 'nav.backOfficeGroup', title: 'Back office',
       items: [
         { key: 'nav.enquiries', label: 'Enquiries', link: '/admin/backoffice', fragment: 'leads' },
+        { key: 'nav.appointments', label: 'Calendar', link: '/admin/appointments' },
         { key: 'nav.campaigns', label: 'Campaigns', link: '/admin/campaigns' },
         { key: 'nav.reportSchedule', label: 'Scheduled reports', link: '/admin/reports' },
         { key: 'nav.people', label: 'People', link: '/admin/backoffice', fragment: 'people' },

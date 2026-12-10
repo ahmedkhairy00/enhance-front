@@ -27,6 +27,7 @@ export const routes: Routes = [
       { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
       { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
+      { path: 'appointments', loadComponent: () => import('./pages/admin-appointments/admin-appointments.page').then(m => m.AdminAppointmentsPage), title: 'Calendar' },
       { path: 'campaigns', loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
       { path: 'reports', loadComponent: () => import('./pages/admin-reports/admin-reports.page').then(m => m.AdminReportsPage), title: 'Scheduled reports' },
       { path: 'deleted', loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },

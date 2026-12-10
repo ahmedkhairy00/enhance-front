@@ -1,13 +1,16 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { gridRange, iso, monthOf } from '../../core/calendar-range';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { SalesWorkspace, Viewing } from '../../core/models';
+import { AppointmentCalendar, SalesWorkspace, Viewing } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxButton } from '../../shared/nx-button/nx-button';
+import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
 
 /**
  * The salesperson's desk. Appointments they own, the customers routed to them and the next step on each one.
@@ -15,7 +18,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
  */
 @Component({
   selector: 'app-sales',
-  imports: [RouterLink, NxSection, NxAvatar, NxBadge, NxButton],
+  imports: [RouterLink, NxSection, NxAvatar, NxBadge, NxButton, NxCalendar],
   template: `
     <nx-section surface="dark" [tight]="true">
       @if (!ready()) {
@@ -69,7 +72,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
                     <strong>{{ viewing.propertyTitle }}</strong>
                     <span class="row__sub">{{ viewing.name }} · {{ viewing.email }}</span>
                   </span>
-                  <nx-badge [tone]="tone(viewing.status)">{{ viewing.status }}</nx-badge>
+                  <nx-badge [tone]="tone(viewing.status)">{{ statusLabel(viewing.status) }}</nx-badge>
                   <span class="row__actions">
                     @if (viewing.status === 'requested') {
                       <nx-button size="md" [busy]="busy() === viewing.id" (pressed)="setStatus(viewing, 'confirmed')">{{ t('sales.confirm', 'Confirm') }}</nx-button>
@@ -100,7 +103,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
                     <strong>{{ viewing.propertyTitle }}</strong>
                     <span class="row__sub">{{ viewing.name }} · {{ time(viewing.startsAt) }}</span>
                   </span>
-                  <nx-badge [tone]="tone(viewing.status)">{{ viewing.status }}</nx-badge>
+                  <nx-badge [tone]="tone(viewing.status)">{{ statusLabel(viewing.status) }}</nx-badge>
                   <span class="row__actions">
                     @if (viewing.status === 'requested') {
                       <nx-button size="md" [busy]="busy() === viewing.id" (pressed)="setStatus(viewing, 'confirmed')">{{ t('sales.confirm', 'Confirm') }}</nx-button>
@@ -113,6 +116,30 @@ import { NxButton } from '../../shared/nx-button/nx-button';
         </section>
 
         <section class="desk__block">
+          <h2 class="type-h2">{{ t('sales.calendar', 'My calendar') }}</h2>
+          @if (calendar(); as view) {
+            <nx-calendar [days]="view.days" [anchor]="monthAnchor()" [today]="today" [weekStart]="weekStart()"
+                         [selected]="pickedDay()" (picked)="pickedDay.set($event)" (monthChange)="setMonth($event)" />
+            @if (pickedDay(); as day) {
+              <ul class="rows">
+                @for (appointment of appointmentsOn(day); track appointment.id) {
+                  <li class="row">
+                    <span class="row__time">{{ time(appointment.startsAt) }}</span>
+                    <span class="row__main">
+                      <strong>{{ appointment.propertyTitle }}</strong>
+                      <span class="row__sub">{{ appointment.name }} · {{ appointment.email }}</span>
+                    </span>
+                    <nx-badge [tone]="tone(appointment.status)">{{ statusLabel(appointment.status) }}</nx-badge>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="desk__hint">{{ t('sales.noCalendar', 'Your calendar could not be loaded.') }}</p>
+          }
+        </section>
+
+        <section class="desk__block">
           <h2 class="type-h2">{{ t('sales.myCustomers', 'My customers') }}</h2>
           @if (!desk.customers.length) {
             <p class="desk__hint">{{ t('sales.noCustomers', 'No customers are routed to you yet.') }}</p>
@@ -120,7 +147,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
             <ul class="rows">
               @for (customer of desk.customers; track customer.leadId) {
                 <li class="row">
-                  <span class="row__time">{{ customer.isOverdue ? t('sales.overdueShort', 'Overdue') : customer.status }}</span>
+                  <span class="row__time">{{ customer.isOverdue ? t('sales.overdueShort', 'Overdue') : leadStatusLabel(customer.status) }}</span>
                   <span class="row__main">
                     <strong>{{ customer.name }}</strong>
                     <span class="row__sub">
@@ -150,12 +177,19 @@ export class SalesPage implements OnInit {
   private readonly language = inject(LanguageService);
 
   readonly workspace = signal<SalesWorkspace | null>(null);
+  readonly calendar = signal<AppointmentCalendar | null>(null);
+  readonly month = signal<string>(monthOf(new Date()));
+  readonly pickedDay = signal<string | null>(null);
+  readonly today = iso(new Date());
   readonly ready = signal(false);
   readonly busy = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly avatarStatus = signal<'idle' | 'saving' | 'error'>('idle');
   readonly avatarError = signal<string | null>(null);
 
+  readonly monthAnchor = computed(() => `${this.month()}-01`);
+  /** Egypt reads its week from Saturday; the rest of the languages this app ships start on Monday. */
+  readonly weekStart = computed(() => (this.language.current() === 'ar' ? 6 : 1));
   readonly signedIn = computed(() => this.auth.isAuthenticated());
   readonly staff = computed(() => {
     const roles = this.auth.user()?.roles ?? [];
@@ -178,7 +212,7 @@ export class SalesPage implements OnInit {
     switch (status) {
       case 'requested': return 'accent';
       case 'confirmed': return 'available';
-      case 'no_show': return 'reserved';
+      case 'noshow': return 'reserved';
       case 'cancelled': return 'sold';
       default: return 'neutral';
     }
@@ -190,6 +224,25 @@ export class SalesPage implements OnInit {
 
   day(iso: string): string {
     return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso));
+  }
+
+  statusLabel(status: string): string {
+    return this.t(`viewing.status.${status}`, status);
+  }
+
+  leadStatusLabel(status: string): string {
+    return this.t(`lead.status.${status}`, status);
+  }
+
+  appointmentsOn(date: string): Viewing[] {
+    return this.calendar()?.days.find(day => day.date === date)?.appointments ?? [];
+  }
+
+  setMonth(value: string): void {
+    if (this.month() === value) return;
+    this.month.set(value);
+    this.pickedDay.set(null);
+    void this.loadCalendar();
   }
 
   async setStatus(viewing: Viewing, status: string): Promise<void> {
@@ -241,5 +294,19 @@ export class SalesPage implements OnInit {
   private async load(): Promise<void> {
     const workspace = await this.api.get<SalesWorkspace>('/api/sales/workspace').toPromise();
     this.workspace.set(workspace ?? null);
+    await this.loadCalendar();
+  }
+
+  /**
+   * The desk's own month. No broker is named, so the server answers with the caller's book and nothing else: the
+   * team's calendar is a privilege this screen does not ask for.
+   */
+  private async loadCalendar(): Promise<void> {
+    const { from, to } = gridRange(this.month(), this.weekStart());
+    try {
+      this.calendar.set(await firstValueFrom(this.api.get<AppointmentCalendar>('/api/admin/appointments', { from, to })));
+    } catch {
+      this.calendar.set(null);
+    }
   }
 }
