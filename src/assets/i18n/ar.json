@@ -1214,7 +1214,6 @@
   "platformHero.line": "السطر اللي تحتها",
   "platformHero.preview": "معاينة",
   "platformHero.save": "حفظ السلايدر",
-<<<<<<< HEAD
   "platformHero.saveOff": "الحفظ معطّل حتى يتوفر مسار الـ API.",
   "platform.nav.desk": "المكتب",
   "platform.nav.price": "السعر",
@@ -1371,9 +1370,7 @@
   "account.phoneSubmit": "حفظ الرقم",
   "account.phoneSaved": "تم حفظ رقم الموبايل.",
   "account.phoneFailed": "لم يُحفظ الرقم. استخدم الصيغة الدولية وحاول مرة أخرى.",
-  "account.phoneInvalid": "أضف كود الدولة، مثل +20 100 000 0000."
-=======
-  "platformHero.saveOff": "الحفظ مقفول لحد ما مسار الـ API يبقى موجود.",
+  "account.phoneInvalid": "أضف كود الدولة، مثل +20 100 000 0000.",
   "campaigns.catalogue": "أضف من الكتالوج",
   "campaigns.catalogueUnits": "فلل ووحدات",
   "campaigns.catalogueProjects": "المشاريع",
@@ -1393,6 +1390,14 @@
   "campaigns.vip": "VIP",
   "campaigns.vipMark": "ضع علامة VIP",
   "campaigns.vipClear": "أزل علامة VIP",
-  "campaigns.vipHint": "علامتك أنت على السجل. تضع الوحدة أو المشروع أولًا في منتقي الحملة، وهي من تُرسل إليه حملة VIP."
->>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
+  "campaigns.vipHint": "علامتك أنت على السجل. تضع الوحدة أو المشروع أولًا في منتقي الحملة، وهي من تُرسل إليه حملة VIP.",
+  "campaigns.vipHint": "علامتك أنت على السجل. تضع الوحدة أو المشروع أولًا في منتقي الحملة، وهي من تُرسل إليه حملة VIP.",
+  "campaigns.copyToMe": "أرسل لي نسخة",
+  "campaigns.copyToMeHint": "تُرسل نسخة إلى بريدك أنت عند إرسال الحملة. هي نسخة وليست مستلمًا: لا يُضاف أحد إلى القائمة ولا يتغير العدد.",
+  "campaigns.queuedNoCopy": "الحملة في قائمة الإرسال، لكن النسخة الخاصة بك لم تُرسل.",
+  "campaigns.noteVip": "VIP علامة تضعها أنت على الشخص من شاشة الاستفسارات. هذه المجموعة تضم فقط العملاء الذين وضعت عليهم العلامة: لا يُضاف إليها أحد تلقائيًا.",
+  "campaigns.noteVip": "VIP علامة تضعها أنت على الشخص من شاشة الاستفسارات. هذه المجموعة تضم فقط العملاء الذين وضعت عليهم العلامة: لا يُضاف إليها أحد تلقائيًا.",
+  "admin.vip": "VIP",
+  "admin.vipOn": "ضع علامة VIP",
+  "admin.vipOff": "أزل علامة VIP"
 }

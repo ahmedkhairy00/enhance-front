@@ -1215,7 +1215,6 @@
   "platformHero.preview": "Preview",
   "platformHero.save": "Save the slider",
   "platformHero.saveOff": "Saving is off until the API route exists.",
-<<<<<<< HEAD
   "platform.nav.desk": "The desk",
   "platform.nav.price": "Price",
   "platform.nav.limits": "What it does not do",
@@ -1371,8 +1370,7 @@
   "account.phoneSubmit": "Save the number",
   "account.phoneSaved": "Your mobile number has been saved.",
   "account.phoneFailed": "The number was not saved. Use the international format and try again.",
-  "account.phoneInvalid": "Include the country code, for example +20 100 000 0000."
-=======
+  "account.phoneInvalid": "Include the country code, for example +20 100 000 0000.",
   "campaigns.catalogue": "Add from the catalogue",
   "campaigns.catalogueUnits": "Villas and units",
   "campaigns.catalogueProjects": "Projects",
@@ -1392,6 +1390,14 @@
   "campaigns.vip": "VIP",
   "campaigns.vipMark": "Mark as VIP",
   "campaigns.vipClear": "Remove the VIP mark",
-  "campaigns.vipHint": "Your own mark on a record. It puts the unit or project first in the campaign picker and it is who the VIP campaign goes to."
->>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
+  "campaigns.vipHint": "Your own mark on a record. It puts the unit or project first in the campaign picker and it is who the VIP campaign goes to.",
+  "campaigns.vipHint": "Your own mark on a record. It puts the unit or project first in the campaign picker and it is who the VIP campaign goes to.",
+  "campaigns.copyToMe": "Send me a copy",
+  "campaigns.copyToMeHint": "A copy goes to your own address when the campaign is sent. It is a copy, not a recipient: nobody is added to the list and the count does not change.",
+  "campaigns.queuedNoCopy": "The campaign is queued, but the copy to you could not be sent.",
+  "campaigns.noteVip": "VIP is your own mark on a person, set on the Enquiries screen. This group is only the leads you marked yourself: nothing is added to it automatically.",
+  "campaigns.noteVip": "VIP is your own mark on a person, set on the Enquiries screen. This group is only the leads you marked yourself: nothing is added to it automatically.",
+  "admin.vip": "VIP",
+  "admin.vipOn": "Mark as VIP",
+  "admin.vipOff": "Remove the VIP mark"
 }

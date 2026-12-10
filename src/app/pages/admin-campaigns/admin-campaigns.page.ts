@@ -82,6 +82,8 @@ export class AdminCampaignsPage implements OnInit {
   readonly preheader = signal('');
   readonly blocks = signal<Block[]>([]);
 
+  /** A copy of the campaign to the signed-in admin, so he can see exactly what went out. */
+  readonly copyToMe = signal(false);
   readonly audience = signal('everyone');
   readonly audienceRole = signal('');
   readonly customRecipients = signal('');
@@ -114,6 +116,10 @@ export class AdminCampaignsPage implements OnInit {
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
   /** One reader for every input, so a field and its signal cannot disagree about how the value is taken. */
+  checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
   value(event: Event): string {
     return (event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
   }
@@ -426,8 +432,11 @@ export class AdminCampaignsPage implements OnInit {
     this.error.set(null);
     this.notice.set(null);
     try {
-      await firstValueFrom(this.api.post(`/api/admin/campaigns/${id}/send`, {}));
-      this.notice.set(this.t('campaigns.queued', 'The campaign is queued. It sends in the background.'));
+      const result = await firstValueFrom(this.api.post<{ copyWarning?: string | null }>(
+        `/api/admin/campaigns/${id}/send`, { copyToMe: this.copyToMe() }));
+      this.notice.set(result?.copyWarning
+        ? this.t('campaigns.queuedNoCopy', 'The campaign is queued, but the copy to you could not be sent.')
+        : this.t('campaigns.queued', 'The campaign is queued. It sends in the background.'));
       this.confirming.set(false);
       await this.loadCampaigns();
     } catch (error) {

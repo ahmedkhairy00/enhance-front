@@ -289,6 +289,9 @@
           </div>
 
           <p class="count">
+            @if (audience() === 'vip') {
+              <p class="note">{{ t('campaigns.noteVip', 'VIP is your own mark on a person, set on the Enquiries screen. This group is only the leads you marked yourself: nothing is added to it automatically.') }}</p>
+            }
             {{ t('campaigns.reaches', 'Sends to') }} <strong>{{ audienceCount() }}</strong>
             {{ audienceCount() === 1 ? t('campaigns.address', 'address') : t('campaigns.addresses', 'addresses') }}.
           </p>
@@ -313,6 +316,13 @@
           </div>
 
           @if (!confirming()) {
+            <div class="check-row">
+              <label class="check">
+                <input type="checkbox" [checked]="copyToMe()" (change)="copyToMe.set(checked($event))" />
+                <span>{{ t('campaigns.copyToMe', 'Send me a copy') }}</span>
+              </label>
+              <p class="hint">{{ t('campaigns.copyToMeHint', 'A copy goes to your own address when the campaign is sent. It is a copy, not a recipient: nobody is added to the list and the count does not change.') }}</p>
+            </div>
             <div class="row">
               <nx-button size="lg" [disabled]="audienceCount() === 0" (pressed)="askToSend()">{{ t('campaigns.send', 'Send the campaign') }}</nx-button>
             </div>

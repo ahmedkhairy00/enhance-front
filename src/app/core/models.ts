@@ -68,12 +68,8 @@ export interface PropertyAdminSummary {
   price: number; currency: string; bedrooms: number; bathrooms: number; areaSqm: number;
   city: string; district: string; isFeatured: boolean; coverUrl: string | null;
   coverLqip: string | null; projectName: string | null; mediaCount: number;
-<<<<<<< HEAD
   projectId: string | null; isPublished: boolean; category: string | null;
   isVip?: boolean;
-=======
-  projectId: string | null; isPublished: boolean; isVip: boolean;
->>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
 }
 
 /** Exactly the body POST and PUT /api/admin/properties take, so the form cannot invent a field. */

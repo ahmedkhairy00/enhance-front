@@ -151,3 +151,18 @@
   color: var(--color-semantic-text-accent);
   background: var(--color-semantic-surface-raised);
 }
+
+/* The copy-to-me tick sits with the send buttons, so the option is next to the thing it changes. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-semantic-text-on-dark);
+  font-family: var(--font-body);
+  font-size: var(--font-body);
+  cursor: pointer;
+}
+.check input { inline-size: auto; margin: 0; }
+.check-row { margin-top: var(--space-3); }
+.check-row .hint { max-width: 46ch; }

@@ -1215,7 +1215,6 @@
   "platformHero.preview": "Aperçu",
   "platformHero.save": "Enregistrer le carrousel",
   "platformHero.saveOff": "L’enregistrement est coupé tant que la route API n’existe pas.",
-<<<<<<< HEAD
   "platform.nav.desk": "Le bureau",
   "platform.nav.price": "Prix",
   "platform.nav.limits": "Ce qu’il ne fait pas",
@@ -1371,8 +1370,7 @@
   "account.phoneSubmit": "Enregistrer le numéro",
   "account.phoneSaved": "Votre numéro de mobile a été enregistré.",
   "account.phoneFailed": "Le numéro n'a pas été enregistré. Utilisez le format international.",
-  "account.phoneInvalid": "Indiquez l'indicatif du pays, par exemple +20 100 000 0000."
-=======
+  "account.phoneInvalid": "Indiquez l'indicatif du pays, par exemple +20 100 000 0000.",
   "campaigns.catalogue": "Ajouter depuis le catalogue",
   "campaigns.catalogueUnits": "Villas et unités",
   "campaigns.catalogueProjects": "Projets",
@@ -1392,6 +1390,14 @@
   "campaigns.vip": "VIP",
   "campaigns.vipMark": "Marquer comme VIP",
   "campaigns.vipClear": "Retirer la marque VIP",
-  "campaigns.vipHint": "Votre propre marque sur une fiche. Elle place l'unité ou le projet en tête du sélecteur et désigne les destinataires de la campagne VIP."
->>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
+  "campaigns.vipHint": "Votre propre marque sur une fiche. Elle place l'unité ou le projet en tête du sélecteur et désigne les destinataires de la campagne VIP.",
+  "campaigns.vipHint": "Votre propre marque sur une fiche. Elle place l'unité ou le projet en tête du sélecteur et désigne les destinataires de la campagne VIP.",
+  "campaigns.copyToMe": "M'envoyer une copie",
+  "campaigns.copyToMeHint": "Une copie part vers votre propre adresse lors de l'envoi. C'est une copie, pas un destinataire : personne n'est ajouté à la liste et le nombre ne change pas.",
+  "campaigns.queuedNoCopy": "La campagne est en file d'envoi, mais la copie qui vous est destinée n'a pas pu être envoyée.",
+  "campaigns.noteVip": "VIP est votre propre marque sur une personne, posée depuis l'écran Demandes. Ce groupe ne contient que les contacts que vous avez marqués : rien ne s'y ajoute tout seul.",
+  "campaigns.noteVip": "VIP est votre propre marque sur une personne, posée depuis l'écran Demandes. Ce groupe ne contient que les contacts que vous avez marqués : rien ne s'y ajoute tout seul.",
+  "admin.vip": "VIP",
+  "admin.vipOn": "Marquer comme VIP",
+  "admin.vipOff": "Retirer la marque VIP"
 }
