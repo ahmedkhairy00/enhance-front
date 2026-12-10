@@ -14,11 +14,12 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
+import { requireEnv } from './lib/env.mjs';
 
 const web = process.argv[2] ?? 'http://localhost:4200';
 const api = process.argv[3] ?? 'http://localhost:5080';
 const email = process.env.ENHANCE_ADMIN_EMAIL ?? 'admin@enhance.local';
-const password = process.env.ENHANCE_ADMIN_PASSWORD ?? 'Enhance2026!';
+const password = requireEnv('ENHANCE_ADMIN_PASSWORD');
 const tenant = process.env.ENHANCE_TENANT ?? 'enhance';
 const outDir = process.env.CHECK_OUT_DIR ?? 'artifacts/privileges-redesign';
 const PORT = 9391;

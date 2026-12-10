@@ -1,4 +1,4 @@
-# Enhance web
+# Enhance front
 
 Angular 21 frontend for the Enhance property platform. Every colour, size and space on the page comes from
 `design-tokens.json`, compiled to CSS variables by `scripts/build-tokens.mjs`. No component writes a raw colour or
@@ -17,25 +17,37 @@ Screen by screen mapping, what the prototype covers and how to change a design v
 
 Two terminals, backend first.
 
+The two repositories sit side by side: `enhance-backend` (the API) and `enhance-front` (this app).
+
 ```bash
-# terminal 1 - the API (see the enhance-api README for the first run)
-cd enhance-api
+# terminal 1 - the API (see the enhance-backend README for the first run)
+cd enhance-backend
 dotnet run --urls http://localhost:5080
 
 # terminal 2 - this app
-cd enhance-web
+cd enhance-front
 npm install --legacy-peer-deps
 npm start
 ```
 
-Open http://localhost:4200. The admin back office is at http://localhost:4200/admin, seeded sign in:
+Open http://localhost:4200. The admin console is at http://localhost:4200/admin.
 
-| account | password | role |
-| --- | --- | --- |
-| admin@enhance.local | Enhance2026! | Admin |
-| omar@enhance.local | Enhance2026! | Manager |
-| sara@enhance.local | Enhance2026! | Sales |
-| mona@enhance.local | Enhance2026! | Editor |
+Sign in with the account that matches what you need to see. Each seeded account opens a different surface, and
+that is the part worth knowing:
+
+| account | role |
+| --- | --- |
+| admin@enhance.local | Platform owner |
+| omar@enhance.local | Manager |
+| sara@enhance.local | Sales |
+| mona@enhance.local | Editor |
+
+The platform owner signs in to the platform console; the other three are staff at the seeded demo workspace, where
+the role is what decides which screens they see.
+
+No password is written here, and none should be. The platform owner's password is the API's `Seed:AdminPassword`
+(user-secrets, or `appsettings.Development.json` in a local run); the seeded workspace accounts take theirs from
+the API's demo seed. Ask the API owner for the credential, or set it yourself before the first run.
 
 `npm install --legacy-peer-deps` is needed because npm 10 resolves the vitest peer range in Angular 21 wrongly.
 
@@ -54,16 +66,29 @@ design-tokens.json          the only source of design values
 scripts/build-tokens.mjs    tokens -> src/styles/_tokens.css and src/app/core/tokens.ts
 src/app/core                api client, auth, language, content, permissions, chunked upload
 src/app/shared              standalone components, each with its own SCSS
-src/app/pages               home, properties, property detail, projects, project detail, offering, contact, admin
+src/app/pages               the platform's own front page, the workspace site, properties, projects, admin
+scripts/probes              one-off browser probes and screenshots, kept for reference, not part of any check
 src/assets/i18n             en, ar, es, de, fr string files
 ```
 
 Adding a language: add a row in the admin, drop `<code>.json` in `src/assets/i18n`. Missing keys fall back to
 English, so a half translated file never breaks a page. Content itself is translated in the database, not here.
 
+## Two sites, one app
+
+The app serves two different things, and which one answers depends on the address:
+
+- `/` is the platform's own page: the product page a brokerage lands on, with the hero slider the operator edits
+  at `/admin/platform/hero`.
+- `/s/<slug>` is one workspace's site: its own content, catalogue, advisors and languages, under its own address.
+  A workspace with no content of its own gets a composed page rather than an empty one, and its first hero save
+  keeps that page (see [docs/design.md](docs/design.md)).
+
 ## Admin back office
 
-- Overview counters, plan and its limits, reports (best and worst selling, sales leaderboard, most active people).
+- Workspaces: the list of tenants, each with its own site at `/s/<slug>`, its own people and its own content.
+- Overview counters, the workspace's plan and the limits the API reports for it, reports (best and worst selling,
+  sales leaderboard, most active people).
 - Campaign composer with an unsubscribe link on every message.
 - Media upload: the browser re-encodes an image to WebP and caps it at 2400 px, then sends it in 10 MB parts.
   A dropped connection resumes from the parts the server already holds.
@@ -86,6 +111,11 @@ Every one of these runs against a local API and app, and each exits non-zero on 
 | `npm run check:a11y` | axe over every screen in both themes, zero violations |
 | `npm run check:viewing` | a visitor books a real viewing in the browser, the request carries what was typed, and the appointment shows up on the advisor's desk |
 
+The checks sign in to a real workspace, so they need the password of the seeded account they use. Copy
+`.env.example` to `.env.local` at the repo root and fill it in: the file is ignored by git, every check reads it,
+and no password is written into the repository. With no `.env.local`, a check stops with one line naming the
+variable it wanted rather than failing somewhere further in.
+
 The browser checks drive Chrome or Chromium. The script looks for it in the usual places on Linux, macOS
 and Windows; if yours is somewhere else, set `CHROME_PATH` to the binary. `check:contracts` and `check:design`
 also run before every build.
@@ -93,12 +123,12 @@ also run before every build.
 ## Build
 
 ```bash
-npm run build          # production bundle in dist/enhance-web/browser
+npm run build          # production bundle in dist/web/browser
 npx ng serve --port 4200
 ```
 
 ## Deploy on Vercel
 
 Framework preset: Angular. Build command `npm run build`, output directory
-`dist/enhance-web/browser`. Point `apiBaseUrl` in `src/index.html` at the API domain and add that domain to the
+`dist/web/browser`. Point `apiBaseUrl` in `src/index.html` at the API domain and add that domain to the
 API's `Cors:AllowedOrigins`.

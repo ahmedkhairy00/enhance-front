@@ -57,6 +57,6 @@ The API's CORS list must contain the exact Vercel origin. Today `appsettings.Pro
 `https://enhance.example`, which is not a real site. The browser will show an empty page with console errors and
 nothing else useful, because the API answers but the browser refuses to hand the response to the app.
 
-Set `Cors__AllowedOrigins__0` to the deployed origin (for example `https://enhance-web.vercel.app`), and add the custom
+Set `Cors__AllowedOrigins__0` to the deployed origin (for example `https://enhance-front.vercel.app`), and add the custom
 domain as `Cors__AllowedOrigins__1` if one is used. Preview deployments have their own per-commit hostnames; either add
 the one being tested or keep previews pointed at a staging API that allows them.

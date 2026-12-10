@@ -7,6 +7,7 @@
  */
 import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
+import { requireEnv } from './lib/env.mjs';
 const PORT = 9383;
 const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--window-size=1440,1400','about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -62,7 +63,7 @@ await check('staff login', '/admin/login', 'form', ['form button[type=submit]', 
 const login = await fetch(`${api}/api/auth/login`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'X-Tenant': 'enhance' },
-  body: JSON.stringify({ email: 'admin@enhance.local', password: 'Enhance2026!' })
+  body: JSON.stringify({ email: 'admin@enhance.local', password: requireEnv('ENHANCE_ADMIN_PASSWORD') })
 });
 const session = await login.json();
 if (!session.token) { failures.push(`could not sign in for the composer check (${login.status})`); }

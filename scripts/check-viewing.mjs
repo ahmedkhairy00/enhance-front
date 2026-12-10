@@ -10,6 +10,10 @@ import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { requireEnv } from './lib/env.mjs';
+
+// Read before anything else runs: a check with no credential should say so, not fail at the login screen.
+const salesPassword = requireEnv('ENHANCE_ADMIN_PASSWORD');
 
 const PORT = 9385;
 const chrome = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, '--window-size=1440,1200', 'about:blank'], { stdio: 'ignore' });
@@ -86,7 +90,7 @@ else {
 
 // 4. the appointment and the customers land on the salesperson's desk
 await send('Page.navigate', { url: `${web}/admin/login` }); await sleep(4000);
-await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'Enhance2026!'); document.querySelector('form button').click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
+await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'${salesPassword}'); document.querySelector('form button').click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
 await sleep(1500);
 await send('Page.navigate', { url: `${web}/sales` }); await sleep(5000);
 report.desk = await ev(`(()=>{const t=document.body.innerText.replace(/\\s*\\n\\s*/g,' | '); return {text: t.slice(0, 400), rows: document.querySelectorAll('.row').length, hasToday: t.includes('Today'), hasCustomers: t.includes('My customers')};})()`);

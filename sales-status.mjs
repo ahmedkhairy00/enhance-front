@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1440,height:900}}); const p=await ctx.newPage();
+await p.goto('http://localhost:4200/');
+await p.evaluate(async()=>{const r=await fetch('http://127.0.0.1:5080/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-Tenant':'enhance'},body:JSON.stringify({email:'sara@enhance.local',password:'TestHero2026!'})});const j=await r.json();localStorage.setItem('enhance.token',j.token||j.accessToken);localStorage.setItem('enhance.tenant','enhance');});
+await p.goto('http://localhost:4200/sales',{waitUntil:'networkidle'}); await p.waitForTimeout(900);
+const t=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
+console.log('raw noshow token:', /noshow/i.test(t));
+console.log('labels found:', ['No show','Confirmed','Requested','Cancelled','Completed'].filter(l=>t.includes(l)));
+console.log('sample:', t.slice(t.indexOf('My customers'), t.indexOf('My customers')+220));
+await b.close();
