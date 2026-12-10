@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -39,11 +39,26 @@ import { NxButton } from '../../shared/nx-button/nx-button';
           <nx-button type="submit" size="lg" [busy]="saving()">{{ t('account.submit', 'Change the password') }}</nx-button>
         </form>
       </section>
+
+      <!-- The number a reset code goes to. It is here, on the person's own screen, because they are the one who knows
+           it; a person with no number still gets back in with the emailed link alone. -->
+      <section class="panel">
+        <h2 class="type-h2">{{ t('account.phoneTitle', 'Mobile number') }}</h2>
+        <p class="muted-on-dark">{{ t('account.phoneLede', 'When you forget your password, the link comes by email and a six digit code comes to this number. Without one, the emailed link alone gets you back in.') }}</p>
+        <form [formGroup]="phoneForm" (ngSubmit)="savePhone()" novalidate>
+          <nx-field id="account-phone" type="tel" [label]="t('account.phone', 'Mobile number')" formControlName="phone"
+            [error]="phoneError()" autocomplete="tel"
+            [hint]="t('account.phoneHint', 'In international format with the country code, for example +20 100 000 0000. Leave it empty to remove it.')" />
+          @if (phoneSaved()) { <p class="notice" role="status">{{ t('account.phoneSaved', 'Your mobile number has been saved.') }}</p> }
+          @if (phoneFailure()) { <p class="failure" role="alert">{{ phoneFailure() }}</p> }
+          <nx-button type="submit" [busy]="savingPhone()">{{ t('account.phoneSubmit', 'Save the number') }}</nx-button>
+        </form>
+      </section>
     </div>
   `,
   styleUrl: './admin-account.page.scss'
 })
-export class AdminAccountPage {
+export class AdminAccountPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
@@ -59,6 +74,48 @@ export class AdminAccountPage {
     newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/[0-9]/)]],
     confirmPassword: ['', [Validators.required]]
   });
+
+  readonly savingPhone = signal(false);
+  readonly phoneSaved = signal(false);
+  readonly phoneFailure = signal<string | null>(null);
+  readonly phoneForm = this.fb.nonNullable.group({ phone: [''] });
+
+  async ngOnInit(): Promise<void> {
+    // The number as the API holds it, so the field shows what is saved rather than an empty box.
+    try {
+      const me = await firstValueFrom(this.api.get<{ phoneNumber?: string | null }>('/api/auth/me'));
+      if (me?.phoneNumber) this.phoneForm.controls.phone.setValue(me.phoneNumber);
+    } catch {
+      // A screen that cannot read the number still saves one; nothing here is worth a failure message.
+    }
+  }
+
+  phoneError(): string | null {
+    const value = this.phoneForm.controls.phone.value.trim();
+    if (!value) return null;
+    return /^\+?[0-9][0-9\s\-()]{6,18}[0-9]$/.test(value)
+      ? null
+      : this.t('account.phoneInvalid', 'Include the country code, for example +20 100 000 0000.');
+  }
+
+  async savePhone(): Promise<void> {
+    this.phoneSaved.set(false);
+    this.phoneFailure.set(null);
+    if (this.phoneError()) return;
+    this.savingPhone.set(true);
+    try {
+      const saved = await firstValueFrom(
+        this.api.patch<{ phoneNumber: string | null }>('/api/auth/phone', { phone: this.phoneForm.controls.phone.value.trim() || null }));
+      this.phoneForm.controls.phone.setValue(saved?.phoneNumber ?? '');
+      this.phoneSaved.set(true);
+    } catch (error) {
+      const body = (error as HttpErrorResponse)?.error as { errors?: Record<string, string[]>; detail?: string } | undefined;
+      this.phoneFailure.set(body?.errors?.['phone']?.[0] ?? body?.detail
+        ?? this.t('account.phoneFailed', 'The number was not saved. Use the international format and try again.'));
+    } finally {
+      this.savingPhone.set(false);
+    }
+  }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 

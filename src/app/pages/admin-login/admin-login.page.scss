@@ -13,3 +13,8 @@ form { display: grid; gap: var(--space-4); margin-block: var(--space-8); }
   border-inline-start: var(--border-width-strong) solid var(--color-semantic-text-accent);
   color: var(--color-semantic-text-on-dark);
 }
+
+/* The way back in when the password is gone: it sits under the form, quieter than signing in. */
+.forgot { display: inline-block; margin-block-end: var(--space-4); color: var(--color-semantic-text-accent);
+  text-decoration: none; font-size: var(--font-small); }
+.forgot:hover, .forgot:focus-visible { text-decoration: underline; }

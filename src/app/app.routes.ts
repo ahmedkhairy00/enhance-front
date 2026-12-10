@@ -19,6 +19,10 @@ export const routes: Routes = [
   { path: 'sales', loadComponent: () => import('./pages/sales/sales.page').then(m => m.SalesPage), title: 'Sales desk' },
   { path: 'signup', loadComponent: () => import('./pages/signup/signup.page').then(m => m.SignupPage), title: 'Create a workspace' },
   { path: 'admin/login', loadComponent: () => import('./pages/admin-login/admin-login.page').then(m => m.AdminLoginPage), title: 'Admin sign in' },
+  // Getting back in: the request form, and the page the emailed link opens. Both are public, and both are outside
+  // the back-office frame because nobody is signed in yet.
+  { path: 'forgot-password', loadComponent: () => import('./pages/forgot-password/forgot-password.page').then(m => m.ForgotPasswordPage), title: 'Forgot password' },
+  { path: 'reset-password', loadComponent: () => import('./pages/reset-password/reset-password.page').then(m => m.ResetPasswordPage), title: 'Choose a new password' },
   // The print view sits outside the back-office frame on purpose: what the browser prints is the paper, not the frame.
   { path: 'admin/contracts/:id/print', loadComponent: () => import('./pages/contract-print/contract-print.page').then(m => m.ContractPrintPage), title: 'Contract' },
   {
