@@ -1,65 +1,88 @@
 /* The platform's own front page. Every colour, space, size and radius comes from the token pipeline; the numbers
-   written here are layout only - a hero band height, a maximum width for the screenshot, a measure for prose. */
+   written here are layout only - a maximum width for the desk, a measure for prose, a column ratio. */
 
 .top {
-  position: relative;
+  position: sticky;
+  inset-block-start: 0;
   z-index: var(--z-header);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-4);
-  padding-inline: var(--space-6);
-  background: var(--color-semantic-surface-page);
+  min-block-size: var(--size-header-height);
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 88%, transparent);
   border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  backdrop-filter: blur(12px);
+}
+
+.top__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  inline-size: 100%;
+  max-width: var(--size-container);
+  margin-inline: auto;
+  padding-inline: var(--space-8);
 }
 
 .top__brand {
   font-family: var(--font-family-display);
-  letter-spacing: 0.16em;
+  font-size: var(--font-h3);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-semantic-text-on-dark);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 html[dir='rtl'] .top__brand { letter-spacing: 0; }
 
+/* The menu, quiet: it says where the page goes without competing with the one gold button beside it. */
 .top__nav {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-6);
+  margin-inline-start: auto;
 }
 
 .top__link {
-  color: var(--color-semantic-text-on-dark);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--motion-base) var(--motion-ease);
 }
 
-/* The language picker: a visitor who lands in the wrong language has to be able to leave it. */
+.top__link:hover { color: var(--color-semantic-text-on-dark); }
+
+.top__end { display: flex; align-items: center; gap: var(--space-4); margin-inline-start: auto; }
+
+/* A language is a setting, not a call to action: no box, no border, the quietest thing in the row. */
 .lang {
   min-height: var(--size-touch-target);
-  padding-inline: var(--space-3);
+  padding-inline: 0;
   background: transparent;
   color: var(--color-semantic-text-on-dark-muted);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  border-radius: var(--radius-none);
+  border: 0;
   font-family: var(--font-family-body);
   font-size: var(--font-small);
   cursor: pointer;
 }
 
-.lang:hover { color: var(--color-semantic-text-on-dark); border-color: var(--color-semantic-text-accent); }
+.lang:hover { color: var(--color-semantic-text-on-dark); }
+
+.top__ctaShort { display: none; }
 
 /* ---------- hero ---------- */
 
+/* The slider fills the window under the header. dvh, not vh: on a phone the browser's own chrome comes and goes,
+   and vh measures the tallest state, which pushes the bottom controls under it. */
 .hero {
   position: relative;
   isolation: isolate;
   display: grid;
   align-content: safe center;
-  min-block-size: 40rem;
-  padding-block: var(--space-24);
+  min-block-size: calc(100vh - var(--size-header-height));
+  min-block-size: calc(100dvh - var(--size-header-height));
+  padding-block: var(--space-16) var(--space-24);
   overflow: hidden;
   background: var(--color-semantic-surface-page);
 }
@@ -227,6 +250,9 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
 }
 
 .benefit__title {
+  /* Side by side, a one-line title and a two-line title leave their bodies on different baselines.
+     Every card reserves two lines of its own leading, so the bodies in a row start level. */
+  min-block-size: 2.6em;
   margin: 0;
   font-family: var(--font-family-body);
   font-size: var(--font-h3);
@@ -241,11 +267,18 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
   max-inline-size: 34ch;
 }
 
-.benefits__note {
-  margin: var(--space-8) 0 0;
-  color: var(--color-semantic-text-on-light-muted);
-  font-size: var(--font-small);
+/* The language point closes the grid on its own row instead of hanging under the first column. */
+.benefit--wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-6);
+  align-items: baseline;
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-6);
 }
+
+.benefit--wide .benefit__body { max-inline-size: 56ch; }
 
 /* ---------- the desk ---------- */
 
@@ -263,20 +296,113 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
   max-inline-size: 46ch;
 }
 
-.desk__shot {
-  margin: var(--space-8) 0 0;
-  max-inline-size: 70rem;
+.desk__panel {
+  margin-block-start: var(--space-8);
+  max-inline-size: 76rem;
+  padding: var(--space-6);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-page);
 }
 
-.desk__shot img {
+.desk__panelTitle {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-family-display);
+  font-size: var(--font-h3);
+  line-height: var(--font-h3-line);
+}
+
+/* Fixed layout and a column width each: a cell cannot make its row taller than its neighbours, whatever is
+   written in it. The next step is one line, ellipsised, and the status chip has a column of its own. */
+.desk__table {
   inline-size: 100%;
-  block-size: auto;
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  border-radius: var(--radius-none);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.desk__table th {
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  text-align: start;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.desk__table th:nth-child(1) { inline-size: 24%; }
+.desk__table th:nth-child(2) { inline-size: 13%; }
+.desk__table th:nth-child(3) { inline-size: 19%; }
+.desk__table th:nth-child(4) { inline-size: 22%; }
+.desk__table th:nth-child(5) { inline-size: 13%; }
+.desk__table th:nth-child(6) { inline-size: 9%; }
+
+.desk__table td {
+  padding-block: var(--space-4);
+  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  vertical-align: middle;
+  font-size: var(--font-small);
+  line-height: var(--font-small-line);
+}
+
+.desk__table tr:last-child td { border-bottom: 0; }
+
+.cell__name { display: block; color: var(--color-semantic-text-on-dark); }
+
+.cell__mail {
+  display: block;
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell__step { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cell__muted { color: var(--color-semantic-text-on-dark-muted); }
+
+.cell--date {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  color: var(--color-semantic-text-on-dark-muted);
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-block;
+  justify-self: start;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-semantic-text-accent);
+  color: var(--color-semantic-text-accent);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chip--quiet {
+  border-color: var(--color-semantic-border-on-dark);
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.chip--overdue {
+  border-color: var(--color-semantic-feedback-danger-on-dark);
+  color: var(--color-semantic-feedback-danger-on-dark);
+}
+
+html[dir='rtl'] .chip {
+  font-family: var(--font-family-arabic);
+  font-size: var(--font-small);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .desk__caption {
-  margin-block-start: var(--space-3);
+  margin: var(--space-4) 0 0;
   color: var(--color-semantic-text-on-dark-muted);
   font-size: var(--font-small);
 }
@@ -429,12 +555,29 @@ html[dir='rtl'] .price__from { font-family: var(--font-family-arabic); font-size
 
 /* ---------- the last way in ---------- */
 
+/* A panel, not a column: the closing ask fills the band it sits in and the two buttons have a side of their own. */
 .close {
   display: grid;
-  gap: var(--space-4);
-  justify-items: start;
-  max-inline-size: 46rem;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  padding: var(--space-12);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-page);
 }
+
+.close__lead { display: grid; gap: var(--space-3); }
+
+.close__eyebrow {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+}
+
+html[dir='rtl'] .close__eyebrow { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0; text-transform: none; }
 
 .close__body {
   margin: 0;
@@ -444,12 +587,19 @@ html[dir='rtl'] .price__from { font-family: var(--font-family-arabic); font-size
   max-inline-size: 42ch;
 }
 
+.close__side { display: grid; gap: var(--space-3); }
+
 .close__trial {
-  margin: 0;
+  margin: 0 0 var(--space-2);
   color: var(--color-semantic-text-accent);
   font-size: var(--font-small);
   max-inline-size: 42ch;
 }
+
+.close__cta { display: block; }
+
+/* The button fills the column: a closing panel with two ragged-width buttons under it reads as a draft. */
+.close__cta nx-button { display: block; }
 
 /* ---------- foot ---------- */
 
@@ -475,36 +625,74 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 
 /* ---------- narrower ---------- */
 
+@media (max-width: 1199px) {
+  .top__nav { gap: var(--space-4); }
+  .top__link { font-size: var(--font-caption); }
+}
+
 @media (max-width: 1023px) {
+  .top__nav { display: none; }
   .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .close { grid-template-columns: minmax(0, 1fr); padding: var(--space-8); }
 }
 
 @media (max-width: 767px) {
-  .top { flex-wrap: wrap; padding-inline: var(--space-4); }
-  .top__nav { gap: var(--space-3); }
-  .top__link { display: none; }
+  .top__inner { padding-inline: var(--space-4); gap: var(--space-3); }
+  .top__brand { font-size: var(--font-body); letter-spacing: 0.12em; }
+  .top__end { gap: var(--space-3); }
+  .top__ctaFull { display: none; }
+  .top__ctaShort { display: inline; }
+  .lang { max-inline-size: 6rem; }
 
-  .hero {
-    align-content: end;
-    min-block-size: 0;
-    padding-block: var(--space-16) var(--space-24);
-  }
-
+  .hero { padding-block: var(--space-12) var(--space-24); }
   .hero__title { max-inline-size: 12ch; }
   .hero__sub { max-inline-size: 32ch; }
   .hero__actions { flex-direction: column; align-items: stretch; }
   .hero__bar { inset-block-end: var(--space-6); }
 
   .benefits { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .benefit--wide { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  /* One card per row, so a title has nothing beside it to align with and reserves no second line. */
+  .benefit__title { min-block-size: auto; }
 
-  .desk__shot { overflow-x: auto; padding-block-end: var(--space-2); }
-  .desk__shot img { min-inline-size: 34rem; }
+  /* One card per row: nothing sits beside it, so a title never needs to reserve a second line. */
+  .benefit__title { min-block-size: auto; }
+
+  /* A six-column table cannot be read on a phone, so each enquiry becomes a small card with its labels beside
+     its values. Nothing is dropped and nothing scrolls sideways. */
+  .desk__panel { padding: var(--space-4); }
+  .desk__table, .desk__table tbody, .desk__table tr, .desk__table td { display: block; }
+  .desk__table thead { display: none; }
+  .desk__table tr {
+    padding-block: var(--space-4);
+    border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  }
+  .desk__table tr:last-child { border-bottom: 0; }
+  .desk__table td {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-1);
+    border: 0;
+    align-items: baseline;
+  }
+  .desk__table td::before {
+    content: attr(data-label);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-caption);
+    letter-spacing: var(--font-caption-tracking);
+    text-transform: uppercase;
+    color: var(--color-semantic-text-on-dark-muted);
+  }
+  .desk__table td:first-child { display: block; padding-block-end: var(--space-2); }
+  .desk__table td:first-child::before { content: none; }
 
   .price { grid-template-columns: minmax(0, 1fr); }
   .price__card { padding: var(--space-6); }
   .price__actions { flex-direction: column; align-items: stretch; }
 
   .limits { grid-template-columns: minmax(0, 1fr); }
+  .close { padding: var(--space-6); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -22,17 +22,29 @@ import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platf
   imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal],
   template: `
     <header class="top">
-      <a class="top__brand" routerLink="/">Enhance</a>
-      <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
-        <select class="lang" [value]="language.current()" (change)="switchLanguage($event)"
-          [attr.aria-label]="t('platform.langLabel', 'Language')">
-          @for (option of language.languages(); track option.code) {
-            <option [value]="option.code">{{ option.nativeName }}</option>
-          }
-        </select>
-        <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
-        <a routerLink="/signup"><nx-button size="md">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-      </nav>
+      <div class="top__inner">
+        <a class="top__brand" routerLink="/">Enhance</a>
+        <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
+          <a class="top__link" href="#desk">{{ t('platform.nav.desk', 'The desk') }}</a>
+          <a class="top__link" href="#pricing">{{ t('platform.nav.price', 'Price') }}</a>
+          <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
+          <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
+        </nav>
+        <div class="top__end">
+          <!-- Selected on the option, not on the select: the select's own value is set before its options exist,
+               so binding it there left the picker reading English on an Arabic page. -->
+          <select class="lang" (change)="switchLanguage($event)"
+            [attr.aria-label]="t('platform.langLabel', 'Language')">
+            @for (option of language.languages(); track option.code) {
+              <option [value]="option.code" [selected]="option.code === language.current()">{{ option.nativeName }}</option>
+            }
+          </select>
+          <a class="top__cta" routerLink="/signup">
+            <span class="top__ctaFull"><nx-button size="md">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></span>
+            <span class="top__ctaShort"><nx-button size="md">{{ t('platform.hero.ctaShort', 'Try free') }}</nx-button></span>
+          </a>
+        </div>
+      </div>
     </header>
 
     <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
@@ -90,8 +102,13 @@ import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platf
             <p class="benefit__body">{{ t(item.bodyKey, '') }}</p>
           </li>
         }
+        <!-- The fifth point used to sit under the first column as a stray line. It is an item now, on its own
+             row, because "Arabic, right to left" is the reason a brokerage here picks this over a foreign tool. -->
+        <li class="benefit benefit--wide" [nxReveal]="280">
+          <h3 class="benefit__title">{{ t('platform.benefits.languages.title', 'Five languages') }}</h3>
+          <p class="benefit__body">{{ t('platform.benefits.languages.body', 'Arabic right to left, and English, French, Spanish and German.') }}</p>
+        </li>
       </ul>
-      <p class="benefits__note" nxReveal>{{ t('platform.benefits.note', '') }}</p>
     </nx-section>
 
     <nx-section surface="raised" anchor="desk">
@@ -99,10 +116,44 @@ import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platf
         <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
         <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
       </div>
-      <figure class="desk__shot" nxReveal>
-        <img [src]="deskShot()" [alt]="t('platform.desk.alt', 'The enquiries screen of a workspace.')" loading="lazy" />
-        <figcaption class="desk__caption">{{ t('platform.desk.caption', '') }}</figcaption>
-      </figure>
+      <div class="desk__panel" nxReveal>
+        <p class="desk__panelTitle">{{ t('platform.leads', 'Enquiries') }}</p>
+        <table class="desk__table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('platform.desk.colName', 'Name') }}</th>
+              <th scope="col">{{ t('platform.desk.colOwner', 'Owner') }}</th>
+              <th scope="col">{{ t('platform.desk.colProperty', 'Property') }}</th>
+              <th scope="col">{{ t('platform.desk.colStep', 'Next step') }}</th>
+              <th scope="col">{{ t('platform.desk.colStatus', 'Status') }}</th>
+              <th scope="col">{{ t('platform.desk.colDate', 'Date') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of enquiries; track row.email) {
+              <tr>
+                <td [attr.data-label]="t('platform.desk.colName', 'Name')">
+                  <span class="cell__name">{{ row.name }}</span>
+                  <span class="cell__mail">{{ row.email }}</span>
+                </td>
+                <td [attr.data-label]="t('platform.desk.colOwner', 'Owner')">
+                  @if (row.owner) { {{ row.owner }} } @else { <span class="cell__muted">{{ t('platform.desk.unassigned', 'Unassigned') }}</span> }
+                </td>
+                <td [attr.data-label]="t('platform.desk.colProperty', 'Property')">{{ row.property }}</td>
+                <td [attr.data-label]="t('platform.desk.colStep', 'Next step')">
+                  <span class="cell__step">{{ row.step || '—' }}</span>
+                </td>
+                <td [attr.data-label]="t('platform.desk.colStatus', 'Status')">
+                  <span class="chip" [class.chip--overdue]="row.status === 'overdue'"
+                    [class.chip--quiet]="row.status === 'closed'">{{ t('lead.status.' + row.status, row.status) }}</span>
+                </td>
+                <td class="cell--date" [attr.data-label]="t('platform.desk.colDate', 'Date')">{{ row.date }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="desk__caption">{{ t('platform.desk.caption', '') }}</p>
+      </div>
     </nx-section>
 
     <nx-section surface="light" anchor="pricing">
@@ -130,7 +181,7 @@ import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platf
       </div>
     </nx-section>
 
-    <nx-section surface="dark">
+    <nx-section surface="dark" anchor="limits">
       <div class="limits">
         <div nxReveal>
           <h2 class="type-h2">{{ t('platform.limits.title', 'What it does not do') }}</h2>
@@ -146,12 +197,15 @@ import { PLATFORM_PRICE, PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platf
 
     <nx-section surface="raised">
       <div class="close" nxReveal>
-        <h2 class="type-display">{{ t('platform.close.title', 'Start with your own workspace') }}</h2>
-        <p class="close__body">{{ t('platform.close.body', '') }}</p>
-        <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
-        <div class="hero__actions">
-          <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-          <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+        <div class="close__lead">
+          <p class="close__eyebrow">{{ t('platform.close.eyebrow', 'START HERE') }}</p>
+          <h2 class="type-display">{{ t('platform.close.title', 'Start with your own workspace') }}</h2>
+          <p class="close__body">{{ t('platform.close.body', '') }}</p>
+        </div>
+        <div class="close__side">
+          <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
+          <a class="close__cta" routerLink="/signup"><nx-button size="lg" [block]="true">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
+          <a class="close__cta" routerLink="/contact"><nx-button size="lg" variant="outline" [block]="true">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
         </div>
       </div>
     </nx-section>
@@ -199,11 +253,19 @@ export class PlatformHomePage implements OnDestroy {
     'platform.limits.portals'
   ];
 
-  /** The screenshot is of the product in the reader's language, so an Arabic page shows an Arabic desk. */
-  readonly deskShot = computed(() => {
-    const code = this.language.current();
-    return ['en', 'ar', 'de', 'es', 'fr'].includes(code) ? `assets/images/backoffice-${code}.png` : 'assets/images/backoffice-en.png';
-  });
+  /**
+   * The enquiries the desk shows. They are rows rather than a photograph of rows: a picture of a table cannot keep
+   * its own row heights, cannot be read on a phone, and cannot put "overdue" anywhere but where it was painted.
+   * The column headings and the status words are translated; the names, the properties and the dates are data.
+   */
+  readonly enquiries = [
+    { name: 'Hana Samir', email: 'hana.samir@example.com', owner: '', property: 'Cedar Line Townhouse', step: '', status: 'new', date: '12/7' },
+    { name: 'Youssef Ibrahim', email: 'youssef.i@example.com', owner: '', property: 'Saltwind Bay Chalet', step: '', status: 'qualified', date: '12/6' },
+    { name: 'Dina Mostafa', email: 'dina.mostafa@example.com', owner: 'Sara Mansour', property: 'North Fern Duplex', step: 'Answer the mortgage question', status: 'closed', date: '12/5' },
+    { name: 'Tarek Nabil', email: 'tarek.nabil@example.com', owner: 'Sara Mansour', property: 'Marigold Walk Apartment', step: 'Confirm the viewing', status: 'new', date: '11/29' },
+    { name: 'Omar Fathy', email: 'omar.fathy@example.com', owner: 'Sara Mansour', property: 'Amber Grove Villa', step: 'Send the floor plans', status: 'new', date: '11/24' },
+    { name: 'Mariam Adel', email: 'mariam.adel@example.com', owner: 'Sara Mansour', property: 'Nile View Penthouse', step: 'Call back about the asking price', status: 'overdue', date: '11/22' }
+  ];
 
   /** The figure and the team size, formatted the reader's way and read from one place: PLATFORM_PRICE. */
   private readonly numbers = computed(() => {
