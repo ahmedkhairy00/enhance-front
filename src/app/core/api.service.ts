@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL, DEFAULT_TENANT, TENANT_HEADER } from './api.config';
 import { siteSlug } from './site-context';
+import { readStored, removeStored, writeStored } from './browser';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -13,12 +14,12 @@ export class ApiService {
    * but a visitor who registers from the landing page is inside a workspace the build was not made for, so every
    * request after that sign-in has to name it. Kept in storage so a reload stays in the same workspace.
    */
-  private sessionTenant: string | null = localStorage.getItem('enhance.tenant');
+  private sessionTenant: string | null = readStored('enhance.tenant');
 
   setSessionTenant(slug: string | null): void {
     this.sessionTenant = slug;
-    if (slug) localStorage.setItem('enhance.tenant', slug);
-    else localStorage.removeItem('enhance.tenant');
+    if (slug) writeStored('enhance.tenant', slug);
+    else removeStored('enhance.tenant');
   }
 
   getSessionTenant(): string | null { return this.sessionTenant; }
@@ -68,7 +69,7 @@ export class ApiService {
     const tenant = siteSlug() || this.sessionTenant || DEFAULT_TENANT;
     if (tenant) headers = headers.set(TENANT_HEADER, tenant);
     if (json) headers = headers.set('Content-Type', 'application/json');
-    const token = localStorage.getItem('enhance.token');
+    const token = readStored('enhance.token');
     if (token) headers = headers.set('Authorization', `Bearer ${token}`);
     return headers;
   }

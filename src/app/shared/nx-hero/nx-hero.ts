@@ -249,6 +249,8 @@ export class NxHero implements OnDestroy {
   }
 
   private start(): void {
+    // Prerendering has no window, no document and nothing to animate; the markup is written as it stands.
+    if (typeof window === 'undefined') return;
     if (this.timer) clearInterval(this.timer);
     const total = this.slides().length;
     // Only a slider advances on its own: a video plays itself and a basic hero has nothing to advance to.

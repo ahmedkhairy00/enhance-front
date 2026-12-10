@@ -8,6 +8,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { SeoService } from '../../core/seo.service';
+import { currentOrigin } from '../../core/browser';
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /**
@@ -338,7 +339,7 @@ export class PlatformHomePage implements OnDestroy {
    * claim that is not on the page.
    */
   private applySeo(): void {
-    const origin = window.location.origin;
+    const origin = currentOrigin();
     const description = this.t('platform.meta.description', '');
     this.seo.apply({
       title: this.t('platform.meta.title', 'Enhance'),
@@ -414,6 +415,8 @@ export class PlatformHomePage implements OnDestroy {
   }
 
   private start(): void {
+    // Prerendering has no window, no document and nothing to animate; the markup is written as it stands.
+    if (typeof window === 'undefined') return;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     const total = this.slides.length;
