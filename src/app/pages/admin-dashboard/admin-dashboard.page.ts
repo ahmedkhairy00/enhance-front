@@ -8,6 +8,8 @@ import { AuthService } from '../../core/auth.service';
 import { PermissionsService } from '../../core/permissions.service';
 import { LanguageService } from '../../core/language.service';
 import { AdminOverview, MapPoint, Reports } from '../../core/models';
+import { NxBadge } from '../../shared/nx-badge/nx-badge';
+import { ThemeService } from '../../core/theme.service';
 
 interface Bar { label: string; leads: number; closed: number; x1: number; x2: number; y1: number; y2: number; w: number; cx: number }
 
@@ -18,7 +20,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
  */
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, NxBadge],
   template: `
     <div class="page">
       <header class="head">
@@ -64,8 +66,41 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
           }
         </section>
 
+        @if (personal() && compareLine(); as line) { <p class="compare">{{ line }}</p> }
+
+        <div class="grid">
+          <section class="card" [attr.aria-label]="t('dash.leadsByMonth', 'Enquiries by month')">
+            <header class="card__head">
+              <h2 class="type-h3">{{ t('dash.leadsByMonth', 'Enquiries by month') }}</h2>
+              <span class="legend">
+                <span class="legend__dot legend__dot--leads"></span>{{ t('dash.enquiries', 'Enquiries') }}
+                <span class="legend__dot legend__dot--closed"></span>{{ t('dash.closed', 'Closed') }}
+              </span>
+            </header>
+            @if (series().points.length) {
+              <svg class="chart" viewBox="0 0 300 120" role="img" [attr.aria-label]="t('dash.leadsByMonth', 'Enquiries by month')">
+                <defs>
+                  <linearGradient id="dash-area" x1="0" y1="0" x2="0" y2="1">
+                    <stop class="chart__stop chart__stop--from" offset="0" />
+                    <stop class="chart__stop chart__stop--to" offset="1" />
+                  </linearGradient>
+                </defs>
+                <line class="chart__axis" x1="0" y1="96" x2="300" y2="96" />
+                <path class="chart__area" [attr.d]="series().area" />
+                <path class="chart__line" [attr.d]="series().leads" />
+                <path class="chart__line chart__line--closed" [attr.d]="series().closed" />
+                @for (point of series().points; track point.label) {
+                  <circle class="chart__dot" [attr.cx]="point.cx" [attr.cy]="point.cy" r="2" />
+                  <text class="chart__label" [attr.x]="point.cx" y="112" text-anchor="middle">{{ point.label }}</text>
+                  <title>{{ point.label }}: {{ point.leads }} / {{ point.closed }}</title>
+                }
+              </svg>
+            } @else {
+              <p class="empty">{{ t('dash.noMonths', 'No enquiries have come in yet. The chart fills as they arrive.') }}</p>
+            }
+          </section>
+
         @if (personal()) {
-          @if (compareLine(); as line) { <p class="compare">{{ line }}</p> }
           <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.needsLook', 'Needs a look') }}</h2>
@@ -88,30 +123,6 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
         }
-
-        <div class="grid">
-          <section class="card" [attr.aria-label]="t('dash.leadsByMonth', 'Enquiries by month')">
-            <header class="card__head">
-              <h2 class="type-h3">{{ t('dash.leadsByMonth', 'Enquiries by month') }}</h2>
-              <span class="legend">
-                <span class="legend__dot legend__dot--leads"></span>{{ t('dash.enquiries', 'Enquiries') }}
-                <span class="legend__dot legend__dot--closed"></span>{{ t('dash.closed', 'Closed') }}
-              </span>
-            </header>
-            @if (bars().length) {
-              <svg class="chart" viewBox="0 0 300 120" role="img" [attr.aria-label]="t('dash.leadsByMonth', 'Enquiries by month')">
-                <line class="chart__axis" x1="0" y1="96" x2="300" y2="96" />
-                @for (bar of bars(); track bar.label) {
-                  <rect class="chart__bar chart__bar--leads" [attr.x]="bar.x1" [attr.y]="bar.y1" [attr.width]="bar.w" [attr.height]="96 - bar.y1" />
-                  <rect class="chart__bar chart__bar--closed" [attr.x]="bar.x2" [attr.y]="bar.y2" [attr.width]="bar.w" [attr.height]="96 - bar.y2" />
-                  <text class="chart__label" [attr.x]="bar.cx" y="112" text-anchor="middle">{{ bar.label }}</text>
-                  <title>{{ bar.label }}: {{ bar.leads }} / {{ bar.closed }}</title>
-                }
-              </svg>
-            } @else {
-              <p class="empty">{{ t('dash.noMonths', 'No enquiries have come in yet. The chart fills as they arrive.') }}</p>
-            }
-          </section>
 
           <section class="card" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
             <header class="card__head">
@@ -141,7 +152,9 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 @for (row of r.bestSelling; track row.id) {
                   <li class="rows__item">
                     <span class="rows__name">{{ row.title }}</span>
-                    <span class="rows__meta">{{ row.city }} · {{ propertyStatus(row.status) }}</span>
+                    <span class="rows__meta">{{ row.city }}
+                      <nx-badge [tone]="badgeTone(row.status)" [onLight]="theme.theme() === 'light'">{{ propertyStatus(row.status) }}</nx-badge>
+                    </span>
                     <span class="rows__value">{{ row.leads }} {{ t('dash.leadsShort', 'enquiries') }}</span>
                   </li>
                 }
@@ -205,6 +218,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
 export class AdminDashboardPage {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  readonly theme = inject(ThemeService);
   readonly roleLabels = inject(RoleLabels);
   readonly auth = inject(AuthService);
   private readonly permissions = inject(PermissionsService);
@@ -301,28 +315,52 @@ export class AdminDashboardPage {
 
   readonly totalLeads = computed(() => (this.reports()?.leadsByStatus ?? []).reduce((sum, row) => sum + row.count, 0));
 
-  readonly bars = computed<Bar[]>(() => {
+  /**
+   * The six months as a smooth line and a filled area, which reads the trend at a glance. The points are the same
+   * monthly numbers the API sends; nothing is interpolated into the figures, only the line between them is curved.
+   */
+  readonly series = computed(() => {
     const rows = this.reports()?.monthly ?? [];
-    if (!rows.length) return [];
+    if (!rows.length) {
+      return { points: [] as { label: string; cx: number; cy: number; leads: number; closed: number }[], leads: '', closed: '', area: '' };
+    }
     const max = Math.max(1, ...rows.flatMap(row => [row.leads, row.closed]));
-    const slot = 300 / rows.length;
-    const width = Math.min(16, slot * 0.28);
-    return rows.map((row, index) => {
-      const leadsHeight = Math.round((row.leads / max) * 84);
-      const closedHeight = Math.round((row.closed / max) * 84);
-      return {
-        label: row.month.slice(5),
-        leads: row.leads,
-        closed: row.closed,
-        x1: +(index * slot + slot * 0.16).toFixed(1),
-        x2: +(index * slot + slot * 0.16 + width + 3).toFixed(1),
-        y1: 96 - leadsHeight,
-        y2: 96 - closedHeight,
-        w: +width.toFixed(1),
-        cx: +(index * slot + slot / 2).toFixed(1)
-      };
-    });
+    const left = 10, right = 290, top = 8, base = 96;
+    const step = rows.length === 1 ? 0 : (right - left) / (rows.length - 1);
+    const x = (index: number) => +(left + index * step).toFixed(1);
+    const y = (value: number) => +(base - (value / max) * (base - top)).toFixed(1);
+    const leadsY = rows.map(row => y(row.leads));
+    const closedY = rows.map(row => y(row.closed));
+    const curve = (values: number[]) => {
+      let path = `M ${x(0)} ${values[0]}`;
+      if (rows.length === 1) return `${path} L ${right} ${values[0]}`;
+      for (let i = 0; i < values.length - 1; i++) {
+        const mid = +((x(i) + x(i + 1)) / 2).toFixed(1);
+        path += ` C ${mid} ${values[i]}, ${mid} ${values[i + 1]}, ${x(i + 1)} ${values[i + 1]}`;
+      }
+      return path;
+    };
+    const leadsPath = curve(leadsY);
+    return {
+      points: rows.map((row, index) => ({
+        label: row.month.slice(5), cx: x(index), cy: leadsY[index], leads: row.leads, closed: row.closed
+      })),
+      leads: leadsPath,
+      closed: curve(closedY),
+      area: `${leadsPath} L ${x(rows.length - 1)} ${base} L ${x(0)} ${base} Z`
+    };
   });
+
+  /** The unit's state is a token too; the pill takes the tone that belongs to it. */
+  badgeTone(status: string): 'neutral' | 'available' | 'reserved' | 'sold' | 'offplan' {
+    switch (status.toLowerCase()) {
+      case 'available': return 'available';
+      case 'reserved': return 'reserved';
+      case 'sold': return 'sold';
+      case 'offplan': return 'offplan';
+      default: return 'neutral';
+    }
+  }
 
   /** A property's state is a token too: available, reserved, sold. Same rule, its own dictionary family. */
   propertyStatus(status: string): string {
