@@ -1129,6 +1129,7 @@
   "campaigns.block.video": "Film",
   "campaigns.block.button": "Button",
   "campaigns.block.listing": "Unit",
+  "campaigns.block.project": "Project",
   "campaigns.block.quote": "Quote",
   "campaigns.block.divider": "Rule",
   "campaigns.block.spacer": "Space",
