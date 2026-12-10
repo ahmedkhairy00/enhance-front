@@ -123,9 +123,9 @@
 .table td {
   padding: var(--space-3);
   border-bottom: var(--border-width-hairline) solid var(--color-semantic-action-ghost);
-  /* A workspace name is typed by a person and can arrive as one long token. It wraps in its cell rather than
-     pushing the table, and the page, wider than the phone. */
-  overflow-wrap: anywhere;
+  /* A workspace name is typed by a person and can arrive as one long token. break-word, not anywhere: it
+     breaks a word only when the word cannot fit, so ordinary names keep their letters together. */
+  overflow-wrap: break-word;
 }
 
 .state {
