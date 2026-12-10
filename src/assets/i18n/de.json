@@ -1317,5 +1317,10 @@
   "appointments.move": "Verschieben",
   "appointments.moveFailed": "Dieser Termin wurde nicht verschoben.",
   "appointments.moveSave": "Verschieben",
-  "appointments.moveTitle": "Auf eine andere Zeit verschieben"
+  "appointments.moveTitle": "Auf eine andere Zeit verschieben",
+  "appointments.assign": "Zuordnen",
+  "appointments.assignFailed": "Dieser Termin wurde nicht übergeben.",
+  "appointments.assignSave": "Übergeben",
+  "appointments.assignTitle": "Diesen Termin übergeben an",
+  "appointments.pickBroker": "Makler wählen"
 }

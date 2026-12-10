@@ -1317,5 +1317,10 @@
   "appointments.move": "Mover",
   "appointments.moveFailed": "No se movió esa cita.",
   "appointments.moveSave": "Mover",
-  "appointments.moveTitle": "Mover a otra hora"
+  "appointments.moveTitle": "Mover a otra hora",
+  "appointments.assign": "Asignar",
+  "appointments.assignFailed": "No se cedió esa cita.",
+  "appointments.assignSave": "Ceder",
+  "appointments.assignTitle": "Ceder esta cita a",
+  "appointments.pickBroker": "Elija un agente"
 }

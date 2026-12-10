@@ -164,7 +164,35 @@ interface SlotGroup { label: string; slots: { value: string; label: string }[] }
                       {{ t('appointments.move', 'Move') }}
                     </nx-button>
                   }
+                  @if (canAssign()) {
+                    <nx-button variant="ghost" (pressed)="startAssign(appointment)">
+                      {{ t('appointments.assign', 'Assign') }}
+                    </nx-button>
+                  }
                 </li>
+                @if (assigningId() === appointment.id) {
+                  <li class="row row--move">
+                    <span class="row__main">
+                      <span class="book__label">{{ t('appointments.assignTitle', 'Hand this appointment to') }}</span>
+                      <select class="book__select" [value]="assignPick()"
+                              (change)="assignPick.set($any($event.target).value)">
+                        <option value="">{{ t('appointments.pickBroker', 'Choose a broker') }}</option>
+                        @for (person of assignable(appointment); track person.id) {
+                          <option [value]="person.id">{{ person.name }}</option>
+                        }
+                      </select>
+                      @if (assignError()) { <span class="row__sub">{{ assignError() }}</span> }
+                    </span>
+                    <span class="book__actions">
+                      <nx-button [disabled]="assignSaving() || !assignPick()" (pressed)="saveAssign()">
+                        {{ t('appointments.assignSave', 'Hand it over') }}
+                      </nx-button>
+                      <nx-button variant="ghost" (pressed)="cancelAssign()">
+                        {{ t('appointments.cancel', 'Cancel') }}
+                      </nx-button>
+                    </span>
+                  </li>
+                }
                 @if (movingId() === appointment.id) {
                   <li class="row row--move">
                     <span class="row__main">
@@ -253,6 +281,12 @@ export class AdminAppointmentsPage implements OnInit {
   readonly moveSaving = signal(false);
   readonly moveError = signal<string | null>(null);
   readonly moveGroups = computed<SlotGroup[]>(() => this.groups(this.moving()));
+
+  // ---- handing an appointment to another broker ----
+  readonly assigningId = signal<string | null>(null);
+  readonly assignPick = signal('');
+  readonly assignSaving = signal(false);
+  readonly assignError = signal<string | null>(null);
 
   /**
    * The free times, grouped by the day they fall on in the workspace's own clock. The labels are formatted in the
@@ -367,8 +401,10 @@ export class AdminAppointmentsPage implements OnInit {
     this.availability.set(null);
     if (!unitId) return;
     try {
+      const brokerId = this.brokerPick() || this.calendar()?.viewerId || '';
       this.availability.set(await firstValueFrom(
-        this.api.get<ViewingAvailability>('/api/viewings/availability', { propertyId: unitId, days: 14 })));
+        this.api.get<ViewingAvailability>('/api/viewings/availability',
+          { propertyId: unitId, brokerId, days: 14 })));
     } catch {
       this.bookingError.set(this.t('appointments.noSlots', 'Choose a unit to see the free times'));
     }
@@ -385,9 +421,12 @@ export class AdminAppointmentsPage implements OnInit {
     this.movePick.set('');
     this.moveError.set(null);
     try {
+      // The person the appointment belongs to is asked for with the unit, so a time they are already booked on
+      // elsewhere never appears in the list. The API leaves the answer unchanged when no broker is named.
+      const brokerId = appointment.ownerId ?? this.calendar()?.viewerId ?? '';
       this.moving.set(await firstValueFrom(
         this.api.get<ViewingAvailability>('/api/viewings/availability',
-          { propertyId: appointment.propertyId, days: 14 })));
+          { propertyId: appointment.propertyId, brokerId, days: 14 })));
     } catch {
       this.moveError.set(this.t('appointments.noSlots', 'Choose a unit to see the free times'));
     }
@@ -416,6 +455,51 @@ export class AdminAppointmentsPage implements OnInit {
         ?? this.t('appointments.moveFailed', 'That appointment was not moved.'));
     } finally {
       this.moveSaving.set(false);
+    }
+  }
+
+  /**
+   * Handing an appointment to somebody is the team's work, so the action is offered only to a caller holding the
+   * team calendar, and only the people the calendar already returned are on the list. Picking up work nobody owns
+   * for yourself is a different question and is not offered here.
+   */
+  canAssign(): boolean {
+    return this.canSeeEveryone();
+  }
+
+  assignable(appointment: Viewing): AppointmentBroker[] {
+    return this.brokers().filter(person => person.id !== appointment.ownerId);
+  }
+
+  startAssign(appointment: Viewing): void {
+    this.assigningId.set(appointment.id);
+    this.assignPick.set('');
+    this.assignError.set(null);
+    this.cancelMove();
+  }
+
+  cancelAssign(): void {
+    this.assigningId.set(null);
+    this.assignPick.set('');
+    this.assignError.set(null);
+  }
+
+  async saveAssign(): Promise<void> {
+    const id = this.assigningId();
+    if (!id || !this.assignPick()) return;
+    this.assignSaving.set(true);
+    this.assignError.set(null);
+    try {
+      await firstValueFrom(this.api.put<Viewing>(`/api/admin/viewings/${id}/owner`,
+        { ownerId: this.assignPick() }));
+      this.cancelAssign();
+      await this.load();
+    } catch (error) {
+      const body = (error as { error?: { detail?: string; title?: string } })?.error;
+      this.assignError.set(body?.detail ?? body?.title
+        ?? this.t('appointments.assignFailed', 'That appointment was not handed over.'));
+    } finally {
+      this.assignSaving.set(false);
     }
   }
 
