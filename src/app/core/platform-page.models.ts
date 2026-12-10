@@ -52,25 +52,35 @@ export interface PageWrite {
  * The nine blocks the page is made of, in the order a visitor reads them, with the fields each one carries.
  * A kind outside this list is rendered by the page as plain text, so the console offers it a title and a body only.
  */
-export const PAGE_BLOCKS: { key: string; label: string; hint: string; fields: string[]; items: boolean }[] = [
-  { key: 'hero', label: 'The opening slider', hint: 'The picture or video a visitor lands on, the headline over it and the one way in.', fields: ['eyebrow', 'title', 'body', 'buttonLabel', 'buttonUrl'], items: true },
+export const PAGE_BLOCKS: { key: string; label: string; hint: string; fields: string[]; items: boolean; itemFields?: string[] }[] = [
+  { key: 'hero', label: 'The opening slider', hint: 'The picture or video a visitor lands on, the headline over it and the one way in.', fields: ['eyebrow', 'title', 'subtitle', 'body', 'actionLabel', 'actionUrl'], items: true },
   { key: 'gate-gets', label: 'What a brokerage gets', hint: 'The six things the product does for a brokerage, one item each.', fields: ['title', 'body'], items: true },
   { key: 'holds', label: 'What the workspace holds', hint: 'The four records it keeps, one item each.', fields: ['title', 'body'], items: true },
   { key: 'who', label: 'Who it is for', hint: 'The four people it is built for, one item each.', fields: ['title', 'body'], items: true },
-  { key: 'day', label: 'A day with it', hint: 'What a working day looks like inside it.', fields: ['title', 'body'], items: true },
+  { key: 'day', label: 'A day with it', hint: 'What a working day looks like inside it.', fields: ['title', 'body'], items: true, itemFields: ['label', 'value'] },
   { key: 'evidence', label: 'What the desk looks like', hint: 'The screenshot block. Hidden while it carries no picture.', fields: ['title', 'body'], items: false },
   { key: 'gate-nots', label: 'What it does not do', hint: 'The limits, stated plainly. This block is the reason people trust the rest.', fields: ['title', 'body'], items: true },
-  { key: 'price', label: 'The price', hint: 'Empty and hidden until there is a real offer to show. Nothing is ever generated here.', fields: ['title', 'body', 'buttonLabel', 'buttonUrl'], items: false },
-  { key: 'close', label: 'The closing call', hint: 'The last thing on the page, and the last way in.', fields: ['title', 'body', 'buttonLabel', 'buttonUrl'], items: false }
+  { key: 'price', label: 'The price', hint: 'Empty and hidden until there is a real offer to show. Nothing is ever generated here.', fields: ['title', 'body', 'actionLabel', 'actionUrl'], items: false },
+  { key: 'close', label: 'The closing call', hint: 'The last thing on the page, and the last way in.', fields: ['title', 'body', 'actionLabel', 'actionUrl'], items: false }
 ];
 
 export const FIELD_LABELS: Record<string, string> = {
   eyebrow: 'Small line above the title',
   title: 'Title',
+  subtitle: 'Line under the title',
   body: 'Body',
-  buttonLabel: 'Button label',
-  buttonUrl: 'Button address'
+  actionLabel: 'Button label',
+  actionUrl: 'Button address',
+  label: 'Label',
+  value: 'Value'
 };
+
+/**
+ * The fields the API stores on a block and on an item. Anything outside these lists is refused by the write, so the
+ * screen offers exactly these and nothing it cannot save.
+ */
+export const SECTION_FIELDS = ['eyebrow', 'title', 'subtitle', 'body', 'actionLabel', 'actionUrl'];
+export const ITEM_FIELDS = ['title', 'body', 'label', 'value'];
 
 export function blockFor(key: string) {
   return PAGE_BLOCKS.find(block => block.key === key) ?? { key, label: key, hint: '', fields: ['title', 'body'], items: false };

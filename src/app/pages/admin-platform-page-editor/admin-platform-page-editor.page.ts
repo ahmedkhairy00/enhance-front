@@ -195,8 +195,8 @@ export class AdminPlatformPageEditorPage {
   hint(key: string): string { return this.language.t(`pageEditor.blockHint.${key}`, blockFor(key).hint); }
   fields(key: string): string[] { return blockFor(key).fields; }
   hasItems(key: string): boolean { return blockFor(key).items; }
-  /** An item is a quote or a card: a title and a body, and its own media. */
-  itemFields(_key: string): string[] { return ['title', 'body']; }
+  /** An item is a card or a quote: a title and a body, a label and a value on a stats block, and its own media. */
+  itemFields(key: string): string[] { return blockFor(key).itemFields ?? ['title', 'body']; }
   fieldLabel(field: string): string { return this.language.t(`pageEditor.field.${field}`, FIELD_LABELS[field] ?? field); }
   languageName(): string { return LANGUAGES.find(l => l.code === this.lang())?.name ?? this.lang(); }
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
