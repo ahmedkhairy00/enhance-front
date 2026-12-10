@@ -1313,5 +1313,9 @@
   "appointments.save": "Book it",
   "appointments.saveFailed": "That appointment was not saved.",
   "appointments.unit": "Unit",
-  "appointments.when": "Time"
+  "appointments.when": "Time",
+  "appointments.move": "Move",
+  "appointments.moveFailed": "That appointment was not moved.",
+  "appointments.moveSave": "Move it",
+  "appointments.moveTitle": "Move to another time"
 }

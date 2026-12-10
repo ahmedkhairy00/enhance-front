@@ -1313,5 +1313,9 @@
   "appointments.save": "احجز",
   "appointments.saveFailed": "لم يتم حفظ الموعد.",
   "appointments.unit": "الوحدة",
-  "appointments.when": "الوقت"
+  "appointments.when": "الوقت",
+  "appointments.move": "نقل",
+  "appointments.moveFailed": "لم يتم نقل الموعد.",
+  "appointments.moveSave": "انقل",
+  "appointments.moveTitle": "النقل إلى وقت آخر"
 }

@@ -1313,5 +1313,9 @@
   "appointments.save": "Réserver",
   "appointments.saveFailed": "Ce rendez-vous n'a pas été enregistré.",
   "appointments.unit": "Bien",
-  "appointments.when": "Heure"
+  "appointments.when": "Heure",
+  "appointments.move": "Déplacer",
+  "appointments.moveFailed": "Ce rendez-vous n'a pas été déplacé.",
+  "appointments.moveSave": "Déplacer",
+  "appointments.moveTitle": "Déplacer à une autre heure"
 }
