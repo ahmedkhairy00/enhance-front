@@ -23,7 +23,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
         <div>
           <p class="eyebrow">{{ t('contracts.eyebrow', 'BACK OFFICE') }}</p>
           <h1 class="type-display">{{ t('contracts.title', 'Contracts') }}</h1>
-          <p class="hint">{{ t('contracts.lead', 'Sale and rent contracts, written on your own wording and printed from a stored copy.') }}</p>
+          <p class="hint">{{ t('contracts.lead', 'Sale, rent and commercial contracts, written on your own wording and printed from a stored copy.') }}</p>
         </div>
         <div class="head__actions">
           <a class="link" routerLink="/admin/contract-template">{{ t('contracts.template', 'Contract wording') }}</a>
@@ -61,6 +61,7 @@ import { NxSection } from '../../shared/nx-section/nx-section';
                 <span class="row__sub">{{ row.unitTitle }} · {{ row.buyerName }}</span>
               </span>
               <span class="row__amount">{{ money(row.totalAmount, row.currency) }}</span>
+              <span class="row__type">{{ typeLabel(row.type) }}</span>
               <nx-badge [tone]="tone(row.status)">{{ statusLabel(row.status) }}</nx-badge>
               <span class="row__sub row__owner">{{ row.ownerName ?? t('contracts.unassigned', 'Unassigned') }}</span>
               <span class="row__actions">
@@ -98,6 +99,13 @@ export class AdminContractsPage implements OnInit {
     { value: 'signed' as const, label: this.t('contracts.signed', 'Signed') },
     { value: 'cancelled' as const, label: this.t('contracts.cancelled', 'Cancelled') }
   ]);
+
+  /** The kind of paper, in the reader's language: a commercial lease is not shown as a rent. */
+  typeLabel(type: ContractSummary['type']): string {
+    if (type === 'rent') return this.t('contracts.rent', 'Rent');
+    if (type === 'commercial') return this.t('contracts.commercial', 'Commercial lease');
+    return this.t('contracts.sale', 'Sale');
+  }
 
   readonly visible = computed(() => {
     const term = this.query().trim().toLowerCase();

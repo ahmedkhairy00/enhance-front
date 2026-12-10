@@ -1279,5 +1279,11 @@
   "property.category.chalet": "Chalet",
   "property.category.administrative-office": "Administrative office",
   "property.category.commercial": "Commercial",
-  "property.category.land": "Land"
+  "property.category.land": "Land",
+  "contracts.commercial": "Commercial lease",
+  "contracts.paper": "Which paper",
+  "contracts.shelf": "Wording by type",
+  "contracts.characters": "characters",
+  "contracts.emptyBody": "Empty",
+  "contracts.shelfHint": "Every type keeps its own wording. A contract prints the wording of its own type."
 }

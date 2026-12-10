@@ -59,6 +59,7 @@ interface ContractForm {
           <select id="contract-type" class="select" [value]="form().type" (change)="setType(value($event))">
             <option value="sale">{{ t('contracts.sale', 'Sale') }}</option>
             <option value="rent">{{ t('contracts.rent', 'Rent') }}</option>
+            <option value="commercial">{{ t('contracts.commercial', 'Commercial lease') }}</option>
           </select>
         </div>
         <div class="grid__cell">
@@ -203,7 +204,7 @@ export class AdminContractEditorPage implements OnInit {
 
   value(event: Event): string { return (event.target as HTMLSelectElement).value; }
 
-  setType(value: string): void { this.set('type', value === 'rent' ? 'rent' : 'sale'); }
+  setType(value: string): void { this.set('type', value === 'rent' || value === 'commercial' ? value : 'sale'); }
 
   setStatus(value: string): void {
     const allowed: ContractStatus[] = ['draft', 'issued', 'signed', 'cancelled'];

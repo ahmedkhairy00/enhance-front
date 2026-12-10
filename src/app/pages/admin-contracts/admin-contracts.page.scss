@@ -20,5 +20,6 @@
 .row__main { display: grid; gap: var(--space-1); flex: 1 1 240px; }
 .row__sub { color: var(--color-semantic-text-on-dark-muted); }
 .row__amount { font-variant-numeric: tabular-nums; color: var(--color-semantic-text-on-dark); }
+.row__type { color: var(--color-semantic-text-on-dark-muted); font-family: var(--font-caption); font-size: var(--font-caption); }
 .row__owner { flex: 0 1 160px; }
 .row__actions { display: flex; gap: var(--space-3); }

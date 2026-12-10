@@ -335,7 +335,7 @@
   "contracts.issueDate": "Date d'établissement",
   "contracts.issued": "Émis",
   "contracts.language": "Langue du document",
-  "contracts.lead": "Contrats de vente et de location, rédigés avec votre propre texte et imprimés depuis une copie enregistrée.",
+  "contracts.lead": "Contrats de vente, de location et de location commerciale, rédigés selon votre propre formule et imprimés depuis une copie enregistrée.",
   "contracts.loadFailed": "Les contrats ne se sont pas chargés. Rechargez la page.",
   "contracts.loadOne": "Ce contrat ne s'est pas chargé. Il appartient peut-être à quelqu'un d'autre.",
   "contracts.money": "Montants et paiement",
@@ -1279,5 +1279,11 @@
   "property.category.chalet": "Chalet",
   "property.category.administrative-office": "Bureau administratif",
   "property.category.commercial": "Commercial",
-  "property.category.land": "Terrain"
+  "property.category.land": "Terrain",
+  "contracts.commercial": "Bail commercial",
+  "contracts.paper": "Quel document",
+  "contracts.shelf": "Texte par type",
+  "contracts.characters": "caractères",
+  "contracts.emptyBody": "Vide",
+  "contracts.shelfHint": "Chaque type a son propre texte. Un contrat imprime le texte de son type."
 }

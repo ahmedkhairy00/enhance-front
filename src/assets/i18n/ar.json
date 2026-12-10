@@ -335,7 +335,7 @@
   "contracts.issueDate": "تاريخ التحرير",
   "contracts.issued": "صادر",
   "contracts.language": "لغة الورقة",
-  "contracts.lead": "عقود البيع والإيجار، مكتوبة بصياغتكم ومطبوعة من نسخة محفوظة.",
+  "contracts.lead": "عقود البيع والإيجار والإيجار التجاري، مكتوبة بصياغتك أنت ومطبوعة من نسخة محفوظة.",
   "contracts.loadFailed": "لم يتم تحميل العقود. أعد تحميل الصفحة.",
   "contracts.loadOne": "لم يتم تحميل هذا العقد. قد يكون مسندا لشخص آخر.",
   "contracts.money": "المبالغ والسداد",
@@ -1279,5 +1279,11 @@
   "property.category.chalet": "شاليه",
   "property.category.administrative-office": "مكتب إداري",
   "property.category.commercial": "تجاري",
-  "property.category.land": "أرض"
+  "property.category.land": "أرض",
+  "contracts.commercial": "إيجار تجاري",
+  "contracts.paper": "أي ورقة",
+  "contracts.shelf": "الصياغة حسب النوع",
+  "contracts.characters": "حرف",
+  "contracts.emptyBody": "فارغ",
+  "contracts.shelfHint": "لكل نوع صياغته. العقد يطبع صياغة نوعه."
 }
