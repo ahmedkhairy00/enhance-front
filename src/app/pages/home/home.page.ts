@@ -6,7 +6,7 @@ import { LanguageService } from '../../core/language.service';
 import { ApiService } from '../../core/api.service';
 import { composedHomeSections } from '../../core/composed-home';
 import { MediaUrlPipe } from '../../core/media-url';
-import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem, TeamMember } from '../../core/models';
+import { PagedResult, PropertySummary, PROPERTY_TYPES, ProjectSummary, Section, SectionItem, ContentTeamMember } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxHero } from '../../shared/nx-hero/nx-hero';
 import { NxSearchStrip } from '../../shared/nx-search-strip/nx-search-strip';
@@ -492,7 +492,7 @@ export class HomePage implements OnInit {
   readonly propertyTypes = PROPERTY_TYPES;
 
   /** How many homes each type holds, straight from the catalogue, so a tile's number is never invented. */
-  readonly teamMembers = signal<TeamMember[]>([]);
+  readonly teamMembers = signal<ContentTeamMember[]>([]);
   private readonly typeCounts = signal<Record<string, number>>({});
   readonly categoryTiles = computed(() => {
     const counts = this.typeCounts();
@@ -575,7 +575,7 @@ export class HomePage implements OnInit {
     // The team block is staff accounts, so it is fetched on its own: a failure here leaves the block hidden
     // rather than emptying the catalogue above it.
     try {
-      const team = await this.api.get<TeamMember[]>('/api/content/team', { lang: this.language.current() }).toPromise();
+      const team = await this.api.get<ContentTeamMember[]>('/api/content/team', { lang: this.language.current() }).toPromise();
       this.teamMembers.set(team ?? []);
     } catch {
       this.teamMembers.set([]);

@@ -104,6 +104,7 @@ export interface RoutingRow {
 export interface AdminUser {
   id: string; email: string; fullName: string; jobTitle: string | null; isActive: boolean;
   roles: string[]; roleLabels?: string[]; createdAt: string; avatarUrl: string | null;
+  teamId?: string | null; teamName?: string | null;
 }
 
 export interface AdminOverview {
@@ -159,7 +160,7 @@ export interface PropertyPerformance {
   leads: number; closedLeads: number; agent: string | null;
 }
 export interface UserPerformance {
-  id: string; name: string; email: string | null; role: string; properties: number;
+  id: string; name: string; email: string | null; role: string; properties: number; projects: number;
   leads: number; closedLeads: number; closedValue: number; score: number;
 }
 export interface MonthPoint { month: string; leads: number; closed: number; closedValue: number }
@@ -284,7 +285,11 @@ export interface DeletedRecord {
   deletedAt: string | null; deletedByUserId: string | null; deletedBy: string | null; deletedReason: string | null;
 }
 
-export interface TeamMember { fullName: string; jobTitle?: string | null; avatarUrl?: string | null }
+/**
+ * A person on the public site's team block, from /api/content/team. Named for where it comes from, because the
+ * backend has a second TeamMember for the teams feature (id, email, roles) that the front does not read yet.
+ */
+export interface ContentTeamMember { fullName: string; jobTitle?: string | null; avatarUrl?: string | null }
 
 /** One person whose appointments the calendar can show, with how many of them fall inside the range. */
 export interface AppointmentBroker { id: string; name: string; avatarUrl: string | null; role: string; count: number }
