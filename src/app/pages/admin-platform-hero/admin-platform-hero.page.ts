@@ -1,12 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxField } from '../../shared/nx-field/nx-field';
-import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from '../platform-home/platform-home.content';
+import { PLATFORM_SLIDES } from '../platform-home/platform-home.content';
 
 interface SlideDraft {
   key: string; image: string; video: string; poster: string; title: string; body: string; action: string; url: string;
@@ -21,10 +21,12 @@ interface LanguageDraft { code: string; nativeName: string; isRtl: boolean }
  * The slider on the platform's own front page, on its own screen: the slides, the words over them and one call to
  * action each, in every language the site runs.
  *
- * It reads and writes /api/platform/hero, which stores the slides as the platform page's hero section, so this
- * screen and the public page cannot disagree. A slide carries either a photograph or a video, and the page renders
- * whichever is set. A page that has never been saved answers isConfigured false, and the screen starts from the
- * three built-in slides so the first save has something to save rather than an empty form.
+ * It reads and writes the platform page itself (/api/platform/page), taking the block whose key is "hero" and
+ * sending the whole page back with that block's items replaced, so this screen and the public page cannot disagree.
+ * The slider's own endpoints were retired when the page took over as the one writer for every block on it; this
+ * screen is the slider's editor until the full page screen replaces it, and it is deliberately kept small.
+ * A slide carries either a photograph or a video, and the page renders whichever is set. A page with no slides yet
+ * starts the screen from the three built-in ones, so the first save has something to save rather than an empty form.
  */
 @Component({
   selector: 'app-admin-platform-hero',
@@ -51,11 +53,6 @@ interface LanguageDraft { code: string; nativeName: string; isRtl: boolean }
         <section class="panel">
           <h2 class="type-h2">{{ t('heroAdmin.slides', 'Slides') }}</h2>
           <p class="muted-on-dark">{{ t('platformHero.slidesHint', 'The first slide is the one a visitor sees. Up to eight, and each one carries a single way in.') }}</p>
-          <div class="grid">
-            <nx-field id="platform-hero-interval" type="number" [label]="t('heroAdmin.interval', 'Seconds per slide')"
-              [hint]="t('heroAdmin.intervalHint', 'Between 2 and 20.')" formControlName="intervalSeconds" />
-          </div>
-
           <ul class="slides" formArrayName="slides">
             @for (slide of slides.controls; track slide; let i = $index) {
               <li class="slide" [formGroupName]="i">
@@ -167,7 +164,6 @@ export class AdminPlatformHeroPage implements OnInit {
   readonly preview = signal<SlideDraft>({ key: '', image: '', video: '', poster: '', title: '', body: '', action: '', url: '' });
 
   readonly form: FormGroup = this.fb.group({
-    intervalSeconds: [PLATFORM_SLIDE_SECONDS, [Validators.required, Validators.min(2), Validators.max(20)]],
     slides: this.fb.array<FormGroup>([])
   });
 
@@ -244,31 +240,70 @@ export class AdminPlatformHeroPage implements OnInit {
     this.saving.set(true);
     this.failed.set(false);
     this.status.set('');
-    const value = this.form.getRawValue() as { intervalSeconds: number; slides: SlideDraft[] };
+    const value = this.form.getRawValue() as { slides: SlideDraft[] };
     try {
-      await firstValueFrom(this.api.put('/api/platform/hero', {
-        intervalSeconds: Math.round(Number(value.intervalSeconds)),
-        slides: value.slides.map((slide, index) => ({
-          imageUrl: (slide.image ?? '').trim(),
-          videoUrl: (slide.video ?? '').trim() || null,
-          posterUrl: (slide.poster ?? '').trim() || null,
-          title: (slide.title ?? '').trim(),
-          body: (slide.body ?? '').trim() || null,
-          actionLabel: (slide.action ?? '').trim() || null,
-          actionUrl: (slide.url ?? '').trim() || null,
-          translations: Object.fromEntries(this.languages()
-            .map(language => [language.code, this.text(index, language.code)])
-            .filter(([, text]) => !!((text as SlideText).title || (text as SlideText).body || (text as SlideText).action)))
-        }))
-      }).pipe(timeout(10000)));
+      // The page is one document and the hero is one block on it, so the save sends the whole page back: the hero
+      // block carries this screen's slides, and every other block is echoed exactly as it was read.
+      const page = await firstValueFrom(this.api.get<PlatformPageDto>('/api/platform/page').pipe(timeout(8000)));
+      const own = page.defaultLanguage ?? this.language.current();
+      const sections = page.sections.map(section => section.key === 'hero'
+        ? { ...this.echo(section), items: value.slides.map((slide, index) => this.item(slide, index, own)) }
+        : this.echo(section));
+
+      await firstValueFrom(this.api.put('/api/platform/page', { sections }).pipe(timeout(10000)));
       this.status.set(this.t('platformHero.saved', 'Saved. The front page shows this the next time it loads.'));
     } catch (error) {
       this.failed.set(true);
       this.status.set(this.t('platformHero.failed', 'That did not save. Check the fields and try again.'));
-      console.warn('platform hero save failed', error);
+      console.warn('platform page save failed', error);
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** One slide as the page write takes it: its media, its one link, and its words in every language. */
+  private item(slide: SlideDraft, index: number, own: string): PageItemWrite {
+    const video = (slide.video ?? '').trim();
+    const image = (slide.image ?? '').trim();
+    const poster = (slide.poster ?? '').trim();
+    const translations: Record<string, PageItemText> = {
+      [own]: {
+        title: (slide.title ?? '').trim() || null,
+        body: (slide.body ?? '').trim() || null,
+        label: (slide.action ?? '').trim() || null
+      }
+    };
+    for (const language of this.languages()) {
+      const text = this.text(index, language.code);
+      translations[language.code] = {
+        title: (text.title ?? '').trim() || null,
+        body: (text.body ?? '').trim() || null,
+        label: (text.action ?? '').trim() || null
+      };
+    }
+
+    return {
+      // A slide that came from the page keeps its id; one this screen added has none yet, and the page creates it.
+      id: /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(slide.key) ? slide.key : null,
+      url: (slide.url ?? '').trim() || null,
+      media: { type: video ? 'video' : image ? 'image' : null, url: video || image || null, posterUrl: poster || null },
+      translations
+    };
+  }
+
+  /** A block this screen does not edit, sent back as it was read so the page write leaves it exactly as it was. */
+  private echo(section: PlatformPageSectionDto): PageSectionWrite {
+    return {
+      id: section.id,
+      key: section.key,
+      kind: section.kind,
+      isVisible: section.isVisible,
+      media: section.media,
+      translations: section.translations,
+      items: section.items.map(item => ({
+        id: item.id, url: item.url ?? null, media: item.media, translations: item.translations ?? {}
+      }))
+    };
   }
 
   private syncPreview(): void {
@@ -289,34 +324,40 @@ export class AdminPlatformHeroPage implements OnInit {
     });
   }
 
-  /** Reads what the API has. False means nothing has been saved yet, which is not an error. */
+  /** Reads the page and takes its hero block. False means no slides are on it yet, which is not an error. */
   private async read(): Promise<boolean> {
     try {
-      const hero = await firstValueFrom(
-        this.api.get<PlatformHeroAdminDto>('/api/platform/hero').pipe(timeout(8000))
+      const page = await firstValueFrom(
+        this.api.get<PlatformPageDto>('/api/platform/page').pipe(timeout(8000))
       );
-      const own = hero.defaultLanguage ?? this.language.current();
-      this.languages.set((hero.languages ?? [])
+      const own = page.defaultLanguage ?? this.language.current();
+      this.languages.set((page.languages ?? [])
         .filter(code => code !== own)
         .map(code => {
           const known = this.language.languages().find(language => language.code === code);
           return { code, nativeName: known?.nativeName ?? code.toUpperCase(), isRtl: known?.isRtl ?? false };
         }));
 
-      if (!hero.isConfigured || !hero.slides?.length) return false;
+      const hero = page.sections?.find(section => section.key === 'hero');
+      if (!hero || !hero.items?.length) return false;
 
-      this.form.get('intervalSeconds')?.setValue(hero.intervalSeconds || PLATFORM_SLIDE_SECONDS);
       this.slides.clear();
       const texts: Record<string, SlideText[]> = {};
-      for (const slide of hero.slides) {
+      for (const item of hero.items) {
+        const media = item.media;
+        const ownText = item.translations?.[own];
         this.slides.push(this.group({
-          key: slide.id, image: slide.imageUrl ?? '', video: slide.videoUrl ?? '', poster: slide.posterUrl ?? '',
-          title: slide.title ?? '', body: slide.body ?? '', action: slide.actionLabel ?? '', url: slide.actionUrl ?? ''
+          key: item.id,
+          image: media?.type === 'image' ? media.url ?? '' : '',
+          video: media?.type === 'video' ? media.url ?? '' : '',
+          poster: media?.posterUrl ?? '',
+          title: ownText?.title ?? '', body: ownText?.body ?? '', action: ownText?.label ?? '',
+          url: item.url ?? ''
         }));
         for (const language of this.languages()) {
-          const text = slide.translations?.[language.code];
+          const text = item.translations?.[language.code];
           (texts[language.code] ??= []).push({
-            title: text?.title ?? '', body: text?.body ?? '', action: text?.actionLabel ?? ''
+            title: text?.title ?? '', body: text?.body ?? '', action: text?.label ?? ''
           });
         }
       }
@@ -325,21 +366,69 @@ export class AdminPlatformHeroPage implements OnInit {
     } catch (error) {
       this.failed.set(true);
       this.status.set(this.t('platformHero.readFailed', 'The saved slider could not be read. The page keeps showing what it has; check your access and try again.'));
-      console.warn('platform hero read failed', error);
+      console.warn('platform page read failed', error);
       return false;
     }
   }
 }
 
-/** One slide as the console reads it: what it shows, and the words it carries in every language. */
-interface PlatformHeroAdminDto {
-  isConfigured: boolean;
-  intervalSeconds: number;
-  defaultLanguage?: string;
+/** The words one item carries in one language. */
+interface PageItemText { title?: string | null; body?: string | null; label?: string | null; value?: string | null }
+
+/** The words one block carries in one language. */
+interface PageSectionText {
+  eyebrow?: string | null; title?: string | null; subtitle?: string | null;
+  body?: string | null; actionLabel?: string | null; actionUrl?: string | null;
+}
+
+/** One picture or one video, and the frame a video shows before it plays. */
+interface PlatformPageMedia { type: string | null; url: string | null; posterUrl: string | null }
+
+/** One item of a block as the console reads it. */
+interface PlatformPageItemDto {
+  id: string;
+  sortOrder: number;
+  url?: string | null;
+  media: PlatformPageMedia;
+  translations?: Record<string, PageItemText>;
+}
+
+/** One block of the page as the console reads it. */
+interface PlatformPageSectionDto {
+  id: string;
+  key: string;
+  kind: string;
+  sortOrder: number;
+  isVisible: boolean;
+  media: PlatformPageMedia;
+  translations?: Record<string, PageSectionText>;
+  items: PlatformPageItemDto[];
+}
+
+/** The page as the console reads it: every block, the languages it runs, and when it last changed. */
+interface PlatformPageDto {
+  slug: string;
+  updatedAt?: string;
+  sections: PlatformPageSectionDto[];
   languages?: string[];
-  slides: {
-    id: string; sortOrder: number; imageUrl: string; videoUrl?: string | null; posterUrl?: string | null;
-    title: string; body: string | null; actionLabel: string | null; actionUrl: string | null;
-    translations?: Record<string, { title?: string; body?: string; actionLabel?: string }>;
-  }[];
+  defaultLanguage?: string;
+}
+
+/** One item as the page write takes it. */
+interface PageItemWrite {
+  id: string | null;
+  url: string | null;
+  media: PlatformPageMedia;
+  translations: Record<string, PageItemText>;
+}
+
+/** One block as the page write takes it. */
+interface PageSectionWrite {
+  id: string;
+  key: string;
+  kind: string;
+  isVisible: boolean;
+  media: PlatformPageMedia;
+  translations?: Record<string, PageSectionText>;
+  items: PageItemWrite[];
 }
