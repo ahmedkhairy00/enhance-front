@@ -66,6 +66,7 @@ export interface PropertyAdminSummary {
   city: string; district: string; isFeatured: boolean; coverUrl: string | null;
   coverLqip: string | null; projectName: string | null; mediaCount: number;
   projectId: string | null; isPublished: boolean;
+  isVip?: boolean;
 }
 
 /** Exactly the body POST and PUT /api/admin/properties take, so the form cannot invent a field. */
@@ -119,6 +120,7 @@ export interface Lead {
   ownerId: string | null; ownerName: string | null; nextStep: string | null; nextStepDueAt: string | null;
   routingReason: string | null; followUpCount: number; isOverdue: boolean;
   assistantContext?: AssistantContext | null;
+  isVip?: boolean;
 }
 
 export interface Campaign {
@@ -189,6 +191,7 @@ export interface ProjectAdmin {
   completionDate: string | null; propertyCount: number; approvalReference: string | null;
   approvalAuthority: string | null; isAdvertisable: boolean; notAdvertisableReason: string | null;
   latitude: number | null; longitude: number | null; imageUrl: string | null;
+  isVip?: boolean;
 }
 
 export interface MissingTranslation { namespace: string; entityKey: string; field: string; defaultValue: string }
