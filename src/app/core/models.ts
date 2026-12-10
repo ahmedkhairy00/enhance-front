@@ -19,6 +19,7 @@ export interface Section {
   subtitle?: string | null; body?: string | null; imageUrl?: string | null;
   actionLabel?: string | null; actionUrl?: string | null; items: SectionItem[];
   dataJson?: string | null;
+  secondaryLabel?: string | null;
 }
 
 export interface SitePage { id: string; slug: string; title: string; metaDescription?: string | null; sections: Section[] }
@@ -104,6 +105,7 @@ export interface AdminOverview {
   properties: number; publishedProperties: number; projects: number; leads: number; newLeads: number;
   users: number; activeUsers: number; mediaAssets: number; storageBytes: number; campaigns: number;
   translations: number; tenant: string; tenants: number;
+  scope?: string;
 }
 
 export interface AssistantContext {
@@ -121,7 +123,8 @@ export interface Lead {
 
 export interface Campaign {
   id: string; name: string; subject: string; audience: string; status: string; totalCount: number;
-  sentCount: number; failedCount: number; skippedCount: number; createdAt: string;
+  sentCount: number; failedCount: number; skippedCount: number; blockCount?: number;
+  preheader?: string | null; audienceRole?: string | null; createdAt: string;
   startedAt: string | null; completedAt: string | null;
 }
 
@@ -159,6 +162,7 @@ export interface Reports {
   kpis: ReportKpi[]; bestSelling: PropertyPerformance[]; worstSelling: PropertyPerformance[];
   topUsers: UserPerformance[]; leaderboard: UserPerformance[]; monthly: MonthPoint[]; leadsByStatus: StatusCount[];
   map: MapPoint[];
+  scope?: string;
 }
 
 export interface MapPoint {

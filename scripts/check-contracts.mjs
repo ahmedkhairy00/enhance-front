@@ -24,9 +24,20 @@ const walk = (dir, ext) => {
   return out;
 };
 
+// This gate compares the frontend against the backend source, so it needs a backend checkout. It used to print a
+// line and exit 0 when there was none, which made a build without a backend read as a green contracts check.
+// Now it fails, and the one place that legitimately has no backend is Vercel, where the front deploys alone: there
+// it says loudly that the check did not run, so nobody reads that build as proof of anything.
 if (!fs.existsSync(apiRoot)) {
-  console.log(`contracts: skipped, backend not found at ${apiRoot}`);
-  process.exit(0);
+  const noBackendHere = Boolean(process.env.VERCEL) || process.env.SKIP_CONTRACTS === '1';
+  const message = `contracts: NOT RUN - no backend checkout at ${apiRoot}. Set API_ROOT to the backend repository.`;
+  if (noBackendHere) {
+    console.log(`${message} This host deploys the frontend alone (VERCEL/SKIP_CONTRACTS set), so the check is skipped by choice, not passed.`);
+    process.exit(0);
+  }
+  console.error(message);
+  console.error('Refusing to report a contracts check that never ran. Set API_ROOT, or SKIP_CONTRACTS=1 to skip it on purpose.');
+  process.exit(1);
 }
 
 // ---------- routes ----------
