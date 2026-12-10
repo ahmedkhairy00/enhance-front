@@ -1258,5 +1258,22 @@
   "platform.price.fact.size": "Three plans. Which one fits depends on how many people work in the workspace and how much it holds.",
   "platform.price.fact.users": "Every plan caps the number of users. There is no per-seat charge: you pick the plan your team fits in.",
   "platform.price.fact.trial": "Fourteen days on the Growth plan, with no card. Nothing is deleted when the trial ends.",
-  "platform.desk.colStatus": "Status"
+  "platform.desk.colStatus": "Status",
+  "props.allCategories": "Any category",
+  "props.category": "Category",
+  "admin.allDevelopers": "All developers",
+  "admin.noDeveloper": "No developer",
+  "admin.developerHint": "Pick the developer record. The project shows that record name.",
+  "propEdit.category": "Category",
+  "propEdit.categoryNone": "Not set",
+  "property.category.apartment": "Apartment",
+  "property.category.villa": "Villa",
+  "property.category.townhouse": "Townhouse",
+  "property.category.duplex": "Duplex",
+  "property.category.penthouse": "Penthouse",
+  "property.category.ground-floor-with-garden": "Ground floor with garden",
+  "property.category.chalet": "Chalet",
+  "property.category.administrative-office": "Administrative office",
+  "property.category.commercial": "Commercial",
+  "property.category.land": "Land"
 }

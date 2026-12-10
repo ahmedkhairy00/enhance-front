@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, computed, inject, signal } from '@angula
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { PermissionsService } from '../../core/permissions.service';
 import { AuthService } from '../../core/auth.service';
 import { describeApiError } from '../../core/api-error';
 import { LanguageService } from '../../core/language.service';
@@ -9,8 +10,7 @@ import { focusFirstInvalid } from '../../core/focus';
 import { mediaUrl } from '../../core/media-url';
 import {
   AdminUser, LISTING_STATUSES, Media, PagedResult, ProjectAdmin, PROPERTY_TYPES,
-  PropertyDetail, PropertyUpsert
-} from '../../core/models';
+  PropertyDetail, PropertyUpsert, UNIT_CATEGORIES} from '../../core/models';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -23,7 +23,7 @@ interface Draft {
   bedrooms: string; bathrooms: string; areaSqm: string; parkingSpaces: string; floor: string;
   city: string; district: string; address: string; latitude: string; longitude: string;
   projectId: string; agentId: string; isPublished: boolean; isFeatured: boolean; slug: string;
-  features: string[];
+  features: string[]; category: string;
 }
 
 const blank = (): Draft => ({
@@ -31,7 +31,7 @@ const blank = (): Draft => ({
   bedrooms: '0', bathrooms: '0', areaSqm: '', parkingSpaces: '', floor: '',
   city: '', district: '', address: '', latitude: '', longitude: '',
   projectId: '', agentId: '', isPublished: false, isFeatured: false, slug: '',
-  features: []
+  features: [], category: ''
 });
 
 /**
@@ -93,6 +93,13 @@ const blank = (): Draft => ({
                 <span>{{ t('propEdit.status', 'Status') }}</span>
                 <select id="status" [value]="form().status" (change)="set('status', $any($event.target).value)">
                   @for (option of statuses; track option) { <option [value]="option">{{ statusLabel(option) }}</option> }
+                </select>
+              </label>
+              <label class="pick">
+                <span>{{ t('propEdit.category', 'Category') }}</span>
+                <select id="category" [value]="form().category" (change)="set('category', $any($event.target).value)">
+                  <option value="">{{ t('propEdit.categoryNone', 'Not set') }}</option>
+                  @for (option of categories; track option) { <option [value]="option">{{ categoryLabel(option) }}</option> }
                 </select>
               </label>
             </div>
@@ -294,6 +301,7 @@ const blank = (): Draft => ({
 export class AdminPropertyEditorPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionsService);
   private readonly language = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -302,6 +310,7 @@ export class AdminPropertyEditorPage implements OnInit {
 
   readonly types = PROPERTY_TYPES;
   readonly statuses = LISTING_STATUSES;
+  readonly categories = UNIT_CATEGORIES;
   readonly currencies = CURRENCIES;
 
   readonly isNew = signal(true);
@@ -336,7 +345,9 @@ export class AdminPropertyEditorPage implements OnInit {
 
     try {
       if (!this.auth.user()) await this.auth.restore();
-      if (!this.auth.isAuthenticated() || !(this.auth.user()?.roles ?? []).includes('Admin')) {
+      // The permission component, not the role: a Manager granted admin.listings runs the inventory too.
+      await this.permissions.load();
+      if (!this.auth.isAuthenticated() || !this.permissions.visible('admin.listings')) {
         this.loadError.set(this.t('props.notAdmin', 'Managing the inventory is an admin task. Ask an admin for access.'));
         return;
       }
@@ -381,6 +392,10 @@ export class AdminPropertyEditorPage implements OnInit {
 
   typeLabel(type: string): string { return type.charAt(0).toUpperCase() + type.slice(1); }
   statusLabel(status: string): string { return this.t(`property.status.${status}`, status.charAt(0).toUpperCase() + status.slice(1)); }
+  categoryLabel(category: string): string {
+    const words = category.replace(/-/g, ' ');
+    return this.t(`property.category.${category}`, words.charAt(0).toUpperCase() + words.slice(1));
+  }
 
   thumb(photo: Media): string {
     const smallest = [...(photo.variants ?? [])].sort((a, b) => a.width - b.width)[0];
@@ -552,6 +567,7 @@ export class AdminPropertyEditorPage implements OnInit {
       description: form.description.trim() ? form.description.trim() : null,
       type: form.type,
       status: form.status,
+      category: form.category || null,
       price: Number(form.price),
       currency: form.currency,
       bedrooms: int(form.bedrooms),
@@ -600,6 +616,7 @@ export class AdminPropertyEditorPage implements OnInit {
       isPublished: property.isPublished,
       isFeatured: property.isFeatured,
       slug: property.slug ?? '',
+      category: property.category ?? '',
       features: property.features ?? []
     });
     await this.loadPhotos(id);

@@ -2,10 +2,11 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { PermissionsService } from '../../core/permissions.service';
 import { AuthService } from '../../core/auth.service';
 import { describeApiError } from '../../core/api-error';
 import { LanguageService } from '../../core/language.service';
-import { LISTING_STATUSES, PagedResult, PropertyAdminSummary } from '../../core/models';
+import { LISTING_STATUSES, PagedResult, PropertyAdminSummary, UNIT_CATEGORIES } from '../../core/models';
 import { MediaUrlPipe } from '../../core/media-url';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -59,6 +60,13 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
             <select id="filter-status" [value]="status()" (change)="setStatus($any($event.target).value)">
               <option value="">{{ t('props.allStatuses', 'Any status') }}</option>
               @for (option of statuses; track option) { <option [value]="option">{{ statusLabel(option) }}</option> }
+            </select>
+          </label>
+          <label class="pick">
+            <span>{{ t('props.category', 'Category') }}</span>
+            <select id="filter-category" [value]="category()" (change)="setCategory($any($event.target).value)">
+              <option value="">{{ t('props.allCategories', 'Any category') }}</option>
+              @for (option of categories; track option) { <option [value]="option">{{ categoryLabel(option) }}</option> }
             </select>
           </label>
           <label class="pick">
@@ -167,10 +175,12 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
 export class AdminPropertiesPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionsService);
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
 
   readonly statuses = LISTING_STATUSES;
+  readonly categories = UNIT_CATEGORIES;
   readonly items = signal<PropertyAdminSummary[]>([]);
   readonly ready = signal(false);
   readonly error = signal<string | null>(null);
@@ -179,11 +189,16 @@ export class AdminPropertiesPage implements OnInit {
   readonly project = signal('');
   readonly status = signal('');
   readonly visibility = signal('');
+  readonly category = signal('');
   readonly pending = signal<PropertyAdminSummary | null>(null);
   readonly deleting = signal(false);
 
   readonly signedIn = computed(() => this.auth.isAuthenticated());
-  readonly isAdmin = computed(() => (this.auth.user()?.roles ?? []).includes('Admin'));
+  /**
+   * Who may run the inventory is the `admin.listings` permission component, not the Admin role: a workspace can grant
+   * it to a Manager. The route asks the same question before it opens, so this is the second half of one answer.
+   */
+  readonly isAdmin = computed(() => this.permissions.visible('admin.listings'));
 
   readonly projectOptions = computed(() => {
     const seen = new Map<string, string>();
@@ -200,9 +215,11 @@ export class AdminPropertiesPage implements OnInit {
     const project = this.project();
     const status = this.status();
     const visibility = this.visibility();
+    const category = this.category();
     return this.items().filter(item => {
       if (project && item.projectId !== project) return false;
       if (status && item.status !== status) return false;
+      if (category && (item.category ?? '') !== category) return false;
       if (visibility === 'published' && !item.isPublished) return false;
       if (visibility === 'hidden' && item.isPublished) return false;
       if (!term) return true;
@@ -231,6 +248,11 @@ export class AdminPropertiesPage implements OnInit {
   setProject(value: string): void { this.project.set(value); }
   setStatus(value: string): void { this.status.set(value); }
   setVisibility(value: string): void { this.visibility.set(value); }
+  setCategory(value: string): void { this.category.set(value); }
+  categoryLabel(category: string): string {
+    const words = category.replace(/-/g, ' ');
+    return this.t(`property.category.${category}`, words.charAt(0).toUpperCase() + words.slice(1));
+  }
 
   create(): void { void this.router.navigateByUrl('/admin/properties/new'); }
   edit(row: PropertyAdminSummary): void { void this.router.navigate(['/admin/properties', row.id]); }

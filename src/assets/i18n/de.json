@@ -1258,5 +1258,22 @@
   "platform.price.fact.size": "Drei Pläne. Welcher passt, hängt davon ab, wie viele Menschen im Arbeitsbereich arbeiten und wie viel er aufnimmt.",
   "platform.price.fact.users": "Jeder Plan begrenzt die Zahl der Nutzer. Es gibt keinen Preis pro Nutzer: Sie wählen den Plan, in den Ihr Team passt.",
   "platform.price.fact.trial": "Vierzehn Tage im Plan Growth, ohne Karte. Am Ende der Testphase wird nichts gelöscht.",
-  "platform.desk.colStatus": "Status"
+  "platform.desk.colStatus": "Status",
+  "props.allCategories": "Alle Kategorien",
+  "props.category": "Kategorie",
+  "admin.allDevelopers": "Alle Bauträger",
+  "admin.noDeveloper": "Kein Bauträger",
+  "admin.developerHint": "Wähle den Bauträger-Datensatz. Das Projekt zeigt den Namen dieses Datensatzes.",
+  "propEdit.category": "Kategorie",
+  "propEdit.categoryNone": "Nicht gesetzt",
+  "property.category.apartment": "Wohnung",
+  "property.category.villa": "Villa",
+  "property.category.townhouse": "Reihenhaus",
+  "property.category.duplex": "Duplex",
+  "property.category.penthouse": "Penthouse",
+  "property.category.ground-floor-with-garden": "Erdgeschoss mit Garten",
+  "property.category.chalet": "Chalet",
+  "property.category.administrative-office": "Büro",
+  "property.category.commercial": "Gewerbe",
+  "property.category.land": "Grundstück"
 }
