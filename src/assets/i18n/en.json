@@ -1296,5 +1296,6 @@
   "dash.compareLast": "Last month",
   "dash.compareNow": "This month",
   "dash.compareLeads": "enquiries",
-  "dash.compareClosed": "closed"
+  "dash.compareClosed": "closed",
+  "admin.themeLight": "Light theme"
 }

@@ -218,7 +218,9 @@ export const tokens = {
       },
       "feedback": {
         "success": "#2F6B4A",
-        "danger": "#A8452F"
+        "danger": "#A8452F",
+        "successOnDark": "#2F6B4A",
+        "dangerOnDark": "#A8452F"
       }
     },
     "dark": {
@@ -242,7 +244,9 @@ export const tokens = {
       },
       "feedback": {
         "success": "#8FC7A8",
-        "danger": "#E08A75"
+        "danger": "#E08A75",
+        "successOnDark": "#8FC7A8",
+        "dangerOnDark": "#E08A75"
       }
     }
   }

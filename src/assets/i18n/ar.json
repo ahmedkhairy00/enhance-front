@@ -1296,5 +1296,6 @@
   "dash.compareLast": "الشهر الماضي",
   "dash.compareNow": "هذا الشهر",
   "dash.compareLeads": "استفسارًا",
-  "dash.compareClosed": "مغلقًا"
+  "dash.compareClosed": "مغلقًا",
+  "admin.themeLight": "الوضع الفاتح"
 }

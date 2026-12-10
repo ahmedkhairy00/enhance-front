@@ -1296,5 +1296,6 @@
   "dash.compareLast": "El mes pasado",
   "dash.compareNow": "Este mes",
   "dash.compareLeads": "consultas",
-  "dash.compareClosed": "cerradas"
+  "dash.compareClosed": "cerradas",
+  "admin.themeLight": "Tema claro"
 }
