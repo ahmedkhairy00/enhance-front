@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -211,6 +211,7 @@ export class PlatformHomePage implements OnDestroy {
 
   private readonly api = inject(ApiService);
   private readonly seo = inject(SeoService);
+  private readonly pendingTasks = inject(PendingTasks);
 
   /** What the operator saved, when they have saved anything. Null means the page is showing its own slider. */
   private readonly saved = signal<{ intervalSeconds: number; slides: PlatformHeroSlideDto[] } | null>(null);
@@ -318,6 +319,9 @@ export class PlatformHomePage implements OnDestroy {
    * and keeps the built-in three, so this call failing or being empty changes nothing a visitor sees.
    */
   private async loadSavedHero(): Promise<void> {
+    // Registered as pending work so the build-time render waits for the operator's slides instead of writing the
+    // built-in ones into the HTML and swapping them a moment later. In a browser this changes nothing.
+    const done = this.pendingTasks.add();
     try {
       const hero = await firstValueFrom(
         this.api.get<PlatformHeroDto>('/api/content/platform/hero', { lang: this.language.current() }).pipe(timeout(6000))
@@ -328,6 +332,8 @@ export class PlatformHomePage implements OnDestroy {
       this.start();
     } catch {
       // The built-in slider stands.
+    } finally {
+      done();
     }
   }
 
