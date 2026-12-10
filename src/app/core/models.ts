@@ -165,10 +165,18 @@ export interface UserPerformance {
 }
 export interface MonthPoint { month: string; leads: number; closed: number; closedValue: number }
 export interface StatusCount { status: string; count: number }
+/** One bucket of the period series: a day (yyyy-MM-dd), an ISO week (yyyy-Www) or a month (yyyy-MM). */
+export interface SeriesPoint { period: string; leads: number; closed: number; closedValue: number }
+/** The same figures at three grains. Every bucket in the window is present, empty or not, so a gap is a real zero. */
+export interface ReportSeries { daily: SeriesPoint[]; weekly: SeriesPoint[]; monthly: SeriesPoint[] }
+/** One team against the others. Empty for a caller who does not read the whole workspace. */
+export interface TeamComparison { id: string; name: string | null; manager: string | null; units: number; leads: number; closed: number; closedValue: number }
+
 export interface Reports {
   kpis: ReportKpi[]; bestSelling: PropertyPerformance[]; worstSelling: PropertyPerformance[];
   topUsers: UserPerformance[]; leaderboard: UserPerformance[]; monthly: MonthPoint[]; leadsByStatus: StatusCount[];
   map: MapPoint[];
+  series?: ReportSeries | null; teams?: TeamComparison[] | null;
   scope?: string;
 }
 
