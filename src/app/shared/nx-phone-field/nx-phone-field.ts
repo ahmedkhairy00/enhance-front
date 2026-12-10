@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, injec
 import { LanguageService } from '../../core/language.service';
 import { DIAL_COUNTRIES } from '../../core/dial-countries';
 
-interface Row { iso: string; dial: string; name: string; }
+interface Row { iso: string; dial: string; name: string; nameEn: string; flag: string; }
 
 /**
  * A phone number with its country beside it. The country's dialling code sits in the field itself, so what will be
@@ -54,6 +54,7 @@ interface Row { iso: string; dial: string; name: string; }
               <li>
                 <button type="button" class="phone__option" role="option" [attr.aria-selected]="row.dial === dial()"
                   (click)="choose(row)">
+                  <span class="phone__flag" aria-hidden="true">{{ row.flag }}</span>
                   <span class="phone__name">{{ row.name }}</span>
                   <span class="phone__codeText" dir="ltr">{{ row.dial }}</span>
                 </button>
@@ -92,10 +93,15 @@ export class NxPhoneField {
   private readonly names = computed<Row[]>(() => {
     const locale = this.language.current() || 'en';
     let display: Intl.DisplayNames | null = null;
+    let english: Intl.DisplayNames | null = null;
     try { display = new Intl.DisplayNames([locale], { type: 'region' }); } catch { display = null; }
+    try { english = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { english = null; }
     const rows = DIAL_COUNTRIES.map(c => ({
       iso: c.iso, dial: c.dial,
       name: display?.of(c.iso) ?? c.iso,
+      // Kept only to search with, so somebody reading Arabic can still type "Egypt" and find مصر.
+      nameEn: english?.of(c.iso) ?? c.iso,
+      flag: flagOf(c.iso),
     }));
     const egypt = rows.filter(r => r.iso === 'EG');
     const rest = rows.filter(r => r.iso !== 'EG').sort((a, b) => a.name.localeCompare(b.name, locale));
@@ -106,7 +112,8 @@ export class NxPhoneField {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.names();
     return this.names().filter(r =>
-      r.name.toLowerCase().includes(q) || r.iso.toLowerCase().includes(q) || r.dial.replace('+', '').startsWith(q.replace('+', '')));
+      r.name.toLowerCase().includes(q) || r.nameEn.toLowerCase().includes(q) ||
+      r.iso.toLowerCase().includes(q) || r.dial.replace('+', '').startsWith(q.replace('+', '')));
   });
 
   /** A code typed by hand, offered only when the search looks like one and is not already in the list. */
@@ -169,4 +176,16 @@ export class NxPhoneField {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+}
+
+/**
+ * A country's flag as one character, built from its ISO alpha-2 code: the two letters become the regional indicator
+ * symbols that fonts draw as a flag. No asset, no extra request, and it sits in the same place in every language.
+ * Windows Chrome has no glyphs for these and draws the two letters instead, which is a font gap rather than a bug
+ * in the page; the row still reads country and code.
+ */
+function flagOf(iso: string): string {
+  const code = (iso ?? '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return '';
+  return String.fromCodePoint(...[...code].map(letter => 0x1f1e6 + letter.charCodeAt(0) - 65));
 }
