@@ -118,7 +118,7 @@ import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
         <section class="desk__block">
           <h2 class="type-h2">{{ t('sales.calendar', 'My calendar') }}</h2>
           @if (calendar(); as view) {
-            <nx-calendar [days]="view.days" [anchor]="monthAnchor()" [today]="today" [weekStart]="weekStart()"
+            <nx-calendar [days]="view.days" [anchor]="monthAnchor()" [today]="today" [zone]="view.timeZone" [weekStart]="weekStart()"
                          [selected]="pickedDay()" (picked)="pickedDay.set($event)" (monthChange)="setMonth($event)" />
             @if (pickedDay(); as day) {
               <ul class="rows">

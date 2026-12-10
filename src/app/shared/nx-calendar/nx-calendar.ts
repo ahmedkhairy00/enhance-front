@@ -94,6 +94,8 @@ export class NxCalendar {
   readonly anchor = input<string>('');
   readonly today = input<string>('');
   readonly selected = input<string | null>(null);
+  /** The workspace's time zone. A person working from another country still reads the hours the desk keeps. */
+  readonly zone = input<string>('');
   /** 0 for Sunday, 1 for Monday, 6 for Saturday. A workspace's week does not start on the same day everywhere. */
   readonly weekStart = input<number>(1);
 
@@ -155,7 +157,8 @@ export class NxCalendar {
   });
 
   time(iso: string): string {
-    return new Intl.DateTimeFormat(this.locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+    return new Intl.DateTimeFormat(this.locale(), { hour: '2-digit', minute: '2-digit', timeZone: this.zone() || undefined })
+      .format(new Date(iso));
   }
 
   dayLabel(date: string): string {
