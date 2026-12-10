@@ -153,6 +153,35 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
         @case ('price') {
     @if (priceShown()) {
     <nx-section surface="light" anchor="pricing">
+      <!-- When the operator has filled this block, everything on it is theirs: the heading, the line under it, one
+           item per thing the price covers, and the button. The built-in layout below is only for a page that carries
+           the block without any words in it yet. -->
+      @if (priceHasWords()) {
+        <div class="price">
+          <div class="price__lead" nxReveal>
+            @if (text('price', 'title', '', '')) { <h2 class="type-h2">{{ text('price', 'title', '', '') }}</h2> }
+            @if (text('price', 'body', '', '')) { <p class="price__body">{{ text('price', 'body', '', '') }}</p> }
+            @if (priceItems().length) {
+              <ul class="price__list">
+                @for (line of priceItems(); track $index) {
+                  <li>
+                    @if (line.title) { <strong>{{ line.title }}</strong> }
+                    @if (line.body) { <span class="price__lineBody">{{ line.body }}</span> }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          <div class="price__card" nxReveal>
+            @if (text('price', 'subtitle', '', '')) { <p class="price__cardTitle">{{ text('price', 'subtitle', '', '') }}</p> }
+            <div class="price__actions">
+              <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
+                <nx-button size="lg">{{ text('price', 'actionLabel', '', 'Start a free trial') }}</nx-button>
+              </a>
+            </div>
+          </div>
+        </div>
+      } @else {
       <div class="price">
         <div class="price__lead" nxReveal>
           <h2 class="type-h2">{{ text('price', 'title', 'platform.price.title', 'Priced per workspace.') }}</h2>
@@ -173,6 +202,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           <p class="price__note">{{ t('platform.price.note', '') }}</p>
         </div>
       </div>
+      }
     </nx-section>
 
     }
@@ -398,8 +428,20 @@ export class PlatformHomePage implements OnDestroy {
    * The price block is on the page only when it carries something a buyer can act on: a saved offer, or words the
    * operator typed in the console. A heading over nothing is worse than no block, so it stays off until then.
    */
-  readonly priceShown = computed(() =>
-    !!this.offer() || !!this.text('price', 'title', '', '') || !!this.text('price', 'body', '', ''));
+  /** The price block's own lines, when the operator has written them. */
+  readonly priceItems = computed(() => this.rows('price') ?? []);
+
+  /**
+   * Any word the operator typed on the price block, including the card's own title and the button's label. While
+   * there are none, the built-in layout stands in; the moment there are, the block renders his words and none of the
+   * built-in copy, whether or not he wrote items as well.
+   */
+  readonly priceHasWords = computed(() =>
+    !!this.text('price', 'title', '', '') || !!this.text('price', 'body', '', '') ||
+    !!this.text('price', 'subtitle', '', '') || !!this.text('price', 'actionLabel', '', '') ||
+    this.priceItems().length > 0);
+
+  readonly priceShown = computed(() => !!this.offer() || this.priceHasWords());
 
   readonly counter = computed(() => {
     const total = this.slides().length;
