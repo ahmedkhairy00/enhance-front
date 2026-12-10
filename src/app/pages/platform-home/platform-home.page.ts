@@ -27,7 +27,6 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
       <div class="top__inner">
         <a class="top__brand" routerLink="/">Enhance</a>
         <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
-          <a class="top__link" href="#desk">{{ t('platform.nav.desk', 'The desk') }}</a>
           <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
           <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
         </nav>
@@ -119,51 +118,30 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
       </ul>
     </nx-section>
 
-    <nx-section surface="raised" anchor="desk">
-      <div class="desk__head" nxReveal>
-        <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
-        <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
-      </div>
-      <div class="desk__panel" nxReveal>
-        <p class="desk__panelTitle">{{ t('platform.leads', 'Enquiries') }}</p>
-        <table class="desk__table">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('platform.desk.colName', 'Name') }}</th>
-              <th scope="col">{{ t('platform.desk.colOwner', 'Owner') }}</th>
-              <th scope="col">{{ t('platform.desk.colProperty', 'Property') }}</th>
-              <th scope="col">{{ t('platform.desk.colStep', 'Next step') }}</th>
-              <th scope="col">{{ t('platform.desk.colStatus', 'Status') }}</th>
-              <th scope="col">{{ t('platform.desk.colDate', 'Date') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of enquiries; track row.email) {
-              <tr>
-                <td [attr.data-label]="t('platform.desk.colName', 'Name')">
-                  <span class="cell__name">{{ row.name }}</span>
-                  <span class="cell__mail">{{ row.email }}</span>
-                </td>
-                <td [attr.data-label]="t('platform.desk.colOwner', 'Owner')">
-                  @if (row.owner) { {{ row.owner }} } @else { <span class="cell__muted">{{ t('platform.desk.unassigned', 'Unassigned') }}</span> }
-                </td>
-                <td [attr.data-label]="t('platform.desk.colProperty', 'Property')">{{ row.property }}</td>
-                <td [attr.data-label]="t('platform.desk.colStep', 'Next step')">
-                  <span class="cell__step">{{ row.step || '—' }}</span>
-                </td>
-                <td [attr.data-label]="t('platform.desk.colStatus', 'Status')">
-                  <span class="chip" [class.chip--overdue]="row.status === 'overdue'"
-                    [class.chip--quiet]="row.status === 'closed'">{{ t('lead.status.' + row.status, row.status) }}</span>
-                </td>
-                <td class="cell--date" [attr.data-label]="t('platform.desk.colDate', 'Date')">{{ row.date }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <p class="desk__caption">{{ t('platform.desk.caption', '') }}</p>
-      </div>
-    </nx-section>
+    <!-- The desk used to be a table of invented enquiries: names, properties and dates nobody had entered, on the
+         page that sells the product. Under the rule that nothing here is invented, it is a block the operator fills
+         with a screenshot or a video of their own desk, and it stays off the page until they do. -->
+    @if (deskMedia(); as media) {
+      <nx-section surface="raised" anchor="desk">
+        <div class="desk__head" nxReveal>
+          <h2 class="type-h2">{{ t('platform.desk.title', 'This is the desk.') }}</h2>
+          <p class="desk__lede">{{ t('platform.desk.body', '') }}</p>
+        </div>
+        <div class="desk__panel" nxReveal>
+          @if (media.video) {
+            <video class="desk__media" [src]="media.video" [attr.poster]="media.poster || null"
+              muted loop playsinline autoplay></video>
+          } @else {
+            <img class="desk__media" [src]="media.image" [alt]="t('platform.desk.caption', '')" />
+          }
+        </div>
+      </nx-section>
+    }
 
+    <!-- The pricing block stays, but only when it carries an offer the operator has actually made. A heading that
+         says "what a workspace costs" over nothing is worse than no block at all, so it is off the page until there
+         is a price to stand behind. -->
+    @if (offer(); as offer) {
     <nx-section surface="light" anchor="pricing">
       <div class="price">
         <div class="price__lead" nxReveal>
@@ -186,6 +164,8 @@ import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content
         </div>
       </div>
     </nx-section>
+
+    }
 
     <nx-section surface="dark" anchor="limits">
       <div class="limits">
@@ -310,18 +290,13 @@ export class PlatformHomePage implements OnDestroy {
   ];
 
   /**
-   * The enquiries the desk shows. They are rows rather than a photograph of rows: a picture of a table cannot keep
-   * its own row heights, cannot be read on a phone, and cannot put "overdue" anywhere but where it was painted.
-   * The column headings and the status words are translated; the names, the properties and the dates are data.
+   * The desk block's media, when the operator has given it one. Null today, because nothing has been filled in yet:
+   * the block is off the page rather than showing invented enquiries.
    */
-  readonly enquiries = [
-    { name: 'Hana Samir', email: 'hana.samir@example.com', owner: '', property: 'Cedar Line Townhouse', step: '', status: 'new', date: '12/7' },
-    { name: 'Youssef Ibrahim', email: 'youssef.i@example.com', owner: '', property: 'Saltwind Bay Chalet', step: '', status: 'qualified', date: '12/6' },
-    { name: 'Dina Mostafa', email: 'dina.mostafa@example.com', owner: 'Sara Mansour', property: 'North Fern Duplex', step: 'Answer the mortgage question', status: 'closed', date: '12/5' },
-    { name: 'Tarek Nabil', email: 'tarek.nabil@example.com', owner: 'Sara Mansour', property: 'Marigold Walk Apartment', step: 'Confirm the viewing', status: 'new', date: '11/29' },
-    { name: 'Omar Fathy', email: 'omar.fathy@example.com', owner: 'Sara Mansour', property: 'Amber Grove Villa', step: 'Send the floor plans', status: 'new', date: '11/24' },
-    { name: 'Mariam Adel', email: 'mariam.adel@example.com', owner: 'Sara Mansour', property: 'Nile View Penthouse', step: 'Call back about the asking price', status: 'overdue', date: '11/22' }
-  ];
+  readonly deskMedia = signal<{ image: string; video: string | null; poster: string | null } | null>(null);
+
+  /** The offer the pricing block can stand behind. Null until the operator gives one, and the block is hidden. */
+  readonly offer = signal<{ label: string; detail: string } | null>(null);
 
   readonly counter = computed(() => {
     const total = this.slides().length;
