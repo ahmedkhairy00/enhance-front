@@ -1285,5 +1285,16 @@
   "contracts.shelf": "Texte par type",
   "contracts.characters": "caractères",
   "contracts.emptyBody": "Vide",
-  "contracts.shelfHint": "Chaque type a son propre texte. Un contrat imprime le texte de son type."
+  "contracts.shelfHint": "Chaque type a son propre texte. Un contrat imprime le texte de son type.",
+  "dash.needsLook": "À regarder",
+  "dash.needsLook.leads": "Demandes encore non traitées",
+  "dash.needsLook.leadsHint": "Personne ne les a encore traitées.",
+  "dash.needsLook.units": "Biens sans demande",
+  "dash.needsLook.unitsHint": "Publiés, et aucune demande reçue.",
+  "dash.needsLook.none": "Rien à regarder aujourd’hui.",
+  "dash.needsLook.open": "Ouvrir le tableau",
+  "dash.compareLast": "Le mois dernier",
+  "dash.compareNow": "Ce mois-ci",
+  "dash.compareLeads": "demandes",
+  "dash.compareClosed": "clôturées"
 }

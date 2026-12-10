@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RoleLabels } from '../../core/role-label';
 import { AuthService } from '../../core/auth.service';
@@ -17,7 +18,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
  */
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   template: `
     <div class="page">
       <header class="head">
@@ -62,6 +63,31 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             </article>
           }
         </section>
+
+        @if (personal()) {
+          @if (compareLine(); as line) { <p class="compare">{{ line }}</p> }
+          <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
+            <header class="card__head">
+              <h2 class="type-h3">{{ t('dash.needsLook', 'Needs a look') }}</h2>
+              @if (newLeads()) {
+                <a class="head__site" routerLink="/admin/backoffice" fragment="leads">{{ t('dash.needsLook.open', 'Open the board') }}</a>
+              }
+            </header>
+            @if (attention().length) {
+              <ul class="rows">
+                @for (row of attention(); track row.key) {
+                  <li class="rows__item">
+                    <span class="rows__name">{{ row.label }}</span>
+                    <span class="rows__meta">{{ row.hint }}</span>
+                    <span class="rows__value">{{ row.count }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">{{ t('dash.needsLook.none', 'Nothing needs a look today.') }}</p>
+            }
+          </section>
+        }
 
         <div class="grid">
           <section class="card" [attr.aria-label]="t('dash.leadsByMonth', 'Enquiries by month')">
@@ -228,6 +254,49 @@ export class AdminDashboardPage {
       }[row.key] ?? row.hint ?? '';
       return { key: row.key, label, value: row.value, hint };
     });
+  });
+
+  /** The personal dashboard answers "what do I do today"; the workspace one answers "how is it going". */
+  readonly personal = computed(() => this.reports()?.scope === 'mine');
+
+  readonly newLeads = computed(() => (this.reports()?.leadsByStatus ?? []).find(row => row.status === 'New')?.count ?? 0);
+
+  /**
+   * What needs a look, from numbers the API already returns: enquiries nobody has worked, and the reader's own
+   * published units that have drawn no enquiry at all. Nothing is estimated, and a quiet day says so.
+   */
+  readonly attention = computed(() => {
+    const rows: { key: string; label: string; hint: string; count: number }[] = [];
+    const fresh = this.newLeads();
+    if (fresh) rows.push({
+      key: 'leads',
+      label: this.t('dash.needsLook.leads', 'Enquiries still new'),
+      hint: this.t('dash.needsLook.leadsHint', 'Nobody has worked them yet.'),
+      count: fresh
+    });
+    const idle = (this.reports()?.worstSelling ?? []).filter(row => row.leads === 0).length;
+    if (idle) rows.push({
+      key: 'units',
+      label: this.t('dash.needsLook.units', 'Units with no enquiries'),
+      hint: this.t('dash.needsLook.unitsHint', 'Published, and no enquiry has reached them.'),
+      count: idle
+    });
+    return rows;
+  });
+
+  /**
+   * This month against last, in enquiries and closings. The money figure the monthly points carry is the workspace
+   * total repeated on every month rather than that month's sales, so it is deliberately not shown here.
+   */
+  readonly compareLine = computed(() => {
+    if (!this.personal()) return '';
+    const rows = this.reports()?.monthly ?? [];
+    if (rows.length < 2) return '';
+    const last = rows[rows.length - 2];
+    const now = rows[rows.length - 1];
+    const say = (point: { leads: number; closed: number }) =>
+      `${point.leads} ${this.t('dash.compareLeads', 'enquiries')}, ${point.closed} ${this.t('dash.compareClosed', 'closed')}`;
+    return `${this.t('dash.compareLast', 'Last month')} ${say(last)} · ${this.t('dash.compareNow', 'This month')} ${say(now)}`;
   });
 
   readonly totalLeads = computed(() => (this.reports()?.leadsByStatus ?? []).reduce((sum, row) => sum + row.count, 0));
