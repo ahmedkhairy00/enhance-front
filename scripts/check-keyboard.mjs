@@ -10,6 +10,12 @@ import { spawn } from 'node:child_process';
 
 const web = process.argv[2] ?? 'http://localhost:4200';
 const tabs = Number(process.argv[3] ?? 25);
+// A non-numeric second argument used to make the tab loop run zero times and the check print "0 focus stops" and
+// pass, which is the worst kind of green. Refuse the argument instead.
+if (!Number.isInteger(tabs) || tabs < 1) {
+  console.error(`keyboard: the second argument is how many tabs to press and must be a positive whole number, got "${process.argv[3]}"`);
+  process.exit(1);
+}
 const PORT = 9391;
 const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,'--window-size=1440,1200','about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
