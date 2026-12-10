@@ -335,7 +335,7 @@
   "contracts.issueDate": "Ausstellungsdatum",
   "contracts.issued": "Ausgestellt",
   "contracts.language": "Sprache des Dokuments",
-  "contracts.lead": "Kauf- und Mietverträge, mit Ihrem eigenen Text geschrieben und aus einer gespeicherten Kopie gedruckt.",
+  "contracts.lead": "Kauf-, Miet- und Gewerbemietverträge, mit deiner eigenen Formulierung verfasst und aus einer gespeicherten Fassung gedruckt.",
   "contracts.loadFailed": "Die Verträge wurden nicht geladen. Laden Sie die Seite neu.",
   "contracts.loadOne": "Dieser Vertrag wurde nicht geladen. Er gehört vielleicht jemand anderem.",
   "contracts.money": "Beträge und Zahlung",
@@ -1279,5 +1279,11 @@
   "property.category.chalet": "Chalet",
   "property.category.administrative-office": "Büro",
   "property.category.commercial": "Gewerbe",
-  "property.category.land": "Grundstück"
+  "property.category.land": "Grundstück",
+  "contracts.commercial": "Gewerbemiete",
+  "contracts.paper": "Welches Dokument",
+  "contracts.shelf": "Formulierung nach Vertragsart",
+  "contracts.characters": "Zeichen",
+  "contracts.emptyBody": "Leer",
+  "contracts.shelfHint": "Jede Vertragsart hat ihre eigene Formulierung. Ein Vertrag druckt die Formulierung seiner Art."
 }

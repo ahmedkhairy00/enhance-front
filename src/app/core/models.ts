@@ -230,7 +230,7 @@ export interface SalesWorkspace {
 }
 
 export type ContractStatus = 'draft' | 'issued' | 'signed' | 'cancelled';
-export type ContractType = 'sale' | 'rent';
+export type ContractType = 'sale' | 'rent' | 'commercial';
 
 /** One row on the contracts list: enough to find the contract, not enough to print it. */
 export interface ContractSummary {
@@ -265,8 +265,14 @@ export interface ContractDetail extends ContractSummary {
 }
 
 export interface ContractTemplate {
-  languageCode: string; direction: 'ltr' | 'rtl'; body: string;
+  type: ContractType; languageCode: string; direction: 'ltr' | 'rtl'; body: string;
   updatedAt: string | null; updatedByName: string | null; unknownPlaceholders: string[];
+}
+
+/** One row of the wording shelf: a type and a language, how long its body is, and when it was last saved. */
+export interface ContractTemplateRow {
+  type: ContractType; languageCode: string; length: number;
+  updatedAt: string | null; updatedByName: string | null;
 }
 
 export interface ContractPlaceholder { key: string; label: string; sample: string }

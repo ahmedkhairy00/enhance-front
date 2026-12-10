@@ -335,7 +335,7 @@
   "contracts.issueDate": "Fecha de emisión",
   "contracts.issued": "Emitido",
   "contracts.language": "Idioma del documento",
-  "contracts.lead": "Contratos de venta y alquiler, redactados con su propio texto e impresos desde una copia guardada.",
+  "contracts.lead": "Contratos de venta, alquiler y alquiler comercial, redactados con tu propia fórmula e impresos desde una copia guardada.",
   "contracts.loadFailed": "No se cargaron los contratos. Recargue la página.",
   "contracts.loadOne": "No se cargó ese contrato. Puede pertenecer a otra persona.",
   "contracts.money": "Importes y pago",
@@ -1279,5 +1279,11 @@
   "property.category.chalet": "Chalé",
   "property.category.administrative-office": "Oficina administrativa",
   "property.category.commercial": "Comercial",
-  "property.category.land": "Terreno"
+  "property.category.land": "Terreno",
+  "contracts.commercial": "Arrendamiento comercial",
+  "contracts.paper": "Qué documento",
+  "contracts.shelf": "Redacción por tipo",
+  "contracts.characters": "caracteres",
+  "contracts.emptyBody": "Vacío",
+  "contracts.shelfHint": "Cada tipo tiene su propia redacción. Un contrato imprime la redacción de su tipo."
 }
