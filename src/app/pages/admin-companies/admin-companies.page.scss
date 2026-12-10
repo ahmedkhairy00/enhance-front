@@ -95,6 +95,13 @@
   unicode-bidi: plaintext;
 }
 
+/* A data table has a min-content width no phone has room for. The table scrolls inside its own box, so the
+   page never grows a horizontal scrollbar. */
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

@@ -71,6 +71,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
             {{ t('companies.failedLabel', 'Failed') }} {{ r.failed }}
             @if (r.dryRun) { · {{ t('companies.dryRun', 'Nothing was written: this was a check.') }} }
           </p>
+          <div class="table-scroll">
           <table class="table">
             <thead>
               <tr>
@@ -91,12 +92,14 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
               }
             </tbody>
           </table>
+          </div>
         }
       </section>
 
       <section class="panel">
         <h2 class="type-h2">{{ t('companies.existing', 'Workspaces on this site') }}</h2>
         @if (tenants().length) {
+          <div class="table-scroll">
           <table class="table">
             <thead>
               <tr>
@@ -117,6 +120,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
               }
             </tbody>
           </table>
+          </div>
         } @else {
           <p class="muted-on-dark">{{ t('companies.none', 'No workspaces yet.') }}</p>
         }
