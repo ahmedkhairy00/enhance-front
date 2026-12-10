@@ -26,6 +26,7 @@ import { describeApiError } from '../../core/api-error';
           @if (failure()) { <p class="failure" role="alert">{{ failure() }}</p> }
           <nx-button type="submit" size="lg" [busy]="busy()">{{ t('admin.signIn', 'Sign in') }}</nx-button>
         </form>
+        <a class="forgot" routerLink="/forgot-password">{{ t('admin.forgot', 'Forgot your password?') }}</a>
         <a class="back" routerLink="/">← {{ t('admin.backToSite', 'Back to the site') }}</a>
       </div>
     </div>
