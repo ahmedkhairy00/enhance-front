@@ -1215,6 +1215,7 @@
   "platformHero.preview": "Vista previa",
   "platformHero.save": "Guardar el carrusel",
   "platformHero.saveOff": "Guardar está apagado hasta que exista la ruta de la API.",
+<<<<<<< HEAD
   "platform.nav.desk": "El escritorio",
   "platform.nav.price": "Precio",
   "platform.nav.limits": "Lo que no hace",
@@ -1371,4 +1372,26 @@
   "account.phoneSaved": "Tu número de móvil se ha guardado.",
   "account.phoneFailed": "El número no se guardó. Usa el formato internacional e inténtalo de nuevo.",
   "account.phoneInvalid": "Incluye el código de país, por ejemplo +20 100 000 0000."
+=======
+  "campaigns.catalogue": "Añadir del catálogo",
+  "campaigns.catalogueUnits": "Villas y unidades",
+  "campaigns.catalogueProjects": "Proyectos",
+  "campaigns.catalogueHint": "Marca lo que debe ir en el correo. Cada elemento marcado se convierte en una tarjeta con su foto y su precio, leídos del catálogo al dibujar el correo.",
+  "campaigns.catalogueSearch": "Buscar por nombre, ciudad o distrito",
+  "campaigns.catalogueEmpty": "Nada del catálogo coincide con eso.",
+  "campaigns.catalogueAdd": "Añadir al correo",
+  "campaigns.units": "unidades",
+  "campaigns.project": "Proyecto",
+  "campaigns.chooseProject": "Elige un proyecto",
+  "campaigns.projectHint": "La tarjeta muestra la foto de portada del proyecto, el lugar y el número de unidades.",
+  "campaigns.noteMessage": "El asunto y la primera línea son lo que casi todos ven en su bandeja antes de abrir nada.",
+  "campaigns.noteBlocks": "Cada bloque lo dibuja el servidor al enviar, así que lo que ves aquí es el propio correo.",
+  "campaigns.noteAudience": "Quién lo recibe. El recuento se calcula aquí, antes de enviar nada.",
+  "campaigns.noteSend": "Guarda el borrador tantas veces como quieras, envíate una prueba primero y luego envíalo. Un envío no se puede deshacer.",
+  "campaigns.audienceVip": "Lista VIP",
+  "campaigns.vip": "VIP",
+  "campaigns.vipMark": "Marcar como VIP",
+  "campaigns.vipClear": "Quitar la marca VIP",
+  "campaigns.vipHint": "Tu propia marca sobre un registro. Pone la unidad o el proyecto primero en el selector y es a quien va la campaña VIP."
+>>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
 }

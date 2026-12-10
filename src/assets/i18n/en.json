@@ -1215,6 +1215,7 @@
   "platformHero.preview": "Preview",
   "platformHero.save": "Save the slider",
   "platformHero.saveOff": "Saving is off until the API route exists.",
+<<<<<<< HEAD
   "platform.nav.desk": "The desk",
   "platform.nav.price": "Price",
   "platform.nav.limits": "What it does not do",
@@ -1371,4 +1372,26 @@
   "account.phoneSaved": "Your mobile number has been saved.",
   "account.phoneFailed": "The number was not saved. Use the international format and try again.",
   "account.phoneInvalid": "Include the country code, for example +20 100 000 0000."
+=======
+  "campaigns.catalogue": "Add from the catalogue",
+  "campaigns.catalogueUnits": "Villas and units",
+  "campaigns.catalogueProjects": "Projects",
+  "campaigns.catalogueHint": "Tick what should go in the email. Each ticked item becomes a card with its own photo and price, read from the catalogue when the email is drawn.",
+  "campaigns.catalogueSearch": "Search by name, city or district",
+  "campaigns.catalogueEmpty": "Nothing in the catalogue matches that.",
+  "campaigns.catalogueAdd": "Add to the email",
+  "campaigns.units": "units",
+  "campaigns.project": "Project",
+  "campaigns.chooseProject": "Choose a project",
+  "campaigns.projectHint": "The card shows the project's cover photo, place and number of units.",
+  "campaigns.noteMessage": "The subject and the first line are what most people see in their inbox before they open anything.",
+  "campaigns.noteBlocks": "Each block is drawn on the server when the email is sent, so what you see here is the email itself.",
+  "campaigns.noteAudience": "Who receives it. The count is worked out here, before anything is sent.",
+  "campaigns.noteSend": "Save the draft as often as you like, send yourself a test first, then send it. A sent campaign cannot be taken back.",
+  "campaigns.audienceVip": "VIP list",
+  "campaigns.vip": "VIP",
+  "campaigns.vipMark": "Mark as VIP",
+  "campaigns.vipClear": "Remove the VIP mark",
+  "campaigns.vipHint": "Your own mark on a record. It puts the unit or project first in the campaign picker and it is who the VIP campaign goes to."
+>>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
 }

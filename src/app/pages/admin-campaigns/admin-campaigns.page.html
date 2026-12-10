@@ -21,6 +21,7 @@
         <section class="panel">
           <div class="panel__head">
             <h2 class="type-h2">{{ t('campaigns.details', 'The message') }}</h2>
+          <p class="note">{{ t('campaigns.noteMessage', 'Name it for yourself, write the subject line your reader sees, and add the one line an inbox shows beside it.') }}</p>
             <nx-button size="md" variant="ghost" (pressed)="startNew()">{{ t('campaigns.new', 'Start a new one') }}</nx-button>
           </div>
           <div class="fields">
@@ -43,6 +44,7 @@
 
         <section class="panel">
           <h2 class="type-h2">{{ t('campaigns.blocks', 'Blocks') }}</h2>
+          <p class="note">{{ t('campaigns.noteBlocks', 'The email is built from blocks, top to bottom. Pull units and projects in from the catalogue, then add words and buttons around them.') }}</p>
           @if (blocks().length === 0) {
             <p class="hint">{{ t('campaigns.none', 'No blocks yet. Add one to start.') }}</p>
           }
@@ -155,6 +157,18 @@
                   </label>
                   <p class="hint">{{ t('campaigns.unitHint', 'The card is read from the catalogue when the email is drawn, so the price is the price on the day it is sent.') }}</p>
                 }
+                @case ('project') {
+                  <label class="field">
+                    <span>{{ t('campaigns.project', 'Project from the catalogue') }}</span>
+                    <select [value]="block.projectId ?? ''" (change)="set(i, 'projectId', $event)">
+                      <option value="">{{ t('campaigns.chooseProject', 'Choose a project') }}</option>
+                      @for (project of projects(); track project.id) {
+                        <option [value]="project.id" [selected]="block.projectId === project.id">{{ project.name }}</option>
+                      }
+                    </select>
+                  </label>
+                  <p class="hint">{{ t('campaigns.projectHint', 'The card carries the cover, the city, the developer, the number of units and the delivery date, read from the catalogue when the email is drawn.') }}</p>
+                }
                 @default {
                   <p class="hint">{{ t('campaigns.emptyBlock', 'Nothing to fill in.') }}</p>
                 }
@@ -174,6 +188,60 @@
             </article>
           }
 
+          <div class="shelf">
+            <div class="shelf__head">
+              <span class="add__label">{{ t('campaigns.catalogue', 'Add from the catalogue') }}</span>
+              <span class="shelf__tabs">
+                <button type="button" class="seg" [class.seg--on]="shelf() === 'units'" (click)="openShelf('units')">{{ t('campaigns.catalogueUnits', 'Villas and units') }}</button>
+                <button type="button" class="seg" [class.seg--on]="shelf() === 'projects'" (click)="openShelf('projects')">{{ t('campaigns.catalogueProjects', 'Projects') }}</button>
+              </span>
+            </div>
+            @if (shelfOpen()) {
+              <p class="note">{{ t('campaigns.catalogueHint', 'Tick what should go in the email. Each ticked item becomes a card with its own photo and price, read from the catalogue when the email is drawn.') }}</p>
+              <input class="shelf__search" type="search" [value]="shelfSearch()" (input)="shelfSearch.set(value($event))"
+                     [placeholder]="t('campaigns.catalogueSearch', 'Search by name, city or district')" />
+              <div class="shelf__grid">
+                @if (shelf() === 'units') {
+                  @for (unit of shelfUnits(); track unit.id) {
+                    <div class="card" [class.card--on]="isPicked(unit.id)" (click)="togglePick(unit.id)" role="button" tabindex="0"
+                         (keydown.enter)="togglePick(unit.id)">
+                      @if (unit.coverUrl) { <img [src]="unit.coverUrl" [alt]="unit.title" /> }
+                      <span class="card__title">{{ unit.title }}</span>
+                      <span class="card__meta">{{ unit.city }} · {{ money(unit.price, unit.currency) }}</span>
+                      <button type="button" class="card__vip" [class.card__vip--on]="unit.isVip"
+                              [title]="unit.isVip ? t('campaigns.vipClear', 'Remove the VIP mark') : t('campaigns.vipHint', 'Your own mark on a record.')"
+                              (click)="$event.stopPropagation(); toggleVip('unit', unit.id, !unit.isVip)">
+                        {{ t('campaigns.vip', 'VIP') }}
+                      </button>
+                    </div>
+                  } @empty {
+                    <p class="hint">{{ t('campaigns.catalogueEmpty', 'Nothing in the catalogue matches that.') }}</p>
+                  }
+                } @else {
+                  @for (project of shelfProjects(); track project.id) {
+                    <div class="card" [class.card--on]="isPicked(project.id)" (click)="togglePick(project.id)" role="button" tabindex="0"
+                         (keydown.enter)="togglePick(project.id)">
+                      @if (project.imageUrl) { <img [src]="project.imageUrl" [alt]="project.name" /> }
+                      <span class="card__title">{{ project.name }}</span>
+                      <span class="card__meta">{{ project.city }} · {{ project.propertyCount }} {{ t('campaigns.units', 'units') }}</span>
+                      <button type="button" class="card__vip" [class.card__vip--on]="project.isVip"
+                              [title]="project.isVip ? t('campaigns.vipClear', 'Remove the VIP mark') : t('campaigns.vipHint', 'Your own mark on a record.')"
+                              (click)="$event.stopPropagation(); toggleVip('project', project.id, !project.isVip)">
+                        {{ t('campaigns.vip', 'VIP') }}
+                      </button>
+                    </div>
+                  } @empty {
+                    <p class="hint">{{ t('campaigns.catalogueEmpty', 'Nothing in the catalogue matches that.') }}</p>
+                  }
+                }
+              </div>
+              <div class="row">
+                <nx-button size="md" [disabled]="picked().length === 0" (pressed)="addPicked()">{{ t('campaigns.catalogueAdd', 'Add to the email') }} ({{ picked().length }})</nx-button>
+                <nx-button size="md" variant="ghost" (pressed)="shelfOpen.set(false)">{{ t('campaigns.cancel', 'Cancel') }}</nx-button>
+              </div>
+            }
+          </div>
+
           <div class="add">
             <span class="add__label">{{ t('campaigns.addBlock', 'Add a block') }}</span>
             <div class="add__row">
@@ -186,6 +254,7 @@
 
         <section class="panel">
           <h2 class="type-h2">{{ t('campaigns.audience', 'Audience') }}</h2>
+          <p class="note">{{ t('campaigns.noteAudience', 'Choose who receives it. The count is the number of addresses that will actually be mailed, so an empty group shows as empty.') }}</p>
           <div class="fields">
             <label class="field">
               <span>{{ t('campaigns.group', 'Group') }}</span>
@@ -193,6 +262,7 @@
                 <option value="everyone" [selected]="audience() === 'everyone'">{{ t('campaigns.audienceEveryone', 'Everyone') }} ({{ audiences()?.everyone ?? 0 }})</option>
                 <option value="users" [selected]="audience() === 'users'">{{ t('campaigns.audienceUsers', 'Staff') }} ({{ audiences()?.users ?? 0 }})</option>
                 <option value="leads" [selected]="audience() === 'leads'">{{ t('campaigns.audienceLeads', 'People who enquired') }} ({{ audiences()?.leads ?? 0 }})</option>
+                <option value="vip" [selected]="audience() === 'vip'">{{ t('campaigns.audienceVip', 'VIP list') }} ({{ audiences()?.vips ?? 0 }})</option>
                 <option value="role" [selected]="audience() === 'role'">{{ t('campaigns.audienceRole', 'One role') }}</option>
                 <option value="custom" [selected]="audience() === 'custom'">{{ t('campaigns.audienceCustom', 'Addresses typed here') }}</option>
               </select>
@@ -232,6 +302,7 @@
 
         <section class="panel">
           <h2 class="type-h2">{{ t('campaigns.actions', 'Save and send') }}</h2>
+          <p class="note">{{ t('campaigns.noteSend', 'Save the draft as often as you like, send yourself a test first, then send it. A sent campaign cannot be taken back.') }}</p>
           <div class="row row--wrap">
             <nx-button size="lg" variant="outline" [busy]="saving()" (pressed)="saveDraft()">{{ t('campaigns.saveDraft', 'Save draft') }}</nx-button>
             <label class="field field--inline">

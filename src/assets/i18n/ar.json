@@ -1214,6 +1214,7 @@
   "platformHero.line": "السطر اللي تحتها",
   "platformHero.preview": "معاينة",
   "platformHero.save": "حفظ السلايدر",
+<<<<<<< HEAD
   "platformHero.saveOff": "الحفظ معطّل حتى يتوفر مسار الـ API.",
   "platform.nav.desk": "المكتب",
   "platform.nav.price": "السعر",
@@ -1371,4 +1372,27 @@
   "account.phoneSaved": "تم حفظ رقم الموبايل.",
   "account.phoneFailed": "لم يُحفظ الرقم. استخدم الصيغة الدولية وحاول مرة أخرى.",
   "account.phoneInvalid": "أضف كود الدولة، مثل +20 100 000 0000."
+=======
+  "platformHero.saveOff": "الحفظ مقفول لحد ما مسار الـ API يبقى موجود.",
+  "campaigns.catalogue": "أضف من الكتالوج",
+  "campaigns.catalogueUnits": "فلل ووحدات",
+  "campaigns.catalogueProjects": "المشاريع",
+  "campaigns.catalogueHint": "اختر ما سيظهر في البريد. كل عنصر مختار يصبح بطاقة بصورتها وسعرها، تُقرأ من الكتالوج وقت إرسال البريد.",
+  "campaigns.catalogueSearch": "ابحث بالاسم أو المدينة أو الحي",
+  "campaigns.catalogueEmpty": "لا يوجد في الكتالوج ما يطابق ذلك.",
+  "campaigns.catalogueAdd": "أضف إلى البريد",
+  "campaigns.units": "وحدات",
+  "campaigns.project": "مشروع",
+  "campaigns.chooseProject": "اختر مشروعًا",
+  "campaigns.projectHint": "البطاقة تعرض صورة المشروع الرئيسية والموقع وعدد الوحدات.",
+  "campaigns.noteMessage": "الموضوع والسطر الأول هما ما يراه معظم الناس في صندوق الوارد قبل أن يفتحوا الرسالة.",
+  "campaigns.noteBlocks": "كل مقطع يرسمه الخادم وقت الإرسال، فما تراه هنا هو البريد نفسه.",
+  "campaigns.noteAudience": "من سيستلم الرسالة. العدد يُحسب هنا قبل أي إرسال.",
+  "campaigns.noteSend": "احفظ المسودة كما تشاء، أرسل نسخة تجريبية لنفسك أولًا، ثم أرسل. البريد المرسل لا يمكن استرجاعه.",
+  "campaigns.audienceVip": "قائمة VIP",
+  "campaigns.vip": "VIP",
+  "campaigns.vipMark": "ضع علامة VIP",
+  "campaigns.vipClear": "أزل علامة VIP",
+  "campaigns.vipHint": "علامتك أنت على السجل. تضع الوحدة أو المشروع أولًا في منتقي الحملة، وهي من تُرسل إليه حملة VIP."
+>>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
 }

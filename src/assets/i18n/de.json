@@ -1215,6 +1215,7 @@
   "platformHero.preview": "Vorschau",
   "platformHero.save": "Slider speichern",
   "platformHero.saveOff": "Speichern ist aus, bis es die API-Route gibt.",
+<<<<<<< HEAD
   "platform.nav.desk": "Der Schreibtisch",
   "platform.nav.price": "Preis",
   "platform.nav.limits": "Was es nicht tut",
@@ -1371,4 +1372,26 @@
   "account.phoneSaved": "Ihre Mobilnummer wurde gespeichert.",
   "account.phoneFailed": "Die Nummer wurde nicht gespeichert. Nutzen Sie das internationale Format.",
   "account.phoneInvalid": "Geben Sie die Ländervorwahl an, zum Beispiel +20 100 000 0000."
+=======
+  "campaigns.catalogue": "Aus dem Katalog hinzufügen",
+  "campaigns.catalogueUnits": "Villen und Einheiten",
+  "campaigns.catalogueProjects": "Projekte",
+  "campaigns.catalogueHint": "Ankreuzen, was in die E-Mail soll. Jeder angekreuzte Eintrag wird eine Karte mit eigenem Foto und Preis, gelesen aus dem Katalog beim Zeichnen der E-Mail.",
+  "campaigns.catalogueSearch": "Nach Name, Stadt oder Viertel suchen",
+  "campaigns.catalogueEmpty": "Dazu passt nichts im Katalog.",
+  "campaigns.catalogueAdd": "Zur E-Mail hinzufügen",
+  "campaigns.units": "Einheiten",
+  "campaigns.project": "Projekt",
+  "campaigns.chooseProject": "Projekt wählen",
+  "campaigns.projectHint": "Die Karte zeigt das Titelbild des Projekts, den Ort und die Anzahl der Einheiten.",
+  "campaigns.noteMessage": "Betreff und erste Zeile sind das, was die meisten im Postfach sehen, bevor sie etwas öffnen.",
+  "campaigns.noteBlocks": "Jeder Block wird beim Versand auf dem Server gezeichnet, was Sie hier sehen, ist die E-Mail selbst.",
+  "campaigns.noteAudience": "Wer sie bekommt. Die Zahl wird hier berechnet, bevor irgendetwas gesendet wird.",
+  "campaigns.noteSend": "Speichern Sie den Entwurf so oft Sie wollen, senden Sie sich zuerst einen Test, dann senden Sie. Ein Versand lässt sich nicht zurücknehmen.",
+  "campaigns.audienceVip": "VIP-Liste",
+  "campaigns.vip": "VIP",
+  "campaigns.vipMark": "Als VIP markieren",
+  "campaigns.vipClear": "VIP-Markierung entfernen",
+  "campaigns.vipHint": "Ihre eigene Markierung an einem Datensatz. Sie stellt die Einheit oder das Projekt im Auswahlfenster nach vorn und bestimmt, wer die VIP-Kampagne erhält."
+>>>>>>> campaigns: catalogue picker, project block, VIP mark and the VIP audience
 }
