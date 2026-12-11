@@ -5,6 +5,7 @@ import { ApiService } from '../../core/api.service';
 import { MediaUrlPipe } from '../../core/media-url';
 import { LanguageService } from '../../core/language.service';
 import { ProjectDetail } from '../../core/models';
+import { StatusLabels } from '../../core/status-label';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -16,7 +17,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
     @if (project(); as p) {
       <nx-section surface="dark" [tight]="true">
         <a class="back" routerLink="/projects">{{ t('project.all', 'All projects') }}</a>
-        <nx-eyebrow [text]="p.city + ' · ' + p.status" />
+        <nx-eyebrow [text]="p.city + ' · ' + statusLabels.project(p.status)" />
         <h1 class="type-display">{{ p.name }}</h1>
         <p class="type-body-lg muted-on-dark measure">{{ p.description }}</p>
         <dl class="facts">
@@ -74,6 +75,7 @@ export class ProjectDetailPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
+  readonly statusLabels = inject(StatusLabels);
 
   readonly project = signal<ProjectDetail | null>(null);
   readonly loading = signal(true);
