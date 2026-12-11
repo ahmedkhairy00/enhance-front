@@ -37,9 +37,13 @@
         }
 
         <div class="form">
-          <nx-field id="team-name" [label]="t('teams.name', 'Team name')"
-            [placeholder]="t('teams.namePlaceholder', 'North Cairo')" [required]="true"
-            [(value)]="name" />
+          <!-- Built fresh after each save: a field that has been left once goes on showing the error it showed while
+               somebody was typing, even when its value has been cleared and the save went through. -->
+          @for (round of [formRound()]; track round) {
+            <nx-field id="team-name" [label]="t('teams.name', 'Team name')"
+              [placeholder]="t('teams.namePlaceholder', 'North Cairo')" [required]="true"
+              [(value)]="name" />
+          }
           @if (nameProblem()) { <p class="problem" role="alert">{{ nameProblem() }}</p> }
 
           <div class="picker">
