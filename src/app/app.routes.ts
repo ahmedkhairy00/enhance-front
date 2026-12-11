@@ -37,6 +37,7 @@ export const routes: Routes = [
       { path: 'campaigns', canActivate: [routeAccessGuard('/api/admin/campaigns')], loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
       { path: 'reports', canActivate: [routeAccessGuard('/api/admin/reports/schedule')], loadComponent: () => import('./pages/admin-reports/admin-reports.page').then(m => m.AdminReportsPage), title: 'Scheduled reports' },
       { path: 'deleted', canActivate: [routeAccessGuard('/api/admin/deleted')], loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
+      { path: 'teams', canActivate: [routeAccessGuard('/api/admin/teams')], loadComponent: () => import('./pages/admin-teams/admin-teams.page').then(m => m.AdminTeamsPage), title: 'Teams' },
       { path: 'contracts', loadComponent: () => import('./pages/admin-contracts/admin-contracts.page').then(m => m.AdminContractsPage), title: 'Contracts' },
       { path: 'contracts/new', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'New contract' },
       { path: 'contracts/:id', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'Contract' },

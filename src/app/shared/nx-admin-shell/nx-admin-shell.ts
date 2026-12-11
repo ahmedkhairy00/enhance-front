@@ -117,6 +117,7 @@ export class NxAdminShell {
         { key: 'nav.campaigns', label: 'Campaigns', link: '/admin/campaigns', route: '/api/admin/campaigns' },
         { key: 'nav.reportSchedule', label: 'Scheduled reports', link: '/admin/reports', route: '/api/admin/reports/schedule' },
         { key: 'nav.people', label: 'People', link: '/admin/backoffice', fragment: 'people', route: '/api/admin/users' },
+        { key: 'nav.teams', label: 'Teams', link: '/admin/teams', route: '/api/admin/teams' },
         { key: 'nav.properties', label: 'Properties', link: '/admin/properties', route: '/api/admin/properties' },
         { key: 'nav.contracts', label: 'Contracts', link: '/admin/contracts', route: '/api/admin/contracts' },
         { key: 'nav.projects', label: 'Projects', link: '/admin/backoffice', fragment: 'projects', route: '/api/admin/projects' },
