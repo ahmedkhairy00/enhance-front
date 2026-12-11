@@ -10,7 +10,7 @@ import { LanguageService } from '../../core/language.service';
 import { ThemeService } from '../../core/theme.service';
 import { NxBrand } from '../nx-brand/nx-brand';
 
-interface NavItem { key: string; label: string; link: string; fragment?: string; route?: string; routes?: string[] }
+interface NavItem { key: string; label: string; link: string; fragment?: string; route?: string; routes?: string[]; platformOnly?: boolean }
 interface NavGroup { key: string; title: string; items: NavItem[] }
 
 /**
@@ -36,7 +36,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
                 @for (item of group.items; track item.key) {
                   <li>
                     <a class="rail__link" [class.is-active]="isActive(item)" [routerLink]="item.link"
-                       [fragment]="item.fragment" (click)="close()">{{ t(item.key, item.label) }}</a>
+                       [fragment]="item.fragment" (click)="openItem(item, $event)">{{ t(item.key, item.label) }}</a>
                   </li>
                 }
               </ul>
@@ -141,7 +141,7 @@ export class NxAdminShell {
     {
       key: 'nav.workspaceGroup', title: 'Workspace',
       items: [
-        { key: 'nav.workspaces', label: 'Workspaces', link: '/admin/companies', route: '/api/admin/tenants' },
+        { key: 'nav.workspaces', label: 'Workspaces', link: '/admin/companies', route: '/api/admin/tenants', platformOnly: true },
         { key: 'nav.deleted', label: 'Deleted records', link: '/admin/deleted', route: '/api/admin/deleted' }
       ]
     }
@@ -155,6 +155,9 @@ export class NxAdminShell {
     const groups = this.baseGroups.map(group => ({
       ...group,
       items: group.items.filter(item => {
+        // A screen only the platform operator may open is offered only to them: a tenant admin who can read the route
+        // was still being sent to a page that redirects, which reads as a dead item rather than as a permission.
+        if (item.platformOnly && !canUsePlatformConsole(this.permissions.states())) return false;
         const paths = item.routes ?? (item.route ? [item.route] : []);
         return paths.length === 0 || paths.some(path => this.permissions.can('GET', path));
       })
@@ -168,6 +171,25 @@ export class NxAdminShell {
       ]
     }];
   });
+
+  /**
+   * Opening a section. A section on the back office page is drawn only once its own data has arrived, so at the moment
+   * of the click there is often nothing with that id yet and the browser scrolls nowhere - which is why the sidebar
+   * looked like a set of dead links. So the page is opened first and the section is looked for after it appears.
+   */
+  openItem(item: NavItem, event: Event): void {
+    this.close();
+    if (!item.fragment) return;
+    event.preventDefault();
+    void this.router.navigate([item.link], { fragment: item.fragment }).then(() => this.reveal(item.fragment as string));
+  }
+
+  private reveal(id: string, tries = 0): void {
+    const target = typeof document === 'undefined' ? null : document.getElementById(id);
+    if (target) { target.scrollIntoView({ block: 'start' }); return; }
+    if (tries >= 25) return;                     // about two and a half seconds, then the page simply stays put
+    setTimeout(() => this.reveal(id, tries + 1), 100);
+  }
 
   toggle(): void { this.open.update(v => !v); }
   close(): void { this.open.set(false); }
