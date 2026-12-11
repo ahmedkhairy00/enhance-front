@@ -44,6 +44,8 @@ export class AdminTeamsPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
   private readonly permissions = inject(PermissionsService);
+  /** Bumped after a save so the name field is built fresh, without the error state of the form that was just sent. */
+  readonly formRound = signal(0);
   readonly roleLabels = inject(RoleLabels);
 
   readonly allowed = computed(() => this.permissions.visible('admin.teams'));
@@ -148,6 +150,7 @@ export class AdminTeamsPage implements OnInit {
     try {
       await firstValueFrom(this.api.post<Team>('/api/admin/teams', { name, managerUserId: this.managerId() }));
       this.name.set('');
+      this.formRound.update(n => n + 1);
       this.managerId.set(null);
       this.pickingManager.set(false);
       this.managerQuery.set('');
