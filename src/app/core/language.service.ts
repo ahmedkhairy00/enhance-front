@@ -69,6 +69,28 @@ export class LanguageService {
     return this.strings()[key] ?? fallback ?? key;
   }
 
+  /**
+   * A counted phrase, in the form this language actually uses for that number. The words live in the dictionary under
+   * the key plus the form name - one, two, few, many, other - and which form a number takes is the language's own
+   * rule, asked of the browser rather than approximated with "add an s when it is not one": Arabic has a dual and a
+   * separate form for three to ten and for eleven and above, and a phrase that ignores that reads as a translation.
+   *
+   * The number goes inside the phrase through {n}, because the languages do not agree on where it belongs: "1 property"
+   * prints the number, "عقار واحد" does not need it at all, and "عقاران" cannot carry it.
+   */
+  plural(key: string, count: number, fallback: string): string {
+    const locale = this.current() || 'en';
+    let form = 'other';
+    try {
+      form = new Intl.PluralRules(locale).select(count);
+    } catch {
+      form = count === 1 ? 'one' : 'other';
+    }
+    const strings = this.strings();
+    const text = strings[`${key}.${form}`] ?? strings[`${key}.other`] ?? strings[key] ?? fallback;
+    return text.replace(/\{n\}/g, String(count));
+  }
+
   private async load(code: string): Promise<Record<string, string>> {
     const cached = this.dictionaries.get(code);
     if (cached) return cached;

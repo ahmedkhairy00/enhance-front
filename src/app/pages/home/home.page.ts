@@ -141,7 +141,7 @@ function pick(seed: string, count: number): number {
                       </span>
                       <span class="project__body">
                         <span class="type-caption project__meta">
-                          {{ project.city }} · {{ project.propertyCount }} {{ t('common.properties', 'properties') }}
+                          {{ project.city }} · {{ plural('common.properties', project.propertyCount, '{n} properties') }}
                         </span>
                         <span class="type-h2 project__name">{{ project.name }}</span>
                         @if (project.description) {
@@ -704,6 +704,7 @@ export class HomePage implements OnInit {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+  plural(key: string, count: number, fallback: string): string { return this.language.plural(key, count, fallback); }
 
   /** Filter chips carry the catalogue's own values; the dictionary names them in the reader's language. */
   typeLabel(type: string): string { return this.t(`property.type.${type.toLowerCase()}`, type); }

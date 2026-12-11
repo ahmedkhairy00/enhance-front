@@ -23,7 +23,7 @@ import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
           <a class="card" [routerLink]="['/projects', project.slug]">
             @if (project.coverUrl) { <img [src]="project.coverUrl | mediaUrl" [alt]="project.name" loading="lazy" width="800" height="500" /> }
             <div class="card__body">
-              <p class="card__meta">{{ project.city }} · {{ project.status }} · {{ project.propertyCount }} {{ t('common.properties', 'properties') }}</p>
+              <p class="card__meta">{{ project.city }} · {{ project.status }} · {{ plural('common.properties', project.propertyCount, '{n} properties') }}</p>
               <h2 class="type-h2">{{ project.name }}</h2>
               <p class="muted-on-light">{{ project.description }}</p>
             </div>
@@ -46,4 +46,5 @@ export class ProjectsPage implements OnInit {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+  plural(key: string, count: number, fallback: string): string { return this.language.plural(key, count, fallback); }
 }
