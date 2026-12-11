@@ -41,6 +41,18 @@ export class ApiService {
     return this.http.post<T>(this.url(path), body, { headers: this.headers(true) });
   }
 
+  /**
+   * A post that names no workspace at all. Sign-in is the one request that must not: the server resolves the
+   * workspace from the account itself, and a stored workspace left over from another sign-in - or a typo in one -
+   * would otherwise send the request to a workspace that person is not in and come back as a wrong password.
+   */
+  postWithoutTenant<T>(path: string, body: unknown): Observable<T> {
+    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    const token = readStored('enhance.token');
+    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
+    return this.http.post<T>(this.url(path), body, { headers });
+  }
+
   put<T>(path: string, body: unknown): Observable<T> {
     return this.http.put<T>(this.url(path), body, { headers: this.headers(true) });
   }
