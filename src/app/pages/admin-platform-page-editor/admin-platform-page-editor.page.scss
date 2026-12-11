@@ -25,3 +25,16 @@
 .pp__item-num { font-family: var(--font-family-mono); font-size: var(--font-caption); color: var(--color-semantic-text-on-dark-muted); }
 .pp__save { display: flex; align-items: center; gap: var(--space-4); margin-block-start: var(--space-8); }
 @media (max-width: 900px) { .pp { grid-template-columns: 1fr; } }
+
+/* Adding a block sits at the foot of the list it will join, so the thing it does is where the result appears. */
+.pp__add {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+.pp__addPick { display: grid; gap: var(--space-1); font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
+.pp__addPick select { inline-size: 100%; }
+.pp__addGo { justify-self: start; padding: var(--space-2) var(--space-3); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); background: transparent; color: var(--color-semantic-text-on-dark); cursor: pointer; }
+.pp__addGo:disabled { opacity: 0.5; cursor: default; }
+.pp__addNote { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }

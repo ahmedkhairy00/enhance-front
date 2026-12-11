@@ -91,6 +91,9 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
 }
 
 .nx-reveal.is-in { opacity: 1; transform: none; }
+/* Already on screen when the page is set up: it appears in place. A transition started on first paint is a flash for
+   a visitor who never scrolled, and it leaves the block stuck at its first frame wherever frames are not painted. */
+.nx-reveal.is-settled { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

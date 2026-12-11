@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
-import { ConsolePage, PageWrite, PublicPage } from './platform-page.models';
+import { AddedBlock, ConsolePage, PageWrite, PublicPage } from './platform-page.models';
 
 /** A refused save, with the box the server pointed at when it said which field was wrong. */
 export class PageSaveError extends Error {
@@ -33,6 +33,23 @@ export class PlatformPageService {
   /** Every block, including the ones switched off, with every language on the block and on each item. */
   async read(): Promise<ConsolePage> {
     return firstValueFrom(this.api.get<ConsolePage>('/api/platform/page').pipe(timeout(15000)));
+  }
+
+  /**
+   * Adds one block. This is the only way a block comes into being: the write refuses any block in `sections` whose id
+   * is not already on the page, and the server assigns the id and the key itself. The new block arrives switched off
+   * and empty, so the page is read back afterwards rather than guessed at.
+   */
+  async addBlock(kind: string, afterKey?: string): Promise<{ page: ConsolePage; added: AddedBlock | null }> {
+    try {
+      const answer = await firstValueFrom(
+        this.api.put<{ added?: AddedBlock | null }>('/api/platform/page', { addBlock: { kind, ...(afterKey ? { afterKey } : {}) } })
+          .pipe(timeout(20000))
+      );
+      return { page: await this.read(), added: answer?.added ?? null };
+    } catch (error) {
+      throw this.describe(error);
+    }
   }
 
   async save(page: PageWrite): Promise<ConsolePage> {

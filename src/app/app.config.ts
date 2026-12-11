@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideAppInitializer, inject } from '@angular/core';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { UrlSerializer, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { routes } from './app.routes';
@@ -12,7 +12,10 @@ import { ThemeService } from './core/theme.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     // The prerendered HTML is already the page; hydration takes it over instead of throwing it away and painting again.
-    provideClientHydration(),
+    // The API answers the build as well as the browser. Carrying those answers from the prerendered page into the
+    // browser means the HTML a crawler and a first paint get is the page that stays, instead of being thrown away
+    // and rebuilt from a second request that may not arrive.
+    provideClientHydration(withHttpTransferCacheOptions({})),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
     provideHttpClient(withFetch()),
     { provide: UrlSerializer, useExisting: SiteUrlSerializer },

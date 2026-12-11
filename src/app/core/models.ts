@@ -14,7 +14,10 @@ export interface SectionItem {
 
 export type SectionKind =
   | 'hero' | 'featuredproperties' | 'categories' | 'offering' | 'stats'
-  | 'testimonials' | 'cta' | 'contact' | 'projects' | 'richtext' | 'gallery' | 'team';
+  | 'testimonials' | 'cta' | 'contact' | 'projects' | 'richtext' | 'gallery' | 'team'
+  /* The two layouts the platform page draws full-bleed. They are kinds on the platform page, not on a tenant's home
+     page, and they are here so a block that arrives with one of them is typed rather than falling back to a string. */
+  | 'showcase' | 'pinned';
 
 export interface Section {
   id: string; key: string; kind: SectionKind; eyebrow?: string | null; title: string;

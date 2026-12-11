@@ -1406,13 +1406,12 @@
   "campaigns.vipMark": "Marquer comme VIP",
   "campaigns.vipClear": "Retirer la marque VIP",
   "campaigns.vipHint": "Votre propre marque sur une fiche. Elle place l'unité ou le projet en tête du sélecteur et désigne les destinataires de la campagne VIP.",
-  "campaigns.vipHint": "Votre propre marque sur une fiche. Elle place l'unité ou le projet en tête du sélecteur et désigne les destinataires de la campagne VIP.",
   "campaigns.copyToMe": "M'envoyer une copie",
   "campaigns.copyToMeHint": "Une copie part vers votre propre adresse lors de l'envoi. C'est une copie, pas un destinataire : personne n'est ajouté à la liste et le nombre ne change pas.",
   "campaigns.queuedNoCopy": "La campagne est en file d'envoi, mais la copie qui vous est destinée n'a pas pu être envoyée.",
   "campaigns.noteVip": "VIP est votre propre marque sur une personne, posée depuis l'écran Demandes. Ce groupe ne contient que les contacts que vous avez marqués : rien ne s'y ajoute tout seul.",
-  "campaigns.noteVip": "VIP est votre propre marque sur une personne, posée depuis l'écran Demandes. Ce groupe ne contient que les contacts que vous avez marqués : rien ne s'y ajoute tout seul.",
   "admin.vip": "VIP",
   "admin.vipOn": "Marquer comme VIP",
-  "admin.vipOff": "Retirer la marque VIP"
+  "admin.vipOff": "Retirer la marque VIP",
+  "platform.illustration": "Illustration : photographie d’architecture sous licence, et non les bâtiments de nos clients."
 }

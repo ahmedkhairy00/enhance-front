@@ -32,10 +32,18 @@ export interface ConsolePage {
   slug: string;
   updatedAt: string;
   sections: PageSection[];
+  /**
+   * The kinds the write accepts, as the API itself lists them. The console offers exactly these, so a kind the backend
+   * adds later appears in the picker without a front-end change, and nothing the console offers can be refused.
+   */
+  kinds?: string[];
   /** The languages this workspace runs, and the one a missing field falls back to. */
   languages?: string[];
   defaultLanguage?: string;
 }
+
+/** A block the server has just created, in its own words: it owns the id and the key. */
+export interface AddedBlock { id: string; key: string; kind: string; sortOrder?: number }
 
 /** What the write takes back: the same page, without the fields the server owns. */
 export interface PageWrite {
