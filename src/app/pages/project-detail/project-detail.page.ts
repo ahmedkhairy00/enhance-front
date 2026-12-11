@@ -24,7 +24,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
           <div><dt>{{ t('project.district', 'District') }}</dt><dd>{{ p.district }}</dd></div>
           @if (p.developer) { <div><dt>{{ t('project.developer', 'Developer') }}</dt><dd>{{ p.developer }}</dd></div> }
           <div><dt>{{ t('project.completion', 'Completion') }}</dt><dd>{{ p.completionDate || '—' }}</dd></div>
-          <div><dt>{{ t('project.units', 'Units') }}</dt><dd>{{ p.propertyCount }}</dd></div>
+          <div><dt>{{ t('project.units', 'Units') }}</dt><dd>{{ units(p) }}</dd></div>
         </dl>
         @if (galleryImages().length || galleryVideos().length) {
           <div class="gallery" [attr.aria-label]="t('project.gallery', 'Project photographs')">
@@ -99,4 +99,13 @@ export class ProjectDetailPage implements OnInit {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /**
+   * How many units the project holds. The project's own read sends the units themselves and no count, so the row
+   * counts the ones it was given; a count from the server wins the day it sends one. Counting here rather than
+   * showing a number nobody sent is what stops the row reading "Units" with nothing after it.
+   */
+  units(project: ProjectDetail): number {
+    return project.propertyCount ?? project.properties?.length ?? 0;
+  }
 }
