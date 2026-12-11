@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
-import { ConsolePage, PageWrite, PublicPage } from './platform-page.models';
+import { ConsolePage, PageAction, PageWrite, PublicPage } from './platform-page.models';
 
 /** A refused save, with the box the server pointed at when it said which field was wrong. */
 export class PageSaveError extends Error {
@@ -38,6 +38,29 @@ export class PlatformPageService {
   async save(page: PageWrite): Promise<ConsolePage> {
     try {
       return await firstValueFrom(this.api.put<ConsolePage>('/api/platform/page', page).pipe(timeout(20000)));
+    } catch (error) {
+      throw this.describe(error);
+    }
+  }
+
+  /**
+   * A block added under another one. The server chooses the key from the kind, so nothing here invents one; the new
+   * block arrives empty and switched off, and the answer names the key to select. Leaving `afterKey` out puts it first.
+   */
+  async addBlock(kind: string, afterKey: string | null): Promise<PageAction> {
+    try {
+      const body = { addBlock: afterKey ? { kind, afterKey } : { kind } };
+      return await firstValueFrom(this.api.put<PageAction>('/api/platform/page', body).pipe(timeout(20000)));
+    } catch (error) {
+      throw this.describe(error);
+    }
+  }
+
+  /** A block removed from the page. The server refuses the write without the confirmation, which is why it is sent here. */
+  async removeBlock(key: string): Promise<PageAction> {
+    try {
+      return await firstValueFrom(this.api.put<PageAction>('/api/platform/page',
+        { removeBlock: { key, confirm: true } }).pipe(timeout(20000)));
     } catch (error) {
       throw this.describe(error);
     }

@@ -21,6 +21,8 @@ export interface PageSection {
   id: string;
   key: string;
   kind: string;
+  /** False on a block the page cannot do without, such as the hero. The console greys its remove control out. */
+  canRemove?: boolean;
   isVisible: boolean;
   sortOrder?: number;
   media: PageMedia;
@@ -35,6 +37,24 @@ export interface ConsolePage {
   /** The languages this workspace runs, and the one a missing field falls back to. */
   languages?: string[];
   defaultLanguage?: string;
+  /**
+   * The kinds a block can be, in the order the picker should offer them. Read from the server rather than listed here,
+   * so a kind added on the backend shows up in the console without a front change.
+   */
+  kinds?: string[];
+}
+
+/**
+ * What adding or removing one block answers. The write counts the page rather than sending it back, so the console
+ * reads the page again after an action; `added` names the key the server chose, which is the block to select.
+ */
+export interface PageAction {
+  saved: boolean;
+  sections: number;
+  total: number;
+  updatedAt: string;
+  added?: { id: string; key: string; kind: string; sortOrder: number };
+  removed?: string;
 }
 
 /** What the write takes back: the same page, without the fields the server owns. */

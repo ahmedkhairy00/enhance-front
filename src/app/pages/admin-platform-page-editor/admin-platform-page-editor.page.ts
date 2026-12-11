@@ -55,7 +55,7 @@ const LANGUAGES = [
             @for (block of sections(); track block.key; let i = $index) {
               <div class="pp__row" [class.pp__row--on]="block.key === selected()">
                 <button type="button" class="pp__pick" (click)="selected.set(block.key)">
-                  <span class="pp__name">{{ label(block.key) }}</span>
+                  <span class="pp__name">{{ labelFor(block) }}</span>
                   <span class="pp__key">{{ block.key }}</span>
                 </button>
                 <span class="pp__state" [class.pp__state--off]="!block.isVisible">
@@ -68,6 +68,44 @@ const LANGUAGES = [
                     [attr.aria-label]="t('pageEditor.up', 'Move up')">↑</button>
                   <button type="button" class="pp__tool" (click)="move(i, 1)" [disabled]="i === sections().length - 1"
                     [attr.aria-label]="t('pageEditor.down', 'Move down')">↓</button>
+                  <button type="button" class="pp__tool pp__tool--danger" (click)="askRemove(block)"
+                    [disabled]="block.canRemove === false"
+                    [attr.title]="block.canRemove === false ? t('pageEditor.cannotRemove', 'The page cannot do without this block, so it cannot be removed.') : null"
+                    [attr.aria-label]="t('pageEditor.remove', 'Remove this block')">{{ t('pageEditor.remove', 'Remove') }}</button>
+                </div>
+              </div>
+            }
+
+            <div class="pp__add">
+              <h3 class="pp__addTitle">{{ t('pageEditor.addTitle', 'Add a block') }}</h3>
+              @if (!kinds().length) {
+                <p class="muted-on-dark">{{ t('pageEditor.addNone', 'This page takes no new blocks yet.') }}</p>
+              } @else {
+                <label class="pp__select">
+                  <span>{{ t('pageEditor.addKind', 'Kind of block') }}</span>
+                  <select [value]="addingKind()" (change)="addingKind.set($any($event.target).value)">
+                    @for (kind of kinds(); track kind) { <option [value]="kind">{{ kindLabel(kind) }}</option> }
+                  </select>
+                </label>
+                <label class="pp__select">
+                  <span>{{ t('pageEditor.addAfter', 'Goes under') }}</span>
+                  <select [value]="addingAfter()" (change)="addingAfter.set($any($event.target).value)">
+                    <option value="">{{ t('pageEditor.addFirst', 'At the top of the page') }}</option>
+                    @for (block of sections(); track block.key) { <option [value]="block.key">{{ labelFor(block) }}</option> }
+                  </select>
+                </label>
+                <nx-button variant="outline" [disabled]="actionBusy()" (click)="addBlock()">{{ t('pageEditor.addAction', 'Add it') }}</nx-button>
+                <p class="muted-on-dark">{{ t('pageEditor.addHint', 'The new block arrives empty and switched off, so the page does not change until you write it and switch it on.') }}</p>
+              }
+            </div>
+
+            @if (removing(); as key) {
+              <div class="pp__confirm" role="alertdialog" [attr.aria-label]="t('pageEditor.removeTitle', 'Remove this block?')">
+                <p class="pp__confirmTitle">{{ t('pageEditor.removeAsk', 'Remove this block?') }} <strong>{{ label(key) }}</strong></p>
+                <p class="muted-on-dark">{{ t('pageEditor.removeBody', 'Its words go with it. Switching a block off keeps them; removing does not.') }}</p>
+                <div class="pp__confirmActions">
+                  <nx-button variant="outline" (click)="removing.set(null)">{{ t('pageEditor.cancel', 'Cancel') }}</nx-button>
+                  <nx-button [busy]="actionBusy()" (click)="confirmRemove()">{{ t('pageEditor.confirmRemove', 'Yes, remove it') }}</nx-button>
                 </div>
               </div>
             }
@@ -76,7 +114,7 @@ const LANGUAGES = [
           <section class="pp__edit">
             @if (current(); as s) {
               <div class="pp__head">
-                <h2 class="type-h2">{{ label(s.key) }}</h2>
+                <h2 class="type-h2">{{ labelFor(s) }}</h2>
                 <p class="muted-on-dark">{{ hint(s.key) }}</p>
               </div>
 
@@ -180,6 +218,12 @@ export class AdminPlatformPageEditorPage {
   readonly status = signal('');
   readonly failed = signal(false);
   readonly savedAt = signal('');
+  /** The kinds the server says a block can be, in its own order. Empty until the page is read. */
+  readonly kinds = signal<string[]>([]);
+  readonly addingKind = signal('');
+  readonly addingAfter = signal('');
+  readonly removing = signal<string | null>(null);
+  readonly actionBusy = signal(false);
   /** The box the server refused, by the path it sent back, so the message lands on that field. */
   private readonly fieldErrors = signal<{ path: string; message: string } | null>(null);
 
@@ -193,6 +237,8 @@ export class AdminPlatformPageEditorPage {
       const page = await this.service.read();
       this.sections.set(page.sections ?? []);
       this.pageLanguages.set(page.languages ?? []);
+      this.kinds.set(page.kinds ?? []);
+      if (!this.addingKind() && page.kinds?.length) this.addingKind.set(page.kinds[0]);
       const preferred = page.defaultLanguage;
       if (preferred && (page.languages ?? []).includes(preferred)) this.lang.set(preferred);
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
@@ -207,6 +253,68 @@ export class AdminPlatformPageEditorPage {
   }
 
   label(key: string): string { return this.language.t(`pageEditor.block.${key}`, blockFor(key).label); }
+  /**
+   * A block's name in the list and above its fields. A block the page shipped with has its own words; one added from
+   * the console has a key the dictionary has never seen, so it is named by its kind rather than by that key.
+   */
+  labelFor(section: PageSection): string {
+    const known = this.language.t(`pageEditor.block.${section.key}`, '');
+    if (known) return known;
+    const fallback = blockFor(section.key).label;
+    return fallback === section.key ? this.kindLabel(section.kind) : fallback;
+  }
+  /** A kind as the picker names it: the words the dictionary carries for it, and the kind itself when it has none. */
+  kindLabel(kind: string): string { return this.language.t(`pageEditor.kind.${kind}`, kind); }
+
+  /**
+   * Adding a block: the kind comes from the server's own list, the place from the blocks already on the page, and the
+   * answer names the key the server chose, so the new block is selected and ready to write. It arrives empty and
+   * switched off, which is why nothing on the public page changes yet.
+   */
+  async addBlock(): Promise<void> {
+    if (!this.addingKind()) return;
+    this.actionBusy.set(true);
+    this.failed.set(false);
+    try {
+      const result = await this.service.addBlock(this.addingKind(), this.addingAfter() || null);
+      const page = await this.service.read();
+      this.sections.set(page.sections ?? []);
+      if (result.added?.key) this.selected.set(result.added.key);
+      this.addingAfter.set('');
+      this.status.set(this.t('pageEditor.added', 'The block was added, empty and switched off. Write it, then switch it on.'));
+    } catch (error) {
+      this.failed.set(true);
+      this.status.set(error instanceof Error ? error.message : this.t('pageEditor.addFailed', 'The block could not be added.'));
+    } finally {
+      this.actionBusy.set(false);
+    }
+  }
+
+  /** A block the page cannot do without has no remove control, so asking is only reachable where removing is allowed. */
+  askRemove(block: PageSection): void {
+    if (block.canRemove === false) return;
+    this.removing.set(block.key);
+  }
+
+  async confirmRemove(): Promise<void> {
+    const key = this.removing();
+    if (!key) return;
+    this.actionBusy.set(true);
+    this.failed.set(false);
+    try {
+      await this.service.removeBlock(key);
+      const page = await this.service.read();
+      this.sections.set(page.sections ?? []);
+      if (this.selected() === key) this.selected.set(page.sections?.[0]?.key ?? 'hero');
+      this.removing.set(null);
+      this.status.set(this.t('pageEditor.removed', 'The block was removed from the page.'));
+    } catch (error) {
+      this.failed.set(true);
+      this.status.set(error instanceof Error ? error.message : this.t('pageEditor.removeFailed', 'The block could not be removed.'));
+    } finally {
+      this.actionBusy.set(false);
+    }
+  }
   hint(key: string): string { return this.language.t(`pageEditor.blockHint.${key}`, blockFor(key).hint); }
   fields(key: string): string[] { return blockFor(key).fields; }
   hasItems(key: string): boolean { return blockFor(key).items; }
