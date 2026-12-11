@@ -5,7 +5,7 @@
   letter-spacing: var(--font-caption-tracking); text-transform: uppercase; color: var(--color-semantic-text-accent); }
 form { display: grid; gap: var(--space-4); margin-block: var(--space-8); }
 .failure { margin: 0; color: var(--color-semantic-feedback-danger); }
-.back { color: var(--color-semantic-text-on-dark-muted); text-decoration: none; font-size: var(--font-small); }
+.back { display: inline-block; color: var(--color-semantic-text-on-dark-muted); text-decoration: none; font-size: var(--font-small); }
 
 .notice {
   margin: 0 0 var(--space-4);
@@ -15,6 +15,6 @@ form { display: grid; gap: var(--space-4); margin-block: var(--space-8); }
 }
 
 /* The way back in when the password is gone: it sits under the form, quieter than signing in. */
-.forgot { display: inline-block; margin-block-end: var(--space-4); color: var(--color-semantic-text-accent);
+.forgot { display: block; margin-block-end: var(--space-3); color: var(--color-semantic-text-accent);
   text-decoration: none; font-size: var(--font-small); }
 .forgot:hover, .forgot:focus-visible { text-decoration: underline; }
