@@ -22,16 +22,29 @@ export class AuthService {
    * If the named workspace refuses the credentials, the name is dropped and the sign-in is tried once more against
    * the address this build belongs to, so a browser that last held someone else's workspace is not a dead end.
    */
+  /**
+   * Signing in.
+   *
+   * The request names no workspace unless the caller hands one in (a sign-up that has just made a workspace, or a
+   * visitor on /s/<slug>), because the server resolves the workspace from the account itself. That matters more than
+   * it looks: a stored workspace left over from an earlier sign-in, or one with a letter wrong in it, used to be sent
+   * on this request, and the server then looked for the person inside a workspace they are not in and answered as if
+   * the password were wrong. The person was told their password did not match while typing the right one.
+   */
   async login(email: string, password: string, tenantSlug?: string | null): Promise<void> {
     const previous = this.api.getSessionTenant();
-    if (tenantSlug) this.api.setSessionTenant(tenantSlug);
     let session: Session;
-    try {
-      session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
-    } catch (error) {
-      if (!tenantSlug) throw error;
-      this.api.setSessionTenant(previous);
-      session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
+    if (tenantSlug) {
+      this.api.setSessionTenant(tenantSlug);
+      try {
+        session = await firstValueFrom(this.api.post<Session>('/api/auth/login', { email, password }));
+      } catch (error) {
+        this.api.setSessionTenant(previous);
+        throw error;
+      }
+    } else {
+      // Nothing is named: the account decides, and whatever is stored is not trusted to decide for it.
+      session = await firstValueFrom(this.api.postWithoutTenant<Session>('/api/auth/login', { email, password }));
     }
     // The answer names the workspace the credentials belong to, and that is the one the session is pinned to.
     this.api.setSessionTenant(session.user?.tenant?.slug ?? previous);
