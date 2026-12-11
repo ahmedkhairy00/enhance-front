@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { MediaUrlPipe } from '../../core/media-url';
 import { LanguageService } from '../../core/language.service';
+import { StatusLabels } from '../../core/status-label';
 import { ContentService } from '../../core/content.service';
 import { ProjectSummary } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
@@ -23,7 +24,7 @@ import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
           <a class="card" [routerLink]="['/projects', project.slug]">
             @if (project.coverUrl) { <img [src]="project.coverUrl | mediaUrl" [alt]="project.name" loading="lazy" width="800" height="500" /> }
             <div class="card__body">
-              <p class="card__meta">{{ project.city }} · {{ project.status }} · {{ plural('common.properties', project.propertyCount, '{n} properties') }}</p>
+              <p class="card__meta">{{ project.city }} · {{ statusLabels.project(project.status) }} · {{ plural('common.properties', project.propertyCount, '{n} properties') }}</p>
               <h2 class="type-h2">{{ project.name }}</h2>
               <p class="muted-on-light">{{ project.description }}</p>
             </div>
@@ -37,6 +38,7 @@ import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 export class ProjectsPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
+  readonly statusLabels = inject(StatusLabels);
   private readonly content = inject(ContentService);
   readonly projects = signal<ProjectSummary[]>([]);
 
