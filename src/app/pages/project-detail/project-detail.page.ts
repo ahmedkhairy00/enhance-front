@@ -6,6 +6,7 @@ import { MediaUrlPipe } from '../../core/media-url';
 import { LanguageService } from '../../core/language.service';
 import { ProjectDetail } from '../../core/models';
 import { StatusLabels } from '../../core/status-label';
+import { DateLabels } from '../../core/date-label';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -24,7 +25,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
           <div><dt>{{ t('project.city', 'City') }}</dt><dd>{{ p.city }}</dd></div>
           <div><dt>{{ t('project.district', 'District') }}</dt><dd>{{ p.district }}</dd></div>
           @if (p.developer) { <div><dt>{{ t('project.developer', 'Developer') }}</dt><dd>{{ p.developer }}</dd></div> }
-          <div><dt>{{ t('project.completion', 'Completion') }}</dt><dd>{{ p.completionDate || '—' }}</dd></div>
+          <div><dt>{{ t('project.completion', 'Completion') }}</dt><dd>{{ p.completionDate ? dateLabels.day(p.completionDate) : '—' }}</dd></div>
           <div><dt>{{ t('project.units', 'Units') }}</dt><dd>{{ units(p) }}</dd></div>
         </dl>
         @if (galleryImages().length || galleryVideos().length) {
@@ -76,6 +77,7 @@ export class ProjectDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
   readonly statusLabels = inject(StatusLabels);
+  readonly dateLabels = inject(DateLabels);
 
   readonly project = signal<ProjectDetail | null>(null);
   readonly loading = signal(true);
