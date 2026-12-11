@@ -1,0 +1,196 @@
+<div class="container page">
+  <header class="top">
+    <div>
+      <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
+      <h1 class="type-h1">{{ t('teams.title', 'Teams') }}</h1>
+      <p class="muted-on-dark">{{ t('teams.subtitle', 'A team is a manager and the sellers and brokers under them. Everyone works their own records, and the manager sees the team\'s.') }}</p>
+    </div>
+    <div class="top__actions">
+      <a class="top__link" routerLink="/admin">{{ t('teams.back', 'Back to admin') }}</a>
+    </div>
+  </header>
+
+  @if (!loading() && !allowed()) {
+    <p class="notice notice--bad" role="alert">{{ t('teams.adminOnly', 'This screen is for the workspace admin.') }}</p>
+  }
+
+  @if (allowed()) {
+    <p class="note">{{ t('teams.adminNote', 'You are the admin: every team\'s records are visible to you, and no team limits what you see.') }}</p>
+
+    @if (error()) { <p class="notice notice--bad" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+
+    @if (loading()) {
+      <p class="muted-on-dark">{{ t('teams.loading', 'Reading the teams...') }}</p>
+    } @else {
+      @if (firstTeam()) {
+        <section class="panel panel--first">
+          <h2 class="type-h2">{{ t('teams.emptyTitle', 'You have not made a team yet') }}</h2>
+          <p class="muted-on-dark">{{ t('teams.emptyBody', 'Your workspace works as one team today: whoever holds the privilege reads everyone\'s records. Make the first team below, and from that moment anyone who does not manage a team sees only their own records.') }}</p>
+        </section>
+      }
+
+      <section class="panel" [class.panel--first]="firstTeam()">
+        <h2 class="type-h2">{{ t('teams.create', 'Make a team') }}</h2>
+        @if (firstTeam()) {
+          <p class="warn">{{ t('teams.firstTeamWarn', 'This is the first team. From the moment it exists, anyone who does not manage a team sees only their own records.') }}</p>
+        }
+
+        <div class="form">
+          <nx-field id="team-name" [label]="t('teams.name', 'Team name')"
+            [placeholder]="t('teams.namePlaceholder', 'North Cairo')" [required]="true"
+            [(value)]="name" />
+          @if (nameProblem()) { <p class="problem" role="alert">{{ nameProblem() }}</p> }
+
+          <div class="picker">
+            <div class="picker__head">
+              <span class="picker__label">{{ t('teams.manager', 'Manager') }}</span>
+              <span class="picker__value">{{ managerName() || t('teams.managerNone', 'No manager yet') }}</span>
+              <button type="button" class="picker__toggle" [attr.aria-expanded]="pickingManager()" (click)="pickingManager.set(!pickingManager())">
+                {{ pickingManager() ? t('teams.close', 'Close') : t('teams.managerPick', 'Choose the manager') }}
+              </button>
+            </div>
+            <p class="hint">{{ t('teams.managerHint', 'A team is managed by a Manager or an Admin, and one person manages one team.') }}</p>
+
+            @if (pickingManager()) {
+              <input class="search" type="search" [value]="managerQuery()" (input)="managerQuery.set($any($event.target).value)"
+                [placeholder]="t('teams.managerSearch', 'Search people by name or email')"
+                [attr.aria-label]="t('teams.managerSearch', 'Search people by name or email')" />
+              @if (!managers().length) {
+                <p class="hint">{{ t('teams.noEligible', 'Nobody can manage a team yet. Give somebody the Manager role first.') }}</p>
+              } @else {
+                <ul class="picker__list">
+                  @for (person of managers(); track person.id) {
+                    <li>
+                      <button type="button" class="person" [class.person--on]="managerId() === person.id"
+                        [attr.aria-pressed]="managerId() === person.id" (click)="pickManager(person.id)">
+                        <span class="person__name">{{ person.fullName }}</span>
+                        <span class="person__meta">{{ roleLabels.text(person.roles, person.roleLabels) }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </div>
+
+          <nx-button type="button" [busy]="busy()" (pressed)="createTeam()">{{ t('teams.createAction', 'Make the team') }}</nx-button>
+        </div>
+      </section>
+
+      @if (teams().length) {
+        <h2 class="type-h2 section-title">{{ t('teams.listTitle', 'The teams in this workspace') }}</h2>
+      }
+
+      @for (team of teams(); track team.id) {
+        <section class="panel team">
+          <div class="team__head">
+            <div class="team__title">
+              <h3 class="type-h3">{{ team.name }}</h3>
+              <nx-badge [tone]="team.isActive ? 'available' : 'neutral'">
+                {{ team.isActive ? t('teams.active', 'Active') : t('teams.inactive', 'Paused') }}
+              </nx-badge>
+            </div>
+            <div class="team__count">
+              <span class="team__countValue">{{ team.memberCount }}</span>
+              <span class="team__countLabel">{{ t('teams.people', 'People on it') }}</span>
+            </div>
+          </div>
+
+          <dl class="facts">
+            <div class="facts__row">
+              <dt>{{ t('teams.manager', 'Manager') }}</dt>
+              <dd>
+                @if (team.managerName) {
+                  <span>{{ team.managerName }}</span>
+                  <button type="button" class="link" (click)="clearManager(team)">{{ t('teams.managerRemove', 'Take the manager off') }}</button>
+                } @else {
+                  <span class="muted-on-dark">{{ t('teams.managerNone', 'No manager yet') }}</span>
+                }
+              </dd>
+            </div>
+            <div class="facts__row">
+              <dt>{{ t('teams.scopes', 'What it scopes') }}</dt>
+              <dd class="chips">
+                @for (scope of scopes; track scope.key) {
+                  <span class="chip">{{ t(scope.key, scope.label) }}</span>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @if (team.managerName) {
+            <p class="hint">{{ t('teams.managerEffect', 'The manager reads this team\'s records while their role keeps the privilege to read other people\'s work.') }}</p>
+          }
+
+          <div class="members">
+            <h4 class="members__title">{{ t('teams.members', 'On this team') }}</h4>
+            @if (!team.members.length) {
+              <p class="muted-on-dark">{{ t('teams.noMembers', 'Nobody is on this team yet.') }}</p>
+            } @else {
+              <ul class="members__list">
+                @for (member of team.members; track member.id) {
+                  <li class="member">
+                    <span class="member__name">{{ member.fullName }}</span>
+                    <span class="member__meta">{{ roleLabels.text(member.roles, null) }}</span>
+                    <button type="button" class="link" (click)="askRemove(team, member)">{{ t('teams.remove', 'Take off the team') }}</button>
+                  </li>
+                }
+              </ul>
+            }
+
+            <button type="button" class="link link--strong" [attr.aria-expanded]="openTeam() === team.id" (click)="toggleTeam(team.id)">
+              {{ openTeam() === team.id ? t('teams.close', 'Close') : t('teams.addMember', 'Add somebody') }}
+            </button>
+
+            @if (openTeam() === team.id) {
+              <input class="search" type="search" [value]="memberQuery()" (input)="memberQuery.set($any($event.target).value)"
+                [placeholder]="t('teams.memberSearch', 'Search people by name or email')"
+                [attr.aria-label]="t('teams.memberSearch', 'Search people by name or email')" />
+              @if (!candidates(team).length) {
+                <p class="hint">{{ t('teams.noCandidates', 'Nobody left to add: everyone is already on this team.') }}</p>
+              } @else {
+                <ul class="picker__list">
+                  @for (person of candidates(team); track person.id) {
+                    <li>
+                      <button type="button" class="person" (click)="addMember(team, person)">
+                        <span class="person__name">{{ person.fullName }}</span>
+                        <span class="person__meta">
+                          {{ roleLabels.text(person.roles, person.roleLabels) }}
+                          @if (person.teamName) { · {{ person.teamName }} }
+                        </span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+              <p class="hint">{{ t('teams.addEffect', 'Adding somebody widens what the manager sees, not what that person sees: they keep reading their own records.') }}</p>
+            }
+          </div>
+
+          @if (confirm(); as pending) {
+            @if (pending.teamId === team.id) {
+              <div class="confirm" role="alertdialog" [attr.aria-label]="pending.kind === 'delete' ? t('teams.deleteConfirmTitle', 'Delete this team?') : t('teams.removeConfirmTitle', 'Take this person off the team?')">
+                @if (pending.kind === 'delete') {
+                  <p class="confirm__title">{{ t('teams.deleteConfirmTitle', 'Delete this team?') }} <strong>{{ pending.teamName }}</strong></p>
+                  <p class="muted-on-dark">{{ t('teams.deleteConfirmBody', 'Everyone comes off it and keeps every record they own. The team disappears from this list.') }}</p>
+                } @else {
+                  <p class="confirm__title">{{ t('teams.removeConfirmTitle', 'Take this person off the team?') }} <strong>{{ pending.personName }}</strong> · {{ pending.teamName }}</p>
+                  <p class="muted-on-dark">{{ t('teams.removeConfirmBody', 'They keep every record they own. This team\'s manager stops seeing their work, and they go on seeing only their own.') }}</p>
+                }
+                <div class="confirm__actions">
+                  <nx-button type="button" variant="outline" (pressed)="cancel()">{{ t('teams.cancel', 'Cancel') }}</nx-button>
+                  <nx-button type="button" [busy]="busy()" (pressed)="confirmed()">{{ t('teams.confirm', 'Yes, do it') }}</nx-button>
+                </div>
+              </div>
+            }
+          }
+
+          <div class="team__foot">
+            <button type="button" class="link link--danger" (click)="askDelete(team)">{{ t('teams.deleteTeam', 'Delete the team') }}</button>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>
