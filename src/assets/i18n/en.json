@@ -1406,13 +1406,12 @@
   "campaigns.vipMark": "Mark as VIP",
   "campaigns.vipClear": "Remove the VIP mark",
   "campaigns.vipHint": "Your own mark on a record. It puts the unit or project first in the campaign picker and it is who the VIP campaign goes to.",
-  "campaigns.vipHint": "Your own mark on a record. It puts the unit or project first in the campaign picker and it is who the VIP campaign goes to.",
   "campaigns.copyToMe": "Send me a copy",
   "campaigns.copyToMeHint": "A copy goes to your own address when the campaign is sent. It is a copy, not a recipient: nobody is added to the list and the count does not change.",
   "campaigns.queuedNoCopy": "The campaign is queued, but the copy to you could not be sent.",
   "campaigns.noteVip": "VIP is your own mark on a person, set on the Enquiries screen. This group is only the leads you marked yourself: nothing is added to it automatically.",
-  "campaigns.noteVip": "VIP is your own mark on a person, set on the Enquiries screen. This group is only the leads you marked yourself: nothing is added to it automatically.",
   "admin.vip": "VIP",
   "admin.vipOn": "Mark as VIP",
-  "admin.vipOff": "Remove the VIP mark"
+  "admin.vipOff": "Remove the VIP mark",
+  "platform.illustration": "Illustration: licensed architecture photography, not our clients' buildings."
 }

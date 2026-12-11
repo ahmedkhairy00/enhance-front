@@ -22,7 +22,8 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
  * four things a brokerage gets, the desk itself at a size you can read, the price, the limits, and one more way in.
  *
  * Every sentence comes from the dictionary, so an Arabic page is Arabic rather than English with an Arabic
- * direction. The slides and the figure are the two things a person changes, and both sit in platform-home.content.ts.
+ * direction, and anything the operator has written in the console wins over the dictionary. The three built-in slides
+ * in platform-home.content.ts are the designed default for a page nobody has written yet.
  */
 @Component({
   selector: 'app-platform-home',
@@ -53,7 +54,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
     </header>
 
     @for (key of order(); track key) {
-      @switch (key) {
+      @switch (layoutOf(key)) {
         @case ('hero') {
     <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
       <div class="hero__media" aria-hidden="true">
@@ -72,7 +73,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
       <div class="hero__scrim" aria-hidden="true"></div>
 
       <div class="container hero__inner">
-        <nx-eyebrow [text]="t('platform.hero.eyebrow', 'FOR REAL ESTATE BROKERAGES')" />
+        <nx-eyebrow [text]="heroEyebrow()" />
         <!-- One slide at a time, keyed by the slide: the block is rebuilt on a change, so its arrival animation
              runs again and a screen reader reads the new headline rather than the old one. -->
         <!-- On a slider the slide is the unit: the hero block's own title and body are the fallback for a hero with
@@ -93,6 +94,9 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
         }
       </div>
 
+      <!-- One slide has nothing to step through, so the bar carries no dots, no counter and no arrows: every one of
+           them would be a control for something that cannot move. -->
+      @if (slides().length > 1) {
       <div class="container hero__bar">
         <div class="hero__dots">
           @for (slide of slides(); track slide.key; let i = $index) {
@@ -109,6 +113,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
             [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
         </div>
       </div>
+      }
     </section>
         }
         @case ('gate-gets') {
@@ -240,6 +245,59 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
       </div>
     </nx-section>
         }
+        @case ('gallery') {
+    <!-- Full-bleed panels: the picture is the block, the words sit on it, and the screen edge is the frame rather
+         than a container. This is the shape the references use and the one the middle was missing. -->
+    @if (panelsOf(key); as panels) {
+      <div class="showcase">
+        @for (panel of panels; track $index; let i = $index) {
+          <figure class="showcase__panel" [class.showcase__panel--tall]="i % 2 === 1"
+                  [class.showcase__panel--empty]="!mediaOf(key, i)">
+            @if (mediaOf(key, i); as media) {
+              <img class="showcase__img" [src]="media.image" [alt]="panel.title" loading="lazy" />
+            }
+            <!-- No picture is a deliberate state, not a gap: a panel about the product carries the operator's own
+                 screenshot or it carries nothing. A licensed photograph of somebody's living room standing in for
+                 the desk would be the one thing this page must not do. -->
+            <div class="showcase__scrim" aria-hidden="true"></div>
+            <figcaption class="showcase__words" nxReveal>
+              @if (panel.title) { <p class="showcase__title">{{ panel.title }}</p> }
+              @if (panel.body) { <p class="showcase__line">{{ panel.body }}</p> }
+            </figcaption>
+          </figure>
+        }
+        @if (anyPicture(key)) {
+          <p class="showcase__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
+        }
+      </div>
+    }
+        }
+        @case ('projects') {
+    <!-- The building, held still while the three lines that sell it scroll past. The picture stays pinned; the words
+         move. It is the one moment on the page where something is deliberately slower than the reader. -->
+    @if (rows(key); as lines) {
+      <div class="pinned">
+        <div class="pinned__media">
+          @if (mediaOf(key, 0); as media) {
+            <img class="pinned__img" [src]="media.image" alt="" loading="lazy" />
+          } @else {
+            <img class="pinned__img" src="assets/images/showcase/show-6.jpg" alt="" loading="lazy" />
+          }
+          <div class="pinned__scrim" aria-hidden="true"></div>
+        </div>
+        <ol class="pinned__lines">
+          @for (line of lines; track $index; let i = $index) {
+            <li class="pinned__line" [nxReveal]="i * 80">
+              <span class="pinned__num" dir="ltr">0{{ i + 1 }}</span>
+              @if (line.title) { <p class="pinned__title">{{ line.title }}</p> }
+              @if (line.body) { <p class="pinned__body">{{ line.body }}</p> }
+            </li>
+          }
+        </ol>
+        <p class="showcase__note pinned__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
+      </div>
+    }
+        }
         @default {
           <!-- A block the console has that this page has no layout for yet: the words it carries are shown plainly
                rather than dropped, so nothing an operator writes is invisible to a visitor. -->
@@ -286,8 +344,15 @@ export class PlatformHomePage implements OnDestroy {
    * A workspace - or a platform - that has never saved a slide must still have a front page, so the fallback is the
    * whole slider rather than an empty hero.
    */
+  /** The small line above the title: the operator's own when he wrote one, the designed one when he did not. */
+  readonly heroEyebrow = computed(() => {
+    const hero = this.page()?.sections?.find(section => section.key === 'hero');
+    return (hero?.text?.['eyebrow'] ?? '').trim() || this.t('platform.hero.eyebrow', 'FOR REAL ESTATE BROKERAGES');
+  });
+
   readonly slides = computed<Slide[]>(() => {
-    const fromPage = this.page()?.sections?.find(section => section.key === 'hero')?.items ?? [];
+    const hero = this.page()?.sections?.find(section => section.key === 'hero');
+    const fromPage = hero?.items ?? [];
     if (fromPage.length) {
       return fromPage.map((item, i) => ({
         key: item.id ?? `page-slide-${i}`,
@@ -301,6 +366,29 @@ export class PlatformHomePage implements OnDestroy {
         isAnchor: (item.text?.['actionUrl'] ?? '').startsWith('#')
       }));
     }
+    // A hero the operator has written but not filled with slides is one slide of his own words. The three built-in
+    // slides are the designed default for a page nobody has written yet; they must never stand in front of what he
+    // typed, because the console shows him his own words and the page has to agree with the console.
+    const typed = hero?.text ?? {};
+    const title = (typed['title'] ?? '').trim();
+    const body = (typed['body'] ?? '').trim();
+    if (title || body) {
+      const media = hero?.media ?? null;
+      const video = media?.type === 'video' ? media.url ?? null : null;
+      const actionUrl = (typed['actionUrl'] ?? '').trim();
+      return [{
+        key: 'operator-hero',
+        image: video ? '' : media?.url || PLATFORM_SLIDES[0].image,
+        video,
+        poster: media?.posterUrl ?? null,
+        title,
+        body,
+        actionLabel: (typed['actionLabel'] ?? '').trim() || this.t('platform.hero.cta', 'Start a free trial'),
+        url: actionUrl || '/signup',
+        isAnchor: actionUrl.startsWith('#')
+      }];
+    }
+
     return PLATFORM_SLIDES.map(slide => ({
       key: slide.key,
       image: slide.image,
@@ -370,6 +458,18 @@ export class PlatformHomePage implements OnDestroy {
   readonly page = signal<PublicPage | null>(null);
 
   /** The blocks this page renders, in the order the operator put them. The built-in order when nothing is saved. */
+  /**
+   * Which layout a block gets. The console creates a block under the kind the API offers it, so a block made as a
+   * showcase arrives with the key "showcase" and the block that was already there is called "gallery": two names for
+   * one layout. This maps both to the case that draws it, so the operator's new block is not rendered as plain text.
+   */
+  private static readonly LAYOUT_FOR: Record<string, string> = { showcase: 'gallery', pinned: 'projects' };
+
+  layoutOf(key: string): string {
+    const kind = this.page()?.sections?.find(section => section.key === key)?.kind ?? '';
+    return PlatformHomePage.LAYOUT_FOR[key] ?? PlatformHomePage.LAYOUT_FOR[kind] ?? key;
+  }
+
   readonly order = computed<string[]>(() => {
     const sections = this.page()?.sections ?? [];
     return sections.length ? sections.map(section => section.key) : [...BUILT_IN_ORDER];
@@ -389,6 +489,35 @@ export class PlatformHomePage implements OnDestroy {
       title: item.text?.['title'] ?? '', body: item.text?.['body'] ?? '',
       label: item.text?.['label'] ?? '', value: item.text?.['value'] ?? ''
     }));
+  }
+
+  /**
+   * The panels a gallery block draws. A block the operator added arrives with no items - only the words he typed -
+   * and it still has to be a full-bleed panel on the page rather than a gap where his block is.
+   */
+  panelsOf(key: string): { title: string; body: string; label: string; value: string }[] | null {
+    const rows = this.rows(key);
+    if (rows?.length) return rows;
+    const words = this.page()?.sections?.find(section => section.key === key)?.text;
+    const title = (words?.['title'] ?? '').trim();
+    const body = (words?.['body'] ?? '').trim();
+    return title || body ? [{ title, body, label: '', value: '' }] : rows;
+  }
+
+  /** Whether any panel in a block carries a picture, which is the only case the illustration note speaks to. */
+  anyPicture(key: string): boolean {
+    const section = this.page()?.sections?.find(s => s.key === key);
+    return !!section?.media?.url || !!section?.items?.some(item => !!item.media?.url);
+  }
+
+  /** The picture an item carries, if it carries one. */
+  mediaOf(key: string, index: number): { image: string; video: string | null; poster: string | null } | null {
+    const item = this.page()?.sections?.find(section => section.key === key)?.items?.[index];
+    const media = item?.media;
+    if (!media?.url) return null;
+    return media.type === 'video'
+      ? { image: '', video: media.url, poster: media.posterUrl ?? null }
+      : { image: media.url, video: null, poster: media.posterUrl ?? null };
   }
 
   /** The picture or video a block carries, if any. */

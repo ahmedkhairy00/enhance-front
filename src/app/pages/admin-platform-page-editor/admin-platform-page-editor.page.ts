@@ -71,6 +71,26 @@ const LANGUAGES = [
                 </div>
               </div>
             }
+
+            <!-- Adding a block is its own call, not part of the page write: the server owns the id and the key, and it
+                 refuses any block in sections that is not already on the page. The kinds come from the API, so a kind
+                 added to the backend shows up here without a front-end change. -->
+            <div class="pp__add">
+              <label class="pp__addPick">
+                <span>{{ t('pageEditor.addBlockKind', 'A block to add') }}</span>
+                <select [value]="addKind()" (change)="addKind.set($any($event.target).value)">
+                  @for (kind of kinds(); track kind) {
+                    <option [value]="kind">{{ label(kind) }}</option>
+                  }
+                </select>
+              </label>
+              <button type="button" class="pp__addGo" (click)="addBlock()" [disabled]="adding() || !kinds().length">
+                {{ adding() ? t('pageEditor.adding', 'Adding...') : t('pageEditor.addBlock', 'Add the block') }}
+              </button>
+              <p class="pp__addNote">
+                {{ t('pageEditor.addBlockNote', 'It is added switched off and empty. Fill it in and save the page to put it on the live page.') }}
+              </p>
+            </div>
           </nav>
 
           <section class="pp__edit">
@@ -176,6 +196,10 @@ export class AdminPlatformPageEditorPage {
   readonly selected = signal('hero');
   readonly lang = signal('en');
   readonly loading = signal(true);
+  /** The kinds the API offers, in the API's own order. Empty until the read answers. */
+  readonly kinds = signal<string[]>([]);
+  readonly addKind = signal('');
+  readonly adding = signal(false);
   readonly saving = signal(false);
   readonly status = signal('');
   readonly failed = signal(false);
@@ -193,6 +217,9 @@ export class AdminPlatformPageEditorPage {
       const page = await this.service.read();
       this.sections.set(page.sections ?? []);
       this.pageLanguages.set(page.languages ?? []);
+      const kinds = page.kinds ?? [];
+      this.kinds.set(kinds);
+      if (!kinds.includes(this.addKind())) this.addKind.set(kinds[0] ?? '');
       const preferred = page.defaultLanguage;
       if (preferred && (page.languages ?? []).includes(preferred)) this.lang.set(preferred);
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
@@ -286,6 +313,33 @@ export class AdminPlatformPageEditorPage {
     if (!error) return '';
     const sectionIndex = this.sections().findIndex(section => section.key === key);
     return error.path === `sections[${sectionIndex}].items[${index}].translations.${this.lang()}.${field}` ? error.message : '';
+  }
+
+  /**
+   * Adds one block and reads the page back. The block arrives switched off and empty, so the screen says that rather
+   * than leaving him to wonder why the page did not change; the next save is what puts it on the public page.
+   */
+  async addBlock(): Promise<void> {
+    const kind = this.addKind();
+    if (!kind || this.adding()) return;
+    this.adding.set(true);
+    this.failed.set(false);
+    try {
+      const { page, added } = await this.service.addBlock(kind, this.selected());
+      this.sections.set(page.sections ?? []);
+      this.pageLanguages.set(page.languages ?? this.pageLanguages());
+      this.kinds.set(page.kinds ?? this.kinds());
+      if (added?.key) this.selected.set(added.key);
+      this.status.set(this.language.t(
+        'pageEditor.added',
+        'Added, switched off and empty. Fill it in and save the page to put it on the live page.'
+      ));
+    } catch (error) {
+      this.failed.set(true);
+      this.status.set(error instanceof Error ? error.message : 'The block could not be added.');
+    } finally {
+      this.adding.set(false);
+    }
   }
 
   async save(): Promise<void> {

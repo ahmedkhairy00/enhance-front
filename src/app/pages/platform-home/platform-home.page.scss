@@ -161,6 +161,8 @@ html[dir='rtl'] .hero__scrim {
 /* Amiri sets taller than Cormorant, and the 1.04 leading the Latin display face wants closes the Arabic lines
    up until the descenders touch. Arabic display type gets its own leading, here and in the closing block. */
 html[dir='rtl'] .hero__title,
+html[dir='rtl'] .limits h2,
+html[dir='rtl'] .limits .limits__list li,
 html[dir='rtl'] .close h2 { line-height: 1.32; }
 
 .hero__sub {
@@ -325,7 +327,6 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
      touching across a column edge is a collision with no scroll to measure it by. The gutter is what stops it, and
      it holds in either direction because it is a physical gap between cells, not an alignment. */
   padding-inline: var(--space-3);
-  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   text-align: start;
   font-family: var(--font-family-mono);
   font-size: var(--font-caption);
@@ -352,13 +353,11 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
      ran past the cell edge and into the next column's text at 1024px. German shows it first because it builds its
      words long; the break is allowed anywhere so the cell stays inside its own column in every language. */
   overflow-wrap: anywhere;
-  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   vertical-align: middle;
   font-size: var(--font-small);
   line-height: var(--font-small-line);
 }
 
-.desk__table tr:last-child td { border-bottom: 0; }
 
 /* A status word is a single word in every language, and German builds them long: "Abgeschlossen" is wider than
    its column at 1024px, so the chip wraps inside its own cell instead of running into the date beside it. */
@@ -483,7 +482,6 @@ html[dir='rtl'] .chip {
   padding: var(--space-8);
   background: var(--color-semantic-surface-page);
   color: var(--color-semantic-text-on-dark);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
 }
 
 .price__cardTitle {
@@ -537,8 +535,10 @@ html[dir='rtl'] .price__cardTitle { font-family: var(--font-family-arabic); }
 .limits {
   display: grid;
   gap: var(--space-8);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: 1fr;
+  /* More air above the statement than below it: a block that says what the product does not do should arrive with a
+     pause in front of it, and hand straight over to the next thing once it has said it. */
+  padding-block: var(--space-24) var(--space-6);
 }
 
 .limits__body {
@@ -552,21 +552,12 @@ html[dir='rtl'] .price__cardTitle { font-family: var(--font-family-arabic); }
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-8);
 }
 
 .limits__list li {
   position: relative;
-  padding-inline-start: var(--space-4);
-  padding-block-end: var(--space-3);
-  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-}
-
-.limits__list li::before {
-  content: '·';
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--color-semantic-text-on-dark-muted);
+  color: var(--color-semantic-text-on-dark);
 }
 
 /* ---------- the last way in ---------- */
@@ -577,8 +568,9 @@ html[dir='rtl'] .price__cardTitle { font-family: var(--font-family-arabic); }
   gap: var(--space-8);
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: center;
-  padding: var(--space-12);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  /* The border is gone but the inset is not: the panel is a block of colour, and words that touch its edge read as
+     a block that overflowed rather than as a panel with something in it. */
+  padding: var(--space-12) var(--space-8);
   background: var(--color-semantic-surface-page);
 }
 
@@ -624,7 +616,6 @@ html[dir='rtl'] .close__eyebrow { font-family: var(--font-family-arabic); font-s
   gap: var(--space-1);
   padding-block: var(--space-6);
   padding-inline: var(--space-6);
-  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   background: var(--color-semantic-surface-page);
 }
 
@@ -682,11 +673,7 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
   .desk__panel { padding: var(--space-4); }
   .desk__table, .desk__table tbody, .desk__table tr, .desk__table td { display: block; }
   .desk__table thead { display: none; }
-  .desk__table tr {
-    padding-block: var(--space-4);
-    border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  }
-  .desk__table tr:last-child { border-bottom: 0; }
+  .desk__table tr { padding-block: var(--space-4); }
   .desk__table td {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
@@ -717,4 +704,104 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
   .hero__img.is-active { animation: none; }
   .hero__words { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The middle, after the references: the picture is the block. A panel runs to the edges of the screen, the words sit
+   on it, and nothing is drawn as a card. Type is at two sizes only, which is what makes a page read as designed
+   rather than assembled.
+   --------------------------------------------------------------------------------------------------------------- */
+.showcase { display: grid; }
+.showcase__panel { position: relative; margin: 0; min-height: 78vh; display: grid; align-items: end; overflow: hidden; }
+.showcase__panel--tall { min-height: 92vh; }
+.showcase__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.showcase__scrim {
+  position: absolute; inset: 0;
+  /* Two layers: a veil over the whole picture so cream type survives a bright sky, and a heavier fall into the page
+     colour at the bottom where the words sit. A single soft gradient looked fine on the dusk photographs and left the
+     title unreadable on the daylight ones. */
+  background: linear-gradient(to top, var(--color-semantic-surface-page) 0%, transparent 52%);
+  opacity: 0.9;
+}
+.showcase__words { position: relative; padding: var(--space-24) var(--space-8); max-width: 46rem; }
+/* A panel with no picture is a band of type on the page colour: the words sit in the middle of it and the empty
+   half is the point, so it reads as a held breath rather than as a picture that failed to load. */
+/* A pictureless band is shorter than a photographic panel on purpose. At the panel height the photograph earns its
+   emptiness is the picture; with no picture the same height reads as a hole, so the band closes in around the words
+   and keeps them in the middle of it. Phones keep the tall panel: the proportion works there and the words need the
+   room. */
+.showcase__panel--empty { align-items: center; min-height: 48vh; background: var(--color-semantic-surface-page); }
+/* Nothing to darken: the veil exists to make type survive a photograph, and a scrim row of its own would push the
+   words into the top half of the band. */
+.showcase__panel--empty .showcase__scrim { display: none; }
+.showcase__panel--empty .showcase__words { padding-block: var(--space-24); }
+.showcase__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-display); line-height: var(--font-display-line); color: var(--color-semantic-text-on-dark); }
+.showcase__line { margin: var(--space-3) 0 0; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); max-width: 34rem; }
+.showcase__note { margin: 0; padding: var(--space-4) var(--space-8); font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); color: var(--color-semantic-text-on-dark-muted); }
+
+.pinned { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.pinned__media { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.pinned__img { width: 100%; height: 100%; object-fit: cover; }
+.pinned__scrim { position: absolute; inset: 0; background: var(--color-semantic-surface-page); opacity: 0.18; }
+.pinned__lines { margin: 0; padding: 0; list-style: none; display: grid; }
+.pinned__line { min-height: 78vh; display: grid; align-content: center; gap: var(--space-3); padding: var(--space-16) var(--space-12); }
+.pinned__num { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); color: var(--color-semantic-accent); }
+.pinned__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-h1); line-height: var(--font-h1-line); }
+.pinned__body { margin: 0; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); max-width: 30rem; }
+.pinned__note { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .showcase__panel, .showcase__panel--tall { min-height: 62vh; }
+  .showcase__words { padding: var(--space-12) var(--space-4); }
+  .pinned { grid-template-columns: 1fr; }
+  /* A phone has no room to hold a picture still beside the words, so the picture comes first and the lines follow. */
+  .pinned__media { position: relative; height: 56vh; }
+  .pinned__line { min-height: 0; padding: var(--space-8) var(--space-4); }
+}
+
+
+/* ---------- two sizes and no rules ---------- */
+
+/* The middle had a rule under every row and a size for every kind of label, which is the page telling the reader
+   where each thing stops. Space does that job with less noise. What is left is a statement size for the sentence
+   that carries a block, and one reading size for everything else in it; the desk panel keeps its own table, which
+   is a table and reads as one. */
+:is(.limits, .close, .price) :is(h1, h2, h3, .type-h2, .type-h3, .type-display) {
+  font-size: var(--font-h1);
+  line-height: var(--font-h1-line);
+}
+
+:is(.limits, .close, .price) :is(p, li, span, strong, .close__eyebrow, .price__note, .price__cardTitle) {
+  font-size: var(--font-body-lg);
+  line-height: var(--font-body-lg-line);
+}
+
+/* The limits block is the one place the page says what it will not do, so it is set as a statement rather than as a
+   list of small print: the sentence is the largest thing in the band and the items stand on their own without a
+   marker in front of them. */
+/* The sentence and the items are the same weight of voice: the heading is the largest thing in the band and the
+   items stand under it in two columns, each one a claim on its own line rather than a bullet in a list. */
+.limits h2 { max-inline-size: 24ch; }
+
+.limits__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-12);
+  margin-block-start: var(--space-6);
+}
+
+/* Same size as the sentence above it: what the product will not do is a claim, not a footnote, and the two columns
+   are there so the claims read as a set rather than as a list that ends. */
+.limits .limits__list li {
+  max-inline-size: 30ch;
+  font-family: var(--font-family-display);
+  font-size: var(--font-h1);
+  line-height: var(--font-h1-line);
+  font-weight: var(--font-weight-regular);
+}
+
+html[dir='rtl'] .limits .limits__list li { font-family: var(--font-family-display-arabic); }
+
+@media (max-width: 900px) {
+  .limits { padding-block: var(--space-16) var(--space-4); }
+  .limits__list { grid-template-columns: 1fr; gap: var(--space-4); }
 }

@@ -1406,13 +1406,12 @@
   "campaigns.vipMark": "Als VIP markieren",
   "campaigns.vipClear": "VIP-Markierung entfernen",
   "campaigns.vipHint": "Ihre eigene Markierung an einem Datensatz. Sie stellt die Einheit oder das Projekt im Auswahlfenster nach vorn und bestimmt, wer die VIP-Kampagne erhält.",
-  "campaigns.vipHint": "Ihre eigene Markierung an einem Datensatz. Sie stellt die Einheit oder das Projekt im Auswahlfenster nach vorn und bestimmt, wer die VIP-Kampagne erhält.",
   "campaigns.copyToMe": "Kopie an mich senden",
   "campaigns.copyToMeHint": "Beim Versand geht eine Kopie an Ihre eigene Adresse. Sie ist eine Kopie, kein Empfänger: niemand wird zur Liste hinzugefügt und die Zahl ändert sich nicht.",
   "campaigns.queuedNoCopy": "Die Kampagne ist eingereiht, aber die Kopie an Sie konnte nicht gesendet werden.",
   "campaigns.noteVip": "VIP ist Ihre eigene Markierung an einer Person, gesetzt im Bildschirm Anfragen. Diese Gruppe enthält nur die Kontakte, die Sie selbst markiert haben: nichts kommt automatisch hinzu.",
-  "campaigns.noteVip": "VIP ist Ihre eigene Markierung an einer Person, gesetzt im Bildschirm Anfragen. Diese Gruppe enthält nur die Kontakte, die Sie selbst markiert haben: nichts kommt automatisch hinzu.",
   "admin.vip": "VIP",
   "admin.vipOn": "Als VIP markieren",
-  "admin.vipOff": "VIP-Markierung entfernen"
+  "admin.vipOff": "VIP-Markierung entfernen",
+  "platform.illustration": "Illustration: lizenzierte Architekturfotografie, nicht die Gebäude unserer Kunden."
 }

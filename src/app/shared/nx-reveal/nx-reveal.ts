@@ -27,7 +27,16 @@ export class NxReveal implements OnInit, OnDestroy {
     const reduced =
       typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
     if (reduced || typeof IntersectionObserver === 'undefined') {
-      element.classList.add('is-in');
+      element.classList.add('is-in', 'is-settled');
+      return;
+    }
+
+    // Already on screen when it is set up: show it now rather than waiting for an observer that only reports a
+    // change. Without this, a block that is visible from the first paint but never scrolls can stay at opacity 0,
+    // which is exactly what happened to the first full-bleed panel's words at 1440.
+    const box = element.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) {
+      element.classList.add('is-in', 'is-settled');
       return;
     }
 
