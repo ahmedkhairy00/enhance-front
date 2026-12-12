@@ -104,9 +104,14 @@ export class LeadForm implements OnInit {
         assistantContext: this.assistantContext(),
         source: 'website'
       }).toPromise();
-      this.status.set('sent');
-      this.form.reset({ company: '' });
+      // Clear the form before the thank-you is drawn, and clear the submitted flag with it: resetting the values
+      // while the flag was still set drew "This field is required" on every emptied field at the same moment as the
+      // thank-you, so a sent enquiry looked like a rejected one.
       this.submitted.set(false);
+      this.form.reset({ company: '' });
+      this.form.markAsPristine();
+      this.form.markAsUntouched();
+      this.status.set('sent');
     } catch (error) {
       // Show the server's own field messages, so the two sides never tell the visitor different things.
       let mapped = false;
