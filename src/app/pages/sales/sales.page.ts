@@ -52,7 +52,7 @@ import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
         <dl class="desk__stats">
           <div><dt>{{ t('sales.today', 'Today') }}</dt><dd>{{ desk.todayViewings }}</dd></div>
           <div><dt>{{ t('sales.upcoming', 'Next 7 days') }}</dt><dd>{{ desk.upcomingViewings }}</dd></div>
-          <div><dt>{{ t('sales.customers', 'My customers') }}</dt><dd>{{ desk.openCustomers }}</dd></div>
+          <div><dt>{{ t('admin.leadsTitle', 'Enquiries') }}</dt><dd>{{ desk.openCustomers }}</dd></div>
           <div><dt>{{ t('sales.overdue', 'Overdue') }}</dt><dd>{{ desk.overdueFollowUps }}</dd></div>
           @if (desk.unassignedViewings) {
             <div><dt>{{ t('sales.unassigned', 'Unassigned viewings') }}</dt><dd>{{ desk.unassignedViewings }}</dd></div>
