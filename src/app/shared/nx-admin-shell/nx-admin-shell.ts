@@ -45,7 +45,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
         </nav>
         <div class="rail__foot">
           <p class="rail__user">{{ auth.user()?.fullName }}</p>
-          <p class="rail__role">{{ roleLabels.text(auth.user()?.roles, auth.user()?.roleLabels) }}</p>
+          <p class="rail__role">{{ roleLabels.workspaceText(auth.user()?.roles, auth.user()?.roleLabels) }}</p>
           <a class="rail__signout rail__account" routerLink="/admin/account" (click)="close()">{{ t('admin.account', 'Your password') }}</a>
           <button class="rail__signout" type="button" (click)="logout()">{{ t('admin.signOut', 'Sign out') }}</button>
         </div>
