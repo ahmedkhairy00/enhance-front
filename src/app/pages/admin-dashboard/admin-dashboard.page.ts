@@ -11,6 +11,13 @@ import { AdminOverview, MapPoint, Reports } from '../../core/models';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { ThemeService } from '../../core/theme.service';
 
+/**
+ * Where a figure goes when it is pressed: the screen that holds the set it counts, and - for a role the API does not
+ * let into that screen - the panel on this page that shows the same set. A card never offers a screen that would
+ * refuse the person pressing it.
+ */
+interface KpiTarget { route: string; path: string; query?: Record<string, string>; fragment?: string; panel: string }
+
 interface Bar { label: string; leads: number; closed: number; x1: number; x2: number; y1: number; y2: number; w: number; cx: number }
 
 /**
@@ -45,7 +52,8 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
       @if (reports(); as r) {
         <section class="kpis" [attr.aria-label]="t('dash.kpis', 'Key figures')">
           @for (kpi of kpis(); track kpi.key) {
-            <article class="kpi">
+            @let to = target(kpi.key);
+            <a class="kpi" [routerLink]="to.path" [queryParams]="to.query" [fragment]="to.fragment">
               <span class="kpi__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
                   @switch (kpi.key) {
@@ -62,7 +70,12 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
               <p class="kpi__label">{{ kpi.label }}</p>
               <p class="kpi__value">{{ kpi.value }}</p>
               @if (kpi.hint) { <p class="kpi__hint">{{ kpi.hint }}</p> }
-            </article>
+              <span class="kpi__go" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </span>
+            </a>
           }
         </section>
 
@@ -124,7 +137,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
           </section>
         }
 
-          <section class="card" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
+          <section class="card" id="panel-pipeline" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.pipeline', 'Enquiries by status') }}</h2>
             </header>
@@ -143,7 +156,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
 
-          <section class="card" [attr.aria-label]="t('dash.bestSelling', 'Best-selling properties')">
+          <section class="card" id="panel-best-selling" [attr.aria-label]="t('dash.bestSelling', 'Best-selling properties')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.bestSelling', 'Best-selling properties') }}</h2>
             </header>
@@ -164,7 +177,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
 
-          <section class="card" [attr.aria-label]="t('dash.leaderboard', 'Broker leaderboard')">
+          <section class="card" id="panel-leaderboard" [attr.aria-label]="t('dash.leaderboard', 'Broker leaderboard')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.leaderboard', 'Broker leaderboard') }}</h2>
             </header>
@@ -249,6 +262,29 @@ export class AdminDashboardPage {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /**
+   * The section each figure counts, keyed by the API's own name for it. The first entry is the screen; when the API
+   * does not let this person into that screen, the panel below is where the same set is shown, so pressing a figure
+   * always arrives somewhere that holds it rather than at a screen that would turn the person away.
+   */
+  private readonly kpiTargets: Record<string, KpiTarget> = {
+    soldValue: { route: '/api/admin/properties', path: '/admin/properties', query: { status: 'sold' }, panel: 'panel-best-selling' },
+    pipelineValue: { route: '/api/admin/properties', path: '/admin/properties', query: { status: 'available' }, panel: 'panel-best-selling' },
+    leads: { route: '/api/admin/leads', path: '/admin/backoffice', fragment: 'leads', panel: 'panel-pipeline' },
+    conversion: { route: '/api/admin/leads', path: '/admin/backoffice', fragment: 'leads', panel: 'panel-pipeline' },
+    properties: { route: '/api/admin/properties', path: '/admin/properties', panel: 'panel-best-selling' },
+    avgPrice: { route: '/api/admin/properties', path: '/admin/properties', query: { visibility: 'published' }, panel: 'panel-best-selling' },
+    users: { route: '/api/admin/users', path: '/admin/backoffice', fragment: 'people', panel: 'panel-leaderboard' }
+  };
+
+  /** Where this figure leads for this person, answered by the same route answer every guarded screen asks. */
+  target(key: string): { path: string; query: Record<string, string>; fragment?: string } {
+    const to = this.kpiTargets[key];
+    if (!to) return { path: '/admin/dashboard', query: {} };
+    if (this.permissions.can('GET', to.route)) return { path: to.path, query: to.query ?? {}, fragment: to.fragment };
+    return { path: '/admin/dashboard', query: {}, fragment: to.panel };
+  }
 
   /** The server labels its figures in English; the screen says them in the reader's language. */
   readonly kpis = computed(() => {

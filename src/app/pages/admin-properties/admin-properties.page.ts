@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { PermissionsService } from '../../core/permissions.service';
 import { AuthService } from '../../core/auth.service';
@@ -178,6 +178,7 @@ export class AdminPropertiesPage implements OnInit {
   private readonly permissions = inject(PermissionsService);
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly statuses = LISTING_STATUSES;
   readonly categories = UNIT_CATEGORIES;
@@ -233,6 +234,14 @@ export class AdminPropertiesPage implements OnInit {
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
   async ngOnInit(): Promise<void> {
+    // A figure on the dashboard opens this list on the set it counted: ?status=sold is the sold units, and
+    // ?visibility=published is the published ones. Anything the list does not filter on is ignored rather than
+    // trusted, so a hand-typed address cannot put the screen in a state it cannot show.
+    const asked = this.route.snapshot.queryParamMap;
+    const status = asked.get('status');
+    if (status && LISTING_STATUSES.includes(status)) this.status.set(status);
+    const visibility = asked.get('visibility');
+    if (visibility === 'published' || visibility === 'hidden') this.visibility.set(visibility);
     try {
       if (!this.auth.user()) await this.auth.restore();
       if (!this.signedIn() || !this.isAdmin()) return;
