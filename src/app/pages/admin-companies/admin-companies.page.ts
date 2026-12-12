@@ -6,6 +6,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 interface WorkspaceRow { companyName: string; fullName: string; email: string; password: string; planCode: string }
 interface WorkspaceOutcome { companyName: string; email: string; status: string; slug: string | null; reason: string | null }
@@ -19,7 +20,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
  */
 @Component({
   selector: 'app-admin-companies',
-  imports: [FormsModule, RouterLink, NxField, NxButton, NxBrand],
+  imports: [FormsModule, RouterLink, NxField, NxButton, NxBrand, NxTableCards],
   template: `
     <div class="container page">
       <header class="top">
@@ -72,7 +73,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
             @if (r.dryRun) { · {{ t('companies.dryRun', 'Nothing was written: this was a check.') }} }
           </p>
           <div class="table-scroll">
-          <table class="table">
+          <table class="table" nxTableCards>
             <thead>
               <tr>
                 <th>{{ t('companies.company', 'Company') }}</th>
@@ -100,7 +101,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
         <h2 class="type-h2">{{ t('companies.existing', 'Workspaces on this site') }}</h2>
         @if (tenants().length) {
           <div class="table-scroll">
-          <table class="table">
+          <table class="table" nxTableCards>
             <thead>
               <tr>
                 <th>{{ t('companies.addressOnly', 'Address') }}</th>

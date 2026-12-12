@@ -12,6 +12,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxMediaUpload, MediaUploadResult } from '../../shared/nx-media-upload/nx-media-upload';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 /** One piece of the email. The server decides what a type may hold; this is only what the editor collects. */
 interface Block {
@@ -55,7 +56,7 @@ const TYPES = ['hero', 'heading', 'text', 'image', 'video', 'button', 'listing',
  */
 @Component({
   selector: 'app-admin-campaigns',
-  imports: [RouterLink, NxSection, NxButton, NxBadge, NxMediaUpload],
+imports: [RouterLink, NxSection, NxButton, NxBadge, NxMediaUpload], NxTableCards]
   templateUrl: './admin-campaigns.page.html',
   styleUrl: './admin-campaigns.page.scss'
 })
