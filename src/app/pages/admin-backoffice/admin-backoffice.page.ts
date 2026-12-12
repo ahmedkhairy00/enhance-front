@@ -19,6 +19,7 @@ import { ThemeService } from '../../core/theme.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
+import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
 interface ContentPageSummary { id: string; slug: string; title: string; isPublished: boolean; sections: number }
@@ -55,7 +56,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
 
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload],
   template: `
     <div class="container page">
       <header class="top">
@@ -139,10 +140,8 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                   <td>{{ roleLabels.workspaceText(user.roles, user.roleLabels) }}</td>
                   <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
                   <td>
-                    <label class="avatar-pick">
-                      <input type="file" accept="image/*" (change)="uploadAvatar(user.id, $event)" />
-                      <span>{{ t('admin.choose', 'Choose') }}</span>
-                    </label>
+                    <nx-media-upload [directUpload]="false" [label]="t('admin.choose', 'Choose')"
+                                     accept="image/*" (picked)="uploadAvatar(user.id, $event)" />
                   </td>
                 </tr>
               }
@@ -1273,9 +1272,8 @@ export class AdminBackofficePage implements OnInit {
     }
   }
 
-  async uploadAvatar(userId: string, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+  /** The picture the uploader hands back once it has been cropped and turned, stored against that person. */
+  async uploadAvatar(userId: string, file: File): Promise<void> {
     if (!file) return;
     const form = new FormData();
     form.append('file', file);
@@ -1284,8 +1282,6 @@ export class AdminBackofficePage implements OnInit {
       await this.refresh();
     } catch {
       this.uploadMessage.set(this.t('admin.avatarFailed', 'The photo was not saved. Use a JPG, PNG or WebP image.'));
-    } finally {
-      input.value = '';
     }
   }
 
