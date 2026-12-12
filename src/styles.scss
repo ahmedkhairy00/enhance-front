@@ -133,7 +133,9 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
     margin: 0 0 var(--space-3); padding: var(--space-3);
   }
   .table--cards td {
-    display: grid; grid-template-columns: minmax(88px, 38%) minmax(0, 1fr); gap: var(--space-2);
+    /* The label is a fixed word, so its column takes the width the word needs and never breaks it; the value takes
+       what is left and wraps inside itself. The label column keeps a floor so the cards line up with each other. */
+    display: grid; grid-template-columns: minmax(88px, max-content) minmax(0, 1fr); gap: var(--space-2);
     align-items: baseline; padding: var(--space-1) 0; border: 0; min-width: 0;
     /* A long address or code has to break rather than push the card past the panel it sits in. */
     overflow-wrap: anywhere; word-break: break-word;
@@ -142,6 +144,7 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
   .table--cards .table__cell-label {
     font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
     text-transform: uppercase; color: var(--color-semantic-text-on-dark-muted);
+    white-space: nowrap; overflow-wrap: normal; word-break: keep-all;
   }
   .table--cards .table__cell--title { display: block; }
   .table--cards .table__cell--title .table__cell-label { display: none; }
