@@ -88,8 +88,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
                 <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
               } @else {
                 <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
-              }
-            </div>
+              }            </div>
           </div>
         }
       </div>
@@ -115,6 +114,10 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
       </div>
       }
     </section>
+    <!-- One note for the page, under the only picture on it that is licensed photography rather than our own screen. -->
+    @if (heroHasPicture()) {
+      <p class="showcase__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
+    }
         }
         @case ('gate-gets') {
     <nx-section surface="light">
@@ -238,9 +241,17 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           <p class="close__body">{{ text('close', 'body', 'platform.close.body', '') }}</p>
         </div>
         <div class="close__side">
-          <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
-          <a class="close__cta" routerLink="/signup"><nx-button size="lg" [block]="true">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-          <a class="close__cta" routerLink="/contact"><nx-button size="lg" variant="outline" [block]="true">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+          <!-- The block's own action, when the operator gave it one: one way in, in their words, to their address.
+               The trial line and the two template buttons are only what a close block with no words of its own
+               falls back to, so nothing here overrides what the console saved. -->
+          @if (text('close', 'actionLabel', '', '')) {
+            @if (text('close', 'subtitle', '', '')) { <p class="close__trial">{{ text('close', 'subtitle', '', '') }}</p> }
+            <a class="close__cta" [routerLink]="text('close', 'actionUrl', '', '/contact')"><nx-button size="lg">{{ text('close', 'actionLabel', '', '') }}</nx-button></a>
+          } @else {
+            <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
+            <a class="close__cta" routerLink="/signup"><nx-button size="lg" [block]="true">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
+            <a class="close__cta" routerLink="/contact"><nx-button size="lg" variant="outline" [block]="true">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+          }
         </div>
       </div>
     </nx-section>
@@ -266,36 +277,26 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
             </figcaption>
           </figure>
         }
-        @if (anyPicture(key)) {
-          <p class="showcase__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
-        }
       </div>
     }
         }
         @case ('projects') {
-    <!-- The building, held still while the three lines that sell it scroll past. The picture stays pinned; the words
-         move. It is the one moment on the page where something is deliberately slower than the reader. -->
-    @if (rows(key); as lines) {
-      <div class="pinned">
-        <div class="pinned__media">
-          @if (mediaOf(key, 0); as media) {
-            <img class="pinned__img" [src]="media.image" alt="" loading="lazy" />
-          } @else {
-            <img class="pinned__img" src="assets/images/showcase/show-6.jpg" alt="" loading="lazy" />
+    <!-- A statement, then the screen that proves it. Stacked rather than held: a picture that stays while the words
+         scroll past needs more room than these blocks have, and it leaves a band of nothing when the words are short. -->
+    @if (stackedOf(key); as blocks) {
+    <nx-section surface="raised" [attr.anchor]="key">
+      @for (block of blocks; track $index; let i = $index) {
+        <div class="stacked" [class.stacked--follow]="i > 0 && (block.title || block.body)" nxReveal>
+          @if (block.title) { <h2 class="type-h2 stacked__title">{{ block.title }}</h2> }
+          @if (block.body) { <p class="stacked__body">{{ block.body }}</p> }
+          @if (block.media; as media) {
+            <figure class="stacked__panel">
+              <img class="stacked__img" [src]="media.image" [alt]="block.title" loading="lazy" />
+            </figure>
           }
-          <div class="pinned__scrim" aria-hidden="true"></div>
         </div>
-        <ol class="pinned__lines">
-          @for (line of lines; track $index; let i = $index) {
-            <li class="pinned__line" [nxReveal]="i * 80">
-              <span class="pinned__num" dir="ltr">0{{ i + 1 }}</span>
-              @if (line.title) { <p class="pinned__title">{{ line.title }}</p> }
-              @if (line.body) { <p class="pinned__body">{{ line.body }}</p> }
-            </li>
-          }
-        </ol>
-        <p class="showcase__note pinned__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
-      </div>
+      }
+    </nx-section>
     }
         }
         @default {
@@ -344,6 +345,25 @@ export class PlatformHomePage implements OnDestroy {
    * A workspace - or a platform - that has never saved a slide must still have a front page, so the fallback is the
    * whole slider rather than an empty hero.
    */
+  /**
+   * A stacked block's statements: each item's words, and the screen that item carries when it has one. A block whose
+   * words are on the block rather than on an item still reads, so nothing an operator writes is invisible.
+   */
+  stackedOf(key: string): { title: string; body: string; media: { image: string; video: string | null; poster: string | null } | null }[] {
+    const section = this.page()?.sections?.find(s => s.key === key);
+    const items = section?.items ?? [];
+    const fromItems = items.map((item, i) => ({
+      title: item.text?.['title'] ?? '', body: item.text?.['body'] ?? '', media: this.mediaOf(key, i)
+    }));
+    if (fromItems.length) return fromItems;
+    const title = section?.text?.['title'] ?? '';
+    const body = section?.text?.['body'] ?? '';
+    return title || body ? [{ title, body, media: this.blockMedia(key) }] : [];
+  }
+
+  /** Whether any slide carries a picture or a video, which is what the page's one illustration note speaks to. */
+  readonly heroHasPicture = computed(() => this.slides().some(slide => !!slide.image || !!slide.video));
+
   /** The small line above the title: the operator's own when he wrote one, the designed one when he did not. */
   readonly heroEyebrow = computed(() => {
     const hero = this.page()?.sections?.find(section => section.key === 'hero');

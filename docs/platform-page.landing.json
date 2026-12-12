@@ -1,0 +1,211 @@
+{
+  "slug": "platform",
+  "sections": [
+    {
+      "id": "s-hero",
+      "key": "hero",
+      "kind": "hero",
+      "isVisible": true,
+      "sortOrder": 0,
+      "media": null,
+      "translations": {
+        "en": {
+          "eyebrow": "For real estate brokerages in Egypt, from a one-man office to a company of teams"
+        },
+        "ar": {
+          "eyebrow": "لشركات الوساطة العقارية في مصر، من مكتب صاحبه لوحده لشركة فيها فرق ومدراء"
+        }
+      },
+      "items": [
+        {
+          "id": "i-1",
+          "sortOrder": 0,
+          "media": {
+            "type": "image",
+            "url": "assets/images/landing/hero-1.jpg",
+            "posterUrl": null
+          },
+          "translations": {
+            "en": {
+              "title": "Your brokerage's site and its sales desk, from one record.",
+              "body": "A unit is entered once. Publish it and it is on your site, its enquiry reaches a named advisor, and its contract prints from the same record.",
+              "actionLabel": "Ask for a workspace in your name",
+              "actionUrl": "/contact"
+            },
+            "ar": {
+              "title": "موقع شركتك ومكتب بيعها، من نفس السجل.",
+              "body": "الوحدة تتسجل مرة واحدة: بتنشرها فتبان على موقعك، والاستفسار بيوصل لمستشار باسمه، والعقد بيتطبع من نفس البيانات.",
+              "actionLabel": "اطلب مساحة باسم شركتك",
+              "actionUrl": "/contact"
+            }
+          }
+        },
+        {
+          "id": "i-2",
+          "sortOrder": 1,
+          "media": {
+            "type": "video",
+            "url": "assets/images/landing/desk.mp4",
+            "posterUrl": "assets/images/landing/desk.jpg"
+          },
+          "translations": {
+            "en": {
+              "title": "Every enquiry lands with a named advisor.",
+              "body": "Each enquiry arrives tied to the unit it came from, goes to the advisor who owns that project, and the viewing is booked from that advisor's own calendar.",
+              "actionLabel": "Ask for a workspace in your name",
+              "actionUrl": "/contact"
+            },
+            "ar": {
+              "title": "كل استفسار بيوصل لمستشار باسمه.",
+              "body": "الاستفسار بييجي مربوط بالوحدة اللي جاء منها، وبيتحوّل للمستشار المسؤول عن المشروع، والمعاينة بتتحجز من أجندته هو.",
+              "actionLabel": "اطلب مساحة باسم شركتك",
+              "actionUrl": "/contact"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "s-desk",
+      "key": "evidence",
+      "kind": "richtext",
+      "isVisible": true,
+      "sortOrder": 1,
+      "media": {
+        "type": "video",
+        "url": "assets/images/landing/desk.mp4",
+        "posterUrl": "assets/images/landing/desk.jpg"
+      },
+      "translations": {
+        "en": {
+          "title": "Watch the desk work.",
+          "body": "An enquiry comes in from the site tied to its unit, goes to a named advisor, and the viewing lands in that advisor's calendar. Recorded in our own demo workspace, 20 seconds, not sped up."
+        },
+        "ar": {
+          "title": "شوف المكتب وهو شغال.",
+          "body": "استفسار جاي من الموقع ومربوط بوحدته، بيتحوّل لمستشار باسمه، والمعاينة بتدخل أجندته. الفيديو من مساحة عمل تجريبية عندنا، ٢٠ ثانية، من غير تسريع."
+        }
+      },
+      "items": []
+    },
+    {
+      "id": "s-team",
+      "key": "pinned",
+      "kind": "pinned",
+      "isVisible": true,
+      "sortOrder": 2,
+      "media": null,
+      "translations": {
+        "en": {},
+        "ar": {}
+      },
+      "items": [
+        {
+          "id": "i-t1",
+          "sortOrder": 0,
+          "media": {
+            "type": "image",
+            "url": "assets/images/landing/team-manager.jpg",
+            "posterUrl": null
+          },
+          "translations": {
+            "en": {
+              "title": "A manager sees their team's book.",
+              "body": "Their team's enquiries and viewings. Not another team's, and not the whole company's."
+            },
+            "ar": {
+              "title": "المدير بيشوف كتاب فريقه.",
+              "body": "استفسارات فريقه ومعايناتهم. مش تيم تاني، ومش كتاب الشركة كله."
+            }
+          }
+        },
+        {
+          "id": "i-t2",
+          "sortOrder": 1,
+          "media": null,
+          "translations": {
+            "en": {
+              "title": "Working alone?",
+              "body": "With no managers, the same screen is your own book, and you see everything."
+            },
+            "ar": {
+              "title": "ولو انت لوحدك؟",
+              "body": "مفيش مدراء، فالشاشة نفسها بقت كتابك انت، وبتشوف كل حاجة."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "s-paper",
+      "key": "pinned-2",
+      "kind": "pinned",
+      "isVisible": true,
+      "sortOrder": 3,
+      "media": null,
+      "translations": {
+        "en": {},
+        "ar": {}
+      },
+      "items": [
+        {
+          "id": "i-p1",
+          "sortOrder": 0,
+          "media": {
+            "type": "image",
+            "url": "assets/images/landing/contract-ref.jpg",
+            "posterUrl": null
+          },
+          "translations": {
+            "en": {
+              "title": "The contract prints from the record.",
+              "body": "Both parties, the amount and the dates, in Arabic and in English, in your own wording. Every print keeps a frozen copy, and each one comes with a PDF."
+            },
+            "ar": {
+              "title": "العقد بيتطبع من السجل.",
+              "body": "الطرفان والمبلغ والتواريخ، بالعربي والإنجليزي، بصياغة شركتك. وكل طبعة بتتحفظ نسخة مجمّدة منها، ومعاها PDF."
+            }
+          }
+        },
+        {
+          "id": "i-p2",
+          "sortOrder": 1,
+          "media": {
+            "type": "image",
+            "url": "assets/images/landing/contract-amount.jpg",
+            "posterUrl": null
+          },
+          "translations": {
+            "en": {},
+            "ar": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "s-close",
+      "key": "close",
+      "kind": "cta",
+      "isVisible": true,
+      "sortOrder": 4,
+      "media": null,
+      "translations": {
+        "en": {
+          "eyebrow": "The next step",
+          "title": "Send us three units you're selling.",
+          "body": "We set up a workspace in your company's name and logo, put the three in a project, publish one on your site, take one enquiry and print one contract. One week, no charge, and the workspace stays yours.",
+          "actionLabel": "Send the units",
+          "actionUrl": "/contact"
+        },
+        "ar": {
+          "eyebrow": "الخطوة اللي بعدها",
+          "title": "ابعتلنا ٣ وحدات بتبيعها.",
+          "body": "بنعمل مساحة باسم شركتك وشعارك، وبنحط التلاتة في مشروع، وننشر واحدة على موقعك، ونستقبل استفسار، ونطبع عقد. أسبوع، من غير فلوس، والمساحة تفضل بتاعتك.",
+          "actionLabel": "ابعت الوحدات",
+          "actionUrl": "/contact"
+        }
+      },
+      "items": []
+    }
+  ]
+}
