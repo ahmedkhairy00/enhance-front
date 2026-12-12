@@ -274,6 +274,9 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <table class="table">
             <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
+              @if (!leads().length) {
+                <tr><td colspan="7" class="muted-on-dark">{{ t('admin.noLeads', 'No enquiries yet. One sent from your site lands here with the unit it came from.') }}</td></tr>
+              }
               @for (lead of leads(); track lead.id) {
                 <tr>
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>

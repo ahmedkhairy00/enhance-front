@@ -51,7 +51,7 @@ import { findPriceBand, priceBands } from '../../core/price-bands';
     </nx-section>
 
     <nx-section surface="light">
-      <p class="results">{{ total() }} {{ t('properties.found', 'properties found') }}</p>
+      <p class="results">{{ plural('properties.found', total(), '{n} properties found') }}</p>
       @if (loading()) {
         <p class="muted-on-light">{{ t('common.loading', 'Loading') }}…</p>
       } @else if (!items().length) {
@@ -189,6 +189,8 @@ export class PropertiesPage implements OnInit {
       lang: this.language.current()
     });
   }
+
+  plural(key: string, count: number, fallback: string): string { return this.language.plural(key, count, fallback); }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 }
