@@ -75,9 +75,14 @@ for (const [route, file] of clientRoutes) {
 }
 
 // ---------- models ----------
+// A comment inside a record's parameter list is not a field. Strip comments first: the field splitter below reads
+// every comma, so the word after a comma in a comment ("... advertises one, when it ...") used to arrive as a field
+// name and fail the build over a field the server never declared.
+const stripComments = source => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
 const parseRecords = source => {
   const records = new Map();
-  for (const m of source.matchAll(/record\s+(\w+)\s*\(([^)]*)\)/g)) {
+  for (const m of stripComments(source).matchAll(/record\s+(\w+)\s*\(([^)]*)\)/g)) {
     const fields = [];
     let depth = 0, current = '';
     for (const ch of m[2]) {
@@ -104,7 +109,7 @@ for (const file of walk(apiRoot, '.cs')) {
 }
 const baseName = n => n.replace(/(Dto|Request|Response)$/, '').toLowerCase();
 
-const models = read(webRoot, 'src/app/core/models.ts');
+const models = stripComments(read(webRoot, 'src/app/core/models.ts'));
 const interfaces = new Map();
 for (const m of models.matchAll(/export interface\s+(\w+)\s*\{([^}]*)\}/g)) {
   const fields = m[2].split(';').filter(l => l.includes(':')).map(l => l.split(/\??:/)[0].trim()).filter(Boolean);

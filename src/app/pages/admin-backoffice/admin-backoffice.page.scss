@@ -128,6 +128,15 @@
   font-size: var(--font-body); color: var(--color-semantic-text-on-dark); background: var(--color-semantic-surface-page);
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
 .field__control:focus-visible { outline: var(--border-width-strong) solid var(--color-semantic-text-accent); outline-offset: 2px; }
+/* The owner picker in an enquiry row: the panel's own select treatment, narrowed to fit a table cell. It stays a
+   native select on purpose - a phone opens its own wheel and a keyboard still moves through it. */
+.assign { width: auto; max-width: 100%; min-height: var(--size-touch-target); padding: var(--space-2) var(--space-3);
+  font-family: var(--font-family-body); font-size: var(--font-caption); color: var(--color-semantic-text-on-dark);
+  background: var(--color-semantic-surface-page); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: 0; }
+.assign:hover { border-color: var(--color-semantic-text-accent); }
+.assign:disabled { opacity: 0.6; }
+.assign option { background: var(--color-semantic-surface-page); color: var(--color-semantic-text-on-dark); }
 .field__control--invalid { border-color: var(--color-semantic-feedback-danger); }
 .field__error { margin: 0; font-size: var(--font-caption); color: var(--color-semantic-feedback-danger); }
 

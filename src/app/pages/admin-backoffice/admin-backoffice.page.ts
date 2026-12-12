@@ -318,7 +318,28 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               @for (lead of leads(); track lead.id) {
                 <tr>
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
-                  <td>{{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}</td>
+                  <td>
+                    @if (canAssign()) {
+                      <select class="assign field__control" [disabled]="assigning() === lead.id"
+                              [attr.aria-label]="t('admin.assignTo', 'Hand this enquiry to')"
+                              (change)="assignLead(lead, $any($event.target).value)">
+                        @if (!lead.ownerId) {
+                          <!-- Nobody owns it yet. That is a state to show, not an option to pick: the API takes a
+                               person's id, so an "Unassigned" choice would silently do nothing. -->
+                          <option value="" selected disabled>{{ t('admin.unassigned', 'Unassigned') }}</option>
+                        } @else if (!onTeam(lead.ownerId)) {
+                          <!-- The owner is real but not on this person's board, so the name is shown and not offered
+                               as a choice he would be refused for making. -->
+                          <option [value]="lead.ownerId" selected disabled>{{ lead.ownerName }}</option>
+                        }
+                        @for (person of assignable(); track person.ownerId) {
+                          <option [value]="person.ownerId" [selected]="person.ownerId === lead.ownerId">{{ person.name }}</option>
+                        }
+                      </select>
+                    } @else {
+                      {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
+                    }
+                  </td>
                   <td>{{ lead.propertyTitle || '—' }}</td>
                   <td>
                     {{ lead.nextStep || '—' }}
@@ -338,6 +359,8 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             </tbody>
                   </table>
         </div>
+        @if (assignNotice()) { <p class="muted-on-dark" role="status">{{ assignNotice() }}</p> }
+        @if (assignError()) { <p class="muted-on-dark" role="alert">{{ assignError() }}</p> }
       </section>
 
       @if (can('/api/billing/subscription') && plan(); as p) {
@@ -822,6 +845,43 @@ export class AdminBackofficePage implements OnInit {
    * The VIP mark on a person, set from the row he is on. It is the admin's own judgement and it is what the VIP
    * campaign goes to, so it is saved the moment it is pressed and the row only changes once the server has taken it.
    */
+  readonly assigning = signal<string | null>(null);
+  readonly assignNotice = signal<string | null>(null);
+  readonly assignError = signal<string | null>(null);
+
+  /**
+   * The people this person may hand an enquiry to. The routing answer is the same list the API itself accepts: it is
+   * the team an admin or a manager covers, so the picker cannot offer somebody the server will refuse. It carries
+   * managers and sellers alike, not only admins.
+   */
+  readonly assignable = computed(() => this.routing());
+
+  /** The API decides who may hand work out; ask it rather than keeping a copy of the rule here. */
+  readonly canAssign = computed(() => this.permissions.routes().some(route =>
+    route.method.toUpperCase() === 'PUT' && route.allowed && /^\/api\/admin\/leads\/\{[^}]+\}\/owner$/.test(route.path)));
+
+  onTeam(ownerId: string): boolean { return this.assignable().some(person => person.ownerId === ownerId); }
+
+  async assignLead(lead: Lead, ownerId: string): Promise<void> {
+    if (!ownerId || ownerId === lead.ownerId) return;
+    const person = this.assignable().find(row => row.ownerId === ownerId);
+    this.assigning.set(lead.id);
+    this.assignError.set(null);
+    this.assignNotice.set(null);
+    try {
+      await firstValueFrom(this.api.put(`/api/admin/leads/${lead.id}/owner`, { ownerId }));
+      this.leads.set(this.leads().map(row => row.id === lead.id
+        ? { ...row, ownerId, ownerName: person?.name ?? row.ownerName } : row));
+      this.assignNotice.set(`${this.t('admin.assigned', 'Handed to')} ${person?.name ?? ''}`.trim());
+      await this.loadRouting();
+    } catch (error) {
+      const detail = (error as { error?: { detail?: string } })?.error?.detail;
+      this.assignError.set(detail || this.t('admin.assignFailed', 'That enquiry could not be handed to that person.'));
+    } finally {
+      this.assigning.set(null);
+    }
+  }
+
   async toggleLeadVip(lead: Lead): Promise<void> {
     try {
       await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/vip`, { isVip: !lead.isVip }));
