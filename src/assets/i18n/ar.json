@@ -202,6 +202,8 @@
   "admin.sendOne": "إرسال رسالة واحدة إلى الجميع",
   "admin.sent": "أُرسلت",
   "admin.setForPerson": "محددة لهذا الشخص، والباقي من دوره",
+  "admin.sessionOtherWorkspace": "هذا الدخول يخص مساحة عمل أخرى غير المساحة التي وُجّه إليها هذا المتصفح. سجّل الدخول من جديد.",
+  "admin.sessionEnded": "انتهت جلستك. سجّل الدخول من جديد.",
   "admin.signIn": "تسجيل الدخول",
   "admin.signOut": "تسجيل الخروج",
   "admin.sizes": "مقاس",

@@ -202,6 +202,8 @@
   "admin.sendOne": "Envoyer un e-mail à tout le monde",
   "admin.sent": "Envoyées",
   "admin.setForPerson": "définis pour cette personne, le reste vient du rôle",
+  "admin.sessionOtherWorkspace": "Cette connexion concerne un autre espace de travail que celui vers lequel ce navigateur était dirigé. Connectez-vous de nouveau.",
+  "admin.sessionEnded": "Votre session est terminée. Connectez-vous de nouveau.",
   "admin.signIn": "Connexion",
   "admin.signOut": "Déconnexion",
   "admin.sizes": "tailles",

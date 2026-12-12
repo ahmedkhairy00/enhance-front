@@ -407,6 +407,10 @@ export class AdminDashboardPage {
       if (!figures) { this.error.set(null); return; }
       if (!reports) this.error.set(this.t('dash.noData', 'The figures could not be read just now.'));
     } catch (error) {
+      // A session that has just ended is not this workspace refusing anything: the frame is already sending the
+      // person to the sign-in page, and a sentence about withheld figures would be the last thing they read before
+      // it, blaming their own workspace for a refusal it did not make.
+      if (!this.auth.token()) { this.error.set(null); return; }
       // A refusal is not a fault: refreshing will never fix it, and telling somebody to refresh turns a
       // permission into a broken product. Say which of the two happened.
       const status = (error as { status?: number })?.status;

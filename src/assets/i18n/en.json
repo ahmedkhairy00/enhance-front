@@ -202,6 +202,8 @@
   "admin.sendOne": "Send one email to everyone",
   "admin.sent": "Sent",
   "admin.setForPerson": "set for this person, the rest come from",
+  "admin.sessionOtherWorkspace": "This sign-in belongs to a different workspace than the one this browser was pointed at. Sign in again.",
+  "admin.sessionEnded": "Your session has ended. Sign in again.",
   "admin.signIn": "Sign in",
   "admin.signOut": "Sign out",
   "admin.sizes": "sizes",
