@@ -13,6 +13,11 @@ export type PageText = Record<string, string>;
 export interface PageItem {
   id?: string;
   sortOrder?: number;
+  /**
+   * Where the item points. The server keeps it and writes a missing one as null, so it has to travel with the item on
+   * every save: a payload that left it out cleared the link on every item each time the page was saved.
+   */
+  url?: string | null;
   media: PageMedia;
   translations: Record<string, PageText>;
 }

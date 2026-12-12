@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RoleLabels } from '../../core/role-label';
 import { AuthService } from '../../core/auth.service';
@@ -23,6 +23,11 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
   imports: [DatePipe, DecimalPipe, RouterLink, NxBadge],
   template: `
     <div class="page">
+      @if (refused(); as path) {
+        <p class="refused" role="status">
+          {{ t('dash.notAllowed', 'That screen is not open to your role. Ask a workspace admin if you need it.') }}
+        </p>
+      }
       <header class="head">
         <div>
           <p class="eyebrow">{{ t('dash.eyebrow', 'BACK OFFICE') }}</p>
@@ -233,7 +238,15 @@ export class AdminDashboardPage {
   private layer: any = null;
   private map: any = null;
 
+  /**
+   * The address the person was sent away from, when a guard moved them here. A screen they may not open says so on
+   * the page they land on, instead of leaving them to wonder which part of the address they mistyped.
+   */
+  readonly refused = signal<string | null>(null);
+  private readonly route = inject(ActivatedRoute);
+
   constructor() {
+    this.refused.set(this.route.snapshot.queryParamMap.get('refused'));
     // The figures are picked by what the API allows, so the answer has to be in hand before the first call: asked any
     // earlier, both routes look refused and the panel shows an error on a screen the person is allowed to open.
     void (async () => {
