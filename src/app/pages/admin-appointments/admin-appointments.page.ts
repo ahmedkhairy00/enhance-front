@@ -4,6 +4,7 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { gridRange, iso, monthOf } from '../../core/calendar-range';
 import { LanguageService } from '../../core/language.service';
+import { PermissionsService } from '../../core/permissions.service';
 import { RoleLabels } from '../../core/role-label';
 import {
   AppointmentBroker, AppointmentCalendar, AppointmentDay, Viewing, ViewingAvailability
@@ -136,6 +137,12 @@ interface SlotGroup { label: string; slots: { value: string; label: string }[] }
           <p class="note">{{ t('appointments.ownOnly', 'You see your own appointments. A workspace admin can give you the team calendar on the privileges screen.') }}</p>
         }
 
+        <label class="toggle">
+          <input type="checkbox" [checked]="showCancelled()"
+                 (change)="setShowCancelled($any($event.target).checked)" />
+          <span>{{ t('appointments.showCancelled', 'Show cancelled appointments') }}</span>
+        </label>
+
         <nx-calendar
           [days]="view.days"
           [anchor]="anchor()"
@@ -167,6 +174,12 @@ interface SlotGroup { label: string; slots: { value: string; label: string }[] }
                   @if (canAssign(appointment)) {
                     <nx-button variant="ghost" (pressed)="startAssign(appointment)">
                       {{ t('appointments.assign', 'Assign') }}
+                    </nx-button>
+                  }
+                  @if (canDelete()) {
+                    <nx-button variant="ghost" [disabled]="deleting() === appointment.id"
+                               (pressed)="remove(appointment)">
+                      {{ t('appointments.delete', 'Delete') }}
                     </nx-button>
                   }
                 </li>
@@ -240,6 +253,7 @@ export class AdminAppointmentsPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly roleLabels = inject(RoleLabels);
+  private readonly permissions = inject(PermissionsService);
 
   readonly calendar = signal<AppointmentCalendar | null>(null);
   readonly ready = signal(false);
@@ -247,6 +261,8 @@ export class AdminAppointmentsPage implements OnInit {
   readonly month = signal<string>(monthOf(new Date()));
   readonly broker = signal<string | null>(null);
   readonly selected = signal<string | null>(null);
+  /** Cancelled viewings are out of the month unless this is on: an appointment that cannot happen is not a slot. */
+  readonly showCancelled = signal(false);
 
   readonly today = iso(new Date());
   readonly anchor = computed(() => `${this.month()}-01`);
@@ -262,6 +278,7 @@ export class AdminAppointmentsPage implements OnInit {
   // ---- booking an appointment onto a diary ----
   readonly booking = signal(false);
   readonly saving = signal(false);
+  readonly deleting = signal<string | null>(null);
   readonly bookingError = signal<string | null>(null);
   readonly fieldErrors = signal<Record<string, string[]>>({});
   readonly units = signal<{ id: string; title: string }[]>([]);
@@ -317,6 +334,9 @@ export class AdminAppointmentsPage implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       if (!this.auth.user()) await this.auth.restore();
+      // The delete control asks the server's route list whether this person may remove an appointment, so the list
+      // has to be in hand before the day rows are drawn.
+      await this.permissions.load();
       await this.load();
     } finally {
       this.ready.set(true);
@@ -413,6 +433,28 @@ export class AdminAppointmentsPage implements OnInit {
   /** A settled appointment keeps its time: the API refuses the move, so the screen does not offer it. */
   canMove(status: string): boolean {
     return status === 'requested' || status === 'confirmed';
+  }
+
+  /**
+   * Removing an appointment for good. The server answers this only for an admin, so the question is asked of the
+   * server's own route list rather than of a role string kept here: a broker never sees a control that would refuse
+   * them, and an admin always sees one that works.
+   */
+  readonly canDelete = computed(() => this.permissions.can('DELETE', '/api/admin/appointments/{id:guid}'));
+
+  async remove(appointment: Viewing): Promise<void> {
+    if (this.deleting() === appointment.id) return;
+    this.deleting.set(appointment.id);
+    this.error.set(null);
+    try {
+      await firstValueFrom(this.api.delete<void>(`/api/admin/appointments/${appointment.id}`));
+      await this.load();
+    } catch (error) {
+      this.error.set((error as { error?: { detail?: string } })?.error?.detail
+        ?? this.t('appointments.deleteFailed', 'That appointment could not be removed.'));
+    } finally {
+      this.deleting.set(null);
+    }
   }
 
   async startMove(appointment: Viewing): Promise<void> {
@@ -570,12 +612,17 @@ export class AdminAppointmentsPage implements OnInit {
     }
   }
 
+  setShowCancelled(next: boolean): void {
+    this.showCancelled.set(next);
+    void this.load();
+  }
+
   private async load(): Promise<void> {
     this.error.set(null);
     try {
       const { from, to } = gridRange(this.month(), this.weekStart());
       const result = await firstValueFrom(this.api.get<AppointmentCalendar>('/api/admin/appointments', {
-        from, to, brokerId: this.broker()
+        from, to, brokerId: this.broker(), includeCancelled: this.showCancelled()
       }));
       this.calendar.set(result);
       if (this.selected() && !result.days.some(day => day.date === this.selected())) this.selected.set(null);
