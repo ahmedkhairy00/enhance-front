@@ -3,6 +3,7 @@ import { platformGuard } from './core/platform.guard';
 import { listingsGuard } from './core/listings.guard';
 import { routeAccessGuard } from './core/route-access.guard';
 import { workspacesGuard } from './core/workspaces.guard';
+import { adminLandingGuard } from './core/admin-landing.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
 export const routes: Routes = [
@@ -29,7 +30,9 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () => import('./shared/nx-admin-shell/nx-admin-shell').then(m => m.NxAdminShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      // Signing in lands here. Which screen that is belongs to the person, so it is answered rather than fixed:
+      // the platform owner opens on his companies, everyone else on their dashboard.
+      { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
       { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
       { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
