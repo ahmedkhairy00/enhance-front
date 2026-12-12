@@ -45,6 +45,18 @@ export interface ConsolePage {
 /** A block the server has just created, in its own words: it owns the id and the key. */
 export interface AddedBlock { id: string; key: string; kind: string; sortOrder?: number }
 
+/** What replacing the page from a file answers: what the server did, in its own words. */
+export interface PageReplaceAnswer {
+  saved: boolean;
+  sections: number;
+  total?: number;
+  updatedAt?: string;
+  /** Blocks the file carried that the page did not have, with the ids and keys the server gave them. */
+  created?: AddedBlock[];
+  /** Keys the page had and the file did not carry. These blocks are gone. */
+  removedKeys?: string[];
+}
+
 /** What the write takes back: the same page, without the fields the server owns. */
 export interface PageWrite {
   slug: string;

@@ -182,6 +182,33 @@ const LANGUAGES = [
           </section>
         </div>
 
+        <!-- A page file replaces the whole page. It is the only way a page drafted elsewhere reaches his own product
+             without being retyped, so it says which blocks it will remove before he presses, not after. -->
+        <section class="pp__import">
+          <h2 class="type-h3">{{ t('pageEditor.importTitle', 'Import a page') }}</h2>
+          <p class="muted-on-dark">{{ t('pageEditor.importHint', 'A page file in the shape this console saves. The whole page is replaced: the blocks in the file take the page, and the blocks that are not in it are removed.') }}</p>
+          <label class="pp__importPick">
+            <input type="file" accept="application/json,.json" (change)="pickImport($event)" />
+            <span>{{ t('pageEditor.importChoose', 'Choose a page file') }}</span>
+          </label>
+          @if (importError()) { <p class="pp__importBad" role="alert">{{ importError() }}</p> }
+          @if (importPlan(); as plan) {
+            <ul class="pp__importPlan">
+              <li>{{ t('pageEditor.importBlocks', 'Blocks in the file') }}: <strong>{{ plan.total }}</strong></li>
+              <li>{{ t('pageEditor.importCreated', 'Will be created') }}: <strong>{{ plan.created.length ? plan.created.join(', ') : '—' }}</strong></li>
+              <li>{{ t('pageEditor.importRemoved', 'Will be removed') }}: <strong>{{ plan.removed.length ? plan.removed.join(', ') : t('pageEditor.importNothingRemoved', 'nothing') }}</strong></li>
+            </ul>
+            @if (plan.removed.length) {
+              <p class="pp__importWarn" role="alert">{{ t('pageEditor.importRemoveWarn', 'Those blocks and everything typed into them go when the page is replaced.') }}</p>
+            }
+            <div class="pp__importActions">
+              <nx-button variant="primary" [disabled]="importing()" (click)="confirmImport()">{{ t('pageEditor.importConfirm', 'Replace the page') }}</nx-button>
+              <nx-button variant="ghost" (click)="cancelImport()">{{ t('pageEditor.importCancel', 'Cancel') }}</nx-button>
+            </div>
+          }
+          @if (importResult()) { <p class="pp__importDone" role="status">{{ importResult() }}</p> }
+        </section>
+
         <div class="pp__save">
           <nx-button variant="primary" [disabled]="saving()" (click)="save()">{{ t('pageEditor.save', 'Save the page') }}</nx-button>
           <span class="muted-on-dark">{{ savedAt() }}</span>
@@ -220,6 +247,11 @@ export class AdminPlatformPageEditorPage {
   readonly status = signal('');
   readonly failed = signal(false);
   readonly savedAt = signal('');
+  /** The file that was picked, what it will do, and what the server said after it did it. */
+  readonly importPlan = signal<{ total: number; created: string[]; removed: string[]; page: unknown } | null>(null);
+  readonly importError = signal('');
+  readonly importResult = signal('');
+  readonly importing = signal(false);
   /** The box the server refused, by the path it sent back, so the message lands on that field. */
   private readonly fieldErrors = signal<{ path: string; message: string } | null>(null);
 
@@ -377,6 +409,92 @@ export class AdminPlatformPageEditorPage {
     } finally {
       this.adding.set(false);
     }
+  }
+
+  /** Reads the file, refuses it in words a person can act on, then shows what it will do before it does it. */
+  async pickImport(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.importPlan.set(null);
+    this.importResult.set('');
+    this.importError.set('');
+    if (!file) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {
+      this.importError.set(this.t('pageEditor.importNotJson', 'That file is not JSON, so it is not a page.'));
+      input.value = '';
+      return;
+    }
+    const problem = this.pageProblem(parsed);
+    if (problem) {
+      this.importError.set(problem);
+      input.value = '';
+      return;
+    }
+    const incoming = (parsed as { sections: { key: string }[] }).sections;
+    const incomingKeys = incoming.map(section => section.key);
+    const currentKeys = this.sections().map(section => section.key);
+    this.importPlan.set({
+      total: incoming.length,
+      created: incomingKeys.filter(key => !currentKeys.includes(key)),
+      removed: currentKeys.filter(key => !incomingKeys.includes(key)),
+      page: parsed
+    });
+    input.value = '';
+  }
+
+  /** What is wrong with the file, said in the words of the shape rather than the words of a parser. */
+  private pageProblem(value: unknown): string | null {
+    const bad = (why: string): string => `${this.t('pageEditor.importBadFile', 'That file is not a page.')} ${why}`;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return bad(this.t('pageEditor.importNotObject', 'It is not an object.'));
+    const page = value as { sections?: unknown };
+    if (!Array.isArray(page.sections)) return bad(this.t('pageEditor.importNoSections', 'It has no sections.'));
+    if (page.sections.length === 0) return bad(this.t('pageEditor.importEmpty', 'It has no blocks.'));
+    const keys: string[] = [];
+    for (const [index, section] of page.sections.entries()) {
+      if (!section || typeof section !== 'object') return bad(`sections[${index}]`);
+      const block = section as { key?: unknown; kind?: unknown; translations?: unknown; items?: unknown };
+      if (typeof block.key !== 'string' || !block.key.trim()) return bad(`sections[${index}].key`);
+      if (typeof block.kind !== 'string' || !block.kind.trim()) return bad(`sections[${index}].kind`);
+      if (!block.translations || typeof block.translations !== 'object') return bad(`sections[${index}].translations`);
+      if (block.items !== undefined && block.items !== null && !Array.isArray(block.items)) return bad(`sections[${index}].items`);
+      keys.push(block.key);
+    }
+    const repeated = keys.find((key, index) => keys.indexOf(key) !== index);
+    if (repeated) return bad(`sections: ${repeated}`);
+    return null;
+  }
+
+  async confirmImport(): Promise<void> {
+    const plan = this.importPlan();
+    if (!plan || this.importing()) return;
+    this.importing.set(true);
+    this.importError.set('');
+    try {
+      const answer = await this.service.replace(plan.page);
+      this.importPlan.set(null);
+      await this.load();
+      if (answer.updatedAt) this.savedAt.set(`Saved ${new Date(answer.updatedAt).toLocaleString()}`);
+      const created = (answer.created ?? []).map(block => block.key);
+      const removed = answer.removedKeys ?? [];
+      this.importResult.set([
+        this.t('pageEditor.importDone', 'The page was replaced.'),
+        `${answer.sections ?? 0} ${this.t('pageEditor.importBlocksShort', 'blocks')}`,
+        created.length ? `+${created.join(', ')}` : '',
+        removed.length ? `−${removed.join(', ')}` : ''
+      ].filter(Boolean).join(' · '));
+    } catch (error) {
+      this.importError.set(error instanceof Error ? error.message : this.t('pageEditor.importFailed', 'The import failed.'));
+    } finally {
+      this.importing.set(false);
+    }
+  }
+
+  cancelImport(): void {
+    this.importPlan.set(null);
+    this.importError.set('');
   }
 
   async save(): Promise<void> {

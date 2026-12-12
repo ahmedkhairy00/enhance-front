@@ -38,3 +38,18 @@
 .pp__addGo { justify-self: start; padding: var(--space-2) var(--space-3); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); background: transparent; color: var(--color-semantic-text-on-dark); cursor: pointer; }
 .pp__addGo:disabled { opacity: 0.5; cursor: default; }
 .pp__addNote { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
+
+/* Importing a page: the file it will replace the page with, and what that will do, before it does it. */
+.pp__import {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-8);
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+.pp__importPick { display: grid; gap: var(--space-1); font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
+.pp__importPlan { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); font-size: var(--font-small); }
+.pp__importWarn { margin: 0; color: var(--color-semantic-feedback-danger); }
+.pp__importBad { margin: 0; color: var(--color-semantic-feedback-danger); }
+.pp__importDone { margin: 0; color: var(--color-semantic-feedback-success); }
+.pp__importActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
