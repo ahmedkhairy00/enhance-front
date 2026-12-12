@@ -15,7 +15,9 @@
   overflow-wrap: anywhere;
 }
 .stats span { color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
-.panel { padding: var(--space-8); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.panel {
+  /* A section opened from a figure or from the sidebar lands under the sticky bar rather than behind it. */
+  scroll-margin-block-start: var(--size-header-height); padding: var(--space-8); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
 .composer { display: grid; gap: var(--space-4); margin-block-start: var(--space-6); align-items: end; grid-template-columns: minmax(0, 1fr); }
 .composer > nx-button, .composer > button { align-self: end; }
 .audience { display: flex; flex-direction: column; gap: var(--space-2); font-family: var(--font-family-mono);

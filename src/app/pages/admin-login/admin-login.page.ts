@@ -2,6 +2,8 @@ import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angul
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { PermissionsService } from '../../core/permissions.service';
+import { adminLandingPath } from '../../core/admin-landing';
 import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -39,6 +41,7 @@ export class AdminLoginPage implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
+  private readonly permissions = inject(PermissionsService);
 
   /** A line that explains why this page opened, such as a workspace that was created but not signed in to. */
   readonly notice = signal<string | null>(null);
@@ -81,7 +84,12 @@ export class AdminLoginPage implements OnInit {
     this.busy.set(true);
     try {
       await this.auth.login(this.form.value.email!, this.form.value.password!);
-      await this.router.navigateByUrl('/admin');
+      // A different person may be signing in on this browser: the previous answer must not decide where this one
+      // lands. Read it for this person, then open the screen their role starts on - the platform owner's companies,
+      // or the workspace's dashboard for everyone else.
+      this.permissions.reset();
+      await this.permissions.load();
+      await this.router.navigateByUrl(adminLandingPath(this.permissions.states()));
     } catch (error) {
       this.failure.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
     } finally {
