@@ -92,6 +92,41 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       @if (can('/api/admin/users')) {
       <section class="panel" id="people">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
+
+        <!-- The one thing a new workspace needs first: a way to add the people who work in it. -->
+        <!-- (submit), not (ngSubmit): this form carries no formGroup, so Angular binds a plain DOM event and
+             ngSubmit would never fire. The default action is stopped so the page is not reloaded. -->
+        <form class="add-person" (submit)="addPerson($event)">
+          <h3 class="type-h3">{{ t('admin.addPerson', 'Add a person') }}</h3>
+          <p class="muted-on-dark">{{ t('admin.addPersonHint', 'They sign in with this email and the password you set here, and change it from their own password screen.') }}</p>
+          @for (round of [personFormRound()]; track round) {
+            <div class="add-person__grid">
+              <nx-field id="new-person-name" [label]="t('admin.name', 'Name')" [required]="true"
+                [error]="personError('fullName')" [(value)]="newName" />
+              <nx-field id="new-person-email" type="email" [label]="t('form.email', 'Email')" [required]="true"
+                [error]="personError('email')" [(value)]="newEmail" />
+              <nx-field id="new-person-job" [label]="t('admin.jobTitle', 'Job title')"
+                [error]="personError('jobTitle')" [(value)]="newJob" />
+              <nx-field id="new-person-password" type="password" [label]="t('admin.tempPassword', 'Password you give them')"
+                [hint]="t('admin.tempPasswordHint', 'At least eight characters.')" [required]="true"
+                [error]="personError('password')" [(value)]="newPassword" />
+              <label class="add-person__select">
+                <span class="add-person__label">{{ t('admin.role', 'Role') }}</span>
+                <select [value]="newRole()" (change)="newRole.set($any($event.target).value)">
+                  @for (role of assignableRoles; track role) {
+                    <option [value]="role">{{ roleLabels.one(role) }}</option>
+                  }
+                </select>
+                @if (personError('role')) { <span class="add-person__error" role="alert">{{ personError('role') }}</span> }
+              </label>
+            </div>
+          }
+          @if (personMessage()) {
+            <p class="notice" [class.notice--bad]="personFailed()" role="status">{{ personMessage() }}</p>
+          }
+          <nx-button type="submit" [busy]="addingPerson()">{{ t('admin.addPersonAction', 'Add the person') }}</nx-button>
+        </form>
+
         <div class="table-wrap">
           <table class="table">
             <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
@@ -725,6 +760,62 @@ export class AdminBackofficePage implements OnInit {
   readonly overview = signal<AdminOverview | null>(null);
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
+
+  // ---------------------------------------------------------------- adding a person
+  /**
+   * The roles a new person can be given, in the order the product means them. Admin is not one of them: a workspace
+   * has one Admin, its owner, and the API refuses a second one rather than creating somebody the owner cannot switch
+   * off. The list is the API's own role set, and a role the server has never heard of is refused with a field message.
+   */
+  readonly assignableRoles = ['Manager', 'Sales', 'Editor', 'Customer'];
+  readonly newName = signal('');
+  readonly newEmail = signal('');
+  readonly newJob = signal('');
+  readonly newRole = signal('Sales');
+  readonly newPassword = signal('');
+  readonly addingPerson = signal(false);
+  readonly personMessage = signal('');
+  readonly personFailed = signal(false);
+  /** The server's own refusals, on the box it named, so a seat limit or a taken email reads where the person is typing. */
+  readonly personFieldErrors = signal<Record<string, string>>({});
+  /** Bumped after a save so the fields are built fresh, without the error state of the form that was just sent. */
+  readonly personFormRound = signal(0);
+
+  personError(field: string): string | null { return this.personFieldErrors()[field] ?? null; }
+
+  async addPerson(event?: Event): Promise<void> {
+    event?.preventDefault();
+    if (this.addingPerson()) return;
+    this.addingPerson.set(true);
+    this.personFieldErrors.set({});
+    this.personMessage.set('');
+    try {
+      await firstValueFrom(this.api.post('/api/admin/users', {
+        email: this.newEmail().trim(),
+        fullName: this.newName().trim() || this.newEmail().trim(),
+        password: this.newPassword(),
+        role: this.newRole(),
+        jobTitle: this.newJob().trim() || null
+      }));
+      this.personMessage.set(this.t('admin.personAdded', 'The person was added. They sign in with the password you set.'));
+      this.personFailed.set(false);
+      this.newName.set(''); this.newEmail.set(''); this.newJob.set(''); this.newPassword.set('');
+      this.personFormRound.update(n => n + 1);
+      const page = await firstValueFrom(this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 200 }));
+      this.users.set(page?.items ?? []);
+    } catch (error) {
+      const body = (error as { error?: { errors?: Record<string, string[]>; detail?: string; title?: string } }).error;
+      const fields: Record<string, string> = {};
+      for (const [key, value] of Object.entries(body?.errors ?? {})) fields[key] = value?.[0] ?? '';
+      this.personFieldErrors.set(fields);
+      const named = Object.keys(fields).length > 0;
+      this.personFailed.set(true);
+      // A seat limit or a workspace rule is not a field, so it is said in words above the button rather than lost.
+      this.personMessage.set(named ? '' : (body?.detail ?? describeApiError(error, (key, fallback) => this.t(key, fallback))));
+    } finally {
+      this.addingPerson.set(false);
+    }
+  }
   readonly leads = signal<Lead[]>([]);
 
   /**
