@@ -320,15 +320,15 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
                   <td>
                     @if (canAssign()) {
-                      <select class="assign" [value]="lead.ownerId || ''" [disabled]="assigning() === lead.id"
+                      <select class="assign" [disabled]="assigning() === lead.id"
                               [attr.aria-label]="t('admin.assignTo', 'Hand this enquiry to')"
                               (change)="assignLead(lead, $any($event.target).value)">
-                        <option value="">{{ t('admin.unassigned', 'Unassigned') }}</option>
+                        <option value="" [selected]="!lead.ownerId">{{ t('admin.unassigned', 'Unassigned') }}</option>
                         @if (lead.ownerId && !onTeam(lead.ownerId)) {
-                          <option [value]="lead.ownerId">{{ lead.ownerName }}</option>
+                          <option [value]="lead.ownerId" selected>{{ lead.ownerName }}</option>
                         }
                         @for (person of assignable(); track person.ownerId) {
-                          <option [value]="person.ownerId">{{ person.name }}</option>
+                          <option [value]="person.ownerId" [selected]="person.ownerId === lead.ownerId">{{ person.name }}</option>
                         }
                       </select>
                     } @else {
