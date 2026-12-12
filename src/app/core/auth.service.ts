@@ -4,6 +4,9 @@ import { ApiService } from './api.service';
 import { Session, SessionUser } from './models';
 import { readStored, removeStored, writeStored } from './browser';
 
+/** Why a session ended, for the page that has to explain it. */
+export type SessionEnd = 'ended' | 'workspace';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(ApiService);
@@ -14,6 +17,11 @@ export class AuthService {
   /** The workspace this session is in, for anything that needs to name it. Null when the server does not send one. */
   readonly workspace = computed(() => this.user()?.tenant ?? null);
   readonly workspaceName = computed(() => this.workspace()?.name?.trim() || null);
+  /**
+   * Why the session ended, when it ended without the person asking. The sign-in page reads it once and clears it, so
+   * the sentence appears where the person arrives rather than on the screen they were thrown off.
+   */
+  readonly endedReason = signal<SessionEnd | null>(null);
 
   /**
    * Opens a session. A visitor who has just registered belongs to a workspace this build was not made for, so the
@@ -32,6 +40,7 @@ export class AuthService {
    * the password were wrong. The person was told their password did not match while typing the right one.
    */
   async login(email: string, password: string, tenantSlug?: string | null): Promise<void> {
+    this.endedReason.set(null);
     const previous = this.api.getSessionTenant();
     let session: Session;
     if (tenantSlug) {
@@ -53,12 +62,35 @@ export class AuthService {
     this.user.set(session.user);
   }
 
-  async restore(): Promise<void> {
-    if (!this.token()) return;
+  /**
+   * Reads the session back from the API, and answers whether the person is still signed in.
+   *
+   * The request names no workspace: the token already says which one this session is for, and naming another is
+   * exactly the request the API refuses. That makes this read the honest test of the two things that can be wrong
+   * with a stored session, and they are not the same thing to the person. A session that is simply over, and a
+   * browser pointed at a workspace other than the one this sign-in belongs to, used to look identical: the console
+   * stayed up and the dashboard said this workspace had not given their role the figures, blaming the person's own
+   * workspace for something it did not do.
+   */
+  async restore(): Promise<boolean> {
+    if (!this.token()) return false;
     try {
-      this.user.set(await firstValueFrom(this.api.get<SessionUser>('/api/auth/me')));
+      const user = await firstValueFrom(this.api.getWithoutTenant<SessionUser>('/api/auth/me'));
+      const asked = this.api.getSessionTenant();
+      const belongs = user.tenant?.slug ?? null;
+      if (asked && belongs && asked !== belongs) {
+        this.logout();
+        this.endedReason.set('workspace');
+        return false;
+      }
+      this.user.set(user);
+      // The answer is the truth about where this session lives, so the browser is pinned back to it.
+      if (belongs) this.api.setSessionTenant(belongs);
+      return true;
     } catch {
       this.logout();
+      this.endedReason.set('ended');
+      return false;
     }
   }
 
@@ -67,5 +99,6 @@ export class AuthService {
     this.api.setSessionTenant(null);
     this.token.set(null);
     this.user.set(null);
+    this.endedReason.set(null);
   }
 }
