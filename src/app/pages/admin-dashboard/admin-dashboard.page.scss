@@ -67,6 +67,8 @@ html[dir='rtl'] .kpi__go { transform: scaleX(-1); }
 .grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
 
 .card {
+  /* A section opened from a figure or from the sidebar lands under the sticky bar rather than behind it. */
+  scroll-margin-block-start: var(--size-header-height);
   display: grid;
   gap: var(--space-3);
   align-content: start;
