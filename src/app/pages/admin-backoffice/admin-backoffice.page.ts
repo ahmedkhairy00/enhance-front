@@ -172,7 +172,13 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               </div>
               <div class="field">
                 <label class="field__label" for="project-completion">{{ t('admin.completion', 'Completion') }}</label>
-                <input id="project-completion" class="field__control" type="date" formControlName="completionDate" />
+                <!-- A typed date, in the order this product writes dates. The browser's own date box prints its
+                     format from the browser's locale, so an Egyptian operator on an English browser was asked for
+                     mm/dd/yyyy on his own product. -->
+                <input id="project-completion" class="field__control" type="text" inputmode="numeric"
+                  [placeholder]="t('admin.datePlaceholder', 'dd/mm/yyyy')" formControlName="completionDate"
+                  [attr.aria-describedby]="'project-completion-hint'" />
+                <p class="muted-on-dark" id="project-completion-hint">{{ t('admin.dateHint', 'Day, then month, then year: 31/12/2026.') }}</p>
               </div>
               <div class="field">
                 <label class="field__label" for="project-status">{{ t('admin.status', 'Status') }}</label>
@@ -1443,12 +1449,32 @@ export class AdminBackofficePage implements OnInit {
     this.projectNotice.set(null);
   }
 
+  /** A stored date, printed in the order this product writes dates: day, then month, then year. */
+  private dmy(iso: string | null | undefined): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+    return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+  }
+
+  /** Back to the one shape the API stores. A date that does not exist is refused rather than rolled into the next month. */
+  private isoFromDmy(text: string): string | null | 'bad' {
+    const trimmed = text.trim();
+    if (!trimmed) return null;
+    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+    if (!match) return 'bad';
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return 'bad';
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
   editProject(project: ProjectAdmin): void {
     this.editingProject.set(project.id);
     this.projectForm.reset({
       name: project.name, slug: project.slug, city: project.city, district: project.district,
       developer: project.developer ?? '', developerId: project.developerId ?? '', description: project.description ?? '',
-      completionDate: project.completionDate ?? '', status: project.status,
+      completionDate: this.dmy(project.completionDate), status: project.status,
       approvalReference: project.approvalReference ?? '', approvalAuthority: project.approvalAuthority ?? '',
       isPublished: project.isPublished, isFeatured: project.isFeatured
     });
@@ -1467,12 +1493,17 @@ export class AdminBackofficePage implements OnInit {
       this.projectNotice.set(this.t('admin.projectNeedsNameAndCity', 'A project needs a name and a city.'));
       return;
     }
+    const completion = this.isoFromDmy(String(value.completionDate ?? ''));
+    if (completion === 'bad') {
+      this.projectNotice.set(this.t('admin.completionBad', 'Completion date: day, then month, then year, like 31/12/2026.'));
+      return;
+    }
     this.savingProjectForm.set(true);
     this.projectNotice.set(null);
     const body = {
       name: value.name.trim(), description: value.description || null, city: value.city.trim(),
       district: value.district || '', developer: value.developer || null, developerId: value.developerId || null,
-      completionDate: value.completionDate || null, status: value.status,
+      completionDate: completion, status: value.status,
       isPublished: !!value.isPublished, isFeatured: !!value.isFeatured, slug: value.slug || null,
       approvalReference: value.approvalReference?.trim() || null, approvalAuthority: value.approvalAuthority?.trim() || null
     };
