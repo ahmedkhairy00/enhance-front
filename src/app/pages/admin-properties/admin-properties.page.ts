@@ -59,7 +59,9 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
             <span>{{ t('props.status', 'Status') }}</span>
             <select id="filter-status" [value]="status()" (change)="setStatus($any($event.target).value)">
               <option value="">{{ t('props.allStatuses', 'Any status') }}</option>
-              @for (option of statuses; track option) { <option [value]="option">{{ statusLabel(option) }}</option> }
+              @for (option of statuses; track option) {
+                <option [value]="option" [selected]="option === status()">{{ statusLabel(option) }}</option>
+              }
             </select>
           </label>
           <label class="pick">
