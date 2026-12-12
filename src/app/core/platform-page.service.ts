@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
-import { AddedBlock, ConsolePage, PageWrite, PublicPage } from './platform-page.models';
+import { AddedBlock, ConsolePage, PageReplaceAnswer, PageWrite, PublicPage } from './platform-page.models';
 
 /** A refused save, with the box the server pointed at when it said which field was wrong. */
 export class PageSaveError extends Error {
@@ -47,6 +47,21 @@ export class PlatformPageService {
           .pipe(timeout(20000))
       );
       return { page: await this.read(), added: answer?.added ?? null };
+    } catch (error) {
+      throw this.describe(error);
+    }
+  }
+
+  /**
+   * Replaces the whole page from a file: the blocks it carries take the page in their order, the ones the page has
+   * and the file does not are removed. The server answers with what it did - how many blocks, which it created and
+   * which keys it removed - so the screen can say that rather than a bare "saved".
+   */
+  async replace(page: unknown): Promise<PageReplaceAnswer> {
+    try {
+      return await firstValueFrom(
+        this.api.put<PageReplaceAnswer>('/api/platform/page', page, { mode: 'replace' }).pipe(timeout(30000))
+      );
     } catch (error) {
       throw this.describe(error);
     }
