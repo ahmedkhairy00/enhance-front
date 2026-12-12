@@ -81,7 +81,7 @@ export interface PropertyUpsert {
   bedrooms: number; bathrooms: number; areaSqm: number; parkingSpaces: number | null; floor: number | null;
   city: string; district: string; address: string | null; latitude: number | null; longitude: number | null;
   projectId: string | null; agentId: string | null; isPublished: boolean; isFeatured: boolean;
-  features: string[] | null; slug: string | null; category?: string | null;
+  features: string[] | null; slug: string | null; category?: string | null; side?: string | null; unitId?: string | null;
 }
 
 export interface PagedResult<T> { items: T[]; page: number; pageSize: number; total: number; totalPages: number }

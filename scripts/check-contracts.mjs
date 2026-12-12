@@ -88,6 +88,8 @@ const parseRecords = source => {
     }
     if (current.trim()) fields.push(current);
     const names = fields
+      // A comment inside the record is not a field: "// ... advertises ..." was being read as one called advertises.
+      .filter(f => !f.trim().startsWith('//'))
       .map(f => f.split('=')[0].trim().split(/\s+/).pop()?.replace(/^@/, ''))
       .filter(Boolean)
       .map(n => n[0].toLowerCase() + n.slice(1));
