@@ -72,7 +72,9 @@ export const PAGE_BLOCKS: { key: string; label: string; hint: string; fields: st
   { key: 'evidence', label: 'What the desk looks like', hint: 'The screenshot block. Hidden while it carries no picture.', fields: ['title', 'body'], items: false },
   { key: 'gate-nots', label: 'What it does not do', hint: 'The limits, stated plainly. This block is the reason people trust the rest.', fields: ['title', 'body'], items: true },
   { key: 'price', label: 'The price', hint: 'Empty and hidden until there is a real offer to show. One item per thing the price covers. Nothing is ever generated here.', fields: ['title', 'subtitle', 'body', 'actionLabel', 'actionUrl'], items: true },
-  { key: 'close', label: 'The closing call', hint: 'The last thing on the page, and the last way in.', fields: ['title', 'body', 'actionLabel', 'actionUrl'], items: false }
+  { key: 'close', label: 'The closing call', hint: 'The last thing on the page, and the last way in.', fields: ['eyebrow', 'title', 'body', 'actionLabel', 'actionUrl'], items: false },
+  { key: 'showcase', label: 'A picture that fills the screen', hint: 'One panel per item: a picture edge to edge with a line on it. A panel with no picture carries only its words.', fields: ['title', 'body'], items: true, itemFields: ['title', 'body'] },
+  { key: 'pinned', label: 'A building held still', hint: 'One picture that stays while the lines beside it scroll past.', fields: ['title', 'body'], items: true, itemFields: ['title', 'body'] }
 ];
 
 export const FIELD_LABELS: Record<string, string> = {

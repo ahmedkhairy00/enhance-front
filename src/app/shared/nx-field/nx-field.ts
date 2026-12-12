@@ -66,6 +66,12 @@ export class NxField implements ControlValueAccessor {
   readonly maxLength = input<number | null>(null);
   /** True once the person has left the field, so a form does not shout at somebody who has not typed yet. */
   private readonly touched = signal(false);
+
+  /**
+   * Put the field back to untouched, so a form that has just saved does not go on showing the error it showed while
+   * the person was typing. Clearing the value alone leaves the field looking refused on an empty box.
+   */
+  resetTouched(): void { this.touched.set(false); }
   readonly controlDisabled = model(false);
 
   /**

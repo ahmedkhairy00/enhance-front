@@ -150,6 +150,22 @@ const LANGUAGES = [
                         <button type="button" class="pp__tool pp__tool--remove" (click)="removeItem(s, i)">{{ t('pageEditor.remove', 'Remove') }}</button>
                       </div>
                     </div>
+                    <div class="pp__media">
+                      <label class="pp__select">
+                        <span>{{ t('pageEditor.itemMediaType', 'Picture or video') }}</span>
+                        <select [value]="item.media.type ?? 'none'" (change)="setItemMediaType(s, item, $any($event.target).value)">
+                          <option value="none">{{ t('pageEditor.mediaNone', 'None') }}</option>
+                          <option value="image">{{ t('pageEditor.mediaImage', 'Picture') }}</option>
+                          <option value="video">{{ t('pageEditor.mediaVideo', 'Video') }}</option>
+                        </select>
+                      </label>
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-media-url'" [label]="item.media.type === 'video' ? t('pageEditor.videoUrl', 'Video address') : t('pageEditor.imageUrl', 'Picture address')"
+                        [value]="item.media.url ?? ''" (valueChange)="setItemMediaUrl(s, item, $event)" />
+                      @if (item.media.type === 'video') {
+                        <nx-field [id]="'pp-' + s.key + '-' + i + '-media-poster'" [label]="t('pageEditor.posterUrl', 'Poster frame address')"
+                          [value]="item.media.posterUrl ?? ''" (valueChange)="setItemMediaPoster(s, item, $event)" />
+                      }
+                    </div>
                     @for (field of itemFields(s.key); track field) {
                       <nx-field [id]="'pp-' + s.key + '-' + i + '-' + lang() + '-' + field"
                         [type]="field === 'body' ? 'textarea' : 'text'"
@@ -266,6 +282,27 @@ export class AdminPlatformPageEditorPage {
   }
 
   setMediaUrl(section: PageSection, url: string): void { this.patch(section, () => { section.media = { ...section.media, url: url || null }; }); }
+
+  /**
+   * A picture on one item, which is how a slide and a full-bleed panel get theirs. The block's own picture is a
+   * different field on a different object, so a panel with no picture of its own is not given the block's.
+   */
+  setItemMediaType(section: PageSection, item: PageItem, type: string): void {
+    this.patch(section, () => {
+      item.media = type === 'none'
+        ? emptyMedia()
+        : { type: type === 'video' ? 'video' : 'image', url: item.media.url, posterUrl: item.media.posterUrl };
+    });
+  }
+
+  setItemMediaUrl(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.media = { ...item.media, url: url || null }; });
+  }
+
+  setItemMediaPoster(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.media = { ...item.media, posterUrl: url || null }; });
+  }
+
   setMediaPoster(section: PageSection, url: string): void { this.patch(section, () => { section.media = { ...section.media, posterUrl: url || null }; }); }
 
   toggle(section: PageSection): void { this.patch(section, () => { section.isVisible = !section.isVisible; }); }
