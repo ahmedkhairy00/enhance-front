@@ -18,6 +18,7 @@ import { focusFirstInvalid } from '../../core/focus';
 import { ThemeService } from '../../core/theme.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
@@ -55,7 +56,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
 
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxTableCards],
   template: `
     <div class="container page">
       <header class="top">
@@ -128,7 +129,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
         </form>
 
         <div class="table-wrap">
-          <table class="table">
+          <table class="table" nxTableCards>
             <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
             <tbody>
               @for (user of users(); track user.id) {
@@ -157,7 +158,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <h2 class="type-h2">{{ t('admin.routingTitle', 'Who works which enquiry') }}</h2>
           <p class="muted-on-dark">{{ t('admin.routingHint', 'Each enquiry goes to the property advisor, or to whoever has the fewest open enquiries.') }}</p>
           <div class="table-wrap">
-            <table class="table">
+            <table class="table" nxTableCards>
               <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.openLeads', 'Open enquiries') }}</th><th>{{ t('admin.overdue', 'Overdue') }}</th><th>{{ t('admin.closedMonth', 'Closed (30 days)') }}</th></tr></thead>
               <tbody>
                 @for (row of routing(); track row.ownerId) {
@@ -288,7 +289,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           } @else {
             <p class="muted-on-dark">{{ missingTranslations().length }} {{ t('admin.translationsMissing', 'strings have no translation yet.') }}</p>
             <div class="table-wrap">
-              <table class="table">
+              <table class="table" nxTableCards>
                 <thead><tr><th>{{ t('admin.string', 'String') }}</th><th>{{ t('admin.english', 'English') }}</th><th>{{ t('admin.translation', 'Translation') }}</th><th></th></tr></thead>
                 <tbody>
                   @for (row of missingTranslations(); track translationKey(row)) {
@@ -312,7 +313,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       <section class="panel" id="leads">
         <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
         <div class="table-wrap">
-          <table class="table">
+          <table class="table" nxTableCards>
             <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
               @for (lead of leads(); track lead.id) {
@@ -400,7 +401,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             <div>
               <h3 class="type-h3">{{ t('admin.bestSelling', 'Best selling') }}</h3>
               <div class="table-wrap">
-                <table class="table">
+                <table class="table" nxTableCards>
                   <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th></tr></thead>
                   <tbody>
                     @for (item of r.bestSelling; track item.id) {
@@ -413,7 +414,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             <div>
               <h3 class="type-h3">{{ t('admin.worstSelling', 'Needs attention') }}</h3>
               <div class="table-wrap">
-                <table class="table">
+                <table class="table" nxTableCards>
                   <thead><tr><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.status', 'Status') }}</th></tr></thead>
                   <tbody>
                     @for (item of r.worstSelling; track item.id) {
@@ -427,7 +428,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
 
           <h3 class="type-h3">{{ t('admin.leaderboard', 'Sales leaderboard') }}</h3>
           <div class="table-wrap">
-            <table class="table">
+            <table class="table" nxTableCards>
               <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.properties', 'Properties') }}</th><th>{{ t('admin.leads', 'Leads') }}</th><th>{{ t('admin.closed', 'Closed') }}</th><th>{{ t('admin.closedValue', 'Closed value') }}</th></tr></thead>
               <tbody>
                 @for (person of r.leaderboard; track person.id) {
