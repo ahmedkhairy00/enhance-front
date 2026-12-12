@@ -28,7 +28,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
           <p class="eyebrow">{{ t('dash.eyebrow', 'BACK OFFICE') }}</p>
           <h1 class="type-h1">{{ t('dash.title', 'Today at a glance') }}</h1>
           <p class="head__sub">
-            {{ overview()?.tenant || t('dash.workspace', 'Workspace') }}
+            {{ overview()?.tenant || auth.workspace()?.slug || t('dash.workspace', 'Workspace') }}
             @if (auth.workspace()?.slug; as slug) {
               · <a class="head__site" [href]="'/s/' + slug" target="_blank" rel="noopener">{{ t('dash.yourSite', 'Your site') }}: /s/{{ slug }}</a>
             }

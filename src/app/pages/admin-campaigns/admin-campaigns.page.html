@@ -76,6 +76,8 @@
                   </label>
                   <div class="row">
                     <nx-button size="md" variant="outline" (pressed)="picking.set(picking() === i ? null : i)">{{ t('campaigns.chooseMedia', 'Choose from the library') }}</nx-button>
+                    <nx-media-upload [label]="t('campaigns.uploadFromDevice', 'Upload from this device')"
+                                     accept="image/*" (uploaded)="onPicture(i, $event)" />
                   </div>
                   <label class="field">
                     <span>{{ t('campaigns.alt', 'What the picture shows, for a screen reader') }}</span>
@@ -107,6 +109,8 @@
                   </label>
                   <div class="row">
                     <nx-button size="md" variant="outline" (pressed)="picking.set(picking() === i ? null : i)">{{ t('campaigns.chooseMedia', 'Choose from the library') }}</nx-button>
+                    <nx-media-upload [label]="t('campaigns.uploadFromDevice', 'Upload from this device')"
+                                     accept="image/*" (uploaded)="onPicture(i, $event)" />
                   </div>
                   <label class="field">
                     <span>{{ t('campaigns.alt', 'What the picture shows, for a screen reader') }}</span>
@@ -125,6 +129,8 @@
                   </label>
                   <div class="row">
                     <nx-button size="md" variant="outline" (pressed)="picking.set(picking() === i ? null : i)">{{ t('campaigns.chooseMedia', 'Choose from the library') }}</nx-button>
+                    <nx-media-upload [label]="t('campaigns.uploadFilm', 'Upload a film')"
+                                     accept="image/*,video/*" (uploaded)="onFilm(i, $event)" />
                   </div>
                   <label class="field">
                     <span>{{ t('campaigns.videoLink', 'Film link') }}</span>
@@ -340,7 +346,7 @@
         <section class="panel">
           <h2 class="type-h2">{{ t('campaigns.recent', 'Recent campaigns') }}</h2>
           <div class="table-wrap">
-            <table class="table">
+            <table class="table" nxTableCards>
               <thead>
                 <tr>
                   <th>{{ t('campaigns.subject', 'Subject line') }}</th>

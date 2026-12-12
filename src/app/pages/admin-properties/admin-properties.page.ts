@@ -12,6 +12,7 @@ import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 /**
  * The inventory. Until now a unit could only be added, priced or removed by whoever wrote the seed, which made the
@@ -21,7 +22,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
  */
 @Component({
   selector: 'app-admin-properties',
-  imports: [DecimalPipe, RouterLink, MediaUrlPipe, NxField, NxButton, NxBadge, NxConfirm],
+  imports: [DecimalPipe, RouterLink, MediaUrlPipe, NxField, NxButton, NxBadge, NxConfirm, NxTableCards],
   template: `
     <div class="page">
       <header class="head">
@@ -98,7 +99,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
             @if (!total()) { <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button> }
           </div>
         } @else {
-          <table class="tbl">
+          <table class="tbl" nxTableCards>
             <caption class="visually-hidden">{{ t('props.caption', 'Every unit in this workspace') }}</caption>
             <thead>
               <tr>

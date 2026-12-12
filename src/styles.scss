@@ -117,3 +117,47 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
   font-size: var(--font-caption);
 }
 .nx-map .leaflet-bar a { color: var(--color-semantic-text-on-dark); background: var(--color-semantic-surface-raised); }
+
+/* One responsive table treatment, shared by every console table that carries nxTableCards. Below 600px a row becomes
+   a card: each cell takes its own line, and the column label the header row gave it sits beside the value as a real
+   element in the DOM, so a screen reader still hears which column a value belongs to. Above 600px nothing changes. */
+@media (max-width: 600px) {
+  .table--cards { display: block; width: 100%; }
+  .table--cards thead {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .table--cards tbody, .table--cards tr, .table--cards td { display: block; width: 100%; box-sizing: border-box; }
+  .table--cards tr {
+    border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+    margin: 0 0 var(--space-3); padding: var(--space-3);
+  }
+  .table--cards td {
+    /* The label is a fixed word, so its column takes the width the word needs and never breaks it; the value takes
+       what is left and wraps inside itself. The label column keeps a floor so the cards line up with each other. */
+    display: grid; grid-template-columns: minmax(88px, max-content) minmax(0, 1fr); gap: var(--space-2);
+    align-items: baseline; padding: var(--space-1) 0; border: 0; min-width: 0;
+    /* A long address or code has to break rather than push the card past the panel it sits in. */
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  .table--cards td > * { min-width: 0; max-width: 100%; }
+  .table--cards .table__cell-label {
+    font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
+    text-transform: uppercase; color: var(--color-semantic-text-on-dark-muted);
+    white-space: nowrap; overflow-wrap: normal; word-break: keep-all;
+  }
+  .table--cards .table__cell--title { display: block; }
+  /* A control is not a value: it takes the whole width of the card, with its label above it, so a thumb reaches it
+     without aiming at a column. */
+  .table--cards .table__cell--control {
+    display: block; padding: var(--space-2) 0;
+  }
+  .table--cards .table__cell--control .table__cell-label { display: block; margin: 0 0 var(--space-1); }
+  .table--cards .table__cell--control select,
+  .table--cards .table__cell--control input,
+  .table--cards .table__cell--control button { width: 100%; max-width: 100%; }
+
+  .table--cards .table__cell--title .table__cell-label { display: none; }
+  .table--cards .table__cell--title > :not(.table__cell-label) { font-size: var(--font-body); color: var(--color-semantic-text-on-dark); }
+  .table--cards .table-wrap, .table--cards { overflow-x: visible; }
+}

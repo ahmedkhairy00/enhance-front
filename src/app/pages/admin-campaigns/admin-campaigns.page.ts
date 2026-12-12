@@ -11,6 +11,8 @@ import { Media, PagedResult, PropertyAdminSummary } from '../../core/models';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxSection } from '../../shared/nx-section/nx-section';
+import { NxMediaUpload, MediaUploadResult } from '../../shared/nx-media-upload/nx-media-upload';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 /** One piece of the email. The server decides what a type may hold; this is only what the editor collects. */
 interface Block {
@@ -54,7 +56,7 @@ const TYPES = ['hero', 'heading', 'text', 'image', 'video', 'button', 'listing',
  */
 @Component({
   selector: 'app-admin-campaigns',
-  imports: [RouterLink, NxSection, NxButton, NxBadge],
+  imports: [RouterLink, NxSection, NxButton, NxBadge, NxMediaUpload, NxTableCards],
   templateUrl: './admin-campaigns.page.html',
   styleUrl: './admin-campaigns.page.scss'
 })
@@ -224,6 +226,35 @@ export class AdminCampaignsPage implements OnInit {
       this.blocks.set(list);
     }
     this.picking.set(null);
+    this.queuePreview();
+  }
+
+  /**
+   * A picture the shared uploader brought back. The block takes the address the API answered with, which is the only
+   * address guaranteed to still exist when the email is drawn.
+   */
+  onPicture(index: number, result: MediaUploadResult): void {
+    const list = [...this.blocks()];
+    list[index] = { ...list[index], imageUrl: result.url };
+    this.blocks.set(list);
+    this.queuePreview();
+  }
+
+  /**
+   * A film, or a cover for one. No inbox plays a film, so the block keeps the film's own address for the play control
+   * and the cover the server drew from it as the picture a reader actually sees.
+   */
+  onFilm(index: number, result: MediaUploadResult): void {
+    const list = [...this.blocks()];
+    const block = { ...list[index] };
+    if (result.media.kind === 'video') {
+      block.url = result.url;
+      if (result.media.posterUrl) block.imageUrl = result.media.posterUrl;
+    } else {
+      block.imageUrl = result.url;
+    }
+    list[index] = block;
+    this.blocks.set(list);
     this.queuePreview();
   }
 
