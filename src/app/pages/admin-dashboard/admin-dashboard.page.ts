@@ -53,7 +53,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
         <section class="kpis" [attr.aria-label]="t('dash.kpis', 'Key figures')">
           @for (kpi of kpis(); track kpi.key) {
             @let to = target(kpi.key);
-            <a class="kpi" [routerLink]="to.path" [queryParams]="to.query" [fragment]="to.fragment">
+            <a class="kpi" [routerLink]="to.path" [queryParams]="to.query" [fragment]="to.fragment" (click)="opened(to)">
               <span class="kpi__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
                   @switch (kpi.key) {
@@ -277,6 +277,29 @@ export class AdminDashboardPage {
     avgPrice: { route: '/api/admin/properties', path: '/admin/properties', query: { visibility: 'published' }, panel: 'panel-best-selling' },
     users: { route: '/api/admin/users', path: '/admin/backoffice', fragment: 'people', panel: 'panel-leaderboard' }
   };
+
+  /**
+   * A section that is drawn only once its own data arrives is not in the page yet when the router does its single
+   * scroll, which leaves the person at the top of the screen they asked for. So the section is looked for again after
+   * it appears - the same patience the sidebar uses when it opens a section.
+   */
+  opened(to: { fragment?: string }): void {
+    const id = to.fragment;
+    if (!id) return;
+    let tries = 0;
+    const reveal = (): void => {
+      const target = document.getElementById(id);
+      // The page above a section grows as its own rows arrive, which pushes the section back out of view after the
+      // first scroll. So it is put back while that settles, and the watching stops on its own.
+      if (target) {
+        const top = target.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight / 2) target.scrollIntoView({ block: 'start' });
+      }
+      if (++tries > 25) return;
+      setTimeout(reveal, 100);
+    };
+    setTimeout(reveal, 120);
+  }
 
   /** Where this figure leads for this person, answered by the same route answer every guarded screen asks. */
   target(key: string): { path: string; query: Record<string, string>; fragment?: string } {
