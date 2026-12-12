@@ -1,15 +1,18 @@
 import { chromium } from 'playwright';
-const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();
-await p.goto('http://localhost:4200/',{waitUntil:'networkidle'}); await p.waitForTimeout(800);
-const r=await p.evaluate(()=>{
-  try{
-    const a=[...document.querySelectorAll('a')].find(e=>/Talk to us/.test(e.textContent||''));
-    if(!a) return {none:true};
-    const kid=a.firstElementChild;
-    const out={html:a.outerHTML.slice(0,260), kid:kid?kid.tagName:null};
-    if(kid){const cs=getComputedStyle(kid);out.kidClass=kid.className;out.display=cs.display;out.pad=cs.paddingInline;out.bg=cs.backgroundColor;out.minH=cs.minHeight;}
-    return out;
-  }catch(e){return {err:String(e)};}
-});
-console.log(JSON.stringify(r,null,1));
-await b.close();
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const base = 'http://localhost:4200';
+const browser = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+await page.goto(base + '/admin/login', { waitUntil: 'networkidle' });
+await page.fill('input[type=email], input[name=email]', 'manager.local@enhance.local');
+await page.fill('input[type=password]', 'Local2026!m');
+await page.click('button[type=submit]');
+await page.waitForLoadState('networkidle');
+await page.goto(base + '/admin/backoffice', { waitUntil: 'networkidle' });
+await page.waitForTimeout(4000);
+console.log('url', page.url());
+console.log('ids', JSON.stringify(await page.$$eval('[id]', els => els.map(e => e.id).slice(0, 40))));
+console.log('h2s', JSON.stringify(await page.$$eval('h2', h => h.map(x => x.textContent.trim()).slice(0, 15))));
+console.log('tables', await page.$$eval('table', t => t.length), 'selects', await page.$$eval('select', s => s.length));
+await page.screenshot({ path: '/tmp/dbg-backoffice.png' });
+await browser.close();

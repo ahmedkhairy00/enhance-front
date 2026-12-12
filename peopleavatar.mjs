@@ -1,0 +1,26 @@
+import { chromium } from 'playwright';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const browser = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+await page.goto('http://localhost:4200/admin/login', { waitUntil: 'networkidle' });
+await page.fill('input[type=email], input[name=email]', 'admin@enhance.local');
+await page.fill('input[type=password]', 'Enhance2026!');
+await page.click('button[type=submit]');
+await page.waitForTimeout(2500);
+await page.goto('http://localhost:4200/admin/backoffice#people', { waitUntil: 'networkidle' });
+await page.waitForTimeout(3000);
+const ups = page.locator('nx-media-upload input[type=file]');
+console.log('people uploaders', await ups.count());
+// pick the second person (the admin himself is first in the list)
+const idx = (await ups.count()) > 1 ? 1 : 0;
+await ups.nth(idx).setInputFiles('/downloads/aurora1.webp');
+await page.waitForSelector('[role=dialog]', { timeout: 8000 });
+await page.waitForTimeout(700);
+await page.getByRole('button', { name: /Upload this/i }).first().click();
+await page.waitForTimeout(5000);
+const alerts = await page.locator('[role=alert]').allTextContents();
+console.log('alerts', JSON.stringify(alerts));
+const msg = await page.locator('[role=status]').allTextContents();
+console.log('status', JSON.stringify(msg));
+await page.screenshot({ path: '/tmp/ef/people-after.png' });
+await browser.close();

@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+import { chromeBinary } from './scripts/lib/chrome.mjs';
+const base = 'http://localhost:4200';
+const browser = await chromium.launch({ executablePath: chromeBinary(), args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+await page.goto(base + '/admin/login', { waitUntil: 'networkidle' });
+await page.waitForSelector('#email-input');
+await page.fill('#email-input', 'sales.local@enhance.local');
+await page.fill('#password-input', 'Local2026!x');
+await page.click('button[type=submit]');
+await page.waitForURL(u => !String(u).includes('/login'));
+await page.goto(base + '/admin/hero', { waitUntil: 'networkidle' });
+await page.waitForTimeout(2000);
+console.log('landed on', page.url());
+console.log('notice', JSON.stringify(await page.$$eval('.refused', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()))));
+await page.screenshot({ path: '/downloads/guard-refused-1440.png', clip: { x: 0, y: 0, width: 1440, height: 620 } });
+await browser.close();

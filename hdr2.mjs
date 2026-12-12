@@ -1,0 +1,25 @@
+import { chromeBinary } from '/tmp/ef/scripts/lib/chrome.mjs';
+import { spawn } from 'node:child_process';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PORT = 9645;
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--window-size=1440,900','--hide-scrollbars','about:blank'], { stdio: 'ignore' });
+for (let i=0;i<40;i++){ try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
+const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`,{method:'PUT'})).json();
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r, { once: true }));
+let id=0; const pending=new Map();
+ws.addEventListener('message', e => { const m=JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+const send=(m,p={})=>{const i=++id; ws.send(JSON.stringify({id:i,method:m,params:p})); return new Promise((res,rej)=>pending.set(i,x=>x.error?rej(new Error(JSON.stringify(x.error))):res(x.result)));};
+await send('Page.enable'); await send('Runtime.enable');
+const ev = async x => { const r = await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true}); if (r.exceptionDetails) return {__err:JSON.stringify(r.exceptionDetails).slice(0,300)}; return r.result?.value; };
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+await send('Page.navigate',{url:'http://localhost:4200/'}); await sleep(1500);
+await ev(`localStorage.setItem('enhance.tenant','enhance'); localStorage.setItem('enhance.lang','en'); localStorage.setItem('enhance.lang.chosen','1'); localStorage.removeItem('enhance.token'); true`);
+await send('Page.navigate',{url:'http://localhost:4200/'}); await sleep(4000);
+console.log(JSON.stringify({
+  url: await ev(`location.pathname`),
+  body: await ev(`document.body.innerText.replace(/\\s+/g,' ').slice(0,300)`),
+  headers: await ev(`[...document.querySelectorAll('header')].map(h=>({cls:h.className, text:h.innerText.replace(/\\s+/g,' ').slice(0,160)}))`),
+  ctaAny: await ev(`[...document.querySelectorAll('a')].filter(a=>/free trial|workspace|company/i.test(a.textContent)).map(a=>({t:a.textContent.trim(), c:a.className, href:a.getAttribute('href')})).slice(0,6)`)
+},null,1));
+ws.close(); chrome.kill();

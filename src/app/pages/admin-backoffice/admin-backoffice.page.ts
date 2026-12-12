@@ -320,12 +320,17 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
                   <td>
                     @if (canAssign()) {
-                      <select class="assign" [disabled]="assigning() === lead.id"
+                      <select class="assign field__control" [disabled]="assigning() === lead.id"
                               [attr.aria-label]="t('admin.assignTo', 'Hand this enquiry to')"
                               (change)="assignLead(lead, $any($event.target).value)">
-                        <option value="" [selected]="!lead.ownerId">{{ t('admin.unassigned', 'Unassigned') }}</option>
-                        @if (lead.ownerId && !onTeam(lead.ownerId)) {
-                          <option [value]="lead.ownerId" selected>{{ lead.ownerName }}</option>
+                        @if (!lead.ownerId) {
+                          <!-- Nobody owns it yet. That is a state to show, not an option to pick: the API takes a
+                               person's id, so an "Unassigned" choice would silently do nothing. -->
+                          <option value="" selected disabled>{{ t('admin.unassigned', 'Unassigned') }}</option>
+                        } @else if (!onTeam(lead.ownerId)) {
+                          <!-- The owner is real but not on this person's board, so the name is shown and not offered
+                               as a choice he would be refused for making. -->
+                          <option [value]="lead.ownerId" selected disabled>{{ lead.ownerName }}</option>
                         }
                         @for (person of assignable(); track person.ownerId) {
                           <option [value]="person.ownerId" [selected]="person.ownerId === lead.ownerId">{{ person.name }}</option>

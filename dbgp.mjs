@@ -1,0 +1,52 @@
+import { chromeBinary } from '/tmp/ef/scripts/lib/chrome.mjs';
+import { spawn } from 'node:child_process';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PORT = 9541;
+const chrome = spawn(chromeBinary(), ['--headless=new','--no-sandbox','--disable-gpu',`--remote-debugging-port=${PORT}`,'--window-size=1440,900','about:blank'], { stdio: 'ignore' });
+for (let i=0;i<40;i++){ try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
+const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`,{method:'PUT'})).json();
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r, { once: true }));
+let id=0; const pending=new Map(); const net=[]; const errs=[];
+ws.addEventListener('message', e => { const m=JSON.parse(e.data);
+  if (m.method==='Network.responseReceived' && /admin\/users/.test(m.params.response.url)) net.push(m.params.response.status+' '+m.params.response.url);
+  if (m.method==='Runtime.consoleAPICalled') errs.push(m.params.type+': '+m.params.args.map(a=>a.value||a.description).join(' ').slice(0,200));
+  if (m.method==='Runtime.exceptionThrown') errs.push('EXC '+JSON.stringify(m.params.exceptionDetails).slice(0,300));
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+const send=(m,p={})=>{const i=++id; ws.send(JSON.stringify({id:i,method:m,params:p})); return new Promise((res,rej)=>pending.set(i,x=>x.error?rej(new Error(JSON.stringify(x.error))):res(x.result)));};
+await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+const ev = async x => { const r = await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true}); if (r.exceptionDetails) return {__err:JSON.stringify(r.exceptionDetails).slice(0,300)}; return r.result?.value; };
+const login = async (email, pw) => { const r = await fetch('http://127.0.0.1:5080/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-Tenant':'enhance'},body:JSON.stringify({email,password:pw})}); return r.ok ? (await r.json()).token : null; };
+const out = {};
+const admin = await login('admin@enhance.local','Enhance2026!');
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+const seed = async (token, lang) => { await send('Page.navigate',{url:'http://localhost:4200/'}); await sleep(700); await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(token)}); localStorage.setItem('enhance.tenant','enhance'); localStorage.setItem('enhance.lang','${lang}'); localStorage.setItem('enhance.lang.chosen','1'); true`); };
+const fillBy = (sel, idx, v) => ev(`(()=>{const el=document.querySelectorAll(${JSON.stringify(sel)})[${idx}]; if(!el) return 'missing'; const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(el, ${JSON.stringify(v)}); el.dispatchEvent(new Event('input',{bubbles:true})); return 'ok'})()`);
+
+await seed(admin,'en');
+await send('Page.navigate',{url:'http://localhost:4200/admin/dashboard'}); await sleep(4000);
+out.rail = await ev(`[...document.querySelectorAll('.rail__link')].map(a=>a.textContent.trim())`);
+await ev(`[...document.querySelectorAll('.rail__link')].find(a=>/People/.test(a.textContent))?.click()`); await sleep(1500);
+await ev(`document.getElementById('people')?.scrollIntoView({block:'start'})`); await sleep(600);
+out.forms = await ev(`document.querySelectorAll('.add-person').length`);
+out.btns = await ev(`[...document.querySelectorAll('.add-person button')].map(b=>({t:b.type, txt:b.textContent.trim(), dis:b.disabled}))`);
+await fillBy('.add-person input',0,'Debug Person');
+await fillBy('.add-person input',1,'debug.person@enhance.local');
+await fillBy('.add-person input',3,'Enhance2026!');
+await ev(`document.querySelector('.add-person button[type=submit]')?.click()`);
+await sleep(4000);
+out.afterClick = await ev(`(()=>{const f=document.querySelector('.add-person'); return {notice:f.querySelector('.notice')?.textContent?.trim()||null, html:f.querySelector('.notice')?.outerHTML?.slice(0,200)||null, busy:!!f.querySelector('[aria-busy=true]')}})()`);
+out.net = net;
+out.errs = errs.slice(0,8);
+out.hasRow = await ev(`[...document.querySelectorAll('#people table tbody tr')].some(r=>/debug person/i.test(r.textContent))`);
+
+// AR page structure
+await seed(admin,'ar');
+await send('Page.navigate',{url:'http://localhost:4200/admin/dashboard'}); await sleep(4000);
+out.arRail = await ev(`[...document.querySelectorAll('.rail__link')].map(a=>a.textContent.trim())`);
+out.arForms = await ev(`document.querySelectorAll('.add-person').length`);
+out.arUrl = await ev(`location.pathname`);
+out.arHeadings = await ev(`[...document.querySelectorAll('h2')].map(h=>h.textContent.trim()).slice(0,20)`);
+out.arErr = await ev(`document.querySelector('[role=alert]')?.textContent?.trim()||null`);
+console.log(JSON.stringify(out,null,1));
+ws.close(); chrome.kill();
