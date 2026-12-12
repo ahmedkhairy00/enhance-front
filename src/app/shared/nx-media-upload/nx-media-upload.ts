@@ -67,6 +67,13 @@ export class NxMediaUpload {
   readonly edges = [800, 1200, 1600, 2000, 2400];
   /** The address the API answered with, so the caller can fill its own field with it. */
   readonly uploaded = output<MediaUploadResult>();
+  /**
+   * The picture the person approved, for a route that takes a file itself rather than going through the media
+   * library - a profile photo, which is stored against the person and not against a unit or a project. With
+   * directUpload off nothing is sent from here: the caller owns the upload and its own saving state.
+   */
+  readonly picked = output<File>();
+  readonly directUpload = input(true);
 
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -211,6 +218,11 @@ export class NxMediaUpload {
   }
 
   private async send(file: File): Promise<void> {
+    if (!this.directUpload()) {
+      this.image = null;
+      this.picked.emit(file);
+      return;
+    }
     this.busy.set(true);
     this.error.set(null);
     try {
