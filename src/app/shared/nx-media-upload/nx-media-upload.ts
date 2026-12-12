@@ -22,8 +22,8 @@ export interface MediaUploadResult { media: Media; url: string }
   imports: [NxButton],
   template: `
     <label class="pick">
-      <input class="sr-only" type="file" [attr.accept]="accept()" [disabled]="busy()" (change)="chosen($event)" />
-      <span>{{ busy() ? t('upload.working', 'Uploading…') : label() }}</span>
+      <input class="sr-only" type="file" [attr.accept]="accept()" [multiple]="multiple()" [disabled]="busy()" (change)="chosen($event)" />
+      <span>{{ busy() ? working() : label() }}</span>
     </label>
     @if (error()) { <p class="upload__error" role="alert">{{ error() }}</p> }
 
@@ -74,6 +74,17 @@ export class NxMediaUpload {
    */
   readonly picked = output<File>();
   readonly directUpload = input(true);
+  /**
+   * Several files at once, for the media library, where a project's photographs arrive in a batch. A batch is sent as
+   * it is: cropping twelve photographs one at a time is not what someone adding a project's album wants. One file on
+   * its own still opens in the frame, because one photograph is worth a look before it goes up.
+   */
+  readonly multiple = input(false);
+  /** What the picture belongs to. A unit or a project puts it in that record's library. */
+  readonly propertyId = input<string | null>(null);
+  readonly projectId = input<string | null>(null);
+  /** The part of the upload that has already left the browser, so a large file is not a silent wait. */
+  readonly progress = signal<number | null>(null);
 
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -89,9 +100,20 @@ export class NxMediaUpload {
 
   async chosen(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = Array.from(input.files ?? []);
     input.value = '';
-    if (!file) return;
+    if (!files.length) return;
+    if (files.length > 1) {
+      this.busy.set(true);
+      this.error.set(null);
+      try {
+        for (const one of files) await this.send(one, true);
+      } finally {
+        this.busy.set(false);
+      }
+      return;
+    }
+    const file = files[0];
     this.error.set(null);
     if (file.type.startsWith('video/')) {
       // A film is not edited here: an inbox cannot play one, and the poster comes from the server. It goes straight up.
@@ -217,22 +239,35 @@ export class NxMediaUpload {
     await this.send(new File([blob], name, { type: 'image/webp' }));
   }
 
-  private async send(file: File): Promise<void> {
+  /** "Uploading… 40%" while the parts go up, and a plain word before the first part has landed. */
+  working(): string {
+    const percent = this.progress();
+    const label = this.t('upload.working', 'Uploading…');
+    return percent === null ? label : `${label} ${percent}%`;
+  }
+
+  private async send(file: File, keepBusy = false): Promise<void> {
     if (!this.directUpload()) {
       this.image = null;
       this.picked.emit(file);
       return;
     }
-    this.busy.set(true);
+    if (!keepBusy) this.busy.set(true);
     this.error.set(null);
     try {
-      const media = await this.uploader.upload(file);
+      this.progress.set(0);
+      const media = await this.uploader.upload(file, {
+        propertyId: this.propertyId() ?? undefined,
+        projectId: this.projectId() ?? undefined,
+        onProgress: percent => this.progress.set(percent)
+      });
       if (!media.url) throw new Error('the upload answered with no address');
       this.uploaded.emit({ media, url: media.url });
     } catch (error) {
       this.error.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
     } finally {
-      this.busy.set(false);
+      if (!keepBusy) this.busy.set(false);
+      this.progress.set(null);
       this.image = null;
     }
   }
