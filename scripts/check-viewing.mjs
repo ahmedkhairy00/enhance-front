@@ -93,10 +93,10 @@ await send('Page.navigate', { url: `${web}/admin/login` }); await sleep(4000);
 await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'${salesPassword}'); document.querySelector('form button').click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
 await sleep(1500);
 await send('Page.navigate', { url: `${web}/sales` }); await sleep(5000);
-report.desk = await ev(`(()=>{const t=document.body.innerText.replace(/\\s*\\n\\s*/g,' | '); return {text: t.slice(0, 400), rows: document.querySelectorAll('.row').length, hasToday: t.includes('Today'), hasCustomers: t.includes('My customers')};})()`);
+report.desk = await ev(`(()=>{const t=document.body.innerText.replace(/\\s*\\n\\s*/g,' | '); return {text: t.slice(0, 400), rows: document.querySelectorAll('.row').length, hasToday: t.includes('Today'), hasEnquiries: t.includes('Enquiries')};})()`);
 console.log('desk', JSON.stringify(report.desk));
 if (!report.desk?.rows) failures.push('the sales desk showed no appointments or customers');
-if (!report.desk?.hasCustomers) failures.push('the sales desk did not render the customers block');
+if (!report.desk?.hasEnquiries) failures.push('the sales desk did not render the enquiries block');
 
 if (errors.length) failures.push('page exceptions: ' + errors.slice(0, 2).join(' ; '));
 

@@ -947,6 +947,7 @@
   "sales.myCustomers": "عملائي",
   "sales.nextWeek": "الأيام السبعة القادمة",
   "sales.noCustomers": "لم يُسند إليك أي عميل بعد.",
+  "sales.noEnquiries": "لا توجد استفسارات مسندة إليك بعد.",
   "sales.noToday": "لا معاينات اليوم.",
   "sales.noUpcoming": "لا حجوزات هذا الأسبوع بعد.",
   "sales.notStaff": "هذه المنطقة مخصّصة لفريق المبيعات. اطلب من المسؤول حساب مبيعات.",

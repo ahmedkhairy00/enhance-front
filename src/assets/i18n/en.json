@@ -947,6 +947,7 @@
   "sales.myCustomers": "My customers",
   "sales.nextWeek": "Next seven days",
   "sales.noCustomers": "No customers are routed to you yet.",
+  "sales.noEnquiries": "No enquiries are assigned to you yet.",
   "sales.noToday": "No viewings today.",
   "sales.noUpcoming": "Nothing booked yet this week.",
   "sales.notStaff": "This area belongs to the sales team. Ask an admin for a sales account.",
