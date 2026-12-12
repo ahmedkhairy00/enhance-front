@@ -1279,7 +1279,7 @@ export class AdminBackofficePage implements OnInit {
     this.sectionMessage.set(null);
     if (!slug) { this.sectionDrafts.set([]); return; }
     try {
-      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`).toPromise();
+      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`, { lang: this.sectionLanguage() }).toPromise();
       this.sectionDrafts.set((page?.sections ?? []).map(section => ({
         id: section.id,
         key: section.key,
@@ -1304,7 +1304,16 @@ export class AdminBackofficePage implements OnInit {
     }
   }
 
-  setSectionLanguage(code: string): void { this.sectionLanguage.set(code); }
+  /**
+   * The dropdown names the language every save writes. The boxes have to follow it, or an owner typing Arabic is
+   * reading the default language over his own words: the read answers in the language asked for, and asking again is
+   * what puts that language on the screen.
+   */
+  setSectionLanguage(code: string): void {
+    if (code === this.sectionLanguage()) return;
+    this.sectionLanguage.set(code);
+    void this.setContentPage(this.contentPage());
+  }
 
   setDraftField(id: string, field: 'eyebrow' | 'title' | 'subtitle' | 'body' | 'imageUrl', value: string): void {
     this.sectionDrafts.update(list => list.map(draft => draft.id === id ? { ...draft, [field]: value } : draft));
