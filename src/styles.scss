@@ -147,6 +147,16 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
     white-space: nowrap; overflow-wrap: normal; word-break: keep-all;
   }
   .table--cards .table__cell--title { display: block; }
+  /* A control is not a value: it takes the whole width of the card, with its label above it, so a thumb reaches it
+     without aiming at a column. */
+  .table--cards .table__cell--control {
+    display: block; padding: var(--space-2) 0;
+  }
+  .table--cards .table__cell--control .table__cell-label { display: block; margin: 0 0 var(--space-1); }
+  .table--cards .table__cell--control select,
+  .table--cards .table__cell--control input,
+  .table--cards .table__cell--control button { width: 100%; max-width: 100%; }
+
   .table--cards .table__cell--title .table__cell-label { display: none; }
   .table--cards .table__cell--title > :not(.table__cell-label) { font-size: var(--font-body); color: var(--color-semantic-text-on-dark); }
   .table--cards .table-wrap, .table--cards { overflow-x: visible; }

@@ -43,6 +43,8 @@ export class NxTableCards implements AfterViewInit, OnDestroy {
         const label = heads[index] ?? '';
         cell.setAttribute('data-label', label);
         cell.classList.toggle('table__cell--title', index === this.titleColumn);
+        // A cell holding a control is not a value to read: it gets its own full-width row so a thumb can reach it.
+        cell.classList.toggle('table__cell--control', !!cell.querySelector('select, input, textarea, button'));
         if (!cell.querySelector(':scope > .table__cell-label')) {
           const span = document.createElement('span');
           span.className = 'table__cell-label';

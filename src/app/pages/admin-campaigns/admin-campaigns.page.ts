@@ -56,7 +56,7 @@ const TYPES = ['hero', 'heading', 'text', 'image', 'video', 'button', 'listing',
  */
 @Component({
   selector: 'app-admin-campaigns',
-imports: [RouterLink, NxSection, NxButton, NxBadge, NxMediaUpload], NxTableCards]
+  imports: [RouterLink, NxSection, NxButton, NxBadge, NxMediaUpload, NxTableCards],
   templateUrl: './admin-campaigns.page.html',
   styleUrl: './admin-campaigns.page.scss'
 })
