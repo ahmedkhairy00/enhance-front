@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -5,7 +6,8 @@ import { ApiService } from '../../core/api.service';
 import { gridRange, iso, monthOf } from '../../core/calendar-range';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AppointmentCalendar, SalesWorkspace, Viewing } from '../../core/models';
+import { PermissionsService } from '../../core/permissions.service';
+import { AppointmentCalendar, Lead, PagedResult, SalesWorkspace, Viewing } from '../../core/models';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
@@ -18,7 +20,7 @@ import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
  */
 @Component({
   selector: 'app-sales',
-  imports: [RouterLink, NxSection, NxAvatar, NxBadge, NxButton, NxCalendar],
+  imports: [DatePipe, RouterLink, NxSection, NxAvatar, NxBadge, NxButton, NxCalendar],
   template: `
     <nx-section surface="dark" [tight]="true">
       @if (!ready()) {
@@ -140,25 +142,27 @@ import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
         </section>
 
         <section class="desk__block">
-          <h2 class="type-h2">{{ t('sales.myCustomers', 'My customers') }}</h2>
-          @if (!desk.customers.length) {
-            <p class="desk__hint">{{ t('sales.noCustomers', 'No customers are routed to you yet.') }}</p>
+          <h2 class="type-h2">{{ t('admin.leadsTitle', 'Enquiries') }}</h2>
+          @if (!leads().length) {
+            <p class="desk__hint">{{ t('sales.noEnquiries', 'No enquiries are assigned to you yet.') }}</p>
           } @else {
             <ul class="rows">
-              @for (customer of desk.customers; track customer.leadId) {
+              @for (lead of leads(); track lead.id) {
                 <li class="row">
-                  <span class="row__time">{{ customer.isOverdue ? t('sales.overdueShort', 'Overdue') : leadStatusLabel(customer.status) }}</span>
+                  <span class="row__time">{{ lead.createdAt | date: 'short' }}</span>
                   <span class="row__main">
-                    <strong>{{ customer.name }}</strong>
+                    <strong>{{ lead.name }}</strong>
                     <span class="row__sub">
-                      {{ customer.propertyTitle || t('sales.generalEnquiry', 'General enquiry') }}
-                      @if (customer.nextStep) { · {{ customer.nextStep }} }
-                      @if (customer.nextStepDueAt) { · {{ day(customer.nextStepDueAt) }} }
+                      {{ lead.email }} · {{ lead.propertyTitle || t('sales.generalEnquiry', 'General enquiry') }}
+                      @if (lead.nextStep) { · {{ lead.nextStep }} }
+                      @if (lead.nextStepDueAt) { · {{ day(lead.nextStepDueAt) }} }
                     </span>
                   </span>
-                  @if (customer.nextStep) {
+                  @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
+                  <nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ leadStatusLabel(lead.status) }}</nx-badge>
+                  @if (lead.nextStep) {
                     <span class="row__actions">
-                      <nx-button size="md" variant="outline" [busy]="busy() === customer.leadId" (pressed)="clearNextStep(customer.leadId)">{{ t('sales.stepDone', 'Step done') }}</nx-button>
+                      <nx-button size="md" variant="outline" [busy]="busy() === lead.id" (pressed)="clearNextStep(lead.id)">{{ t('sales.stepDone', 'Step done') }}</nx-button>
                     </span>
                   }
                 </li>
@@ -175,6 +179,7 @@ export class SalesPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly permissions = inject(PermissionsService);
 
   readonly workspace = signal<SalesWorkspace | null>(null);
   readonly calendar = signal<AppointmentCalendar | null>(null);
@@ -186,6 +191,7 @@ export class SalesPage implements OnInit {
   readonly actionError = signal<string | null>(null);
   readonly avatarStatus = signal<'idle' | 'saving' | 'error'>('idle');
   readonly avatarError = signal<string | null>(null);
+  readonly leads = signal<Lead[]>([]);
 
   readonly monthAnchor = computed(() => `${this.month()}-01`);
   /** Egypt reads its week from Saturday; the rest of the languages this app ships start on Monday. */
@@ -200,6 +206,9 @@ export class SalesPage implements OnInit {
     try {
       if (!this.auth.user()) await this.auth.restore();
       if (!this.signedIn() || !this.staff()) return;
+      // The desk sits outside the admin shell, which is what normally fetches the route answers; without this the
+      // enquiries list would be empty because nobody had asked the server what this person may read.
+      await this.permissions.load();
       await this.load();
     } finally {
       this.ready.set(true);
@@ -294,7 +303,24 @@ export class SalesPage implements OnInit {
   private async load(): Promise<void> {
     const workspace = await this.api.get<SalesWorkspace>('/api/sales/workspace').toPromise();
     this.workspace.set(workspace ?? null);
-    await this.loadCalendar();
+    await Promise.all([this.loadCalendar(), this.loadLeads()]);
+  }
+
+  /**
+   * The broker's own enquiries: the same fields the manager's table shows - the person, their address, the unit they
+   * asked about, the next step, how overdue it is and where it stands - without the owner column, the team board or a
+   * picker. The server scopes this list to the caller, so a broker asking for it is answered with his own book and a
+   * manager opening his own desk sees his. Closed enquiries are here, unlike the customer list above, because the
+   * question "what happened to the one I closed" is the one the desk has to answer.
+   */
+  private async loadLeads(): Promise<void> {
+    if (!this.permissions.can('GET', '/api/admin/leads')) { this.leads.set([]); return; }
+    try {
+      const page = await firstValueFrom(this.api.get<PagedResult<Lead>>('/api/admin/leads', { pageSize: 50 }));
+      this.leads.set(page.items ?? []);
+    } catch {
+      this.leads.set([]);
+    }
   }
 
   /**
