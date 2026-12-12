@@ -207,6 +207,8 @@
   "admin.sendOne": "Eine E-Mail an alle senden",
   "admin.sent": "Gesendet",
   "admin.setForPerson": "für diese Person gesetzt, der Rest kommt von der Rolle",
+  "admin.sessionOtherWorkspace": "Diese Anmeldung gehört zu einem anderen Arbeitsbereich als dem, auf den dieser Browser gerichtet war. Melde dich erneut an.",
+  "admin.sessionEnded": "Deine Sitzung ist beendet. Melde dich erneut an.",
   "admin.signIn": "Anmelden",
   "admin.signOut": "Abmelden",
   "admin.sizes": "Größen",

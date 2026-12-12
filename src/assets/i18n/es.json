@@ -207,6 +207,8 @@
   "admin.sendOne": "Enviar un email a todos",
   "admin.sent": "Enviadas",
   "admin.setForPerson": "definidos para esta persona, el resto vienen del rol",
+  "admin.sessionOtherWorkspace": "Esta sesión pertenece a otro espacio de trabajo distinto del que se indicó a este navegador. Vuelve a iniciar sesión.",
+  "admin.sessionEnded": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
   "admin.signIn": "Entrar",
   "admin.signOut": "Salir",
   "admin.sizes": "tamaños",
