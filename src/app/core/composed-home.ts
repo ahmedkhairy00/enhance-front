@@ -36,7 +36,7 @@ export function composedHomeSections(ctx: ComposedHomeContext): Section[] {
         items: [
           item(1, ctx.t('home.hero.point1.title', 'Verified listings'), ctx.t('home.hero.point1.body', 'Every home is inspected before it is published.')),
           item(2, ctx.t('home.hero.point2.title', 'Direct advisors'), ctx.t('home.hero.point2.body', 'You talk to the advisor who knows the building.')),
-          item(3, ctx.t('home.hero.point3.title', 'Clear pricing'), ctx.t('home.hero.point3.body', 'Price, fees and payment plan stated up front.'))
+          item(3, ctx.t('home.hero.point3.title', 'Clear pricing'), ctx.t('home.hero.point3.body', 'Price, currency and status stated up front.'))
         ]
       },
       {
@@ -68,7 +68,7 @@ export function composedHomeSections(ctx: ComposedHomeContext): Section[] {
         body: null, imageUrl: null,
         actionLabel: ctx.t('home.offering.cta', 'Browse homes'), actionUrl: '/properties',
         items: [
-          item(1, ctx.t('home.offering.item1.title', 'Search the catalogue'), ctx.t('home.offering.item1.body', 'Filter on district, type, price and bedrooms, and open any home with its photographs, plans and the advisor who knows it.')),
+          item(1, ctx.t('home.offering.item1.title', 'Search the catalogue'), ctx.t('home.offering.item1.body', 'Filter on district, type, price and bedrooms, and open any home with its photographs, its price and status, and the advisor who knows it.')),
           item(2, ctx.t('home.offering.item2.title', 'Book a viewing'), ctx.t('home.offering.item2.body', "Pick a time from the advisor's diary on the unit page, and the confirmation reaches you without a phone call.")),
           item(3, ctx.t('home.offering.item3.title', 'One advisor on your search'), ctx.t('home.offering.item3.body', 'The person who answers knows the building and stays with you from the first call to the keys.')),
           item(4, ctx.t('home.offering.item4.title', 'The districts you ask for'), ctx.t('home.offering.item4.body', 'Written the way buyers ask: by district name, with the price in the currency you quote.'))

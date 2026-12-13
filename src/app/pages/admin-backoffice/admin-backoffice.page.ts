@@ -19,6 +19,7 @@ import { ThemeService } from '../../core/theme.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
+import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
 interface ContentPageSummary { id: string; slug: string; title: string; isPublished: boolean; sections: number }
@@ -55,7 +56,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
 
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload],
   template: `
     <div class="container page">
       <header class="top">
@@ -139,10 +140,8 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                   <td>{{ roleLabels.workspaceText(user.roles, user.roleLabels) }}</td>
                   <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
                   <td>
-                    <label class="avatar-pick">
-                      <input type="file" accept="image/*" (change)="uploadAvatar(user.id, $event)" />
-                      <span>{{ t('admin.choose', 'Choose') }}</span>
-                    </label>
+                    <nx-media-upload [directUpload]="false" [label]="t('admin.choose', 'Choose')"
+                                     accept="image/*" (picked)="uploadAvatar(user.id, $event)" />
                   </td>
                 </tr>
               }
@@ -318,7 +317,23 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               @for (lead of leads(); track lead.id) {
                 <tr>
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
-                  <td>{{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}</td>
+                  <td>
+                    @if (canAssign()) {
+                      <select class="assign" [disabled]="assigning() === lead.id"
+                              [attr.aria-label]="t('admin.assignTo', 'Hand this enquiry to')"
+                              (change)="assignLead(lead, $any($event.target).value)">
+                        <option value="" [selected]="!lead.ownerId">{{ t('admin.unassigned', 'Unassigned') }}</option>
+                        @if (lead.ownerId && !onTeam(lead.ownerId)) {
+                          <option [value]="lead.ownerId" selected>{{ lead.ownerName }}</option>
+                        }
+                        @for (person of assignable(); track person.ownerId) {
+                          <option [value]="person.ownerId" [selected]="person.ownerId === lead.ownerId">{{ person.name }}</option>
+                        }
+                      </select>
+                    } @else {
+                      {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
+                    }
+                  </td>
                   <td>{{ lead.propertyTitle || '—' }}</td>
                   <td>
                     {{ lead.nextStep || '—' }}
@@ -338,6 +353,8 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             </tbody>
                   </table>
         </div>
+        @if (assignNotice()) { <p class="muted-on-dark" role="status">{{ assignNotice() }}</p> }
+        @if (assignError()) { <p class="muted-on-dark" role="alert">{{ assignError() }}</p> }
       </section>
 
       @if (can('/api/billing/subscription') && plan(); as p) {
@@ -822,6 +839,43 @@ export class AdminBackofficePage implements OnInit {
    * The VIP mark on a person, set from the row he is on. It is the admin's own judgement and it is what the VIP
    * campaign goes to, so it is saved the moment it is pressed and the row only changes once the server has taken it.
    */
+  readonly assigning = signal<string | null>(null);
+  readonly assignNotice = signal<string | null>(null);
+  readonly assignError = signal<string | null>(null);
+
+  /**
+   * The people this person may hand an enquiry to. The routing answer is the same list the API itself accepts: it is
+   * the team an admin or a manager covers, so the picker cannot offer somebody the server will refuse. It carries
+   * managers and sellers alike, not only admins.
+   */
+  readonly assignable = computed(() => this.routing());
+
+  /** The API decides who may hand work out; ask it rather than keeping a copy of the rule here. */
+  readonly canAssign = computed(() => this.permissions.routes().some(route =>
+    route.method.toUpperCase() === 'PUT' && route.allowed && /^\/api\/admin\/leads\/\{[^}]+\}\/owner$/.test(route.path)));
+
+  onTeam(ownerId: string): boolean { return this.assignable().some(person => person.ownerId === ownerId); }
+
+  async assignLead(lead: Lead, ownerId: string): Promise<void> {
+    if (!ownerId || ownerId === lead.ownerId) return;
+    const person = this.assignable().find(row => row.ownerId === ownerId);
+    this.assigning.set(lead.id);
+    this.assignError.set(null);
+    this.assignNotice.set(null);
+    try {
+      await firstValueFrom(this.api.put(`/api/admin/leads/${lead.id}/owner`, { ownerId }));
+      this.leads.set(this.leads().map(row => row.id === lead.id
+        ? { ...row, ownerId, ownerName: person?.name ?? row.ownerName } : row));
+      this.assignNotice.set(`${this.t('admin.assigned', 'Handed to')} ${person?.name ?? ''}`.trim());
+      await this.loadRouting();
+    } catch (error) {
+      const detail = (error as { error?: { detail?: string } })?.error?.detail;
+      this.assignError.set(detail || this.t('admin.assignFailed', 'That enquiry could not be handed to that person.'));
+    } finally {
+      this.assigning.set(null);
+    }
+  }
+
   async toggleLeadVip(lead: Lead): Promise<void> {
     try {
       await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/vip`, { isVip: !lead.isVip }));
@@ -1218,9 +1272,8 @@ export class AdminBackofficePage implements OnInit {
     }
   }
 
-  async uploadAvatar(userId: string, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+  /** The picture the uploader hands back once it has been cropped and turned, stored against that person. */
+  async uploadAvatar(userId: string, file: File): Promise<void> {
     if (!file) return;
     const form = new FormData();
     form.append('file', file);
@@ -1229,8 +1282,6 @@ export class AdminBackofficePage implements OnInit {
       await this.refresh();
     } catch {
       this.uploadMessage.set(this.t('admin.avatarFailed', 'The photo was not saved. Use a JPG, PNG or WebP image.'));
-    } finally {
-      input.value = '';
     }
   }
 
@@ -1279,7 +1330,7 @@ export class AdminBackofficePage implements OnInit {
     this.sectionMessage.set(null);
     if (!slug) { this.sectionDrafts.set([]); return; }
     try {
-      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`).toPromise();
+      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`, { lang: this.sectionLanguage() }).toPromise();
       this.sectionDrafts.set((page?.sections ?? []).map(section => ({
         id: section.id,
         key: section.key,
@@ -1304,7 +1355,16 @@ export class AdminBackofficePage implements OnInit {
     }
   }
 
-  setSectionLanguage(code: string): void { this.sectionLanguage.set(code); }
+  /**
+   * The dropdown names the language every save writes. The boxes have to follow it, or an owner typing Arabic is
+   * reading the default language over his own words: the read answers in the language asked for, and asking again is
+   * what puts that language on the screen.
+   */
+  setSectionLanguage(code: string): void {
+    if (code === this.sectionLanguage()) return;
+    this.sectionLanguage.set(code);
+    void this.setContentPage(this.contentPage());
+  }
 
   setDraftField(id: string, field: 'eyebrow' | 'title' | 'subtitle' | 'body' | 'imageUrl', value: string): void {
     this.sectionDrafts.update(list => list.map(draft => draft.id === id ? { ...draft, [field]: value } : draft));

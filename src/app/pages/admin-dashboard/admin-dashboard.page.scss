@@ -175,3 +175,12 @@
 /* The address of this workspace's own site, so its owner can open it or copy it to share. */
 .head__site { color: var(--color-semantic-text-accent); text-decoration: none; }
 .head__site:hover { text-decoration: underline; }
+
+/* A guard moved this person here from a screen their role may not open; say so rather than leave them guessing. */
+.refused {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-inline-start: var(--border-width-strong) solid var(--color-semantic-feedback-danger-on-dark);
+  color: var(--color-semantic-text-on-dark-muted);
+}

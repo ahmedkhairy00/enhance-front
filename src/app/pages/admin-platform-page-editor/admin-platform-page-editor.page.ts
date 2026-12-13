@@ -161,6 +161,9 @@ const LANGUAGES = [
                       </label>
                       <nx-field [id]="'pp-' + s.key + '-' + i + '-media-url'" [label]="item.media.type === 'video' ? t('pageEditor.videoUrl', 'Video address') : t('pageEditor.imageUrl', 'Picture address')"
                         [value]="item.media.url ?? ''" (valueChange)="setItemMediaUrl(s, item, $event)" />
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-url'" [label]="t('pageEditor.itemLink', 'Where this item links to')"
+                        [hint]="t('pageEditor.itemLinkHint', 'Optional. A visitor who picks this item goes here.')"
+                        [value]="item.url ?? ''" (valueChange)="setItemUrl(s, item, $event)" />
                       @if (item.media.type === 'video') {
                         <nx-field [id]="'pp-' + s.key + '-' + i + '-media-poster'" [label]="t('pageEditor.posterUrl', 'Poster frame address')"
                           [value]="item.media.posterUrl ?? ''" (valueChange)="setItemMediaPoster(s, item, $event)" />
@@ -295,6 +298,10 @@ export class AdminPlatformPageEditorPage {
     });
   }
 
+  setItemUrl(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.url = url || null; });
+  }
+
   setItemMediaUrl(section: PageSection, item: PageItem, url: string): void {
     this.patch(section, () => { item.media = { ...item.media, url: url || null }; });
   }
@@ -385,7 +392,9 @@ export class AdminPlatformPageEditorPage {
     this.fieldErrors.set(null);
     try {
       const page = await this.service.save(this.payload());
-      this.sections.set(page.sections ?? this.sections());
+      // The route answers with the page it stored, so the screen shows what is really there rather than what was
+      // sent. A route that answers with a count instead is read back, so the editor never keeps a stale list.
+      this.sections.set(page?.sections?.length ? page.sections : await this.reload());
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
       this.failed.set(false);
       this.status.set(this.language.t('pageEditor.saved', 'Saved. The page is live.'));
@@ -401,6 +410,12 @@ export class AdminPlatformPageEditorPage {
     }
   }
 
+  /** The page as the API now holds it, for a save that answered without one. */
+  private async reload(): Promise<PageSection[]> {
+    try { return (await this.service.read()).sections; }
+    catch { return this.sections(); }
+  }
+
   /** The whole page, in the order on screen. Position is the order; the server takes it from the array. */
   private payload(): PageWrite {
     return {
@@ -412,7 +427,7 @@ export class AdminPlatformPageEditorPage {
         isVisible: section.isVisible,
         media: section.media,
         translations: section.translations,
-        items: section.items.map(item => ({ ...(item.id ? { id: item.id } : {}), media: item.media, translations: item.translations }))
+        items: section.items.map(item => ({ ...(item.id ? { id: item.id } : {}), url: item.url ?? null, media: item.media, translations: item.translations }))
       }))
     };
   }
