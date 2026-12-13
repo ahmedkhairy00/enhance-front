@@ -11,8 +11,9 @@
  */
 import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { requireEnv } from './lib/env.mjs';
 
@@ -56,7 +57,9 @@ const seeded = before.body?.items ?? [];
 check('the seeded catalogue is still there', seeded.length >= 8, `${seeded.length} units`);
 
 // ---------- browser ----------
-const chrome = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, '--window-size=1440,1200', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+// Its own profile, so a run never inherits a language, a theme or a session from the run before it.
+const profileDir = mkdtempSync(join(tmpdir(), 'enhance-check-properties-'));
+const chrome = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profileDir}`, '--window-size=1440,1200', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
@@ -65,8 +68,14 @@ await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let id = 0;
 const pending = new Map();
 const errors = [];
+// Every request the page makes, so a failure can be named by the request that failed instead of by whatever
+// banner happens to be on screen.
+const net = new Map();
 ws.addEventListener('message', e => {
   const m = JSON.parse(e.data);
+  if (m.method === 'Network.requestWillBeSent') net.set(m.params.requestId, { method: m.params.request.method, url: m.params.request.url, status: null, error: null });
+  if (m.method === 'Network.responseReceived') { const entry = net.get(m.params.requestId); if (entry) entry.status = m.params.response.status; }
+  if (m.method === 'Network.loadingFailed') { const entry = net.get(m.params.requestId); if (entry) entry.error = m.params.errorText; }
   if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text || '').slice(0, 300));
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
 });
@@ -74,6 +83,7 @@ const send = (method, params = {}) => { const i = ++id; ws.send(JSON.stringify({
 await send('Page.enable');
 await send('Runtime.enable');
 await send('DOM.enable');
+await send('Network.enable');
 const ev = async expression => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 
 const waitFor = async (expression, label, timeout = 15000) => {
@@ -84,6 +94,19 @@ const waitFor = async (expression, label, timeout = 15000) => {
     await sleep(250);
   }
   check(label, false, `timed out after ${timeout}ms`);
+  return null;
+};
+
+// Preflights are not the request under test: an OPTIONS 204 is not the panel's list, nor the upload.
+const settledRequests = pattern => [...net.values()].filter(entry => entry.method !== 'OPTIONS' && pattern.test(entry.url) && (entry.status !== null || entry.error));
+const waitForSettled = async (pattern, label, timeout = 15000) => {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const hits = settledRequests(pattern);
+    if (hits.length) return hits[hits.length - 1];
+    await sleep(250);
+  }
+  if (label) check(label, false, `no settled request matching ${pattern} in ${timeout}ms`);
   return null;
 };
 
@@ -233,7 +256,8 @@ check('the feature reached the API', (unit?.features ?? []).includes('Private ga
 check('the unit is published as asked', unit?.isPublished === true, String(unit?.isPublished));
 
 // ---------- a photograph through the real upload pipeline ----------
-const imagePath = join(outDir, 'upload.png');
+// An absolute path: the protocol sets the input from the browser's own working directory otherwise.
+const imagePath = resolve(outDir, 'upload.png');
 writeFileSync(imagePath, png(1200, 800));
 const documentNode = await send('DOM.getDocument', { depth: -1 });
 if (!created) console.log('create failed, the upload step is skipped');
@@ -241,18 +265,35 @@ const input = await send('DOM.querySelector', { nodeId: documentNode.root.nodeId
 if (!created) { /* nothing to attach a photograph to */ }
 else if (!input?.nodeId) check('the photograph field exists', false);
 else {
+  // The panel loads its own list first. If that load fails, say so, rather than letting the next step inherit it
+  // and report the failure as an upload.
+  const listRequest = await waitForSettled(/\/api\/admin\/media\?/, 'the media panel asks for its list');
+  check('the media panel loads its list before a file is offered', listRequest?.status === 200,
+    listRequest ? String(listRequest.status ?? listRequest.error) : 'no list request');
   await send('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [imagePath] });
-  // Headless Chrome sets the files; the change event is what the screen listens to.
-  await ev(`document.querySelector('#photo-files')?.dispatchEvent(new Event('change', { bubbles: true })); true`);
+  // Setting the files through the protocol fires a real change event, and the screen clears the input as it starts,
+  // so the input itself cannot be read afterwards. What is observable, and what the assertion belongs on, is the
+  // uploader opening a session. If the event did not reach it, one synthetic change is the person's equivalent.
+  let session = await waitForSettled(/\/api\/admin\/uploads$/, 'the uploader opens a session', 8000);
+  if (!session) {
+    await ev(`document.querySelector('#photo-files')?.dispatchEvent(new Event('change', { bubbles: true })); true`);
+    session = await waitForSettled(/\/api\/admin\/uploads$/, null, 8000);
+  }
+  check('the uploader opens a session when the file is offered', session?.status === 200,
+    session ? String(session.status ?? session.error) : 'no session request');
   const uploaded = await waitFor(`document.querySelectorAll('.media__card').length > 0`, 'the photograph uploads and appears', 30000);
   check('the photograph uploads and appears', !!uploaded);
   if (!uploaded) {
-    const why = await ev(`(()=>({
-      banner: document.querySelector('.notice, .error')?.textContent?.replace(/\\s+/g, ' ').trim() ?? null,
+    const uploadRequests = settledRequests(/\/api\/admin\/uploads/);
+    const failedRequests = [...net.values()].filter(entry => entry.error || (entry.status !== null && entry.status >= 400));
+    const state = await ev(`(()=>({
       cards: document.querySelectorAll('.media__card').length,
       inputFiles: document.querySelector('#photo-files')?.files?.length ?? -1
     }))()`);
-    console.log('upload failed because', JSON.stringify(why));
+    console.log('upload requests made', JSON.stringify(uploadRequests));
+    console.log('failed requests', JSON.stringify(failedRequests));
+    console.log('page state', JSON.stringify(state));
+    if (!uploadRequests.length) console.log('no upload request was made at all, so the uploader never started; this check cannot name the reason from here');
   }
   const mediaState = await ev(`(()=>{
     const cards = [...document.querySelectorAll('.media__card')];
@@ -401,6 +442,7 @@ console.log(`\n${failures.length ? 'FAILED' : 'ok'}: ${failures.length} problem(
 for (const failure of failures) console.log(`  - ${failure}`);
 ws.close();
 chrome.kill();
+try { rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Chrome can still hold a file in the temp profile; a leftover temp dir is not worth failing a run over. */ }
 process.exit(failures.length ? 1 : 0);
 
 /** A plain PNG of one flat colour, so the media pipeline gets a real image without a fixture file. */
