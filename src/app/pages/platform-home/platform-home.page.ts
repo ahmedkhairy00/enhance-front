@@ -53,7 +53,6 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
       </div>
     </header>
 
-    @if (pageSettled()) {
     @for (key of order(); track key) {
       @switch (layoutOf(key)) {
         @case ('hero') {
@@ -326,7 +325,6 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
         }
       }
     }
-    }
 
     <footer class="foot">
       <p class="foot__brand">Enhance</p>
@@ -478,13 +476,6 @@ export class PlatformHomePage implements OnDestroy {
    * block then falls back to the words this file carries, so the page is whole either way.
    */
   readonly page = signal<PublicPage | null>(null);
-  /**
-   * Whether the read of the saved page has come back, either way. Until it has, the template paints no page at all:
-   * the built-in page below is the fallback for a failed or empty read, and showing it first meant a visitor watched
-   * one page's words and blocks get replaced by another's.
-   */
-  readonly pageSettled = signal(false);
-
   /** The blocks this page renders, in the order the operator put them. The built-in order when nothing is saved. */
   /**
    * Which layout a block gets. The console creates a block under the kind the API offers it, so a block made as a
@@ -618,15 +609,22 @@ export class PlatformHomePage implements OnDestroy {
    * the page exactly as this file writes it, so the page is never empty and a build never fails on it.
    */
   private async loadPage(): Promise<void> {
+    // The page is whole before this read starts. The built-in page is what paints, at once, and the saved page
+    // replaces it in place whenever the API answers - so nothing waits on this read. The one thing that did wait
+    // was the prerender, which held the build for as long as a cold API takes and then wrote whichever page it
+    // happened to get; it now gives the read two seconds and then writes the page it already has.
     const done = this.pendingTasks.add();
+    let released = false;
+    const release = (): void => { if (!released) { released = true; done(); } };
+    const budget = setTimeout(release, 2000);
     try {
       const page = await this.pages.readPublic(this.language.current());
       if (page?.sections?.length) this.page.set(page);
     } catch {
       // The built-in page stands.
     } finally {
-      this.pageSettled.set(true);
-      done();
+      clearTimeout(budget);
+      release();
     }
   }
 
