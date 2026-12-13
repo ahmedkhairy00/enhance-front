@@ -79,11 +79,11 @@
       "translations": {
         "en": {
           "title": "Watch the desk work.",
-          "body": "An enquiry comes in from the site tied to its unit, goes to a named advisor, and the viewing lands in that advisor's calendar. Recorded in our own demo workspace, 20 seconds, not sped up."
+          "body": "An enquiry comes in from the site tied to its unit, goes to a named advisor, and the viewing lands in that advisor's calendar."
         },
         "ar": {
           "title": "شوف المكتب وهو شغال.",
-          "body": "استفسار جاي من الموقع ومربوط بوحدته، بيتحوّل لمستشار باسمه، والمعاينة بتدخل أجندته. الفيديو من مساحة عمل تجريبية عندنا، ٢٠ ثانية، من غير تسريع."
+          "body": "استفسار جاي من الموقع ومربوط بوحدته، بيتحوّل لمستشار باسمه، والمعاينة بتدخل أجندته."
         }
       },
       "items": []
