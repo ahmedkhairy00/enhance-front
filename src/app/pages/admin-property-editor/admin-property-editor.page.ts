@@ -225,7 +225,21 @@ const blank = (): Draft => ({
             <p class="hint">{{ t('propEdit.photosHint', 'The first photograph is the cover. Each image is compressed in the browser, then stored in several sizes.') }}</p>
 
             @if (isNew()) {
-              <p class="hint">{{ t('propEdit.saveFirst', 'Save the unit first, then add its photographs.') }}</p>
+              <label class="upload">
+                <span class="upload__label">{{ t('propEdit.addPhotos', 'Add photographs') }}</span>
+                <input id="photo-files" type="file" accept="image/*" multiple [disabled]="saving()" (change)="chooseNewPhotos($event)" />
+              </label>
+              <p class="hint">{{ t('propEdit.photosOnCreate', 'They go up as soon as the unit is saved. If one fails, the unit stays saved and the one that failed is named.') }}</p>
+              @if (newPhotos().length) {
+                <ul class="media">
+                  @for (photo of newPhotos(); track photo.name) {
+                    <li class="media__card">
+                      <img class="media__image" [src]="photo.preview" [alt]="t('admin.photo', 'Photo')" />
+                      <p class="media__cover">{{ photoState(photo) }}</p>
+                    </li>
+                  }
+                </ul>
+              }
             } @else {
               <label class="upload">
                 <span class="upload__label">{{ t('propEdit.addPhotos', 'Add photographs') }}</span>
@@ -330,6 +344,56 @@ export class AdminPropertyEditorPage implements OnInit {
   readonly uploadProgress = signal<number | null>(null);
   readonly busyPhoto = signal<string | null>(null);
   readonly pendingPhoto = signal<Media | null>(null);
+
+  /**
+   * Photographs chosen while the unit does not exist yet. They are held here and sent one at a time once the create
+   * has answered with an id, because a photograph is stored against a unit. Nothing about saving depends on them.
+   */
+  readonly newPhotos = signal<{ file: File; name: string; preview: string; state: 'waiting' | 'uploading' | 'done' | 'failed'; percent: number; error: string | null }[]>([]);
+
+  chooseNewPhotos(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    if (!files.length) return;
+    const added = files.map(file => ({ file, name: file.name, preview: URL.createObjectURL(file), state: 'waiting' as const, percent: 0, error: null }));
+    this.newPhotos.update(current => [...current, ...added]);
+  }
+
+  photoState(photo: { name: string; state: string; percent: number; error: string | null }): string {
+    if (photo.state === 'failed') return `${photo.name}: ${photo.error ?? this.t('propEdit.photoFailed', 'That photograph was not uploaded.')}`;
+    if (photo.state === 'done') return `${photo.name}: ${this.t('propEdit.photoDone', 'Uploaded')}`;
+    if (photo.state === 'uploading') return `${photo.name}: ${this.t('propEdit.uploading', 'Uploading')}… ${photo.percent}%`;
+    return `${photo.name}: ${this.t('propEdit.photoWaiting', 'Waiting')}`;
+  }
+
+  /**
+   * Sends the chosen photographs to a unit that now exists. It never throws: a failed picture is recorded against its
+   * own name and the rest carry on, because the unit is already saved and losing one picture must not lose it.
+   */
+  private async uploadNewPhotos(propertyId: string): Promise<string[]> {
+    const pending = this.newPhotos();
+    if (!pending.length) return [];
+    const failed: string[] = [];
+    let cover = false;
+    for (const photo of pending) {
+      this.newPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'uploading', percent: 0 } : item));
+      try {
+        await this.uploader.upload(photo.file, {
+          propertyId,
+          isCover: cover,
+          onProgress: percent => this.newPhotos.update(current => current.map(item => item === photo ? { ...item, percent } : item))
+        });
+        cover = true;
+        this.newPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'done', percent: 100 } : item));
+      } catch (error) {
+        const message = this.failure(error, this.t('propEdit.photoFailed', 'That photograph was not uploaded.'));
+        failed.push(`${photo.name}: ${message}`);
+        this.newPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'failed', error: message } : item));
+      }
+    }
+    return failed;
+  }
   readonly pendingDeleteUnit = signal(false);
   readonly deleting = signal(false);
 
@@ -355,10 +419,15 @@ export class AdminPropertyEditorPage implements OnInit {
       if (!isNew) {
         await this.loadProperty(id!);
         // A unit saved from the create screen lands here, and the next thing it needs is its photographs.
-        const created = (history.state as { created?: boolean } | null)?.created;
-        if (created) {
-          this.bannerTone.set('ok');
-          this.banner.set(this.t('propEdit.created', 'Unit created. Add its photographs below.'));
+        const state = history.state as { created?: boolean; photoFailures?: string[] } | null;
+        if (state?.created) {
+          const failed = state.photoFailures ?? [];
+          // The unit is saved either way. What failed is named, with the reason the server gave, so nothing is
+          // silently missing from the listing the person just wrote.
+          this.bannerTone.set(failed.length ? 'bad' : 'ok');
+          this.banner.set(failed.length
+            ? `${this.t('propEdit.createdSomePhotos', 'The unit was saved, but these photographs were not uploaded:')} ${failed.join('; ')}`
+            : this.t('propEdit.created', 'Unit created with its photographs.'));
         }
       }
     } catch (error) {
@@ -502,7 +571,9 @@ export class AdminPropertyEditorPage implements OnInit {
       if (this.isNew()) {
         const created = await this.api.post<{ id: string; slug: string }>('/api/admin/properties', body).toPromise();
         if (!created?.id) throw new Error('The server did not return the new unit.');
-        await this.router.navigate(['/admin/properties', created.id], { state: { created: true } });
+        // The unit exists from here on. Whatever happens to its photographs, it is saved.
+        const photoFailures = await this.uploadNewPhotos(created.id);
+        await this.router.navigate(['/admin/properties', created.id], { state: { created: true, photoFailures } });
       } else {
         await this.api.put(`/api/admin/properties/${this.propertyId()}`, body).toPromise();
         this.bannerTone.set('ok');
