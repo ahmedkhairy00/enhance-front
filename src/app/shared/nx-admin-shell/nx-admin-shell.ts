@@ -58,6 +58,20 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
             <span class="bar__menuText">{{ t('admin.menu', 'Sections') }}</span>
           </button>
           <p class="bar__crumb">{{ t('admin.navBackOffice', 'Back office') }}</p>
+          @if (auth.workspaceName(); as name) {
+            <p class="bar__workspace">
+              <span class="bar__workspaceName">{{ name }}</span>
+              @if (auth.workspace()?.slug; as slug) {
+                <a class="bar__site" [href]="'/s/' + slug" target="_blank" rel="noopener">{{ t('admin.openSite', 'Open the site') }}</a>
+              }
+            </p>
+          }
+          <label class="sr-only" for="admin-language">{{ t('nav.language', 'Language') }}</label>
+          <select id="admin-language" class="bar__lang" [value]="language.current()" (change)="changeLanguage($event)">
+            @for (option of language.languages(); track option.code) {
+              <option [value]="option.code" [selected]="option.code === language.current()">{{ option.nativeName || option.name }}</option>
+            }
+          </select>
           <button class="bar__theme" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
             {{ t('admin.themeLight', 'Light theme') }}
           </button>
@@ -70,7 +84,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
 })
 export class NxAdminShell {
   private readonly router = inject(Router);
-  private readonly language = inject(LanguageService);
+  readonly language = inject(LanguageService);
   readonly theme = inject(ThemeService);
   readonly auth = inject(AuthService);
   private readonly permissions = inject(PermissionsService);
@@ -103,6 +117,17 @@ export class NxAdminShell {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /**
+   * The console and the public site read one stored language, so this writes the same preference the site's own
+   * picker writes. It applies on the spot: the strings, the document language and its direction all come from the
+   * service, so no reload is needed and the two can never disagree.
+   */
+  changeLanguage(event: Event): void {
+    const code = (event.target as HTMLSelectElement).value;
+    if (!code || code === this.language.current()) return;
+    void this.language.use(code);
+  }
 
   private readonly baseGroups: NavGroup[] = [
     {

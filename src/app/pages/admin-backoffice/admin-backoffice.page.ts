@@ -125,6 +125,14 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           @if (personMessage()) {
             <p class="notice" [class.notice--bad]="personFailed()" role="status">{{ personMessage() }}</p>
           }
+          <div class="add-person__photo">
+            <nx-avatar [src]="newPhotoPreview()" [name]="newName() || newEmail() || '?'" [size]="44" />
+            <div class="add-person__photoText">
+              <nx-media-upload [directUpload]="false" [label]="t('admin.photoOptional', 'Photo (optional)')"
+                               accept="image/*" (picked)="chooseNewPhoto($event)" />
+              <p class="add-person__photoHint">{{ t('admin.photoOptionalHint', 'Left empty, the person keeps their initials until you add a photo from their row.') }}</p>
+            </div>
+          </div>
           <nx-button type="submit" [busy]="addingPerson()">{{ t('admin.addPersonAction', 'Add the person') }}</nx-button>
         </form>
 
@@ -791,6 +799,21 @@ export class AdminBackofficePage implements OnInit {
   readonly newRole = signal('Sales');
   readonly newPassword = signal('');
   readonly addingPerson = signal(false);
+
+  /**
+   * The photo chosen on the form. It is held here rather than sent with the create call, because the picture is
+   * stored against a person and that person has no id until the create has answered. Optional at every step: no
+   * photo means the initials avatar exactly as before, and a photo that fails to save cannot undo the account.
+   */
+  readonly newPhoto = signal<File | null>(null);
+  readonly newPhotoPreview = signal<string | null>(null);
+
+  chooseNewPhoto(file: File | null): void {
+    const previous = this.newPhotoPreview();
+    if (previous) URL.revokeObjectURL(previous);
+    this.newPhoto.set(file ?? null);
+    this.newPhotoPreview.set(file ? URL.createObjectURL(file) : null);
+  }
   readonly personMessage = signal('');
   readonly personFailed = signal(false);
   /** The server's own refusals, on the box it named, so a seat limit or a taken email reads where the person is typing. */
@@ -807,15 +830,33 @@ export class AdminBackofficePage implements OnInit {
     this.personFieldErrors.set({});
     this.personMessage.set('');
     try {
-      await firstValueFrom(this.api.post('/api/admin/users', {
+      const created = await firstValueFrom(this.api.post<{ id: string }>('/api/admin/users', {
         email: this.newEmail().trim(),
         fullName: this.newName().trim() || this.newEmail().trim(),
         password: this.newPassword(),
         role: this.newRole(),
         jobTitle: this.newJob().trim() || null
       }));
-      this.personMessage.set(this.t('admin.personAdded', 'The person was added. They sign in with the password you set.'));
+      // The account exists before the picture is tried, through the same uploader the person's own row uses.
+      const photo = this.newPhoto();
+      let photoSaved = false;
+      if (photo && created?.id) {
+        const form = new FormData();
+        form.append('file', photo);
+        try {
+          await firstValueFrom(this.api.upload(`/api/admin/users/${created.id}/avatar`, form));
+          photoSaved = true;
+        } catch {
+          photoSaved = false;
+        }
+      }
+      this.personMessage.set(photo
+        ? (photoSaved
+            ? this.t('admin.personAddedWithPhoto', 'The person was added with their photo.')
+            : this.t('admin.personAddedPhotoFailed', 'The person was added, but the photo was not saved. Add it from their row.'))
+        : this.t('admin.personAdded', 'The person was added. They sign in with the password you set.'));
       this.personFailed.set(false);
+      this.chooseNewPhoto(null);
       this.newName.set(''); this.newEmail.set(''); this.newJob.set(''); this.newPassword.set('');
       this.personFormRound.update(n => n + 1);
       const page = await firstValueFrom(this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 200 }));

@@ -24,7 +24,9 @@
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); font-family: var(--font-family-body); }
 .notice { margin: 0; color: var(--color-semantic-feedback-success); }
 /* Same as the platform table: the sideways scroll of the columns must not count towards the width of the page. */
-.table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; contain: paint; }
+/* No paint containment here: it makes the table the containing block for anything fixed inside it, which is
+   how the picture dialog came to open as a strip inside a row instead of over the page. */
+.table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; margin-block-start: var(--space-4); font-size: var(--font-small); }
 .table th { text-align: start; padding: var(--space-3); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
@@ -386,3 +388,22 @@ html[dir='rtl'] .add-person__label { font-family: var(--font-family-arabic); fon
   font-size: var(--font-body);
 }
 .add-person__error { color: var(--color-semantic-feedback-danger-on-dark); font-size: var(--font-small); }
+
+/* The optional photo on the add-a-person form: a preview where the picture will be, the same uploader as the row. */
+.add-person__photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+.add-person__photoText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.add-person__photoHint {
+  margin: 0;
+  font-size: var(--font-caption);
+  color: var(--color-semantic-text-on-dark-muted);
+}
