@@ -360,7 +360,10 @@ check('the delete button opens a confirmation', !!asked);
 const dialog = await waitFor(`(()=>{ const d = document.querySelector('[role="dialog"]'); return d ? { title: d.querySelector('.dialog__title')?.textContent?.trim(), body: d.querySelector('.dialog__body')?.textContent?.replace(/\\s+/g,' ').trim(), buttons: [...d.querySelectorAll('button')].map(b => b.textContent.trim()), focused: document.activeElement?.textContent?.trim() } : null; })()`, 'the confirmation dialog shows');
 console.log('dialog', JSON.stringify(dialog));
 check('the confirmation says what happens to the record', (dialog?.body ?? '').includes('Deleted records'), dialog?.body?.slice(0, 80));
-check('the confirmation starts on the safe button', dialog?.focused === (dialog?.buttons ?? [])[0], dialog?.focused ?? 'none');
+// Focus, read where it actually is: the dialog's own control, or a named element outside it. Reading
+// document.body said "the confirmation starts on the safe button" only because the whole page was its text.
+const focusedIn = await ev(`(()=>{const d=document.querySelector('[role="dialog"]');const a=document.activeElement;if(!d||!a)return null;return d.contains(a)?a.textContent.trim():'focus outside the dialog: '+a.tagName;})()`);
+check('the confirmation starts on the safe button', focusedIn === (dialog?.buttons ?? [])[0], focusedIn ?? 'none');
 const dialogShot = await shot('07-delete-confirm-desktop-en');
 
 await ev(`(()=>{ const d = document.querySelector('[role="dialog"]'); const button = [...d.querySelectorAll('button')].find(b => b.classList.contains('dialog__danger')); button.click(); return true; })()`);
