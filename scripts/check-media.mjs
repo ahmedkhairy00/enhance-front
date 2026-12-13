@@ -59,7 +59,7 @@ try {
   await send('Page.enable'); await send('Runtime.enable'); await send('DOM.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 2400, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: webUrl + '/' }); await sleep(2500);
-  await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(session.token)})`);
+  await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(session.token)}); localStorage.setItem('enhance.lang', 'en'); true`);
   // The media panel lives in the back office, not on the dashboard: /admin now redirects to /admin/dashboard.
   await send('Page.navigate', { url: webUrl + '/admin/backoffice' }); await sleep(10000);
 
@@ -69,6 +69,7 @@ try {
   await sleep(2500);
   // The project keeps whatever it already carried, so every count below is relative to what was there first.
   const cardsBefore = await ev(`document.querySelectorAll('.media-card').length`);
+  const idsBefore = new Set(((await api(`/api/admin/media?projectId=${project.id}`)).items ?? []).map(m => m.id));
 
   const doc = await send('DOM.getDocument', { depth: -1 });
   const node = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#media-file' });
@@ -82,15 +83,21 @@ try {
   check('two uploads appear as cards', cards === cardsBefore + 2, `saw ${cardsBefore} before, ${cards} after`);
   await ev(`${panel}.scrollIntoView({ block: 'start' })`);
   await sleep(2500);
-  // A freshly uploaded picture decodes after its card appears, so wait for the last two to have pixels rather than
-  // reading them once and calling a slow decode a broken thumbnail.
+  // Match by identity, not by position: the two new assets are the ones the API did not have before, and each card
+  // carries its asset id in the thumbnail address. Reading "the last two cards" found a failed asset left in the
+  // project from an earlier run and called a good upload broken.
+  const after = (await api(`/api/admin/media?projectId=${project.id}`)).items ?? [];
+  const mine = after.filter(m => !idsBefore.has(m.id));
+  check('both uploads are stored as assets', mine.length === 2, `${mine.length} new asset(s)`);
+  check('both stored assets are ready', mine.every(m => m.status === 'ready'), mine.map(m => m.status).join(','));
+  const ids = mine.map(m => m.id);
   let widths = '';
   for (let i = 0; i < 20; i++) {
-    widths = await ev(`[...document.querySelectorAll('.media-card__image')].slice(-2).map(i => i.naturalWidth).join(',')`);
+    widths = await ev(`(${JSON.stringify(ids)}).map(id => document.querySelector('.media-card__image[src*="' + id + '"]')?.naturalWidth ?? -1).join(',')`);
     if (widths.split(',').every(w => Number(w) > 0)) break;
     await sleep(700);
   }
-  check('thumbnails render', widths.split(',').every(w => Number(w) > 0), `widths ${widths}`);
+  check('thumbnails render', widths.split(',').every(w => Number(w) > 0), `widths ${widths} for the two new assets`);
 
   await ev(`(() => { const second = [...document.querySelectorAll('.media-card')][${cardsBefore + 1}]; [...second.querySelectorAll('nx-button button')].find(b => /make cover/i.test(b.textContent))?.click(); })()`);
   await sleep(3500);
@@ -99,12 +106,16 @@ try {
   check('cover badge shows in the grid', await ev(`document.querySelectorAll('.media-card nx-badge').length === 1`));
   check('the cover card offers no make-cover button', await ev(`(()=>{const badge=document.querySelector('.media-card nx-badge');const card=badge?.closest('.media-card');return !!card && ![...card.querySelectorAll('nx-button button')].some(b=>/make cover/i.test(b.textContent));})()`));
 
-  await ev(`[...document.querySelectorAll('.media-card nx-button button')].find(b => /^delete$/i.test(b.textContent.trim()))?.click()`);
+  // Delete one of the two assets this run uploaded, addressed by its id, so a card left in the project cannot decide
+  // the result.
+  const cardOf = id => `document.querySelector('.media-card:has(.media-card__image[src*="' + ${JSON.stringify(id)} + '"])')`;
+  const victim = ids[1];
+  await ev(`(()=>{const card=${cardOf(victim)}; const b=[...card.querySelectorAll('nx-button button')].find(x=>/^delete$/i.test(x.textContent.trim())); b?.click(); return !!b;})()`);
   await sleep(600);
   const afterFirst = await ev(`document.querySelectorAll('.media-card').length`);
   check('one click does not delete', afterFirst === cards, `cards went ${cards} -> ${afterFirst}`);
-  check('first click asks to confirm', await ev(`/confirm delete/i.test(${panel}.innerText)`));
-  await ev(`[...document.querySelectorAll('.media-card nx-button button')].find(b => /confirm delete/i.test(b.textContent))?.click()`);
+  check('first click asks to confirm', await ev(`(()=>{const card=${cardOf(victim)}; return !!card && /confirm delete/i.test(card.innerText);})()`));
+  await ev(`(()=>{const card=${cardOf(victim)}; const b=[...card.querySelectorAll('nx-button button')].find(x=>/confirm delete/i.test(x.textContent)); b?.click(); return !!b;})()`);
   await sleep(3500);
   const afterSecond = await ev(`document.querySelectorAll('.media-card').length`);
   check('second click deletes', afterSecond === cards - 1, `cards went ${cards} -> ${afterSecond}`);
