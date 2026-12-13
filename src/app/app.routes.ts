@@ -9,6 +9,8 @@ export const routes: Routes = [
   // A workspace's site answers at /s/<slug> and keeps the template it has; the root is the platform's own page.
   { path: '', canMatch: [onWorkspaceSite], loadComponent: () => import('./pages/home/home.page').then(m => m.HomePage), title: 'Enhance' },
   { path: '', canMatch: [onPlatformSite], loadComponent: () => import('./pages/platform-home/platform-home.page').then(m => m.PlatformHomePage) },
+  // The moving piece on its own, with nothing else on the page, so it can be watched before it is agreed to.
+  { path: 'moving-building', loadComponent: () => import('./pages/moving-building-demo/moving-building-demo.page').then(m => m.MovingBuildingDemoPage), title: 'The moving piece' },
   { path: 'properties', loadComponent: () => import('./pages/properties/properties.page').then(m => m.PropertiesPage), title: 'Properties' },
   { path: 'properties/:slug', loadComponent: () => import('./pages/property-detail/property-detail.page').then(m => m.PropertyDetailPage), title: 'Property' },
   { path: 'projects', loadComponent: () => import('./pages/projects/projects.page').then(m => m.ProjectsPage), title: 'Projects' },

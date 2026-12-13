@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
+import { NxMovingBuilding } from '../../shared/nx-moving-building/nx-moving-building';
 import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { SeoService } from '../../core/seo.service';
@@ -27,7 +28,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
  */
 @Component({
   selector: 'app-platform-home',
-  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal],
+  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal, NxMovingBuilding],
   template: `
     <header class="top">
       <div class="top__inner">
@@ -323,6 +324,11 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
             }
           </nx-section>
         }
+      }
+      @if (key === 'hero') {
+        <!-- The moving piece, in its own section under the hero. It is fetched and started only when it comes
+             into view, and a device that cannot run it keeps the still picture. -->
+        <nx-moving-building />
       }
     }
 

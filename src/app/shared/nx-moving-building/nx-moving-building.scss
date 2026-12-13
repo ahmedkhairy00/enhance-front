@@ -1,0 +1,25 @@
+:host { display: block; }
+
+.moving {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink-900, #08090C);
+  block-size: clamp(320px, 46vw, 620px);
+}
+
+.moving__canvas,
+.moving__still {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.moving__canvas { display: block; }
+
+.moving__still {
+  object-fit: cover;
+  transition: opacity 700ms ease;
+}
+
+.moving__still.is-gone { opacity: 0; }
