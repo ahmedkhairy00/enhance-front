@@ -114,7 +114,7 @@ export interface PublicPageSection {
   sortOrder?: number;
   media: PageMedia | null;
   text: PageText;
-  items: { id?: string; sortOrder?: number; url?: string | null; media: PageMedia | null; text: PageText }[];
+  items: { id?: string; sortOrder?: number; url?: string | null; imageUrl?: string | null; media: PageMedia | null; text: PageText }[];
 }
 
 export interface PublicPage {
