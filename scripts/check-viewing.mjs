@@ -72,17 +72,31 @@ report.filled = await ev(`(()=>{const els=[...document.querySelectorAll('app-vie
 if (report.filled?.name !== 'Salma Hosny') failures.push('typing did not reach the name field');
 
 // A seeded database can already hold the first free time, and the server answers 409 naming the next openings.
-// Take the next free time the form offers and submit again, so a taken slot cannot turn this check red.
+// Take the first opening the conflict names, click its day and its time in the form, and submit again, so a taken
+// slot cannot turn this check red.
 for (let attempt = 0; attempt < 4; attempt++) {
   await ev(`(()=>{document.querySelector('app-viewing-form form button[type="submit"]').click(); return 1;})()`);
   await sleep(3500);
   report.confirmation = await ev(`(document.querySelector('app-viewing-form .viewing__done')?.innerText || '').replace(/\\s*\\n\\s*/g, ' | ')`);
   if (report.confirmation) break;
-  console.log('conflict', await ev(`(document.querySelector('app-viewing-form')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 220)`));
-  const next = await ev(`(()=>{const groups=[...document.querySelectorAll('app-viewing-form fieldset')];const chips=groups[1]?[...groups[1].querySelectorAll('.chip:not([disabled])')]:[];if(!chips.length)return null;chips[0].click();return chips[0].textContent.trim();})()`);
-  console.log('next slot', next);
-  if (!next) break;
-  await sleep(500);
+  const conflict = await ev(`(document.querySelector('app-viewing-form')?.innerText || '').replace(/\\s+/g, ' ')`);
+  console.log('conflict', (conflict || '').slice(0, 220));
+  // The detail reads "the next openings are Mon 14 Dec 10:00, Mon 14 Dec 11:00, ...". Take the first of those.
+  const opening = /(\w{3} \d{1,2} \w{3}) (\d{2}:\d{2})/.exec(conflict || '');
+  if (!opening) { console.log('no opening named in the conflict'); break; }
+  const [, day, time] = opening;
+  const picked = await ev(`(()=>{
+    const groups = [...document.querySelectorAll('app-viewing-form fieldset')];
+    const dayChip = [...(groups[0]?.querySelectorAll('.chip') ?? [])].find(c => c.textContent.trim() === ${JSON.stringify(day)});
+    if (dayChip) dayChip.click();
+    const timeChip = [...(groups[1]?.querySelectorAll('.chip:not([disabled])') ?? [])].find(c => c.textContent.trim() === ${JSON.stringify(time)});
+    if (!timeChip) return null;
+    timeChip.click();
+    return timeChip.textContent.trim();
+  })()`);
+  console.log('next slot', day, picked);
+  if (!picked) break;
+  await sleep(600);
 }
 console.log('confirmation', report.confirmation);
 if (!report.confirmation) failures.push('no confirmation appeared after booking');

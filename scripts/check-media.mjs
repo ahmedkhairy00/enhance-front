@@ -82,7 +82,14 @@ try {
   check('two uploads appear as cards', cards === cardsBefore + 2, `saw ${cardsBefore} before, ${cards} after`);
   await ev(`${panel}.scrollIntoView({ block: 'start' })`);
   await sleep(2500);
-  const widths = await ev(`[...document.querySelectorAll('.media-card__image')].slice(-2).map(i => i.naturalWidth).join(',')`);
+  // A freshly uploaded picture decodes after its card appears, so wait for the last two to have pixels rather than
+  // reading them once and calling a slow decode a broken thumbnail.
+  let widths = '';
+  for (let i = 0; i < 20; i++) {
+    widths = await ev(`[...document.querySelectorAll('.media-card__image')].slice(-2).map(i => i.naturalWidth).join(',')`);
+    if (widths.split(',').every(w => Number(w) > 0)) break;
+    await sleep(700);
+  }
   check('thumbnails render', widths.split(',').every(w => Number(w) > 0), `widths ${widths}`);
 
   await ev(`(() => { const second = [...document.querySelectorAll('.media-card')][${cardsBefore + 1}]; [...second.querySelectorAll('nx-button button')].find(b => /make cover/i.test(b.textContent))?.click(); })()`);

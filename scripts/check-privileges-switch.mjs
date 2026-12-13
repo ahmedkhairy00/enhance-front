@@ -165,6 +165,9 @@ await sleep(1800);
 await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(session.token)}); localStorage.setItem('enhance.lang', 'en'); localStorage.setItem('enhance.theme', 'dark'); true`);
 await send('Page.navigate', { url: `${web}/admin/backoffice` });
 await waitFor(`!!document.querySelector('#privileges')`, 'the back office renders');
+// The role list arrives with the catalogue, after the section paints: wait for it rather than reading a select that
+// still holds only its placeholder.
+await waitFor(`document.querySelectorAll('#privilegeRole option').length > 1`, 'the roles load');
 
 // The privileges screen was rebuilt (76cf79b) to pick a subject first: a role, or a person. The switches only
 // exist once a subject is chosen, and each module's rows only render when that module is open.
@@ -224,13 +227,14 @@ await cardShot('01-privileges-1440');
 
 // ---------- one on switch and one off switch, full size ----------
 const crops = await ev(`(()=>{
-  const switches = [...document.querySelectorAll('.switch')];
+  // Only the row switches: a module's "All" switch sits outside a row and has nothing to crop.
+  const switches = [...document.querySelectorAll('.row .switch')];
   const row = el => { const b = el.closest('.row').getBoundingClientRect();
     return { x: b.x + window.scrollX, y: b.y + window.scrollY, w: Math.min(b.width, 520), h: b.height }; };
   const on = switches.find(el => el.getAttribute('aria-checked') === 'true');
   const off = switches.find(el => el.getAttribute('aria-checked') !== 'true');
   return { on: on ? row(on) : null, off: off ? row(off) : null };
-})()`);
+})()`) ?? {};
 const crop = async (name, box) => {
   const png = await send('Page.captureScreenshot', {
     format: 'png', captureBeyondViewport: true,
@@ -249,6 +253,7 @@ await ev(`localStorage.setItem('enhance.lang', 'ar'); true`);
 await send('Page.navigate', { url: `${web}/admin/backoffice` });
 await waitFor(`document.documentElement.getAttribute('dir') === 'rtl'`, 'the page turns right to left');
 await waitFor(`!!document.querySelector('#privileges')`, 'the back office renders in Arabic');
+await waitFor(`document.querySelectorAll('#privilegeRole option').length > 1`, 'the roles load in Arabic');
 await choose('#privilegeRole', firstRole);
 await waitFor(`document.querySelectorAll('.switch').length >= 1`, 'the module switches appear in Arabic');
 await press('فتح الكل');
@@ -258,8 +263,14 @@ await sleep(900);
 const arabic = await ev(`(()=>{
   const switches = [...document.querySelectorAll('.switch')];
   const boxes = switches.map(el => el.getBoundingClientRect());
-  const labels = [...document.querySelectorAll('.row__text')].map(el => el.getBoundingClientRect());
-  const collide = boxes.some((b, i) => labels[i] ? b.right > labels[i].left && b.left < labels[i].right : false);
+  // Each switch against the label of its own row: pairing two lists by index compared a module's "All" switch with
+  // the first row's label and called that a collision.
+  const collide = switches.some(el => {
+    const text = el.closest('.row')?.querySelector('.row__text');
+    if (!text) return false;
+    const b = el.getBoundingClientRect(), l = text.getBoundingClientRect();
+    return b.right > l.left && b.left < l.right;
+  });
   const first = boxes[0] ?? null;
   return {
     dir: document.documentElement.getAttribute('dir'),
