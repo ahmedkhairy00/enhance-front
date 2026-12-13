@@ -392,7 +392,7 @@ html[dir='rtl'] .add-person__label { font-family: var(--font-family-arabic); fon
 .assign-note {
   display: block;
   margin-top: 4px;
-  font-size: var(--font-size-xs, 12px);
+  font-size: var(--font-small);
   line-height: 1.4;
-  color: var(--color-semantic-text-on-dark-muted, #9a9a9a);
+  color: var(--color-semantic-text-on-dark-muted);
 }

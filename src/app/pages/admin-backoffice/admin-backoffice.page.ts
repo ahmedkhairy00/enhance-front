@@ -335,6 +335,9 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                       @if (!assignable().length) {
                         <span class="assign-note">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
                       }
+                      <!-- Only a person's move is named. The row an enquiry was created on was placed by the routing
+                           rule, which is not somebody, and printing its internal name in an Arabic console is the
+                           wrong language in the wrong place. -->
                       @if (lead.lastMovedByName) {
                         <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
                       }
