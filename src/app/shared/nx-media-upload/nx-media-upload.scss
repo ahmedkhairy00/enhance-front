@@ -12,15 +12,28 @@
 .pick:hover { border-color: var(--color-semantic-action-primary); }
 .pick:focus-within { outline: 2px solid var(--color-semantic-action-primary); outline-offset: 2px; }
 .upload__error { margin: var(--space-2) 0 0; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
+/* The dialog covers the window whatever it is mounted inside: the page behind it is dimmed, and the panel is a
+   column so the picture keeps its height instead of collapsing to a strip. */
 .editor { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
-  background: var(--color-semantic-surface-header); padding: var(--space-4); }
-.editor__panel { width: min(720px, 100%); max-height: 90vh; overflow: auto; background: var(--color-semantic-surface-raised);
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 82%, transparent); padding: var(--space-4); box-sizing: border-box; }
+.editor__panel { display: flex; flex-direction: column; gap: var(--space-3); box-sizing: border-box; width: min(720px, 100%); max-width: 100%; min-width: 0;
+  max-height: min(90vh, 100%); overflow: auto; background: var(--color-semantic-surface-raised);
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); padding: var(--space-6); }
-.editor__title { margin: 0 0 var(--space-2); font-family: var(--font-family-display); font-size: var(--font-h3);
+.editor__panel:focus { outline: none; }
+.editor__panel:focus-visible { outline: 2px solid var(--color-semantic-action-primary); outline-offset: 2px; }
+.editor__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.editor__close { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--size-touch-target); height: var(--size-touch-target); background: transparent; cursor: pointer;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  color: var(--color-semantic-text-on-dark); font-size: var(--font-h3); line-height: 1; }
+.editor__close:hover { border-color: var(--color-semantic-action-primary); color: var(--color-semantic-action-primary); }
+.editor__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-h3);
   color: var(--color-semantic-text-on-dark); }
 .editor__hint { margin: 0 0 var(--space-4); color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
-.editor__stage { display: flex; justify-content: center; background: var(--color-semantic-surface-page); padding: var(--space-3); }
-.editor__stage canvas { touch-action: none; cursor: crosshair; max-width: 100%; max-height: 46vh; }
+/* A height of its own, so a photograph always has a place to be seen whatever its proportions. */
+.editor__stage { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-width: 0; height: min(46vh, 420px);
+  min-height: 220px; background: var(--color-semantic-surface-page); padding: var(--space-3); overflow: hidden; }
+.editor__stage canvas { touch-action: none; cursor: crosshair; max-width: 100%; max-height: 100%; }
 .editor__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 .editor__row--end { justify-content: flex-end; }
 .editor__size { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-semantic-text-on-dark-muted);

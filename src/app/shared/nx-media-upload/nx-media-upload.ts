@@ -28,9 +28,15 @@ export interface MediaUploadResult { media: Media; url: string }
     @if (error()) { <p class="upload__error" role="alert">{{ error() }}</p> }
 
     @if (editing(); as edit) {
-      <div class="editor" role="dialog" aria-modal="true" [attr.aria-label]="t('upload.edit', 'Adjust the picture')">
-        <div class="editor__panel">
-          <h2 class="editor__title">{{ t('upload.edit', 'Adjust the picture') }}</h2>
+      <div class="editor" role="dialog" aria-modal="true" [attr.aria-label]="t('upload.edit', 'Adjust the picture')"
+           (keydown.escape)="cancel()">
+        <div class="editor__panel" #editorPanel tabindex="-1">
+          <div class="editor__head">
+            <h2 class="editor__title">{{ t('upload.edit', 'Adjust the picture') }}</h2>
+            <button class="editor__close" type="button" (click)="cancel()" [attr.aria-label]="t('upload.cancel', 'Cancel')">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
           <p class="editor__hint">{{ t('upload.hint', 'Drag on the picture to choose the part to keep. Leave it alone to keep all of it.') }}</p>
           <div class="editor__stage" #stage>
             <canvas #canvas (pointerdown)="startCrop($event)" (pointermove)="moveCrop($event)" (pointerup)="endCrop()"
@@ -90,6 +96,7 @@ export class NxMediaUpload {
   readonly error = signal<string | null>(null);
   readonly editing = signal<{ file: File } | null>(null);
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('editorPanel');
   private image: HTMLImageElement | null = null;
   private rotation = 0;
   private crop = { x: 0, y: 0, w: 0, h: 0 };
@@ -127,13 +134,39 @@ export class NxMediaUpload {
       this.rotation = 0;
       this.crop = { x: 0, y: 0, w: image.naturalWidth, h: image.naturalHeight };
       this.editing.set({ file });
-      setTimeout(() => this.paint());
+      this.lockPage();
+      setTimeout(() => { this.paint(); this.panelRef()?.nativeElement.focus(); });
     };
     image.onerror = () => { this.error.set(this.t('upload.unreadable', 'That file could not be opened as a picture.')); };
     image.src = url;
   }
 
-  cancel(): void { this.editing.set(null); this.image = null; }
+  cancel(): void {
+    this.editing.set(null);
+    this.image = null;
+    this.unlockPage();
+  }
+
+  /**
+   * A dialog over the page must not let the page move behind it. The scrollbar is measured before it is removed and
+   * given back as padding, so nothing shifts sideways when the dialog opens or closes.
+   */
+  private lockedPadding: string | null = null;
+
+  private lockPage(): void {
+    const body = document.body;
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    this.lockedPadding = body.style.paddingInlineEnd;
+    if (gap > 0) body.style.paddingInlineEnd = `${gap}px`;
+    body.style.overflow = 'hidden';
+  }
+
+  private unlockPage(): void {
+    const body = document.body;
+    body.style.overflow = '';
+    body.style.paddingInlineEnd = this.lockedPadding ?? '';
+    this.lockedPadding = null;
+  }
 
   rotate(degrees: number): void {
     this.rotation = (this.rotation + degrees + 360) % 360;
