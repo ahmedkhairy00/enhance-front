@@ -2,7 +2,7 @@
   "name": "enhance-web",
   "version": "0.0.0",
   "scripts": {
-    "build": "ng build",
+    "build": "ng build && node scripts/write-shell.mjs",
     "check:a11y": "node scripts/audit-a11y.mjs",
     "check:all": "node scripts/check-all.mjs",
     "check:assistant": "node scripts/check-assistant.mjs",

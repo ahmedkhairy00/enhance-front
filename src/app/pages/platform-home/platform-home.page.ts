@@ -53,6 +53,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
       </div>
     </header>
 
+    @if (pageSettled()) {
     @for (key of order(); track key) {
       @switch (layoutOf(key)) {
         @case ('hero') {
@@ -325,6 +326,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
         }
       }
     }
+    }
 
     <footer class="foot">
       <p class="foot__brand">Enhance</p>
@@ -476,6 +478,12 @@ export class PlatformHomePage implements OnDestroy {
    * block then falls back to the words this file carries, so the page is whole either way.
    */
   readonly page = signal<PublicPage | null>(null);
+  /**
+   * Whether the read of the saved page has come back, either way. Until it has, the template paints no page at all:
+   * the built-in page below is the fallback for a failed or empty read, and showing it first meant a visitor watched
+   * one page's words and blocks get replaced by another's.
+   */
+  readonly pageSettled = signal(false);
 
   /** The blocks this page renders, in the order the operator put them. The built-in order when nothing is saved. */
   /**
@@ -617,6 +625,7 @@ export class PlatformHomePage implements OnDestroy {
     } catch {
       // The built-in page stands.
     } finally {
+      this.pageSettled.set(true);
       done();
     }
   }
