@@ -54,6 +54,12 @@ interface PrivilegeModuleView { key: string; label: string; rows: PrivilegeRow[]
 
 interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key?: string; label?: string }
 
+/** Server sentences that carry no machine-readable code yet, mapped to the code their wording stands for. */
+const SERVER_MESSAGE_CODES: Record<string, string> = {
+  'That email already has an account on the platform.': 'email.exists',
+  'That email already has an account.': 'email.exists'
+};
+
 @Component({
   selector: 'app-admin-backoffice',
   imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload],
@@ -765,6 +771,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
   `,
   styleUrl: './admin-backoffice.page.scss'
 })
+
 export class AdminBackofficePage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
@@ -862,9 +869,28 @@ export class AdminBackofficePage implements OnInit {
       const page = await firstValueFrom(this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 200 }));
       this.users.set(page?.items ?? []);
     } catch (error) {
-      const body = (error as { error?: { errors?: Record<string, string[]>; detail?: string; title?: string } }).error;
+      const body = (error as {
+        error?: {
+          errors?: Record<string, string[]>;
+          errorCodes?: Record<string, { code?: string } | undefined>;
+          detail?: string;
+          title?: string;
+        };
+      }).error;
       const fields: Record<string, string> = {};
-      for (const [key, value] of Object.entries(body?.errors ?? {})) fields[key] = value?.[0] ?? '';
+      for (const [key, value] of Object.entries(body?.errors ?? {})) {
+        // The API sends a code beside the sentence so a screen never has to read English to know what happened.
+        // A code this console has wording for is shown in the console's language; anything else keeps the server's
+        // sentence rather than inventing one.
+        const code = body?.errorCodes?.[key]?.code;
+        // Two endpoints still send this one without a code, so its sentence is recognised by its own wording until
+        // the API carries the code. Anything unrecognised keeps the server's sentence rather than a guess.
+        const fromCode = code ? this.t(`error.code.${code}`, '') : '';
+        const fromMessage = SERVER_MESSAGE_CODES[value?.[0] ?? ''];
+        // A code this console has no wording for is not an answer: the sentence it stands for may still be known.
+        const translated = fromCode || (fromMessage ? this.t(`error.code.${fromMessage}`, '') : '');
+        fields[key] = translated || value?.[0] || '';
+      }
       this.personFieldErrors.set(fields);
       const named = Object.keys(fields).length > 0;
       this.personFailed.set(true);

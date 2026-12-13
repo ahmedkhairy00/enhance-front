@@ -35,7 +35,9 @@
   min-height: 220px; background: var(--color-semantic-surface-page); padding: var(--space-3); overflow: hidden; }
 .editor__stage canvas { touch-action: none; cursor: crosshair; max-width: 100%; max-height: 100%; }
 .editor__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
-.editor__row--end { justify-content: flex-end; }
+/* The primary action sits at the start of the row, which is the right in Arabic and the left in English: the
+   side the eye begins on. */
+.editor__row--end { justify-content: flex-start; }
 .editor__size { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-semantic-text-on-dark-muted);
   font-size: var(--font-small); }
 .editor__size select { background: transparent; color: var(--color-semantic-text-on-dark);
