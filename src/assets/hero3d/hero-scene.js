@@ -158,6 +158,7 @@ export function mount(canvas, options = {}) {
     canvas.height = Math.round(H * dpr);
     glowCanvas.width = Math.max(1, Math.round(canvas.width / 4));
     glowCanvas.height = Math.max(1, Math.round(canvas.height / 4));
+    glowCtx.setTransform(glowCanvas.width / W, 0, 0, glowCanvas.height / H, 0, 0);
     paintSky();
     paintVignette();
   }
@@ -212,6 +213,9 @@ export function mount(canvas, options = {}) {
   function paintSky() {
     skyCanvas.width = canvas.width;
     skyCanvas.height = canvas.height;
+    // Everything below is drawn in CSS pixels; the canvas holds device pixels. Without this mapping the
+    // picture covers only the top-left corner of a retina canvas and the browser stretches that corner.
+    skyCtx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     const g = skyCtx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#07080C');
     g.addColorStop(0.42, '#0A0B10');
@@ -233,6 +237,7 @@ export function mount(canvas, options = {}) {
     const vw = Math.max(1, Math.round(W / 4)), vh = Math.max(1, Math.round(H / 4));
     vigCanvas.width = vw;
     vigCanvas.height = vh;
+    vigCtx.setTransform(vw / W, 0, 0, vh / H, 0, 0);
     const v = vigCtx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.36, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.8);
     v.addColorStop(0, 'rgba(6,7,10,0)');
     v.addColorStop(1, 'rgba(6,7,10,0.42)');
@@ -609,6 +614,7 @@ export function mount(canvas, options = {}) {
 
   function draw(t) {
     resize();
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     glow.length = 0;
     const cam = camera(t);
     backdrop();

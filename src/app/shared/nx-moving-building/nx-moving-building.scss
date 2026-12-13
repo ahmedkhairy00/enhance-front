@@ -4,7 +4,11 @@
   position: relative;
   overflow: hidden;
   background: var(--ink-900, #08090C);
-  block-size: clamp(320px, 46vw, 620px);
+  /* The scene frames the compound for a band that is wider than it is tall; a short band cuts the plinth
+     off at the bottom edge, so the panel keeps a 16:9 shape between a phone's height and a desktop's. */
+  aspect-ratio: 16 / 9;
+  min-block-size: 320px;
+  max-block-size: 720px;
 }
 
 .moving__canvas,
