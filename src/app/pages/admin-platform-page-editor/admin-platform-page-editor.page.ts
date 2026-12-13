@@ -137,7 +137,7 @@ const LANGUAGES = [
 
               @if (hasItems(s.key)) {
                 <h3 class="type-h3">{{ t('pageEditor.items', 'Items') }}</h3>
-                <p class="muted-on-dark">{{ t('pageEditor.itemsHint', 'Each item is its own title and body, and its own picture if it has one. Removing an item removes it from the page.') }}</p>
+                <p class="muted-on-dark">{{ itemsHint(s.key) }}</p>
                 @for (item of s.items; track item; let i = $index) {
                   <div class="pp__item">
                     <div class="pp__item-head">
@@ -161,8 +161,8 @@ const LANGUAGES = [
                       </label>
                       <nx-field [id]="'pp-' + s.key + '-' + i + '-media-url'" [label]="item.media.type === 'video' ? t('pageEditor.videoUrl', 'Video address') : t('pageEditor.imageUrl', 'Picture address')"
                         [value]="item.media.url ?? ''" (valueChange)="setItemMediaUrl(s, item, $event)" />
-                      <nx-field [id]="'pp-' + s.key + '-' + i + '-url'" [label]="t('pageEditor.itemLink', 'Where this item links to')"
-                        [hint]="t('pageEditor.itemLinkHint', 'Optional. A visitor who picks this item goes here.')"
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-url'" [label]="itemLinkLabel(s.key)"
+                        [hint]="itemLinkHint(s.key)"
                         [value]="item.url ?? ''" (valueChange)="setItemUrl(s, item, $event)" />
                       @if (item.media.type === 'video') {
                         <nx-field [id]="'pp-' + s.key + '-' + i + '-media-poster'" [label]="t('pageEditor.posterUrl', 'Poster frame address')"
@@ -172,7 +172,7 @@ const LANGUAGES = [
                     @for (field of itemFields(s.key); track field) {
                       <nx-field [id]="'pp-' + s.key + '-' + i + '-' + lang() + '-' + field"
                         [type]="field === 'body' ? 'textarea' : 'text'"
-                        [label]="fieldLabel(field) + ' - ' + languageName()"
+                        [label]="itemFieldLabel(s.key, field) + ' - ' + languageName()"
                         [hint]="errorForItem(s.key, i, field)"
                         [value]="itemText(item, field)"
                         (valueChange)="setItemText(item, field, $event)" />
@@ -258,6 +258,25 @@ export class AdminPlatformPageEditorPage {
   hasItems(key: string): boolean { return blockFor(key).items; }
   /** An item is a card or a quote: a title and a body, a label and a value on a stats block, and its own media. */
   itemFields(key: string): string[] { return blockFor(key).itemFields ?? ['title', 'body']; }
+  /**
+   * What the items are on this block. A slide is a slide, not a card, and the hint says how the hero reads them: two
+   * or more step through themselves, one is a single picture.
+   */
+  itemsHint(key: string): string {
+    return key === 'hero'
+      ? this.t('pageEditor.heroItemsHint', 'Each item is one slide: its own words, the picture or video it carries, and the button on it. Two or more slides step through themselves; one slide is a single picture.')
+      : this.t('pageEditor.itemsHint', 'Each item is its own title and body, and its own picture if it has one. Removing an item removes it from the page.');
+  }
+  itemFieldLabel(key: string, field: string): string {
+    return blockFor(key).itemFieldLabels?.[field] ?? FIELD_LABELS[field] ?? field;
+  }
+  /** A slide's link is its button's destination; on any other block it is where a card goes. */
+  itemLinkLabel(key: string): string {
+    return blockFor(key).itemLink?.label ?? this.t('pageEditor.itemLink', 'Where this item links to');
+  }
+  itemLinkHint(key: string): string {
+    return blockFor(key).itemLink?.hint ?? this.t('pageEditor.itemLinkHint', 'Optional. A visitor who picks this item goes here.');
+  }
   fieldLabel(field: string): string { return this.language.t(`pageEditor.field.${field}`, FIELD_LABELS[field] ?? field); }
   languageName(): string { return this.languages().find(l => l.code === this.lang())?.name ?? this.lang(); }
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
