@@ -54,8 +54,8 @@ export interface MediaUploadResult { media: Media; url: string }
             <span class="editor__read">{{ cropLabel() }}</span>
           </div>
           <div class="editor__row editor__row--end">
-            <nx-button variant="outline" (pressed)="cancel()">{{ t('upload.cancel', 'Cancel') }}</nx-button>
             <nx-button (pressed)="apply()">{{ t('upload.send', 'Upload this') }}</nx-button>
+            <nx-button variant="outline" (pressed)="cancel()">{{ t('upload.cancel', 'Cancel') }}</nx-button>
           </div>
         </div>
       </div>
