@@ -171,7 +171,10 @@ export function mount(canvas, options = {}) {
     // it has visibly moved without the model ever feeling like it is on a turntable.
     const yaw = -0.02 + t * (TAU / 150);
     const pitch = 0.46 + 0.012 * Math.sin((t * TAU) / 55);
-    const dist = (narrow ? 76 : 80) * (1 + 0.015 * Math.sin((t * TAU) / 61));
+    // The camera sits a little further back than the first cut and looks a little higher: at the widest
+    // points of the turn the plinth's near corner came within a pixel of the bottom edge of the panel, so the
+    // compound is framed to keep a margin all the way round instead of cropping at one angle of the rotation.
+    const dist = (narrow ? 78 : 82) * (1 + 0.015 * Math.sin((t * TAU) / 61));
     const target = { x: 0, y: 12.5, z: -2 };
     const eye = {
       x: target.x + Math.sin(yaw) * Math.cos(pitch) * dist,
@@ -182,7 +185,7 @@ export function mount(canvas, options = {}) {
     const right = norm(cross(fwd, { x: 0, y: 1, z: 0 }));
     const up = cross(right, fwd);
     const fov = (narrow ? 40 : 36) * (Math.PI / 180);
-    return { eye, fwd, right, up, focal: H / 2 / Math.tan(fov / 2), px0: 0.5, py0: narrow ? 0.56 : 0.53 };
+    return { eye, fwd, right, up, focal: H / 2 / Math.tan(fov / 2), px0: 0.5, py0: narrow ? 0.515 : 0.485 };
   }
 
   function project(cam, p) {
