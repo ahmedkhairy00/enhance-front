@@ -333,10 +333,10 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                       <!-- A workspace with nobody to hand work to says so, instead of showing a dropdown that opens on
                            the name already there and nothing else. -->
                       @if (!assignable().length) {
-                        <span class="muted-on-dark">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
+                        <span class="assign-note">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
                       }
                       @if (lead.lastMovedByName) {
-                        <span class="muted-on-dark">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
+                        <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
                       }
                     } @else {
                       {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
