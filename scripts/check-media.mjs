@@ -60,12 +60,15 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 2400, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: webUrl + '/' }); await sleep(2500);
   await ev(`localStorage.setItem('enhance.token', ${JSON.stringify(session.token)})`);
-  await send('Page.navigate', { url: webUrl + '/admin' }); await sleep(10000);
+  // The media panel lives in the back office, not on the dashboard: /admin now redirects to /admin/dashboard.
+  await send('Page.navigate', { url: webUrl + '/admin/backoffice' }); await sleep(10000);
 
   const panel = `document.querySelector('#media-target').closest('section.panel')`;
   check('media panel present', await ev(`!!${panel}`));
   await ev(`(() => { const s = document.querySelector('#media-target'); s.value = ${JSON.stringify(project.id)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await sleep(2500);
+  // The project keeps whatever it already carried, so every count below is relative to what was there first.
+  const cardsBefore = await ev(`document.querySelectorAll('.media-card').length`);
 
   const doc = await send('DOM.getDocument', { depth: -1 });
   const node = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#media-file' });
@@ -76,18 +79,18 @@ try {
   await sleep(9000);
 
   const cards = await ev(`document.querySelectorAll('.media-card').length`);
-  check('two uploads appear as cards', cards === 2, `saw ${cards}`);
+  check('two uploads appear as cards', cards === cardsBefore + 2, `saw ${cardsBefore} before, ${cards} after`);
   await ev(`${panel}.scrollIntoView({ block: 'start' })`);
   await sleep(2500);
-  const widths = await ev(`[...document.querySelectorAll('.media-card__image')].map(i => i.naturalWidth).join(',')`);
+  const widths = await ev(`[...document.querySelectorAll('.media-card__image')].slice(-2).map(i => i.naturalWidth).join(',')`);
   check('thumbnails render', widths.split(',').every(w => Number(w) > 0), `widths ${widths}`);
 
-  await ev(`(() => { const second = [...document.querySelectorAll('.media-card')][1]; [...second.querySelectorAll('nx-button button')].find(b => /make cover/i.test(b.textContent))?.click(); })()`);
+  await ev(`(() => { const second = [...document.querySelectorAll('.media-card')][${cardsBefore + 1}]; [...second.querySelectorAll('nx-button button')].find(b => /make cover/i.test(b.textContent))?.click(); })()`);
   await sleep(3500);
   const covers = (await api(`/api/admin/media?projectId=${project.id}`)).items.filter(m => m.isCover).length;
   check('cover is set on the server', covers === 1, `${covers} covers`);
   check('cover badge shows in the grid', await ev(`document.querySelectorAll('.media-card nx-badge').length === 1`));
-  check('the cover card offers no make-cover button', await ev(`document.querySelectorAll('.media-card nx-badge').length === 1 && document.querySelectorAll('.media-card nx-button').length === 3`));
+  check('the cover card offers no make-cover button', await ev(`(()=>{const badge=document.querySelector('.media-card nx-badge');const card=badge?.closest('.media-card');return !!card && ![...card.querySelectorAll('nx-button button')].some(b=>/make cover/i.test(b.textContent));})()`));
 
   await ev(`[...document.querySelectorAll('.media-card nx-button button')].find(b => /^delete$/i.test(b.textContent.trim()))?.click()`);
   await sleep(600);

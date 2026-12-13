@@ -180,24 +180,24 @@ const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
 const title = `New Cairo Villa ${stamp}`;
 await press('Add a unit');
 await waitFor(`location.pathname === '/admin/properties/new'`, 'the create screen opens');
-await waitFor(`!!document.querySelector('#title')`, 'the create form renders');
+await waitFor(`!!document.querySelector('#title-input')`, 'the create form renders');
 
-await fill('#title', title);
-await fill('#description', 'A four-bedroom villa with a private garden, created by the properties check.');
+await fill('#title-input', title);
+await fill('#description-input', 'A four-bedroom villa with a private garden, created by the properties check.');
 await choose('#type', 'Villa');
 await choose('#status', 'available');
-await fill('#price', '12500000');
+await fill('#price-input', '12500000');
 await choose('#currency', 'EGP');
-await fill('#bedrooms', '4');
-await fill('#bathrooms', '3');
-await fill('#areaSqm', '320');
-await fill('#parkingSpaces', '2');
-await fill('#floor', '0');
-await fill('#city', 'New Cairo');
-await fill('#district', 'Fifth Settlement');
-await fill('#address', 'Street 90, building 12');
-await fill('#latitude', '30.0281');
-await fill('#longitude', '31.4913');
+await fill('#bedrooms-input', '4');
+await fill('#bathrooms-input', '3');
+await fill('#areaSqm-input', '320');
+await fill('#parkingSpaces-input', '2');
+await fill('#floor-input', '0');
+await fill('#city-input', 'New Cairo');
+await fill('#district-input', 'Fifth Settlement');
+await fill('#address-input', 'Street 90, building 12');
+await fill('#latitude-input', '30.0281');
+await fill('#longitude-input', '31.4913');
 const projectId = seeded.find(item => item.projectId)?.projectId ?? null;
 if (projectId) await choose('#projectId', projectId);
 await ev(`document.querySelector('#isPublished').click(); true`);
@@ -267,8 +267,8 @@ await sleep(800);
 const editShot = await shot('03-edit-desktop-en');
 
 // ---------- an edit saves ----------
-await fill('#title', `${title} (edited)`);
-await fill('#price', '13000000');
+await fill('#title-input', `${title} (edited)`);
+await fill('#price-input', '13000000');
 await ev(`document.querySelector('button[type="submit"]').click(); true`);
 await sleep(2500);
 const edited = created ? await apiGet(`/api/admin/properties/${created}`) : { body: null };
@@ -306,15 +306,15 @@ const listArShot = await shot('04-list-390-ar');
 
 await press('إضافة وحدة');
 await waitFor(`location.pathname === '/admin/properties/new'`, 'the Arabic create screen opens');
-await waitFor(`!!document.querySelector('#title')`, 'the Arabic create form renders');
-await fill('#title', 'فيلا التجربة');
-await fill('#description', 'وحدة تجريبية للتأكد من الشاشة.');
-await fill('#price', '9500000');
-await fill('#areaSqm', '240');
-await fill('#bedrooms', '3');
-await fill('#bathrooms', '2');
-await fill('#city', 'الجيزة');
-await fill('#district', 'الشيخ زايد');
+await waitFor(`!!document.querySelector('#title-input')`, 'the Arabic create form renders');
+await fill('#title-input', 'فيلا التجربة');
+await fill('#description-input', 'وحدة تجريبية للتأكد من الشاشة.');
+await fill('#price-input', '9500000');
+await fill('#areaSqm-input', '240');
+await fill('#bedrooms-input', '3');
+await fill('#bathrooms-input', '2');
+await fill('#city-input', 'الجيزة');
+await fill('#district-input', 'الشيخ زايد');
 await sleep(600);
 const createArState = await ev(`(()=>({
   dir: document.documentElement.getAttribute('dir'),
@@ -328,13 +328,13 @@ console.log('create ar', JSON.stringify(createArState));
 const createArShot = await shot('05-create-390-ar');
 
 await send('Page.navigate', { url: `${web}/admin/properties/${created}` });
-await waitFor(`!!document.querySelector('#title') && document.querySelector('#title').value !== ''`, 'the Arabic edit screen renders');
+await waitFor(`!!document.querySelector('#title-input') && document.querySelector('#title-input').value !== ''`, 'the Arabic edit screen renders');
 await sleep(1200);
 const editArState = await ev(`(()=>({
   dir: document.documentElement.getAttribute('dir'),
   heading: document.querySelector('h1')?.textContent?.trim() ?? null,
-  title: document.querySelector('#title')?.value ?? null,
-  price: document.querySelector('#price')?.value ?? null,
+  title: document.querySelector('#title-input')?.value ?? null,
+  price: document.querySelector('#price-input')?.value ?? null,
   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
 }))()`);
 console.log('edit ar', JSON.stringify(editArState));

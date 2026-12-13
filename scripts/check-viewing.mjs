@@ -71,10 +71,19 @@ await type(2, '+20 100 777 6655');
 report.filled = await ev(`(()=>{const els=[...document.querySelectorAll('app-viewing-form nx-field input')]; return {name:els[0]?.value??null, email:els[1]?.value??null, phone:els[2]?.value??null};})()`);
 if (report.filled?.name !== 'Salma Hosny') failures.push('typing did not reach the name field');
 
-await ev(`(()=>{document.querySelector('app-viewing-form form button[type="submit"]').click(); return 1;})()`);
-await sleep(3500);
-
-report.confirmation = await ev(`(document.querySelector('app-viewing-form .viewing__done')?.innerText || '').replace(/\\s*\\n\\s*/g, ' | ')`);
+// A seeded database can already hold the first free time, and the server answers 409 naming the next openings.
+// Take the next free time the form offers and submit again, so a taken slot cannot turn this check red.
+for (let attempt = 0; attempt < 4; attempt++) {
+  await ev(`(()=>{document.querySelector('app-viewing-form form button[type="submit"]').click(); return 1;})()`);
+  await sleep(3500);
+  report.confirmation = await ev(`(document.querySelector('app-viewing-form .viewing__done')?.innerText || '').replace(/\\s*\\n\\s*/g, ' | ')`);
+  if (report.confirmation) break;
+  console.log('conflict', await ev(`(document.querySelector('app-viewing-form')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 220)`));
+  const next = await ev(`(()=>{const groups=[...document.querySelectorAll('app-viewing-form fieldset')];const chips=groups[1]?[...groups[1].querySelectorAll('.chip:not([disabled])')]:[];if(!chips.length)return null;chips[0].click();return chips[0].textContent.trim();})()`);
+  console.log('next slot', next);
+  if (!next) break;
+  await sleep(500);
+}
 console.log('confirmation', report.confirmation);
 if (!report.confirmation) failures.push('no confirmation appeared after booking');
 
@@ -90,7 +99,7 @@ else {
 
 // 4. the appointment and the customers land on the salesperson's desk
 await send('Page.navigate', { url: `${web}/admin/login` }); await sleep(4000);
-await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'${salesPassword}'); document.querySelector('form button').click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
+await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'${salesPassword}'); [...document.querySelectorAll('form button')].find(b=>/sign in/i.test(b.innerText)).click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
 await sleep(1500);
 await send('Page.navigate', { url: `${web}/sales` }); await sleep(5000);
 report.desk = await ev(`(()=>{const t=document.body.innerText.replace(/\\s*\\n\\s*/g,' | '); return {text: t.slice(0, 400), rows: document.querySelectorAll('.row').length, hasToday: t.includes('Today'), hasCustomers: t.includes('My customers')};})()`);
