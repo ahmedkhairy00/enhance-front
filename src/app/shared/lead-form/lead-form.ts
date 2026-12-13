@@ -33,7 +33,9 @@ import { focusFirstInvalid } from '../../core/focus';
         <p class="lead__error" role="alert">{{ t('form.failed', 'We could not send that. Please try again or call us.') }}</p>
       }
 
-      <nx-button type="submit" size="lg" [busy]="status() === 'sending'">{{ t('form.submit', 'Send enquiry') }}</nx-button>
+      <!-- Disabled while it is sending, not only spinning: the button stayed pressable, so a second tap posted the
+           same person to the board twice. -->
+      <nx-button type="submit" size="lg" [busy]="status() === 'sending'" [disabled]="status() === 'sending'">{{ t('form.submit', 'Send enquiry') }}</nx-button>
     </form>
   `,
   styleUrl: './lead-form.scss'
@@ -87,6 +89,8 @@ export class LeadForm implements OnInit {
   }
 
   async submit(): Promise<void> {
+    // A second press while the first is in flight is not a second enquiry.
+    if (this.status() === 'sending') return;
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) { focusFirstInvalid(this.formEl()?.nativeElement); return; }
