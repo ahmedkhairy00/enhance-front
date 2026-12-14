@@ -86,11 +86,14 @@ export class NxAdminShell {
     // The frame is the first thing every admin screen shows, and both the nav and the signed-in line under it read
     // the session: without this the user is only restored by whichever page happens to ask for it, so the console
     // entry and the name stayed empty until that page had been visited.
-    if (this.auth.token() && !this.auth.user()) void this.auth.restore();
     // The nav asks the permission components whether the console belongs here, so they are read with the frame -
-    // after the session is back, or the read comes back empty and every gated entry disappears.
+    // after the session is back, or the read comes back empty and every gated entry disappears. A session that
+    // cannot be read back is over: the frame goes to the sign-in page rather than standing over an empty console.
     void (async () => {
-      if (this.auth.token() && !this.auth.user()) await this.auth.restore();
+      if (this.auth.token() && !this.auth.user() && !(await this.auth.restore())) {
+        await this.router.navigateByUrl('/admin/login');
+        return;
+      }
       await this.permissions.load(true);
     })();
     this.readUrl(this.router.url);

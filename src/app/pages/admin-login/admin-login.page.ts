@@ -57,6 +57,16 @@ export class AdminLoginPage implements OnInit {
     const params = this.route.snapshot.queryParamMap;
     const email = params.get('email');
     if (email) this.form.controls.email.setValue(email);
+    // A session that ended on its own says so here, where the person has just arrived, not on the screen it
+    // dropped them from. A workspace mismatch is not the same thing as an expired session and does not get the
+    // same words: nothing about their own workspace went wrong.
+    const ended = this.auth.endedReason();
+    if (ended) {
+      this.notice.set(ended === 'workspace'
+        ? this.t('admin.sessionOtherWorkspace', 'This sign-in belongs to a different workspace than the one this browser was pointed at. Sign in again.')
+        : this.t('admin.sessionEnded', 'Your session has ended. Sign in again.'));
+      this.auth.endedReason.set(null);
+    }
     if (params.get('created') === '1') {
       this.notice.set(this.t('admin.accountCreated', 'Your workspace is ready. Sign in with the email and the password you chose.'));
     }

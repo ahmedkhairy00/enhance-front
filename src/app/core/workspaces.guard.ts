@@ -16,6 +16,7 @@ export const workspacesGuard: CanActivateFn = async () => {
   const permissions = inject(PermissionsService);
   if (!auth.token()) return router.createUrlTree(['/admin/login']);
   if (!auth.user()) await auth.restore();
+  if (!auth.token()) return router.createUrlTree(['/admin/login']);
   await permissions.load();
   const allowed = canUsePlatformConsole(permissions.states());
   return allowed ? true : router.createUrlTree(['/admin/dashboard']);
