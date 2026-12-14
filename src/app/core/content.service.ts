@@ -19,8 +19,13 @@ export class ContentService {
     try {
       // Bounded: an API that hangs must not leave the site on a loading line for ever. When the wait runs out
       // the page keeps the built-in content, which is a whole landing page rather than nothing.
+      // Bounded, so an API that hangs never leaves a visitor on a loading line: eight seconds in the browser.
+      // Prerendering is the other case. It runs once, on a machine that is usually the first caller in a while,
+      // and the host idles the app - a cold start there can take tens of seconds. Eight seconds was never a
+      // sensible ceiling for a build, and when it ran out the page was written to disk empty.
+      const budget = typeof window === 'undefined' ? 45_000 : 8_000;
       const content = await firstValueFrom(
-        this.api.get<SiteContent>('/api/content/site', { lang: this.language.current() }).pipe(timeout(8000))
+        this.api.get<SiteContent>('/api/content/site', { lang: this.language.current() }).pipe(timeout(budget))
       );
       this.site.set(content);
       this.language.languages.set(content.languages);
