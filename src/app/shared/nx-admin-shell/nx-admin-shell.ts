@@ -45,7 +45,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
         </nav>
         <div class="rail__foot">
           <p class="rail__user">{{ auth.user()?.fullName }}</p>
-          <p class="rail__role">{{ roleLabels.text(auth.user()?.roles, auth.user()?.roleLabels) }}</p>
+          <p class="rail__role">{{ roleLabels.workspaceText(auth.user()?.roles, auth.user()?.roleLabels) }}</p>
           <a class="rail__signout rail__account" routerLink="/admin/account" (click)="close()">{{ t('admin.account', 'Your password') }}</a>
           <button class="rail__signout" type="button" (click)="logout()">{{ t('admin.signOut', 'Sign out') }}</button>
         </div>
@@ -58,6 +58,20 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
             <span class="bar__menuText">{{ t('admin.menu', 'Sections') }}</span>
           </button>
           <p class="bar__crumb">{{ t('admin.navBackOffice', 'Back office') }}</p>
+          @if (auth.workspaceName(); as name) {
+            <p class="bar__workspace">
+              <span class="bar__workspaceName">{{ name }}</span>
+              @if (auth.workspace()?.slug; as slug) {
+                <a class="bar__site" [href]="'/s/' + slug" target="_blank" rel="noopener">{{ t('admin.openSite', 'Open the site') }}</a>
+              }
+            </p>
+          }
+          <label class="sr-only" for="admin-language">{{ t('nav.language', 'Language') }}</label>
+          <select id="admin-language" class="bar__lang" [value]="language.current()" (change)="changeLanguage($event)">
+            @for (option of language.languages(); track option.code) {
+              <option [value]="option.code" [selected]="option.code === language.current()">{{ option.nativeName || option.name }}</option>
+            }
+          </select>
           <button class="bar__theme" type="button" (click)="theme.toggle()" [attr.aria-pressed]="theme.theme() === 'light'">
             {{ t('admin.themeLight', 'Light theme') }}
           </button>
@@ -70,7 +84,7 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
 })
 export class NxAdminShell {
   private readonly router = inject(Router);
-  private readonly language = inject(LanguageService);
+  readonly language = inject(LanguageService);
   readonly theme = inject(ThemeService);
   readonly auth = inject(AuthService);
   private readonly permissions = inject(PermissionsService);
@@ -86,11 +100,14 @@ export class NxAdminShell {
     // The frame is the first thing every admin screen shows, and both the nav and the signed-in line under it read
     // the session: without this the user is only restored by whichever page happens to ask for it, so the console
     // entry and the name stayed empty until that page had been visited.
-    if (this.auth.token() && !this.auth.user()) void this.auth.restore();
     // The nav asks the permission components whether the console belongs here, so they are read with the frame -
-    // after the session is back, or the read comes back empty and every gated entry disappears.
+    // after the session is back, or the read comes back empty and every gated entry disappears. A session that
+    // cannot be read back is over: the frame goes to the sign-in page rather than standing over an empty console.
     void (async () => {
-      if (this.auth.token() && !this.auth.user()) await this.auth.restore();
+      if (this.auth.token() && !this.auth.user() && !(await this.auth.restore())) {
+        await this.router.navigateByUrl('/admin/login');
+        return;
+      }
       await this.permissions.load(true);
     })();
     this.readUrl(this.router.url);
@@ -103,6 +120,17 @@ export class NxAdminShell {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /**
+   * The console and the public site read one stored language, so this writes the same preference the site's own
+   * picker writes. It applies on the spot: the strings, the document language and its direction all come from the
+   * service, so no reload is needed and the two can never disagree.
+   */
+  changeLanguage(event: Event): void {
+    const code = (event.target as HTMLSelectElement).value;
+    if (!code || code === this.language.current()) return;
+    void this.language.use(code);
+  }
 
   private readonly baseGroups: NavGroup[] = [
     {

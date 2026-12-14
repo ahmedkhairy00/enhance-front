@@ -2,7 +2,7 @@
   "name": "enhance-web",
   "version": "0.0.0",
   "scripts": {
-    "build": "ng build",
+    "build": "ng build && node scripts/write-shell.mjs",
     "check:a11y": "node scripts/audit-a11y.mjs",
     "check:all": "node scripts/check-all.mjs",
     "check:assistant": "node scripts/check-assistant.mjs",
@@ -20,6 +20,7 @@
     "check:privileges-switch": "node scripts/check-privileges-switch.mjs",
     "check:properties-admin": "node scripts/check-properties-admin.mjs",
     "check:role-screens": "node scripts/check-role-screens.mjs",
+    "check:signup": "node scripts/check-signup.mjs",
     "check:viewing": "node scripts/check-viewing.mjs",
     "config:api": "node scripts/write-runtime-config.mjs",
     "ng": "ng",

@@ -298,6 +298,7 @@ html[dir='rtl'] .close h2 { line-height: 1.32; }
   max-inline-size: 46ch;
 }
 
+.desk__media { display: block; inline-size: 100%; block-size: auto; max-inline-size: 100%; }
 .desk__panel {
   margin-block-start: var(--space-8);
   max-inline-size: 76rem;
@@ -607,7 +608,7 @@ html[dir='rtl'] .close__eyebrow { font-family: var(--font-family-arabic); font-s
 .close__cta { display: block; }
 
 /* The button fills the column: a closing panel with two ragged-width buttons under it reads as a draft. */
-.close__cta nx-button { display: block; }
+.close__cta nx-button { display: inline-block; }
 
 /* ---------- foot ---------- */
 
@@ -720,8 +721,11 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
   /* Two layers: a veil over the whole picture so cream type survives a bright sky, and a heavier fall into the page
      colour at the bottom where the words sit. A single soft gradient looked fine on the dusk photographs and left the
      title unreadable on the daylight ones. */
-  background: linear-gradient(to top, var(--color-semantic-surface-page) 0%, transparent 52%);
-  opacity: 0.9;
+  /* A photograph needs a veil at the foot of the frame; a screenshot needs more, because a dashboard is bright
+     exactly where the words land. The stops below carry the page colour a third of the way up and hold it there,
+     so a panel can carry a product screen and still be read. */
+  background: linear-gradient(to top, var(--color-semantic-surface-page) 0%, var(--color-semantic-surface-page) 30%, transparent 88%);
+  opacity: 1;
 }
 .showcase__words { position: relative; padding: var(--space-24) var(--space-8); max-width: 46rem; }
 /* A panel with no picture is a band of type on the page colour: the words sit in the middle of it and the empty
@@ -740,11 +744,15 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 .showcase__note { margin: 0; padding: var(--space-4) var(--space-8); font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); color: var(--color-semantic-text-on-dark-muted); }
 
 .pinned { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-.pinned__media { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-.pinned__img { width: 100%; height: 100%; object-fit: cover; }
+.pinned__media { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--color-semantic-surface-page); }
+/* The whole screen, not a slice of it: a dashboard cropped through a card reads as a mistake, and the page is
+   dark enough that the space above and below it is not seen. */
+.pinned__img { width: 100%; height: 100%; object-fit: contain; }
 .pinned__scrim { position: absolute; inset: 0; background: var(--color-semantic-surface-page); opacity: 0.18; }
-.pinned__lines { margin: 0; padding: 0; list-style: none; display: grid; }
-.pinned__line { min-height: 78vh; display: grid; align-content: center; gap: var(--space-3); padding: var(--space-16) var(--space-12); }
+/* The two halves end together: the words fill the height the picture holds, so the section never leaves a
+   screen of nothing under a short line. */
+.pinned__lines { margin: 0; padding: 0; list-style: none; display: grid; min-height: 100vh; align-content: space-evenly; }
+.pinned__line { min-height: 0; display: grid; align-content: center; gap: var(--space-3); padding: var(--space-16) var(--space-12); }
 .pinned__num { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); color: var(--color-semantic-accent); }
 .pinned__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-h1); line-height: var(--font-h1-line); }
 .pinned__body { margin: 0; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); max-width: 30rem; }
@@ -805,3 +813,16 @@ html[dir='rtl'] .limits .limits__list li { font-family: var(--font-family-displa
   .limits { padding-block: var(--space-16) var(--space-4); }
   .limits__list { grid-template-columns: 1fr; gap: var(--space-4); }
 }
+
+/* ---------- a statement and its screen ---------- */
+
+/* The picture sits under its words at a width a phone can still read: the numbers are the evidence, so the frame
+   is capped rather than stretched, and the whole block never leaves more than a line of space under it. */
+.stacked { display: grid; gap: var(--space-3); }
+.stacked--follow { margin-block-start: var(--space-16); }
+.stacked__title { margin: 0; }
+.stacked__body { margin: 0; max-inline-size: 46rem; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); }
+.stacked__panel { margin: var(--space-4) 0 0; max-inline-size: 34rem; }
+/* Two pictures on one statement are one piece of evidence: the second sits close under the first. */
+.stacked:not(.stacked--follow) + .stacked .stacked__panel { margin-block-start: var(--space-2); }
+.stacked__img { display: block; inline-size: 100%; block-size: auto; }

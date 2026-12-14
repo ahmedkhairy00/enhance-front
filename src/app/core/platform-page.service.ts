@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
-import { AddedBlock, ConsolePage, PageWrite, PublicPage } from './platform-page.models';
+import { AddedBlock, ConsolePage, PageReplaceAnswer, PageWrite, PublicPage } from './platform-page.models';
 
 /** A refused save, with the box the server pointed at when it said which field was wrong. */
 export class PageSaveError extends Error {
@@ -23,11 +23,13 @@ export class PlatformPageService {
   /**
    * What the page renders: the blocks that are on, in the order the operator put them, in the visitor's language,
    * falling back field by field to the page's own words. Anonymous, because a visitor reads it before signing in.
+   *
+   * No client-side timeout. The page has already painted from its own words by the time this answers, so an answer
+   * that arrives late still belongs on the screen, and cutting the call off at eight seconds was the one thing that
+   * could leave a visitor on the wrong page for good. A read that fails leaves the page exactly as it was.
    */
   async readPublic(lang: string): Promise<PublicPage> {
-    return firstValueFrom(
-      this.api.get<PublicPage>('/api/content/platform/page', { lang }).pipe(timeout(8000))
-    );
+    return firstValueFrom(this.api.get<PublicPage>('/api/content/platform/page', { lang }));
   }
 
   /** Every block, including the ones switched off, with every language on the block and on each item. */
@@ -47,6 +49,21 @@ export class PlatformPageService {
           .pipe(timeout(20000))
       );
       return { page: await this.read(), added: answer?.added ?? null };
+    } catch (error) {
+      throw this.describe(error);
+    }
+  }
+
+  /**
+   * Replaces the whole page from a file: the blocks it carries take the page in their order, the ones the page has
+   * and the file does not are removed. The server answers with what it did - how many blocks, which it created and
+   * which keys it removed - so the screen can say that rather than a bare "saved".
+   */
+  async replace(page: unknown): Promise<PageReplaceAnswer> {
+    try {
+      return await firstValueFrom(
+        this.api.put<PageReplaceAnswer>('/api/platform/page', page, { mode: 'replace' }).pipe(timeout(30000))
+      );
     } catch (error) {
       throw this.describe(error);
     }

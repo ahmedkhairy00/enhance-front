@@ -53,8 +53,26 @@ export class ApiService {
     return this.http.post<T>(this.url(path), body, { headers });
   }
 
-  put<T>(path: string, body: unknown): Observable<T> {
-    return this.http.put<T>(this.url(path), body, { headers: this.headers(true) });
+  /**
+   * A read that names no workspace at all, for the one question whose answer is the session itself: which workspace
+   * this token belongs to. A stored workspace left over from something else would make the API refuse the request,
+   * and the person would be told their session is over when it is not.
+   */
+  getWithoutTenant<T>(path: string): Observable<T> {
+    let headers = new HttpHeaders();
+    const token = readStored('enhance.token');
+    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
+    return this.http.get<T>(this.url(path), { headers });
+  }
+
+  /** A write that carries a query as well as a body, the way a read carries its filters. */
+  put<T>(path: string, body: unknown, params: Record<string, string | number | boolean | null | undefined> = {}): Observable<T> {
+    let httpParams = new HttpParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value === null || value === undefined || value === '') continue;
+      httpParams = httpParams.set(key, String(value));
+    }
+    return this.http.put<T>(this.url(path), body, { params: httpParams, headers: this.headers(true) });
   }
 
   patch<T>(path: string, body: unknown): Observable<T> {

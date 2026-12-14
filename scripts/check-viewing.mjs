@@ -71,10 +71,33 @@ await type(2, '+20 100 777 6655');
 report.filled = await ev(`(()=>{const els=[...document.querySelectorAll('app-viewing-form nx-field input')]; return {name:els[0]?.value??null, email:els[1]?.value??null, phone:els[2]?.value??null};})()`);
 if (report.filled?.name !== 'Salma Hosny') failures.push('typing did not reach the name field');
 
-await ev(`(()=>{document.querySelector('app-viewing-form form button[type="submit"]').click(); return 1;})()`);
-await sleep(3500);
-
-report.confirmation = await ev(`(document.querySelector('app-viewing-form .viewing__done')?.innerText || '').replace(/\\s*\\n\\s*/g, ' | ')`);
+// A seeded database can already hold the first free time, and the server answers 409 naming the next openings.
+// Take the first opening the conflict names, click its day and its time in the form, and submit again, so a taken
+// slot cannot turn this check red.
+for (let attempt = 0; attempt < 4; attempt++) {
+  await ev(`(()=>{document.querySelector('app-viewing-form form button[type="submit"]').click(); return 1;})()`);
+  await sleep(3500);
+  report.confirmation = await ev(`(document.querySelector('app-viewing-form .viewing__done')?.innerText || '').replace(/\\s*\\n\\s*/g, ' | ')`);
+  if (report.confirmation) break;
+  const conflict = await ev(`(document.querySelector('app-viewing-form')?.innerText || '').replace(/\\s+/g, ' ')`);
+  console.log('conflict', (conflict || '').slice(0, 220));
+  // The detail reads "the next openings are Mon 14 Dec 10:00, Mon 14 Dec 11:00, ...". Take the first of those.
+  const opening = /(\w{3} \d{1,2} \w{3}) (\d{2}:\d{2})/.exec(conflict || '');
+  if (!opening) { console.log('no opening named in the conflict'); break; }
+  const [, day, time] = opening;
+  const picked = await ev(`(()=>{
+    const groups = [...document.querySelectorAll('app-viewing-form fieldset')];
+    const dayChip = [...(groups[0]?.querySelectorAll('.chip') ?? [])].find(c => c.textContent.trim() === ${JSON.stringify(day)});
+    if (dayChip) dayChip.click();
+    const timeChip = [...(groups[1]?.querySelectorAll('.chip:not([disabled])') ?? [])].find(c => c.textContent.trim() === ${JSON.stringify(time)});
+    if (!timeChip) return null;
+    timeChip.click();
+    return timeChip.textContent.trim();
+  })()`);
+  console.log('next slot', day, picked);
+  if (!picked) break;
+  await sleep(600);
+}
 console.log('confirmation', report.confirmation);
 if (!report.confirmation) failures.push('no confirmation appeared after booking');
 
@@ -90,7 +113,7 @@ else {
 
 // 4. the appointment and the customers land on the salesperson's desk
 await send('Page.navigate', { url: `${web}/admin/login` }); await sleep(4000);
-await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'${salesPassword}'); document.querySelector('form button').click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
+await ev(`(async()=>{const els=[...document.querySelectorAll('form nx-field input')]; const set=(i,v)=>{els[i].value=v; els[i].dispatchEvent(new Event('input',{bubbles:true})); els[i].dispatchEvent(new Event('blur',{bubbles:true}));}; set(0,'sara@enhance.local'); set(1,'${salesPassword}'); [...document.querySelectorAll('form button')].find(b=>/sign in/i.test(b.innerText)).click(); await new Promise(r=>setTimeout(r,2500)); return 1;})()`);
 await sleep(1500);
 await send('Page.navigate', { url: `${web}/sales` }); await sleep(5000);
 report.desk = await ev(`(()=>{const t=document.body.innerText.replace(/\\s*\\n\\s*/g,' | '); return {text: t.slice(0, 400), rows: document.querySelectorAll('.row').length, hasToday: t.includes('Today'), hasCustomers: t.includes('My customers')};})()`);

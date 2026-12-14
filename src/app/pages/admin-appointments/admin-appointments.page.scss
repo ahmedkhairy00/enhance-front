@@ -12,6 +12,11 @@
 .error { margin: var(--space-4) 0 0; color: var(--color-semantic-feedback-danger-on-dark); }
 .note { margin: var(--space-4) 0 0; color: var(--color-semantic-text-on-dark-muted); }
 
+.toggle {
+  display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4);
+  color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); cursor: pointer;
+}
+.toggle input { inline-size: var(--space-4); block-size: var(--space-4); accent-color: var(--color-semantic-action-primary); }
 .chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-6); }
 .chips__count { color: inherit; opacity: 0.7; }
 

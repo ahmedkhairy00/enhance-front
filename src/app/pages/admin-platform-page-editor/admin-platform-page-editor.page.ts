@@ -137,7 +137,7 @@ const LANGUAGES = [
 
               @if (hasItems(s.key)) {
                 <h3 class="type-h3">{{ t('pageEditor.items', 'Items') }}</h3>
-                <p class="muted-on-dark">{{ t('pageEditor.itemsHint', 'Each item is its own title and body, and its own picture if it has one. Removing an item removes it from the page.') }}</p>
+                <p class="muted-on-dark">{{ itemsHint(s.key) }}</p>
                 @for (item of s.items; track item; let i = $index) {
                   <div class="pp__item">
                     <div class="pp__item-head">
@@ -150,10 +150,29 @@ const LANGUAGES = [
                         <button type="button" class="pp__tool pp__tool--remove" (click)="removeItem(s, i)">{{ t('pageEditor.remove', 'Remove') }}</button>
                       </div>
                     </div>
+                    <div class="pp__media">
+                      <label class="pp__select">
+                        <span>{{ t('pageEditor.itemMediaType', 'Picture or video') }}</span>
+                        <select [value]="item.media.type ?? 'none'" (change)="setItemMediaType(s, item, $any($event.target).value)">
+                          <option value="none">{{ t('pageEditor.mediaNone', 'None') }}</option>
+                          <option value="image">{{ t('pageEditor.mediaImage', 'Picture') }}</option>
+                          <option value="video">{{ t('pageEditor.mediaVideo', 'Video') }}</option>
+                        </select>
+                      </label>
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-media-url'" [label]="item.media.type === 'video' ? t('pageEditor.videoUrl', 'Video address') : t('pageEditor.imageUrl', 'Picture address')"
+                        [value]="item.media.url ?? ''" (valueChange)="setItemMediaUrl(s, item, $event)" />
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-url'" [label]="itemLinkLabel(s.key)"
+                        [hint]="itemLinkHint(s.key)"
+                        [value]="item.url ?? ''" (valueChange)="setItemUrl(s, item, $event)" />
+                      @if (item.media.type === 'video') {
+                        <nx-field [id]="'pp-' + s.key + '-' + i + '-media-poster'" [label]="t('pageEditor.posterUrl', 'Poster frame address')"
+                          [value]="item.media.posterUrl ?? ''" (valueChange)="setItemMediaPoster(s, item, $event)" />
+                      }
+                    </div>
                     @for (field of itemFields(s.key); track field) {
                       <nx-field [id]="'pp-' + s.key + '-' + i + '-' + lang() + '-' + field"
                         [type]="field === 'body' ? 'textarea' : 'text'"
-                        [label]="fieldLabel(field) + ' - ' + languageName()"
+                        [label]="itemFieldLabel(s.key, field) + ' - ' + languageName()"
                         [hint]="errorForItem(s.key, i, field)"
                         [value]="itemText(item, field)"
                         (valueChange)="setItemText(item, field, $event)" />
@@ -165,6 +184,33 @@ const LANGUAGES = [
             }
           </section>
         </div>
+
+        <!-- A page file replaces the whole page. It is the only way a page drafted elsewhere reaches his own product
+             without being retyped, so it says which blocks it will remove before he presses, not after. -->
+        <section class="pp__import">
+          <h2 class="type-h3">{{ t('pageEditor.importTitle', 'Import a page') }}</h2>
+          <p class="muted-on-dark">{{ t('pageEditor.importHint', 'A page file in the shape this console saves. The whole page is replaced: the blocks in the file take the page, and the blocks that are not in it are removed.') }}</p>
+          <label class="pp__importPick">
+            <input type="file" accept="application/json,.json" (change)="pickImport($event)" />
+            <span>{{ t('pageEditor.importChoose', 'Choose a page file') }}</span>
+          </label>
+          @if (importError()) { <p class="pp__importBad" role="alert">{{ importError() }}</p> }
+          @if (importPlan(); as plan) {
+            <ul class="pp__importPlan">
+              <li>{{ t('pageEditor.importBlocks', 'Blocks in the file') }}: <strong>{{ plan.total }}</strong></li>
+              <li>{{ t('pageEditor.importCreated', 'Will be created') }}: <strong>{{ plan.created.length ? plan.created.join(', ') : '—' }}</strong></li>
+              <li>{{ t('pageEditor.importRemoved', 'Will be removed') }}: <strong>{{ plan.removed.length ? plan.removed.join(', ') : t('pageEditor.importNothingRemoved', 'nothing') }}</strong></li>
+            </ul>
+            @if (plan.removed.length) {
+              <p class="pp__importWarn" role="alert">{{ t('pageEditor.importRemoveWarn', 'Those blocks and everything typed into them go when the page is replaced.') }}</p>
+            }
+            <div class="pp__importActions">
+              <nx-button variant="primary" [disabled]="importing()" (click)="confirmImport()">{{ t('pageEditor.importConfirm', 'Replace the page') }}</nx-button>
+              <nx-button variant="ghost" (click)="cancelImport()">{{ t('pageEditor.importCancel', 'Cancel') }}</nx-button>
+            </div>
+          }
+          @if (importResult()) { <p class="pp__importDone" role="status">{{ importResult() }}</p> }
+        </section>
 
         <div class="pp__save">
           <nx-button variant="primary" [disabled]="saving()" (click)="save()">{{ t('pageEditor.save', 'Save the page') }}</nx-button>
@@ -204,6 +250,11 @@ export class AdminPlatformPageEditorPage {
   readonly status = signal('');
   readonly failed = signal(false);
   readonly savedAt = signal('');
+  /** The file that was picked, what it will do, and what the server said after it did it. */
+  readonly importPlan = signal<{ total: number; created: string[]; removed: string[]; page: unknown } | null>(null);
+  readonly importError = signal('');
+  readonly importResult = signal('');
+  readonly importing = signal(false);
   /** The box the server refused, by the path it sent back, so the message lands on that field. */
   private readonly fieldErrors = signal<{ path: string; message: string } | null>(null);
 
@@ -239,6 +290,25 @@ export class AdminPlatformPageEditorPage {
   hasItems(key: string): boolean { return blockFor(key).items; }
   /** An item is a card or a quote: a title and a body, a label and a value on a stats block, and its own media. */
   itemFields(key: string): string[] { return blockFor(key).itemFields ?? ['title', 'body']; }
+  /**
+   * What the items are on this block. A slide is a slide, not a card, and the hint says how the hero reads them: two
+   * or more step through themselves, one is a single picture.
+   */
+  itemsHint(key: string): string {
+    return key === 'hero'
+      ? this.t('pageEditor.heroItemsHint', 'Each item is one slide: its own words, the picture or video it carries, and the button on it. Two or more slides step through themselves; one slide is a single picture.')
+      : this.t('pageEditor.itemsHint', 'Each item is its own title and body, and its own picture if it has one. Removing an item removes it from the page.');
+  }
+  itemFieldLabel(key: string, field: string): string {
+    return blockFor(key).itemFieldLabels?.[field] ?? FIELD_LABELS[field] ?? field;
+  }
+  /** A slide's link is its button's destination; on any other block it is where a card goes. */
+  itemLinkLabel(key: string): string {
+    return blockFor(key).itemLink?.label ?? this.t('pageEditor.itemLink', 'Where this item links to');
+  }
+  itemLinkHint(key: string): string {
+    return blockFor(key).itemLink?.hint ?? this.t('pageEditor.itemLinkHint', 'Optional. A visitor who picks this item goes here.');
+  }
   fieldLabel(field: string): string { return this.language.t(`pageEditor.field.${field}`, FIELD_LABELS[field] ?? field); }
   languageName(): string { return this.languages().find(l => l.code === this.lang())?.name ?? this.lang(); }
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -266,6 +336,31 @@ export class AdminPlatformPageEditorPage {
   }
 
   setMediaUrl(section: PageSection, url: string): void { this.patch(section, () => { section.media = { ...section.media, url: url || null }; }); }
+
+  /**
+   * A picture on one item, which is how a slide and a full-bleed panel get theirs. The block's own picture is a
+   * different field on a different object, so a panel with no picture of its own is not given the block's.
+   */
+  setItemMediaType(section: PageSection, item: PageItem, type: string): void {
+    this.patch(section, () => {
+      item.media = type === 'none'
+        ? emptyMedia()
+        : { type: type === 'video' ? 'video' : 'image', url: item.media.url, posterUrl: item.media.posterUrl };
+    });
+  }
+
+  setItemUrl(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.url = url || null; });
+  }
+
+  setItemMediaUrl(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.media = { ...item.media, url: url || null }; });
+  }
+
+  setItemMediaPoster(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.media = { ...item.media, posterUrl: url || null }; });
+  }
+
   setMediaPoster(section: PageSection, url: string): void { this.patch(section, () => { section.media = { ...section.media, posterUrl: url || null }; }); }
 
   toggle(section: PageSection): void { this.patch(section, () => { section.isVisible = !section.isVisible; }); }
@@ -342,13 +437,101 @@ export class AdminPlatformPageEditorPage {
     }
   }
 
+  /** Reads the file, refuses it in words a person can act on, then shows what it will do before it does it. */
+  async pickImport(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.importPlan.set(null);
+    this.importResult.set('');
+    this.importError.set('');
+    if (!file) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {
+      this.importError.set(this.t('pageEditor.importNotJson', 'That file is not JSON, so it is not a page.'));
+      input.value = '';
+      return;
+    }
+    const problem = this.pageProblem(parsed);
+    if (problem) {
+      this.importError.set(problem);
+      input.value = '';
+      return;
+    }
+    const incoming = (parsed as { sections: { key: string }[] }).sections;
+    const incomingKeys = incoming.map(section => section.key);
+    const currentKeys = this.sections().map(section => section.key);
+    this.importPlan.set({
+      total: incoming.length,
+      created: incomingKeys.filter(key => !currentKeys.includes(key)),
+      removed: currentKeys.filter(key => !incomingKeys.includes(key)),
+      page: parsed
+    });
+    input.value = '';
+  }
+
+  /** What is wrong with the file, said in the words of the shape rather than the words of a parser. */
+  private pageProblem(value: unknown): string | null {
+    const bad = (why: string): string => `${this.t('pageEditor.importBadFile', 'That file is not a page.')} ${why}`;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return bad(this.t('pageEditor.importNotObject', 'It is not an object.'));
+    const page = value as { sections?: unknown };
+    if (!Array.isArray(page.sections)) return bad(this.t('pageEditor.importNoSections', 'It has no sections.'));
+    if (page.sections.length === 0) return bad(this.t('pageEditor.importEmpty', 'It has no blocks.'));
+    const keys: string[] = [];
+    for (const [index, section] of page.sections.entries()) {
+      if (!section || typeof section !== 'object') return bad(`sections[${index}]`);
+      const block = section as { key?: unknown; kind?: unknown; translations?: unknown; items?: unknown };
+      if (typeof block.key !== 'string' || !block.key.trim()) return bad(`sections[${index}].key`);
+      if (typeof block.kind !== 'string' || !block.kind.trim()) return bad(`sections[${index}].kind`);
+      if (!block.translations || typeof block.translations !== 'object') return bad(`sections[${index}].translations`);
+      if (block.items !== undefined && block.items !== null && !Array.isArray(block.items)) return bad(`sections[${index}].items`);
+      keys.push(block.key);
+    }
+    const repeated = keys.find((key, index) => keys.indexOf(key) !== index);
+    if (repeated) return bad(`sections: ${repeated}`);
+    return null;
+  }
+
+  async confirmImport(): Promise<void> {
+    const plan = this.importPlan();
+    if (!plan || this.importing()) return;
+    this.importing.set(true);
+    this.importError.set('');
+    try {
+      const answer = await this.service.replace(plan.page);
+      this.importPlan.set(null);
+      await this.load();
+      if (answer.updatedAt) this.savedAt.set(`Saved ${new Date(answer.updatedAt).toLocaleString()}`);
+      const created = (answer.created ?? []).map(block => block.key);
+      const removed = answer.removedKeys ?? [];
+      this.importResult.set([
+        this.t('pageEditor.importDone', 'The page was replaced.'),
+        `${answer.sections ?? 0} ${this.t('pageEditor.importBlocksShort', 'blocks')}`,
+        created.length ? `+${created.join(', ')}` : '',
+        removed.length ? `−${removed.join(', ')}` : ''
+      ].filter(Boolean).join(' · '));
+    } catch (error) {
+      this.importError.set(error instanceof Error ? error.message : this.t('pageEditor.importFailed', 'The import failed.'));
+    } finally {
+      this.importing.set(false);
+    }
+  }
+
+  cancelImport(): void {
+    this.importPlan.set(null);
+    this.importError.set('');
+  }
+
   async save(): Promise<void> {
     if (this.saving()) return;
     this.saving.set(true);
     this.fieldErrors.set(null);
     try {
       const page = await this.service.save(this.payload());
-      this.sections.set(page.sections ?? this.sections());
+      // The route answers with the page it stored, so the screen shows what is really there rather than what was
+      // sent. A route that answers with a count instead is read back, so the editor never keeps a stale list.
+      this.sections.set(page?.sections?.length ? page.sections : await this.reload());
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
       this.failed.set(false);
       this.status.set(this.language.t('pageEditor.saved', 'Saved. The page is live.'));
@@ -364,6 +547,12 @@ export class AdminPlatformPageEditorPage {
     }
   }
 
+  /** The page as the API now holds it, for a save that answered without one. */
+  private async reload(): Promise<PageSection[]> {
+    try { return (await this.service.read()).sections; }
+    catch { return this.sections(); }
+  }
+
   /** The whole page, in the order on screen. Position is the order; the server takes it from the array. */
   private payload(): PageWrite {
     return {
@@ -375,7 +564,7 @@ export class AdminPlatformPageEditorPage {
         isVisible: section.isVisible,
         media: section.media,
         translations: section.translations,
-        items: section.items.map(item => ({ ...(item.id ? { id: item.id } : {}), media: item.media, translations: item.translations }))
+        items: section.items.map(item => ({ ...(item.id ? { id: item.id } : {}), url: item.url ?? null, media: item.media, translations: item.translations }))
       }))
     };
   }

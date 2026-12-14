@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { siteSlug } from '../../core/site-context';
 import { ContentService } from '../../core/content.service';
 import { LanguageService } from '../../core/language.service';
 import { Section } from '../../core/models';
@@ -78,9 +79,18 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 export class OfferingPage implements OnInit {
   private readonly content = inject(ContentService);
   private readonly language = inject(LanguageService);
+  private readonly router = inject(Router);
   readonly sections = computed<Section[]>(() => this.content.page('offering')?.sections ?? []);
 
   async ngOnInit(): Promise<void> {
     if (!this.content.site()) await this.content.load();
+    // A public visitor never lands on a header, a footer and nothing between them. On a workspace's own site this
+    // page sells the software rather than its homes, so when the workspace has nothing on it the address sends the
+    // visitor to the site's own front page instead of showing an empty band. The platform's own copy of this page
+    // keeps its address: its content is ours to write, and an empty screen here would be our omission, not a
+    // visitor's dead end.
+    if (siteSlug() !== null && this.sections().length === 0) {
+      await this.router.navigate(['/'], { replaceUrl: true });
+    }
   }
 }

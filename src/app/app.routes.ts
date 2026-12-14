@@ -3,6 +3,7 @@ import { platformGuard } from './core/platform.guard';
 import { listingsGuard } from './core/listings.guard';
 import { routeAccessGuard } from './core/route-access.guard';
 import { workspacesGuard } from './core/workspaces.guard';
+import { adminLandingGuard } from './core/admin-landing.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
 export const routes: Routes = [
@@ -29,7 +30,9 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () => import('./shared/nx-admin-shell/nx-admin-shell').then(m => m.NxAdminShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      // Signing in lands here. Which screen that is belongs to the person, so it is answered rather than fixed:
+      // the platform owner opens on his companies, everyone else on their dashboard.
+      { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
       { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
       { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
@@ -45,10 +48,10 @@ export const routes: Routes = [
       { path: 'properties', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-properties/admin-properties.page').then(m => m.AdminPropertiesPage), title: 'Properties' },
       { path: 'properties/new', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'New unit' },
       { path: 'properties/:id', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'Edit unit' },
-      { path: 'hero', loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
-      { path: 'settings', loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
-      { path: 'menu', loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },
-      { path: 'strings', loadComponent: () => import('./pages/admin-strings/admin-strings.page').then(m => m.AdminStringsPage), title: 'Interface text' },
+      { path: 'hero', canActivate: [routeAccessGuard('/api/admin/content/hero')], loadComponent: () => import('./pages/admin-hero/admin-hero.page').then(m => m.AdminHeroPage), title: 'Hero' },
+      { path: 'settings', canActivate: [routeAccessGuard('/api/admin/content/settings')], loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
+      { path: 'menu', canActivate: [routeAccessGuard('/api/admin/content/nav')], loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },
+      { path: 'strings', canActivate: [routeAccessGuard('/api/admin/content/translations')], loadComponent: () => import('./pages/admin-strings/admin-strings.page').then(m => m.AdminStringsPage), title: 'Interface text' },
       {
         path: 'companies',
         canActivate: [workspacesGuard],

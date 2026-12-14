@@ -6,8 +6,36 @@
   "installCommand": "npm ci",
   "rewrites": [
     {
-      "source": "/((?!.*\\.[a-zA-Z0-9]+$).*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/offering",
+      "destination": "/offering/index.html"
+    },
+    {
+      "source": "/offering/",
+      "destination": "/offering/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/contact/",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/assistant",
+      "destination": "/assistant/index.html"
+    },
+    {
+      "source": "/assistant/",
+      "destination": "/assistant/index.html"
+    },
+    {
+      "source": "/((?!.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/shell.html"
     }
   ],
   "headers": [

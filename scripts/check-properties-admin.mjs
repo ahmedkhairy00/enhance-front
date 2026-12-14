@@ -11,8 +11,9 @@
  */
 import { chromeBinary } from './lib/chrome.mjs';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { requireEnv } from './lib/env.mjs';
 
@@ -56,7 +57,9 @@ const seeded = before.body?.items ?? [];
 check('the seeded catalogue is still there', seeded.length >= 8, `${seeded.length} units`);
 
 // ---------- browser ----------
-const chrome = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, '--window-size=1440,1200', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+// Its own profile, so a run never inherits a language, a theme or a session from the run before it.
+const profileDir = mkdtempSync(join(tmpdir(), 'enhance-check-properties-'));
+const chrome = spawn(chromeBinary(), ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profileDir}`, '--window-size=1440,1200', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 for (let i = 0; i < 40; i++) { try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); break; } catch { await sleep(500); } }
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
@@ -65,8 +68,14 @@ await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let id = 0;
 const pending = new Map();
 const errors = [];
+// Every request the page makes, so a failure can be named by the request that failed instead of by whatever
+// banner happens to be on screen.
+const net = new Map();
 ws.addEventListener('message', e => {
   const m = JSON.parse(e.data);
+  if (m.method === 'Network.requestWillBeSent') net.set(m.params.requestId, { method: m.params.request.method, url: m.params.request.url, status: null, error: null });
+  if (m.method === 'Network.responseReceived') { const entry = net.get(m.params.requestId); if (entry) entry.status = m.params.response.status; }
+  if (m.method === 'Network.loadingFailed') { const entry = net.get(m.params.requestId); if (entry) entry.error = m.params.errorText; }
   if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text || '').slice(0, 300));
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
 });
@@ -74,6 +83,7 @@ const send = (method, params = {}) => { const i = ++id; ws.send(JSON.stringify({
 await send('Page.enable');
 await send('Runtime.enable');
 await send('DOM.enable');
+await send('Network.enable');
 const ev = async expression => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 
 const waitFor = async (expression, label, timeout = 15000) => {
@@ -84,6 +94,19 @@ const waitFor = async (expression, label, timeout = 15000) => {
     await sleep(250);
   }
   check(label, false, `timed out after ${timeout}ms`);
+  return null;
+};
+
+// Preflights are not the request under test: an OPTIONS 204 is not the panel's list, nor the upload.
+const settledRequests = pattern => [...net.values()].filter(entry => entry.method !== 'OPTIONS' && pattern.test(entry.url) && (entry.status !== null || entry.error));
+const waitForSettled = async (pattern, label, timeout = 15000) => {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const hits = settledRequests(pattern);
+    if (hits.length) return hits[hits.length - 1];
+    await sleep(250);
+  }
+  if (label) check(label, false, `no settled request matching ${pattern} in ${timeout}ms`);
   return null;
 };
 
@@ -180,24 +203,24 @@ const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
 const title = `New Cairo Villa ${stamp}`;
 await press('Add a unit');
 await waitFor(`location.pathname === '/admin/properties/new'`, 'the create screen opens');
-await waitFor(`!!document.querySelector('#title')`, 'the create form renders');
+await waitFor(`!!document.querySelector('#title-input')`, 'the create form renders');
 
-await fill('#title', title);
-await fill('#description', 'A four-bedroom villa with a private garden, created by the properties check.');
+await fill('#title-input', title);
+await fill('#description-input', 'A four-bedroom villa with a private garden, created by the properties check.');
 await choose('#type', 'Villa');
 await choose('#status', 'available');
-await fill('#price', '12500000');
+await fill('#price-input', '12500000');
 await choose('#currency', 'EGP');
-await fill('#bedrooms', '4');
-await fill('#bathrooms', '3');
-await fill('#areaSqm', '320');
-await fill('#parkingSpaces', '2');
-await fill('#floor', '0');
-await fill('#city', 'New Cairo');
-await fill('#district', 'Fifth Settlement');
-await fill('#address', 'Street 90, building 12');
-await fill('#latitude', '30.0281');
-await fill('#longitude', '31.4913');
+await fill('#bedrooms-input', '4');
+await fill('#bathrooms-input', '3');
+await fill('#areaSqm-input', '320');
+await fill('#parkingSpaces-input', '2');
+await fill('#floor-input', '0');
+await fill('#city-input', 'New Cairo');
+await fill('#district-input', 'Fifth Settlement');
+await fill('#address-input', 'Street 90, building 12');
+await fill('#latitude-input', '30.0281');
+await fill('#longitude-input', '31.4913');
 const projectId = seeded.find(item => item.projectId)?.projectId ?? null;
 if (projectId) await choose('#projectId', projectId);
 await ev(`document.querySelector('#isPublished').click(); true`);
@@ -233,7 +256,8 @@ check('the feature reached the API', (unit?.features ?? []).includes('Private ga
 check('the unit is published as asked', unit?.isPublished === true, String(unit?.isPublished));
 
 // ---------- a photograph through the real upload pipeline ----------
-const imagePath = join(outDir, 'upload.png');
+// An absolute path: the protocol sets the input from the browser's own working directory otherwise.
+const imagePath = resolve(outDir, 'upload.png');
 writeFileSync(imagePath, png(1200, 800));
 const documentNode = await send('DOM.getDocument', { depth: -1 });
 if (!created) console.log('create failed, the upload step is skipped');
@@ -241,18 +265,35 @@ const input = await send('DOM.querySelector', { nodeId: documentNode.root.nodeId
 if (!created) { /* nothing to attach a photograph to */ }
 else if (!input?.nodeId) check('the photograph field exists', false);
 else {
+  // The panel loads its own list first. If that load fails, say so, rather than letting the next step inherit it
+  // and report the failure as an upload.
+  const listRequest = await waitForSettled(/\/api\/admin\/media\?/, 'the media panel asks for its list');
+  check('the media panel loads its list before a file is offered', listRequest?.status === 200,
+    listRequest ? String(listRequest.status ?? listRequest.error) : 'no list request');
   await send('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [imagePath] });
-  // Headless Chrome sets the files; the change event is what the screen listens to.
-  await ev(`document.querySelector('#photo-files')?.dispatchEvent(new Event('change', { bubbles: true })); true`);
+  // Setting the files through the protocol fires a real change event, and the screen clears the input as it starts,
+  // so the input itself cannot be read afterwards. What is observable, and what the assertion belongs on, is the
+  // uploader opening a session. If the event did not reach it, one synthetic change is the person's equivalent.
+  let session = await waitForSettled(/\/api\/admin\/uploads$/, 'the uploader opens a session', 8000);
+  if (!session) {
+    await ev(`document.querySelector('#photo-files')?.dispatchEvent(new Event('change', { bubbles: true })); true`);
+    session = await waitForSettled(/\/api\/admin\/uploads$/, null, 8000);
+  }
+  check('the uploader opens a session when the file is offered', session?.status === 200,
+    session ? String(session.status ?? session.error) : 'no session request');
   const uploaded = await waitFor(`document.querySelectorAll('.media__card').length > 0`, 'the photograph uploads and appears', 30000);
   check('the photograph uploads and appears', !!uploaded);
   if (!uploaded) {
-    const why = await ev(`(()=>({
-      banner: document.querySelector('.notice, .error')?.textContent?.replace(/\\s+/g, ' ').trim() ?? null,
+    const uploadRequests = settledRequests(/\/api\/admin\/uploads/);
+    const failedRequests = [...net.values()].filter(entry => entry.error || (entry.status !== null && entry.status >= 400));
+    const state = await ev(`(()=>({
       cards: document.querySelectorAll('.media__card').length,
       inputFiles: document.querySelector('#photo-files')?.files?.length ?? -1
     }))()`);
-    console.log('upload failed because', JSON.stringify(why));
+    console.log('upload requests made', JSON.stringify(uploadRequests));
+    console.log('failed requests', JSON.stringify(failedRequests));
+    console.log('page state', JSON.stringify(state));
+    if (!uploadRequests.length) console.log('no upload request was made at all, so the uploader never started; this check cannot name the reason from here');
   }
   const mediaState = await ev(`(()=>{
     const cards = [...document.querySelectorAll('.media__card')];
@@ -267,8 +308,8 @@ await sleep(800);
 const editShot = await shot('03-edit-desktop-en');
 
 // ---------- an edit saves ----------
-await fill('#title', `${title} (edited)`);
-await fill('#price', '13000000');
+await fill('#title-input', `${title} (edited)`);
+await fill('#price-input', '13000000');
 await ev(`document.querySelector('button[type="submit"]').click(); true`);
 await sleep(2500);
 const edited = created ? await apiGet(`/api/admin/properties/${created}`) : { body: null };
@@ -306,15 +347,15 @@ const listArShot = await shot('04-list-390-ar');
 
 await press('إضافة وحدة');
 await waitFor(`location.pathname === '/admin/properties/new'`, 'the Arabic create screen opens');
-await waitFor(`!!document.querySelector('#title')`, 'the Arabic create form renders');
-await fill('#title', 'فيلا التجربة');
-await fill('#description', 'وحدة تجريبية للتأكد من الشاشة.');
-await fill('#price', '9500000');
-await fill('#areaSqm', '240');
-await fill('#bedrooms', '3');
-await fill('#bathrooms', '2');
-await fill('#city', 'الجيزة');
-await fill('#district', 'الشيخ زايد');
+await waitFor(`!!document.querySelector('#title-input')`, 'the Arabic create form renders');
+await fill('#title-input', 'فيلا التجربة');
+await fill('#description-input', 'وحدة تجريبية للتأكد من الشاشة.');
+await fill('#price-input', '9500000');
+await fill('#areaSqm-input', '240');
+await fill('#bedrooms-input', '3');
+await fill('#bathrooms-input', '2');
+await fill('#city-input', 'الجيزة');
+await fill('#district-input', 'الشيخ زايد');
 await sleep(600);
 const createArState = await ev(`(()=>({
   dir: document.documentElement.getAttribute('dir'),
@@ -328,13 +369,13 @@ console.log('create ar', JSON.stringify(createArState));
 const createArShot = await shot('05-create-390-ar');
 
 await send('Page.navigate', { url: `${web}/admin/properties/${created}` });
-await waitFor(`!!document.querySelector('#title') && document.querySelector('#title').value !== ''`, 'the Arabic edit screen renders');
+await waitFor(`!!document.querySelector('#title-input') && document.querySelector('#title-input').value !== ''`, 'the Arabic edit screen renders');
 await sleep(1200);
 const editArState = await ev(`(()=>({
   dir: document.documentElement.getAttribute('dir'),
   heading: document.querySelector('h1')?.textContent?.trim() ?? null,
-  title: document.querySelector('#title')?.value ?? null,
-  price: document.querySelector('#price')?.value ?? null,
+  title: document.querySelector('#title-input')?.value ?? null,
+  price: document.querySelector('#price-input')?.value ?? null,
   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
 }))()`);
 console.log('edit ar', JSON.stringify(editArState));
@@ -360,7 +401,10 @@ check('the delete button opens a confirmation', !!asked);
 const dialog = await waitFor(`(()=>{ const d = document.querySelector('[role="dialog"]'); return d ? { title: d.querySelector('.dialog__title')?.textContent?.trim(), body: d.querySelector('.dialog__body')?.textContent?.replace(/\\s+/g,' ').trim(), buttons: [...d.querySelectorAll('button')].map(b => b.textContent.trim()), focused: document.activeElement?.textContent?.trim() } : null; })()`, 'the confirmation dialog shows');
 console.log('dialog', JSON.stringify(dialog));
 check('the confirmation says what happens to the record', (dialog?.body ?? '').includes('Deleted records'), dialog?.body?.slice(0, 80));
-check('the confirmation starts on the safe button', dialog?.focused === (dialog?.buttons ?? [])[0], dialog?.focused ?? 'none');
+// Focus, read where it actually is: the dialog's own control, or a named element outside it. Reading
+// document.body said "the confirmation starts on the safe button" only because the whole page was its text.
+const focusedIn = await ev(`(()=>{const d=document.querySelector('[role="dialog"]');const a=document.activeElement;if(!d||!a)return null;return d.contains(a)?a.textContent.trim():'focus outside the dialog: '+a.tagName;})()`);
+check('the confirmation starts on the safe button', focusedIn === (dialog?.buttons ?? [])[0], focusedIn ?? 'none');
 const dialogShot = await shot('07-delete-confirm-desktop-en');
 
 await ev(`(()=>{ const d = document.querySelector('[role="dialog"]'); const button = [...d.querySelectorAll('button')].find(b => b.classList.contains('dialog__danger')); button.click(); return true; })()`);
@@ -398,6 +442,7 @@ console.log(`\n${failures.length ? 'FAILED' : 'ok'}: ${failures.length} problem(
 for (const failure of failures) console.log(`  - ${failure}`);
 ws.close();
 chrome.kill();
+try { rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Chrome can still hold a file in the temp profile; a leftover temp dir is not worth failing a run over. */ }
 process.exit(failures.length ? 1 : 0);
 
 /** A plain PNG of one flat colour, so the media pipeline gets a real image without a fixture file. */

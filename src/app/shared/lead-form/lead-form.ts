@@ -33,7 +33,9 @@ import { focusFirstInvalid } from '../../core/focus';
         <p class="lead__error" role="alert">{{ t('form.failed', 'We could not send that. Please try again or call us.') }}</p>
       }
 
-      <nx-button type="submit" size="lg" [busy]="status() === 'sending'">{{ t('form.submit', 'Send enquiry') }}</nx-button>
+      <!-- Disabled while it is sending, not only spinning: the button stayed pressable, so a second tap posted the
+           same person to the board twice. -->
+      <nx-button type="submit" size="lg" [busy]="status() === 'sending'" [disabled]="status() === 'sending'">{{ t('form.submit', 'Send enquiry') }}</nx-button>
     </form>
   `,
   styleUrl: './lead-form.scss'
@@ -113,10 +115,14 @@ export class LeadForm implements OnInit {
         assistantContext: this.assistantContext(),
         source: 'website'
       }).toPromise();
-      this.status.set('sent');
-      // emitEvent false: clearing the fields must not read as the visitor typing, which would drop the thank-you.
-      this.form.reset({ company: '' }, { emitEvent: false });
+      // Clear the form before the thank-you is drawn, and clear the submitted flag with it: resetting the values
+      // while the flag was still set drew "This field is required" on every emptied field at the same moment as the
+      // thank-you, so a sent enquiry looked like a rejected one.
       this.submitted.set(false);
+      this.form.reset({ company: '' });
+      this.form.markAsPristine();
+      this.form.markAsUntouched();
+      this.status.set('sent');
     } catch (error) {
       // Show the server's own field messages, so the two sides never tell the visitor different things.
       let mapped = false;
