@@ -105,8 +105,10 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
 
-        @if (personal()) {
-          <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
+        <!-- The card that names the enquiries nobody has worked belongs on every dashboard, not only the personal
+             one: an admin's own dashboard is where he lands, and it was the one screen that never pointed at the
+             board. What differs by scope is the numbers, and the API already scopes those. -->
+        <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.needsLook', 'Needs a look') }}</h2>
               @if (newLeads()) {
@@ -126,8 +128,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             } @else {
               <p class="empty">{{ t('dash.needsLook.none', 'Nothing needs a look today.') }}</p>
             }
-          </section>
-        }
+        </section>
 
           <section class="card" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
             <header class="card__head">

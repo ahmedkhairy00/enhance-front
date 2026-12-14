@@ -386,3 +386,13 @@ html[dir='rtl'] .add-person__label { font-family: var(--font-family-arabic); fon
   font-size: var(--font-body);
 }
 .add-person__error { color: var(--color-semantic-feedback-danger-on-dark); font-size: var(--font-small); }
+
+/* Under the owner picker: who moved the enquiry, or the one line that says there is nobody to hand it to. On its own
+   row, because beside a narrow select it wrapped into two words a line. */
+.assign-note {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--font-small);
+  line-height: 1.4;
+  color: var(--color-semantic-text-on-dark-muted);
+}
