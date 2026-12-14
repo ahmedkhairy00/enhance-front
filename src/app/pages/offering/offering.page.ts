@@ -12,6 +12,12 @@ import { NxButton } from '../../shared/nx-button/nx-button';
   selector: 'app-offering',
   imports: [RouterLink, NxSection, NxEyebrow, NxButton],
   template: `
+    @if (sections().length === 0) {
+      <nx-section surface="dark">
+        <h1 class="type-display-xl">{{ t('nav.offering', 'What we offer') }}</h1>
+        <p class="type-body-lg muted-on-dark lead">{{ failed() ? t('error.serverUnreachable', 'The site cannot reach its content right now.') : t('common.loading', 'Loading content') }}</p>
+      </nx-section>
+    }
     @for (section of sections(); track section.id) {
       @switch (section.kind) {
         @case ('hero') {
@@ -81,6 +87,14 @@ export class OfferingPage implements OnInit {
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   readonly sections = computed<Section[]>(() => this.content.page('offering')?.sections ?? []);
+  readonly t = (key: string, fallback: string): string => this.language.t(key, fallback);
+  /**
+   * The page never shows a header, a footer and a black band between them. While the content is on its way the
+   * visitor reads that it is coming, and if the API never answers they read that it could not be reached - a
+   * sentence instead of an empty screen.
+   */
+  readonly failed = this.content.error;
+  readonly loading = this.content.loading;
 
   async ngOnInit(): Promise<void> {
     if (!this.content.site()) await this.content.load();
