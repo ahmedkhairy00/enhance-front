@@ -22,6 +22,9 @@ const checks = [
   ['errors', 'scripts/check-errors.mjs', [web, api]],
   ['console', 'scripts/check-console.mjs', [web, api]],
   ['forms', 'scripts/e2e-forms.mjs', [web, api]],
+  // Creates a workspace and removes it again, so it is local only: it refuses a non-local URL unless an
+  // operator is named, which keeps a schedule from leaving workspaces behind on a real host.
+  ['signup', 'scripts/check-signup.mjs', [web, api]],
   ['content', 'scripts/check-content.mjs', [web, api]],
   ['media', 'scripts/check-media.mjs', [web, api]],
   ['viewing', 'scripts/check-viewing.mjs', [web, api]],

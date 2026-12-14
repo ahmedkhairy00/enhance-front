@@ -68,8 +68,32 @@ export interface PageWrite {
  * The nine blocks the page is made of, in the order a visitor reads them, with the fields each one carries.
  * A kind outside this list is rendered by the page as plain text, so the console offers it a title and a body only.
  */
-export const PAGE_BLOCKS: { key: string; label: string; hint: string; fields: string[]; items: boolean; itemFields?: string[] }[] = [
-  { key: 'hero', label: 'The opening slider', hint: 'The picture or video a visitor lands on, the headline over it and the one way in.', fields: ['eyebrow', 'title', 'subtitle', 'body', 'actionLabel', 'actionUrl'], items: true },
+export const PAGE_BLOCKS: {
+  key: string;
+  label: string;
+  hint: string;
+  fields: string[];
+  items: boolean;
+  itemFields?: string[];
+  /** What an item's field is called on this block, when the plain name would mislead. */
+  itemFieldLabels?: Record<string, string>;
+  /** What the item's own link is called on this block, and what it is for. */
+  itemLink?: { label: string; hint: string };
+}[] = [
+  {
+    key: 'hero', label: 'The opening slider',
+    hint: 'The picture or video a visitor lands on, the headline over it and the one way in.',
+    fields: ['eyebrow', 'title', 'subtitle', 'body', 'actionLabel', 'actionUrl'],
+    items: true,
+    // A slide's button is the item's own label and the item's own link, which is what the page reads. The block's
+    // actionLabel and actionUrl are the single-slide hero's, used only when the block carries no slides at all.
+    itemFields: ['title', 'body', 'label'],
+    itemFieldLabels: { label: 'Button label' },
+    itemLink: {
+      label: "Where the slide's button goes",
+      hint: 'A path like /contact, an anchor like #pricing, or a full link. Left empty, the button goes to the sign-up page.'
+    }
+  },
   { key: 'gate-gets', label: 'What a brokerage gets', hint: 'The six things the product does for a brokerage, one item each.', fields: ['title', 'body'], items: true },
   { key: 'holds', label: 'What the workspace holds', hint: 'The four records it keeps, one item each.', fields: ['title', 'body'], items: true },
   { key: 'who', label: 'Who it is for', hint: 'The four people it is built for, one item each.', fields: ['title', 'body'], items: true },
@@ -114,7 +138,7 @@ export interface PublicPageSection {
   sortOrder?: number;
   media: PageMedia | null;
   text: PageText;
-  items: { id?: string; sortOrder?: number; url?: string | null; media: PageMedia | null; text: PageText }[];
+  items: { id?: string; sortOrder?: number; url?: string | null; imageUrl?: string | null; media: PageMedia | null; text: PageText }[];
 }
 
 export interface PublicPage {

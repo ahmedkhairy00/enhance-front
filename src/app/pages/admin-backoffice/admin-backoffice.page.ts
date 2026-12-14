@@ -7,7 +7,7 @@ import { RoleLabels } from '../../core/role-label';
 import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, DeveloperAdmin, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
+import { AdminOverview, AdminUser, AssignablePerson, Campaign, DeveloperAdmin, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -342,6 +342,9 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
           <table class="table">
             <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
+              @if (!leads().length) {
+                <tr><td colspan="7" class="muted-on-dark">{{ t('admin.noLeads', 'No enquiries yet. One sent from your site lands here with the unit it came from.') }}</td></tr>
+              }
               @for (lead of leads(); track lead.id) {
                 <tr>
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
@@ -354,10 +357,21 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                         @if (lead.ownerId && !onTeam(lead.ownerId)) {
                           <option [value]="lead.ownerId" selected>{{ lead.ownerName }}</option>
                         }
-                        @for (person of assignable(); track person.ownerId) {
-                          <option [value]="person.ownerId" [selected]="person.ownerId === lead.ownerId">{{ person.name }}</option>
+                        @for (person of assignable(); track person.id) {
+                          <option [value]="person.id" [selected]="person.id === lead.ownerId">{{ person.name }}</option>
                         }
                       </select>
+                      <!-- A workspace with nobody to hand work to says so, instead of showing a dropdown that opens on
+                           the name already there and nothing else. -->
+                      @if (!assignable().length) {
+                        <span class="assign-note">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
+                      }
+                      <!-- Only a person's move is named. The row an enquiry was created on was placed by the routing
+                           rule, which is not somebody, and printing its internal name in an Arabic console is the
+                           wrong language in the wrong place. -->
+                      @if (lead.lastMovedByName) {
+                        <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
+                      }
                     } @else {
                       {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
                     }
@@ -925,33 +939,58 @@ export class AdminBackofficePage implements OnInit {
   readonly assignError = signal<string | null>(null);
 
   /**
-   * The people this person may hand an enquiry to. The routing answer is the same list the API itself accepts: it is
-   * the team an admin or a manager covers, so the picker cannot offer somebody the server will refuse. It carries
-   * managers and sellers alike, not only admins.
+   * The people this person may hand an enquiry to, asked of the API directly.
+   *
+   * It used to read the routing board, which only lists people in the Sales and Manager roles. A workspace whose only
+   * account was its admin therefore got a dropdown with nothing in it but the name already on the row: the control
+   * looked broken because there was nobody behind it. This list is the answer the assign endpoint itself accepts -
+   * every person in reach who can hold an enquiry - so the picker can neither offer somebody the server refuses nor
+   * hide somebody it would take.
    */
-  readonly assignable = computed(() => this.routing());
+  readonly assignable = signal<AssignablePerson[]>([]);
 
   /** The API decides who may hand work out; ask it rather than keeping a copy of the rule here. */
   readonly canAssign = computed(() => this.permissions.routes().some(route =>
     route.method.toUpperCase() === 'PUT' && route.allowed && /^\/api\/admin\/leads\/\{[^}]+\}\/owner$/.test(route.path)));
 
-  onTeam(ownerId: string): boolean { return this.assignable().some(person => person.ownerId === ownerId); }
+  onTeam(ownerId: string): boolean { return this.assignable().some(person => person.id === ownerId); }
+
+  async loadAssignable(): Promise<void> {
+    try {
+      const result = await firstValueFrom(this.api.get<{ people: AssignablePerson[] }>('/api/admin/leads/assignable'));
+      this.assignable.set(result?.people ?? []);
+    } catch {
+      this.assignable.set([]);
+    }
+  }
 
   async assignLead(lead: Lead, ownerId: string): Promise<void> {
-    if (!ownerId || ownerId === lead.ownerId) return;
-    const person = this.assignable().find(row => row.ownerId === ownerId);
+    if (ownerId === (lead.ownerId ?? '')) return;
+    const person = this.assignable().find(row => row.id === ownerId);
     this.assigning.set(lead.id);
     this.assignError.set(null);
     this.assignNotice.set(null);
     try {
-      await firstValueFrom(this.api.put(`/api/admin/leads/${lead.id}/owner`, { ownerId }));
+      // The owner the screen was showing goes with the request. If somebody else moved this enquiry while it was on
+      // screen, the API refuses by name instead of letting the second move silently overwrite the first.
+      const saved = await firstValueFrom(this.api.put<{ ownerId: string | null; ownerName: string | null; movedBy: string }>(
+        `/api/admin/leads/${lead.id}/owner`, { ownerId: ownerId || null, sawOwnerId: lead.ownerId ?? '' }));
       this.leads.set(this.leads().map(row => row.id === lead.id
-        ? { ...row, ownerId, ownerName: person?.name ?? row.ownerName } : row));
-      this.assignNotice.set(`${this.t('admin.assigned', 'Handed to')} ${person?.name ?? ''}`.trim());
-      await this.loadRouting();
+        ? { ...row, ownerId: saved?.ownerId ?? null, ownerName: saved?.ownerName ?? null, lastMovedByName: saved?.movedBy ?? null }
+        : row));
+      this.assignNotice.set(ownerId
+        ? `${this.t('admin.assigned', 'Handed to')} ${saved?.ownerName ?? person?.name ?? ''}`.trim()
+        : this.t('admin.assignedNobody', 'Back in the unassigned pool.'));
+      await Promise.all([this.loadRouting(), this.loadAssignable()]);
     } catch (error) {
-      const detail = (error as { error?: { detail?: string } })?.error?.detail;
-      this.assignError.set(detail || this.t('admin.assignFailed', 'That enquiry could not be handed to that person.'));
+      const body = (error as { error?: { detail?: string; errorCode?: string } })?.error;
+      const detail = body?.detail;
+      this.assignError.set(
+        body?.errorCode === 'lead.moved_on'
+          ? this.t('admin.assignMovedOn', 'Somebody else moved this enquiry while you were looking at it. Reload the board to see who has it now.')
+          : detail || this.t('admin.assignFailed', 'That enquiry could not be handed to that person.'));
+      // The board on screen is now older than the server, so re-read it rather than leave a row that disagrees.
+      if (body?.errorCode === 'lead.moved_on') await this.refresh();
     } finally {
       this.assigning.set(null);
     }
@@ -1085,7 +1124,7 @@ export class AdminBackofficePage implements OnInit {
     if (!this.auth.user()) await this.auth.restore();
     if (!this.auth.isAuthenticated()) { await this.router.navigateByUrl('/admin/login'); return; }
     await this.refresh();
-    await Promise.all([this.loadPlan(), this.loadCatalogue(), this.loadReports(), this.loadRouting()]);
+    await Promise.all([this.loadPlan(), this.loadCatalogue(), this.loadReports(), this.loadRouting(), this.loadAssignable()]);
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }

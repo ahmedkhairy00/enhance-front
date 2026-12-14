@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -361,8 +361,15 @@ export class PlatformHomePage implements OnDestroy {
     return title || body ? [{ title, body, media: this.blockMedia(key) }] : [];
   }
 
-  /** Whether any slide carries a picture or a video, which is what the page's one illustration note speaks to. */
-  readonly heroHasPicture = computed(() => this.slides().some(slide => !!slide.image || !!slide.video));
+  /**
+   * Whether the slide on screen carries a picture or a video, which is what the page's one illustration note speaks
+   * to. Asking whether any slide had a picture put the note under an empty band whenever the open slide was the
+   * imageless one.
+   */
+  readonly heroHasPicture = computed(() => {
+    const slide = this.slides()[this.index()];
+    return !!slide && (!!slide.image || !!slide.video);
+  });
 
   /** The small line above the title: the operator's own when he wrote one, the designed one when he did not. */
   readonly heroEyebrow = computed(() => {
@@ -376,14 +383,20 @@ export class PlatformHomePage implements OnDestroy {
     if (fromPage.length) {
       return fromPage.map((item, i) => ({
         key: item.id ?? `page-slide-${i}`,
-        image: item.media?.type === 'video' ? '' : (item.media?.url ?? ''),
+        // A slide's picture is stored on the item as `imageUrl`; `media` is the block's own field and is empty on an
+        // item. Reading only media here left every stored slide without a picture, and a slide with no picture still
+        // counted as one, so the page showed the illustration note under an empty band.
+        image: item.media?.type === 'video' ? '' : (item.media?.url ?? item.imageUrl ?? ''),
         video: item.media?.type === 'video' ? item.media?.url ?? null : null,
         poster: item.media?.posterUrl ?? null,
         title: item.text?.['title'] ?? '',
         body: item.text?.['body'] ?? '',
-        actionLabel: item.text?.['actionLabel'] ?? '',
-        url: item.text?.['actionUrl'] ?? '/signup',
-        isAnchor: (item.text?.['actionUrl'] ?? '').startsWith('#')
+        // A slide carries its button in `label` and its link on the item itself. `actionLabel` and `actionUrl` are the
+        // block's own fields, not the item's: reading them here left the button with no text and sent every slide to
+        // /signup instead of the address the operator gave it.
+        actionLabel: (item.text?.['label'] ?? '').trim() || this.t('platform.hero.cta', 'Start a free trial'),
+        url: (item.url ?? '').trim() || '/signup',
+        isAnchor: (item.url ?? '').trim().startsWith('#')
       }));
     }
     // A hero the operator has written but not filled with slides is one slide of his own words. The three built-in
@@ -423,6 +436,19 @@ export class PlatformHomePage implements OnDestroy {
   });
 
   readonly index = signal(0);
+
+  /**
+   * The carousel opens on a slide that has a picture. A slide the operator saved without one still exists, but
+   * nothing makes it the first thing a visitor sees.
+   */
+  private readonly openOnPicture = effect(() => {
+    const slides = this.slides();
+    if (!slides.length) return;
+    const current = slides[this.index()];
+    if (current && (current.image || current.video)) return;
+    const firstWithPicture = slides.findIndex(slide => slide.image || slide.video);
+    if (firstWithPicture >= 0 && firstWithPicture !== this.index()) this.index.set(firstWithPicture);
+  });
 
   /** The slide on screen. Handed back as a one-item list so the template can key it and rebuild its block. */
   readonly active = computed(() => {
@@ -476,7 +502,6 @@ export class PlatformHomePage implements OnDestroy {
    * block then falls back to the words this file carries, so the page is whole either way.
    */
   readonly page = signal<PublicPage | null>(null);
-
   /** The blocks this page renders, in the order the operator put them. The built-in order when nothing is saved. */
   /**
    * Which layout a block gets. The console creates a block under the kind the API offers it, so a block made as a
@@ -610,14 +635,22 @@ export class PlatformHomePage implements OnDestroy {
    * the page exactly as this file writes it, so the page is never empty and a build never fails on it.
    */
   private async loadPage(): Promise<void> {
+    // The page is whole before this read starts. The built-in page is what paints, at once, and the saved page
+    // replaces it in place whenever the API answers - so nothing waits on this read. The one thing that did wait
+    // was the prerender, which held the build for as long as a cold API takes and then wrote whichever page it
+    // happened to get; it now gives the read two seconds and then writes the page it already has.
     const done = this.pendingTasks.add();
+    let released = false;
+    const release = (): void => { if (!released) { released = true; done(); } };
+    const budget = setTimeout(release, 2000);
     try {
       const page = await this.pages.readPublic(this.language.current());
       if (page?.sections?.length) this.page.set(page);
     } catch {
       // The built-in page stands.
     } finally {
-      done();
+      clearTimeout(budget);
+      release();
     }
   }
 

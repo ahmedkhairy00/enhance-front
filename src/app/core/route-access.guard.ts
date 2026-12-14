@@ -16,6 +16,7 @@ export function routeAccessGuard(apiPath: string): CanActivateFn {
     const permissions = inject(PermissionsService);
     if (!auth.token()) return router.createUrlTree(['/admin/login']);
     if (!auth.user()) await auth.restore();
+  if (!auth.token()) return router.createUrlTree(['/admin/login']);
     // Read the answer fresh: a grant given while this person was signed in has to open the screen on the next visit.
     await permissions.load(true);
     // A screen this person may not open sends them to the dashboard carrying the address they asked for, so the
