@@ -76,7 +76,7 @@ export const tokens = {
   },
   "font": {
     "family": {
-      "display": "'Cormorant Garamond', 'Times New Roman', serif",
+      "display": "'Fraunces', 'Cormorant Garamond', 'Times New Roman', serif",
       "body": "'DM Sans', 'Segoe UI', system-ui, sans-serif",
       "mono": "'DM Mono', ui-monospace, monospace",
       "arabic": "'IBM Plex Sans Arabic', 'Segoe UI', sans-serif",
@@ -86,11 +86,12 @@ export const tokens = {
       "regular": 400,
       "medium": 500,
       "semibold": 600,
-      "light": 300
+      "light": 300,
+      "display": 300
     },
     "scale": {
       "displayXl": {
-        "size": "clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem)",
+        "size": "clamp(2.75rem, 1.7rem + 4.6vw, 5.375rem)",
         "lineHeight": 1.04,
         "tracking": "-0.02em",
         "family": "display"
@@ -102,7 +103,7 @@ export const tokens = {
         "family": "display"
       },
       "h1": {
-        "size": "clamp(1.875rem, 1.3rem + 2vw, 2.5rem)",
+        "size": "clamp(1.875rem, 1.3rem + 2.3vw, 3.0625rem)",
         "lineHeight": 1.12,
         "tracking": "-0.01em",
         "family": "display"

@@ -40,7 +40,7 @@
   --color-semantic-feedback-danger-on-dark: #E08A75;
   --color-semantic-feedback-success-on-light: #2F6B4A;
   --color-semantic-feedback-success-on-dark: #8FC7A8;
-  --font-family-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-family-display: 'Fraunces', 'Cormorant Garamond', 'Times New Roman', serif;
   --font-family-body: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
   --font-family-mono: 'DM Mono', ui-monospace, monospace;
   --font-family-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
@@ -49,7 +49,8 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-light: 300;
-  --font-scale-display-xl-size: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem);
+  --font-weight-display: 300;
+  --font-scale-display-xl-size: clamp(2.75rem, 1.7rem + 4.6vw, 5.375rem);
   --font-scale-display-xl-line-height: 1.04;
   --font-scale-display-xl-tracking: -0.02em;
   --font-scale-display-xl-family: display;
@@ -57,7 +58,7 @@
   --font-scale-display-line-height: 1.08;
   --font-scale-display-tracking: -0.015em;
   --font-scale-display-family: display;
-  --font-scale-h1-size: clamp(1.875rem, 1.3rem + 2vw, 2.5rem);
+  --font-scale-h1-size: clamp(1.875rem, 1.3rem + 2.3vw, 3.0625rem);
   --font-scale-h1-line-height: 1.12;
   --font-scale-h1-tracking: -0.01em;
   --font-scale-h1-family: display;
@@ -146,13 +147,13 @@
   --theme-dark-feedback-danger: #E08A75;
   --theme-dark-feedback-success-on-dark: #8FC7A8;
   --theme-dark-feedback-danger-on-dark: #E08A75;
-  --font-display-xl: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem);
+  --font-display-xl: clamp(2.75rem, 1.7rem + 4.6vw, 5.375rem);
   --font-display-xl-line: 1.04;
   --font-display-xl-tracking: -0.02em;
   --font-display: clamp(2.25rem, 1.4rem + 3vw, 3.25rem);
   --font-display-line: 1.08;
   --font-display-tracking: -0.015em;
-  --font-h1: clamp(1.875rem, 1.3rem + 2vw, 2.5rem);
+  --font-h1: clamp(1.875rem, 1.3rem + 2.3vw, 3.0625rem);
   --font-h1-line: 1.12;
   --font-h1-tracking: -0.01em;
   --font-h2: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
