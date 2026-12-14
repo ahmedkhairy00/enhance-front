@@ -33,7 +33,7 @@ const LANGUAGES = [
     <div class="op-page">
       <header class="top">
         <div>
-          <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>
+          <p class="eyebrow">{{ t('op.eyebrow', 'PLATFORM') }}</p>
           <h1 class="type-h1">{{ t('pageEditor.title', 'The front page') }}</h1>
           <p class="muted-on-dark">{{ t('pageEditor.subtitle', 'Every block a visitor sees, in every language, in the order they read it. Nothing here is fixed in code.') }}</p>
         </div>

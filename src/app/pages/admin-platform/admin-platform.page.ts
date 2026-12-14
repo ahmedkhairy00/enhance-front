@@ -102,7 +102,6 @@ export class AdminPlatformPage implements OnInit {
     { label: this.t('platform.colWorkspace', 'Workspace') },
     { label: this.t('platform.colStatus', 'Status') },
     { label: this.t('platform.colPlanTrial', 'Plan and trial') },
-    { label: this.t('platform.colCreated', 'Created') },
     { label: this.t('platform.users', 'People'), numeric: true },
     { label: this.t('platform.properties', 'Units'), numeric: true },
     { label: this.t('platform.colProjects', 'Projects'), numeric: true },
