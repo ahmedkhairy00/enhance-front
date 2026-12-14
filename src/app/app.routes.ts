@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
-import { platformGuard } from './core/platform.guard';
+import { operatorConsoleMatch } from './core/operator-console.guard';
 import { listingsGuard } from './core/listings.guard';
 import { routeAccessGuard } from './core/route-access.guard';
-import { workspacesGuard } from './core/workspaces.guard';
 import { adminLandingGuard } from './core/admin-landing.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
@@ -26,6 +25,33 @@ export const routes: Routes = [
   { path: 'reset-password', loadComponent: () => import('./pages/reset-password/reset-password.page').then(m => m.ResetPasswordPage), title: 'Choose a new password' },
   // The print view sits outside the back-office frame on purpose: what the browser prints is the paper, not the frame.
   { path: 'admin/contracts/:id/print', loadComponent: () => import('./pages/contract-print/contract-print.page').then(m => m.ContractPrintPage), title: 'Contract' },
+  // The platform operator's screens, in their own frame. Matched first: canMatch answers for the operator and lets
+  // everyone else fall through to the workspace console below, so the two frames never share a rail.
+  {
+    path: 'admin',
+    canMatch: [operatorConsoleMatch],
+    loadComponent: () => import('./shared/nx-operator-shell/nx-operator-shell').then(m => m.NxOperatorShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'platform' },
+      {
+        path: 'platform',
+        loadComponent: () => import('./pages/admin-platform/admin-platform.page').then(m => m.AdminPlatformPage),
+        title: 'Platform'
+      },
+      // The platform's own front page, block by block. It belongs to the operator because the page it edits is the
+      // platform's, not a customer's.
+      {
+        path: 'platform/page',
+        loadComponent: () => import('./pages/admin-platform-page-editor/admin-platform-page-editor.page').then(m => m.AdminPlatformPageEditorPage),
+        title: 'Front page'
+      },
+      {
+        path: 'companies',
+        loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage),
+        title: 'Workspaces'
+      }
+    ]
+  },
   {
     path: 'admin',
     loadComponent: () => import('./shared/nx-admin-shell/nx-admin-shell').then(m => m.NxAdminShell),
@@ -52,25 +78,6 @@ export const routes: Routes = [
       { path: 'settings', canActivate: [routeAccessGuard('/api/admin/content/settings')], loadComponent: () => import('./pages/admin-settings/admin-settings.page').then(m => m.AdminSettingsPage), title: 'Site details' },
       { path: 'menu', canActivate: [routeAccessGuard('/api/admin/content/nav')], loadComponent: () => import('./pages/admin-navigation/admin-navigation.page').then(m => m.AdminNavigationPage), title: 'Menu' },
       { path: 'strings', canActivate: [routeAccessGuard('/api/admin/content/translations')], loadComponent: () => import('./pages/admin-strings/admin-strings.page').then(m => m.AdminStringsPage), title: 'Interface text' },
-      {
-        path: 'companies',
-        canActivate: [workspacesGuard],
-        loadComponent: () => import('./pages/admin-companies/admin-companies.page').then(m => m.AdminCompaniesPage),
-        title: 'Workspaces'
-      },
-      {
-        path: 'platform',
-        canActivate: [platformGuard],
-        loadComponent: () => import('./pages/admin-platform/admin-platform.page').then(m => m.AdminPlatformPage),
-        title: 'Platform'
-      },
-      // The platform's own front page, block by block. Same guard as the console: it is the operator's page.
-      {
-        path: 'platform/page',
-        canActivate: [platformGuard],
-        loadComponent: () => import('./pages/admin-platform-page-editor/admin-platform-page-editor.page').then(m => m.AdminPlatformPageEditorPage),
-        title: 'Front page'
-      },
     ]
   },
   { path: '**', redirectTo: '' }

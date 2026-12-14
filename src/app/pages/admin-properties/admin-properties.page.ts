@@ -12,7 +12,6 @@ import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
-import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 /**
  * The inventory. Until now a unit could only be added, priced or removed by whoever wrote the seed, which made the
@@ -22,7 +21,7 @@ import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
  */
 @Component({
   selector: 'app-admin-properties',
-  imports: [DecimalPipe, RouterLink, MediaUrlPipe, NxField, NxButton, NxBadge, NxConfirm, NxTableCards],
+  imports: [DecimalPipe, RouterLink, MediaUrlPipe, NxField, NxButton, NxBadge, NxConfirm],
   template: `
     <div class="page">
       <header class="head">
@@ -101,15 +100,25 @@ import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
             @if (!total()) { <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button> }
           </div>
         } @else {
-          <table class="tbl" nxTableCards>
+          <div class="tbl-scroll">
+          <table class="tbl">
             <caption class="visually-hidden">{{ t('props.caption', 'Every unit in this workspace') }}</caption>
+            <!-- Widths are given per column so a long unit title wraps inside its own cell instead of taking the
+                 space the numbers need. Without them the browser sizes the table to its widest content, the row
+                 grows to a card and the page scrolls sideways. -->
+            <colgroup>
+              <col class="col-unit" />
+              <col class="col-price" />
+              <col class="col-layout" />
+              <col class="col-status" />
+              <col class="col-published" />
+              <col class="col-actions" />
+            </colgroup>
             <thead>
               <tr>
                 <th scope="col">{{ t('props.thUnit', 'Unit') }}</th>
-                <th scope="col">{{ t('props.thProject', 'Project') }}</th>
                 <th scope="col" class="num">{{ t('props.thPrice', 'Price') }}</th>
                 <th scope="col">{{ t('props.thLayout', 'Beds / baths') }}</th>
-                <th scope="col" class="num">{{ t('props.thArea', 'Area') }}</th>
                 <th scope="col">{{ t('props.thStatus', 'Status') }}</th>
                 <th scope="col">{{ t('props.thVisibility', 'Published') }}</th>
                 <th scope="col"><span class="visually-hidden">{{ t('props.thActions', 'Actions') }}</span></th>
@@ -119,24 +128,21 @@ import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
               @for (row of rows(); track row.id) {
                 <tr>
                   <td [attr.data-label]="t('props.thUnit', 'Unit')">
-                    <div class="unit">
-                      @if (row.coverUrl) {
-                        <img class="unit__thumb" [src]="row.coverUrl | mediaUrl" alt="" loading="lazy" width="56" height="56" />
-                      } @else {
-                        <span class="unit__thumb unit__thumb--empty" aria-hidden="true"></span>
-                      }
-                      <span class="unit__text">
-                        <a class="unit__title" [routerLink]="['/admin/properties', row.id]">{{ row.title }}</a>
-                        <span class="unit__sub">{{ row.city }} · {{ row.district }} · {{ typeLabel(row.type) }}</span>
+                    <span class="unit">
+                      <a class="unit__title" [routerLink]="['/admin/properties', row.id]">{{ row.title }}</a>
+                      <span class="unit__sub">
+                        {{ row.city }} · {{ row.district }} · {{ typeLabel(row.type) }}
+                        @if (row.projectName) { · {{ row.projectName }} }
                       </span>
-                    </div>
+                    </span>
                   </td>
-                  <td [attr.data-label]="t('props.thProject', 'Project')">{{ row.projectName ?? t('props.noProject', 'No project') }}</td>
                   <td [attr.data-label]="t('props.thPrice', 'Price')" class="num">
                     {{ row.price | number: '1.0-0' }} <span class="cur">{{ row.currency }}</span>
                   </td>
-                  <td [attr.data-label]="t('props.thLayout', 'Beds / baths')">{{ row.bedrooms }} / {{ row.bathrooms }}</td>
-                  <td [attr.data-label]="t('props.thArea', 'Area')" class="num">{{ row.areaSqm | number: '1.0-0' }} m²</td>
+                  <td [attr.data-label]="t('props.thLayout', 'Beds / baths')" class="layout">
+                    {{ row.bedrooms }} / {{ row.bathrooms }}
+                    <span class="layout__area">{{ row.areaSqm | number: '1.0-0' }} m²</span>
+                  </td>
                   <td [attr.data-label]="t('props.thStatus', 'Status')">
                     <nx-badge [tone]="tone(row.status)">{{ statusLabel(row.status) }}</nx-badge>
                   </td>
@@ -145,18 +151,21 @@ import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
                       {{ row.isPublished ? t('props.live', 'Published') : t('props.hidden', 'Hidden') }}
                     </span>
                   </td>
-                  <td class="actions" [attr.data-label]="t('props.thActions', 'Actions')">
-                    <nx-button size="md" variant="outline" [ariaLabel]="t('admin.edit', 'Edit') + ' ' + row.title" (pressed)="edit(row)">
-                      {{ t('admin.edit', 'Edit') }}
-                    </nx-button>
-                    <nx-button size="md" variant="ghost" [ariaLabel]="t('admin.delete', 'Delete') + ' ' + row.title" (pressed)="askDelete(row)">
-                      {{ t('admin.delete', 'Delete') }}
-                    </nx-button>
+                  <td class="actions-cell" [attr.data-label]="t('props.thActions', 'Actions')">
+                    <div class="actions">
+                      <nx-button size="md" variant="outline" [ariaLabel]="t('admin.edit', 'Edit') + ' ' + row.title" (pressed)="edit(row)">
+                        {{ t('admin.edit', 'Edit') }}
+                      </nx-button>
+                      <nx-button size="md" variant="ghost" [ariaLabel]="t('admin.delete', 'Delete') + ' ' + row.title" (pressed)="askDelete(row)">
+                        {{ t('admin.delete', 'Delete') }}
+                      </nx-button>
+                    </div>
                   </td>
                 </tr>
               }
             </tbody>
           </table>
+          </div>
         }
       }
     </div>

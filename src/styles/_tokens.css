@@ -147,6 +147,16 @@
   --theme-dark-feedback-danger: #E08A75;
   --theme-dark-feedback-success-on-dark: #8FC7A8;
   --theme-dark-feedback-danger-on-dark: #E08A75;
+  --console-rail-width: 13rem;
+  --console-top-height: 3rem;
+  --console-row-height: 2rem;
+  --console-cell-pad: 0.375rem 0.625rem;
+  --console-rail-item: 0.5rem 0.75rem;
+  --console-panel-pad: 1.25rem;
+  --console-figure-size: 1.25rem;
+  --console-label-size: 0.6875rem;
+  --console-label-tracking: 0.08em;
+  --console-gap: 1rem;
   --font-display-xl: clamp(2.75rem, 1.7rem + 4.6vw, 5.375rem);
   --font-display-xl-line: 1.04;
   --font-display-xl-tracking: -0.02em;

@@ -1,0 +1,180 @@
+:host { display: block; }
+
+/*
+ * The frame: a narrow rail, a thin strip, and the screens below it. No theme toggle and no second palette - an
+ * operator watching a platform reads one surface, and the workspace console keeps the toggle for the person who
+ * works in it all day.
+ */
+.op-shell {
+  display: grid;
+  grid-template-columns: var(--console-rail-width) minmax(0, 1fr);
+  min-block-size: 100vh;
+  background: var(--color-semantic-surface-raised);
+  color: var(--color-semantic-text-on-dark);
+}
+
+.op-rail {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+  background: var(--color-semantic-surface-page);
+  border-inline-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  overflow: hidden;
+}
+
+.op-rail__brand { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-2); }
+.op-rail__product {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+.op-rail__nav { display: grid; gap: var(--space-4); align-content: start; overflow-y: auto; min-block-size: 0; scrollbar-width: none; }
+.op-rail__nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.op-rail__group { display: grid; gap: var(--space-1); }
+.op-rail__title {
+  margin: 0;
+  padding-inline: var(--space-2);
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+.op-rail__list { list-style: none; margin: 0; padding: 0; display: grid; }
+.op-rail__link {
+  display: block;
+  min-block-size: var(--console-row-height);
+  padding: var(--console-rail-item);
+  border-inline-start: var(--border-width-strong) solid transparent;
+  color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-small);
+  text-decoration: none;
+}
+.op-rail__link:hover { background: var(--color-semantic-action-ghost); }
+/*
+ * The active entry is a rule and a raised background, not gold text. Gold in this console means a value or a state;
+ * spending it on navigation is what made the rail read as the workspace console's rail.
+ */
+.op-rail__link.is-active {
+  background: var(--color-semantic-surface-raised);
+  border-inline-start-color: var(--color-semantic-text-accent);
+  color: var(--color-semantic-text-on-dark);
+}
+
+.op-rail__foot {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  padding-inline: var(--space-2);
+}
+.op-rail__user { margin: 0; font-size: var(--font-small); overflow-wrap: anywhere; }
+.op-rail__role {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+.op-rail__signout {
+  margin-block-start: var(--space-2);
+  min-block-size: var(--console-row-height);
+  padding: var(--console-cell-pad);
+  background: none;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  color: var(--color-semantic-text-on-dark);
+  font-family: var(--font-family-body);
+  font-size: var(--font-small);
+  cursor: pointer;
+}
+.op-rail__signout:hover { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }
+
+.op-main { display: grid; grid-template-rows: auto 1fr; min-inline-size: 0; }
+
+.op-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--console-top-height);
+  padding-inline: var(--console-panel-pad);
+  background: var(--color-semantic-surface-raised);
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+.op-top__where {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+.op-top__end { display: flex; align-items: center; gap: var(--space-2); }
+.op-top__lang {
+  min-block-size: var(--console-row-height);
+  padding: var(--console-cell-pad);
+  background: transparent;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  color: var(--color-semantic-text-on-dark-muted);
+  font-family: var(--font-family-body);
+  font-size: var(--font-small);
+}
+.op-top__site {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--console-row-height);
+  padding: var(--console-cell-pad);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  color: var(--color-semantic-text-accent);
+  font-size: var(--font-small);
+  text-decoration: none;
+}
+.op-top__site:hover { border-color: var(--color-semantic-text-accent); }
+
+.op-content { min-inline-size: 0; }
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: calc(-1 * var(--border-width-hairline));
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html[dir='rtl'] .op-rail__product,
+html[dir='rtl'] .op-rail__title,
+html[dir='rtl'] .op-rail__role,
+html[dir='rtl'] .op-top__where { font-family: var(--font-family-arabic); letter-spacing: 0; text-transform: none; }
+
+@media (max-width: 1023px) {
+  .op-shell { grid-template-columns: 1fr; }
+  .op-rail {
+    position: static;
+    block-size: auto;
+    grid-template-rows: auto auto;
+    border-inline-end: 0;
+    border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  }
+  .op-rail__nav { grid-auto-flow: column; justify-content: start; gap: var(--space-4); overflow-x: auto; }
+  .op-rail__group { display: flex; align-items: center; gap: var(--space-2); }
+  .op-rail__title { display: none; }
+  .op-rail__list { grid-auto-flow: column; }
+  .op-rail__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .op-rail__signout { margin-block-start: 0; }
+}
