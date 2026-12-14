@@ -15,7 +15,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
     @if (sections().length === 0) {
       <nx-section surface="dark">
         <h1 class="type-display-xl">{{ t('nav.offering', 'What we offer') }}</h1>
-        <p class="type-body-lg muted-on-dark lead">{{ failed() ? t('error.serverUnreachable', 'The site cannot reach its content right now.') : t('common.loading', 'Loading content') }}</p>
+        <p class="type-body-lg muted-on-dark lead">{{ failed() && inBrowser ? t('error.serverUnreachable', 'The server cannot be reached right now. Check your connection and try again in a moment.') : t('common.loading', 'Loading content') }}</p>
       </nx-section>
     }
     @for (section of sections(); track section.id) {
@@ -94,6 +94,11 @@ export class OfferingPage implements OnInit {
    * sentence instead of an empty screen.
    */
   readonly failed = this.content.error;
+  /**
+   * The prerender runs without a network, so its first render always ends in a failed load. What it ships says the
+   * content is coming; only a browser that has actually tried and failed says the server cannot be reached.
+   */
+  readonly inBrowser = typeof window !== 'undefined';
   readonly loading = this.content.loading;
 
   async ngOnInit(): Promise<void> {
