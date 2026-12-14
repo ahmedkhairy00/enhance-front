@@ -6,7 +6,6 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
-import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 interface WorkspaceRow { companyName: string; fullName: string; email: string; password: string; planCode: string }
 interface WorkspaceOutcome { companyName: string; email: string; status: string; slug: string | null; reason: string | null }
@@ -20,9 +19,9 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
  */
 @Component({
   selector: 'app-admin-companies',
-  imports: [FormsModule, RouterLink, NxField, NxButton, NxBrand, NxTableCards],
+  imports: [FormsModule, RouterLink, NxField, NxButton, NxBrand],
   template: `
-    <div class="container page">
+    <div class="op-page">
       <header class="top">
         <div>
           <div class="top__brand">
@@ -37,8 +36,8 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
         </div>
       </header>
 
-      <section class="panel">
-        <h2 class="type-h2">{{ t('companies.create', 'Create many at once') }}</h2>
+      <section class="op-panel">
+        <h2 class="op-panel__title">{{ t('companies.create', 'Create many at once') }}</h2>
         <p class="muted-on-dark">{{ t('companies.format', 'One company per line: company, owner name, email, password, plan. A header line is fine. Commas inside a name need quotes.') }}</p>
 
         <div class="input-row">
@@ -46,7 +45,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
             <input type="file" accept=".csv,text/csv,text/plain" (change)="loadFile($event)" />
             <span>{{ t('companies.loadFile', 'Load a CSV file') }}</span>
           </label>
-          <nx-button variant="outline" type="button" (pressed)="useExample()">{{ t('companies.example', 'Use the example') }}</nx-button>
+          <button class="op-btn" type="button" (click)="useExample()">{{ t('companies.example', 'Use the example') }}</button>
         </div>
 
         <textarea class="sheet" rows="10" [placeholder]="example" [(ngModel)]="sheet" name="sheet"
@@ -59,11 +58,11 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
         </div>
 
         <div class="input-row">
-          <nx-button variant="outline" type="button" [busy]="checking()" (pressed)="send(true)">{{ t('companies.check', 'Check first') }}</nx-button>
-          <nx-button type="button" [busy]="saving()" (pressed)="send(false)">{{ t('companies.createAction', 'Create the workspaces') }}</nx-button>
+          <button class="op-btn" type="button" [disabled]="checking()" (click)="send(true)">{{ t('companies.check', 'Check first') }}</button>
+          <button class="op-btn op-btn--primary" type="button" [disabled]="saving()" (click)="send(false)">{{ t('companies.createAction', 'Create the workspaces') }}</button>
         </div>
 
-        @if (message()) { <p class="notice" [class.notice--bad]="bad()" role="status">{{ message() }}</p> }
+        @if (message()) { <p class="op-hint" [class.op-error]="bad()" role="status">{{ message() }}</p> }
 
         @if (result(); as r) {
           <p class="muted-on-dark">
@@ -72,8 +71,8 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
             {{ t('companies.failedLabel', 'Failed') }} {{ r.failed }}
             @if (r.dryRun) { · {{ t('companies.dryRun', 'Nothing was written: this was a check.') }} }
           </p>
-          <div class="table-scroll">
-          <table class="table" nxTableCards>
+          <div class="op-table__wrap">
+          <table class="op-table">
             <thead>
               <tr>
                 <th>{{ t('companies.company', 'Company') }}</th>
@@ -97,11 +96,11 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
         }
       </section>
 
-      <section class="panel">
-        <h2 class="type-h2">{{ t('companies.existing', 'Workspaces on this site') }}</h2>
+      <section class="op-panel">
+        <h2 class="op-panel__title">{{ t('companies.existing', 'Workspaces on this site') }}</h2>
         @if (tenants().length) {
-          <div class="table-scroll">
-          <table class="table" nxTableCards>
+          <div class="op-table__wrap">
+          <table class="op-table">
             <thead>
               <tr>
                 <th>{{ t('companies.addressOnly', 'Address') }}</th>

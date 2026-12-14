@@ -1,0 +1,294 @@
+/*
+ * The operator console.
+ *
+ * Everything here is scoped to .op-shell, which only NxOperatorShell renders, so none of it reaches the company
+ * console or the public site. It changes no colour token and no type token: it picks a different surface for the
+ * console (a raised page with page-coloured panels, the inverse of the public site, whose panels are the raised
+ * ones), it takes the display serif out of the frame, and it sets a density the workspace console does not use.
+ */
+
+/* ---- display type ------------------------------------------------------------------------------------ */
+
+/*
+ * No serif in here. The display face is the public site's voice; in a console that watches a platform it reads as
+ * decoration, and it is the strongest single reason the two frames looked like one product. The headings stay
+ * headings - size and weight carry the hierarchy instead of the face.
+ */
+.op-shell :is(.type-display-xl, .type-display, .type-h1, .type-h2, .type-h3) {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+}
+.op-shell .type-h1 { font-size: var(--font-h3); line-height: var(--font-h3-line); }
+.op-shell .type-h2 { font-size: var(--font-body-lg); line-height: var(--font-body-lg-line); }
+.op-shell .type-h3 { font-size: var(--font-body); line-height: var(--font-body-line); }
+
+.op-shell .container { max-inline-size: none; padding-inline: 0; }
+.op-shell .muted-on-dark { color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
+
+/* ---- page -------------------------------------------------------------------------------------------- */
+
+.op-page {
+  display: grid;
+  /* One column that is allowed to shrink: a wide table inside the page scrolls in its own box instead of
+     stretching the page and carrying the panel's edge off the window. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--console-gap);
+  padding: var(--console-panel-pad) var(--console-panel-pad) var(--space-16);
+  max-inline-size: 100rem;
+}
+
+.op-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--console-gap); }
+.op-head__text { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.op-eyebrow {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+.op-title {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-h3);
+  line-height: var(--font-h3-line);
+  font-weight: var(--font-weight-medium);
+}
+.op-sub { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); max-inline-size: 72ch; }
+.op-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---- panels ------------------------------------------------------------------------------------------ */
+
+.op-panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--console-panel-pad);
+  background: var(--color-semantic-surface-page);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  min-inline-size: 0;
+}
+.op-panel__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.op-panel__title { margin: 0; font-size: var(--font-body); font-weight: var(--font-weight-medium); }
+.op-panel__meta {
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+/* ---- fields ------------------------------------------------------------------------------------------ */
+
+.op-fields { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.op-field { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.op-field > * { min-inline-size: 0; }
+.op-label {
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+.op-input {
+  min-block-size: var(--console-row-height);
+  inline-size: 100%;
+  padding: var(--console-cell-pad);
+  background: var(--color-semantic-surface-raised);
+  color: var(--color-semantic-text-on-dark);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-family: var(--font-family-body);
+  font-size: var(--font-small);
+}
+.op-input:focus-visible { outline: var(--border-width-strong) solid var(--color-semantic-text-accent); outline-offset: 1px; }
+.op-input--invalid { border-color: var(--color-semantic-feedback-danger-on-dark); }
+.op-hint { margin: 0; font-size: var(--font-caption); color: var(--color-semantic-text-on-dark-muted); }
+.op-error { margin: 0; font-size: var(--font-caption); color: var(--color-semantic-feedback-danger-on-dark); }
+
+/* ---- buttons ----------------------------------------------------------------------------------------- */
+
+.op-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--console-row-height);
+  padding: var(--console-cell-pad);
+  background: transparent;
+  color: var(--color-semantic-text-on-dark);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-family: var(--font-family-body);
+  font-size: var(--font-small);
+  cursor: pointer;
+}
+.op-btn:hover:not([disabled]) { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }
+.op-btn[disabled] { opacity: 0.45; cursor: default; }
+.op-btn--primary {
+  background: var(--color-semantic-action-primary);
+  border-color: var(--color-semantic-action-primary);
+  color: var(--color-semantic-action-on-primary);
+}
+.op-btn--primary:hover:not([disabled]) {
+  background: var(--color-semantic-action-primary-hover);
+  border-color: var(--color-semantic-action-primary-hover);
+  color: var(--color-semantic-action-on-primary);
+}
+.op-btn--quiet { border-color: transparent; color: var(--color-semantic-text-on-dark-muted); }
+.op-btn--quiet:hover:not([disabled]) { border-color: var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); }
+
+/* ---- figures ----------------------------------------------------------------------------------------- */
+
+.op-figures {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  background: var(--color-semantic-surface-page);
+}
+.op-figures__item {
+  flex: 1 1 0;
+  min-inline-size: 7rem;
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--console-panel-pad);
+  border-inline-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  min-inline-size: 0;
+}
+.op-figures__item:first-child { border-inline-start: 0; }
+.op-figures__label {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+.op-figures__value {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-figure-size);
+  line-height: var(--font-h2-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-semantic-text-on-dark);
+  overflow-wrap: anywhere;
+}
+.op-figures__hint { margin: 0; font-size: var(--font-caption); color: var(--color-semantic-text-on-dark-muted); }
+
+/* ---- table ------------------------------------------------------------------------------------------- */
+
+.op-table__wrap { overflow-x: auto; min-inline-size: 0; max-inline-size: 100%; contain: paint; }
+.op-table { inline-size: 100%; border-collapse: collapse; font-size: var(--font-small); color: var(--color-semantic-text-on-dark); }
+.op-table th {
+  position: sticky;
+  inset-block-start: 0;
+  text-align: start;
+  padding: var(--console-cell-pad);
+  background: var(--color-semantic-surface-page);
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+  white-space: nowrap;
+}
+.op-table td {
+  padding: var(--console-cell-pad);
+  block-size: var(--console-row-height);
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  vertical-align: middle;
+}
+.op-table tbody tr:hover { background: var(--color-semantic-action-ghost); }
+.op-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- status dot -------------------------------------------------------------------------------------- */
+
+.op-dot { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.op-dot__mark {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-semantic-text-on-dark-muted);
+  flex: none;
+}
+.op-dot[data-state='on'] .op-dot__mark { background: var(--color-semantic-feedback-success-on-dark); }
+.op-dot[data-state='warn'] .op-dot__mark { background: var(--color-semantic-text-accent); }
+
+/* ---- dialogs ----------------------------------------------------------------------------------------- */
+
+.op-dialog { position: fixed; inset: 0; display: grid; place-items: center; z-index: var(--z-overlay); }
+.op-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-semantic-surface-page);
+  opacity: 0.72;
+  border: 0;
+  cursor: pointer;
+}
+.op-dialog__panel {
+  position: relative;
+  inline-size: min(32rem, calc(100vw - var(--space-8)));
+  max-block-size: calc(100vh - var(--space-8));
+  overflow: auto;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--console-panel-pad);
+  background: var(--color-semantic-surface-page);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+.op-dialog__title { margin: 0; font-size: var(--font-body-lg); font-weight: var(--font-weight-medium); }
+.op-dialog__body { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
+.op-dialog__actions { display: flex; justify-content: end; gap: var(--space-2); }
+
+/* ---- pager ------------------------------------------------------------------------------------------- */
+
+.op-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.op-pager__text {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+/* ---- the page headers the ported screens already carry ------------------------------------------------ */
+
+.op-shell .top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--console-gap);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.op-shell .top__brand { display: flex; align-items: center; gap: var(--space-2); }
+/* The rail already carries the mark; the page header keeps its eyebrow and drops the second logo. */
+.op-shell .top__brand nx-brand { display: none; }
+.op-shell .top__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.op-shell .top__link { color: var(--color-semantic-text-accent); font-size: var(--font-small); text-decoration: none; }
+.op-shell .eyebrow {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+/* Arabic keeps its own letterforms: a mono caption with Latin tracking closes the joins in a naskh. */
+html[dir='rtl'] .op-shell :is(.op-eyebrow, .op-label, .op-table th, .op-figures__label, .op-panel__meta, .op-pager__text, .eyebrow) {
+  font-family: var(--font-family-arabic);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 767px) {
+  .op-fields { grid-template-columns: 1fr; }
+  .op-page { padding-inline: var(--space-4); }
+}

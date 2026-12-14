@@ -30,7 +30,7 @@ const LANGUAGES = [
   selector: 'app-admin-platform-page-editor',
   imports: [RouterLink, NxField, NxButton],
   template: `
-    <div class="container page">
+    <div class="op-page">
       <header class="top">
         <div>
           <p class="eyebrow">{{ t('admin.eyebrow', 'BACK OFFICE') }}</p>

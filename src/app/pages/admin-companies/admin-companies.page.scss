@@ -1,54 +1,4 @@
-.page {
-  padding-block: var(--space-16);
-  display: grid;
-  /* minmax(0, 1fr), not 1fr: an auto-minimum track refuses to shrink below the table's min-content width,
-     which pushed the whole page past a 320px phone. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-12);
-}
 
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: var(--space-6);
-}
-
-.top__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.top__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.top__link {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase;
-  color: var(--color-semantic-text-accent);
-  text-decoration: none;
-}
-
-.eyebrow {
-  margin: 0;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase;
-  color: var(--color-semantic-text-accent);
-}
-
-.panel {
-  padding: var(--space-8);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-}
 
 .input-row {
   display: flex;
@@ -97,36 +47,6 @@
 
 /* A data table has a min-content width no phone has room for. The table scrolls inside its own box, so the
    page never grows a horizontal scrollbar. */
-.table-scroll {
-  overflow-x: auto;
-  max-width: 100%;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-block-start: var(--space-4);
-  font-size: var(--font-small);
-}
-
-.table th {
-  text-align: start;
-  padding: var(--space-3);
-  border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase;
-  color: var(--color-semantic-text-on-dark-muted);
-}
-
-.table td {
-  padding: var(--space-3);
-  border-bottom: var(--border-width-hairline) solid var(--color-semantic-action-ghost);
-  /* A workspace name is typed by a person and can arrive as one long token. break-word, not anywhere: it
-     breaks a word only when the word cannot fit, so ordinary names keep their letters together. */
-  overflow-wrap: break-word;
-}
 
 .state {
   font-family: var(--font-family-mono);
@@ -148,11 +68,3 @@
   color: var(--color-semantic-text-on-dark-muted);
 }
 
-.notice {
-  margin-block: var(--space-4) 0;
-  color: var(--color-semantic-feedback-success);
-}
-
-.notice--bad {
-  color: var(--color-semantic-feedback-danger-on-dark);
-}

@@ -23,6 +23,7 @@ html[dir='rtl'] .eyebrow { font-family: var(--font-family-arabic); letter-spacin
 .head__sub { margin: 0; color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); max-width: 60ch; }
 
 .toolbar { display: grid; gap: var(--space-4); align-items: end; }
+.toolbar > * { min-inline-size: 0; }
 
 .pick {
   display: flex;
@@ -37,6 +38,7 @@ html[dir='rtl'] .eyebrow { font-family: var(--font-family-arabic); letter-spacin
 html[dir='rtl'] .pick { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0; text-transform: none; }
 
 .pick select {
+  inline-size: 100%;
   min-height: var(--size-touch-target);
   padding: var(--space-3) var(--space-4);
   background: var(--color-semantic-action-ghost);
@@ -63,12 +65,30 @@ html[dir='rtl'] .count { font-family: var(--font-family-arabic); letter-spacing:
 .link { color: var(--color-semantic-text-accent); text-underline-offset: var(--space-1); }
 .empty { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-8) 0; }
 
+/*
+ * A fixed layout with a width per column. The table used to size itself to its widest content, so one long unit
+ * title squeezed the columns around it to nothing, the row grew to three hundred pixels, and the page scrolled
+ * sideways with the Add button hanging off the edge.
+ */
+/* Below about 1200px the seven columns no longer fit the content column, so the table scrolls inside this box
+   rather than pushing the page and carrying the Add button off the edge. */
+.tbl-scroll { overflow-x: auto; max-inline-size: 100%; contain: paint; }
+
 .tbl {
   inline-size: 100%;
+  min-inline-size: 46rem;
   border-collapse: collapse;
+  table-layout: fixed;
   font-size: var(--font-small);
   color: var(--color-semantic-text-on-dark);
 }
+
+.col-unit { inline-size: auto; }
+.col-price { inline-size: 12%; }
+.col-layout { inline-size: 12%; }
+.col-status { inline-size: 10%; }
+.col-published { inline-size: 10%; }
+.col-actions { inline-size: 14rem; }
 
 .tbl th {
   text-align: start;
@@ -80,7 +100,6 @@ html[dir='rtl'] .count { font-family: var(--font-family-arabic); letter-spacing:
   letter-spacing: var(--font-caption-tracking);
   text-transform: uppercase;
   color: var(--color-semantic-text-on-dark-muted);
-  white-space: nowrap;
 }
 html[dir='rtl'] .tbl th { font-family: var(--font-family-arabic); letter-spacing: 0; text-transform: none; }
 
@@ -94,30 +113,24 @@ html[dir='rtl'] .tbl th { font-family: var(--font-family-arabic); letter-spacing
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cur { color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-caption); }
 
-.unit { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }
-.unit__thumb {
-  inline-size: var(--space-12);
-  block-size: var(--space-12);
-  object-fit: cover;
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  flex: none;
-}
-.unit__thumb--empty { background: var(--color-semantic-action-ghost); }
-.unit__text { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.unit { display: grid; gap: var(--space-1); min-inline-size: 0; }
 .unit__title {
   color: var(--color-semantic-text-on-dark);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .unit__title:hover { color: var(--color-semantic-text-accent); text-decoration: underline; text-underline-offset: var(--space-1); }
 .unit__sub { color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-caption); }
+
+.layout__area { display: block; color: var(--color-semantic-text-on-dark-muted); font-variant-numeric: tabular-nums; }
 
 .flag { font-size: var(--font-caption); white-space: nowrap; }
 .flag--on { color: var(--color-semantic-feedback-success-on-dark); }
 .flag--off { color: var(--color-semantic-text-on-dark-muted); }
 
-.actions { display: flex; gap: var(--space-2); flex-wrap: nowrap; justify-content: end; white-space: nowrap; }
+.actions { display: flex; gap: var(--space-2); flex-wrap: nowrap; justify-content: end; }
+.actions-cell { white-space: nowrap; }
 
 .visually-hidden {
   position: absolute;

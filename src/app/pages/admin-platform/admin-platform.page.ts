@@ -5,12 +5,11 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { describeApiError } from '../../core/api-error';
 import { LanguageService } from '../../core/language.service';
-import { NxField } from '../../shared/nx-field/nx-field';
-import { NxButton } from '../../shared/nx-button/nx-button';
-import { NxBrand } from '../../shared/nx-brand/nx-brand';
+import { DataColumn, NxDataTable } from '../../shared/nx-data-table/nx-data-table';
+import { ConsoleFigure, NxFigureStrip } from '../../shared/nx-figure-strip/nx-figure-strip';
+import { NxStatusDot } from '../../shared/nx-status-dot/nx-status-dot';
 import { PermissionsService } from '../../core/permissions.service';
 import { PLATFORM_CREATE, PLATFORM_DEACTIVATE, allows } from '../../core/platform-access';
-import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 interface WorkspaceTotals { total: number; active: number; inactive: number; createdLast30Days: number }
 interface PlatformSummary {
@@ -33,7 +32,7 @@ interface CreateDraft { companyName: string; fullName: string; email: string; pa
  */
 @Component({
   selector: 'app-admin-platform',
-  imports: [DatePipe, DecimalPipe, NxField, NxButton, NxBrand, NxTableCards],
+  imports: [DatePipe, DecimalPipe, NxDataTable, NxFigureStrip, NxStatusDot],
   templateUrl: './admin-platform.page.html',
   styleUrl: './admin-platform.page.scss'
 })
@@ -80,6 +79,36 @@ export class AdminPlatformPage implements OnInit {
   readonly hasRows = computed(() => this.rows().length > 0);
   readonly rangeStart = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1));
   readonly rangeEnd = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
+
+  /**
+   * The platform at a glance, as one strip of figures rather than a wall of cards. Each number is the platform's, not
+   * a workspace's, and the strip is the first thing the operator reads.
+   */
+  readonly figures = computed<ConsoleFigure[]>(() => {
+    const s = this.summary();
+    if (!s) return [];
+    return [
+      { label: this.t('platform.workspacesTotal', 'Workspaces'), value: s.workspaces.total, hint: `${s.workspaces.active} ${this.t('platform.active', 'active')}` },
+      { label: this.t('platform.workspacesInactive', 'Switched off'), value: s.workspaces.inactive },
+      { label: this.t('platform.workspacesNew', 'New in 30 days'), value: s.workspaces.createdLast30Days },
+      { label: this.t('platform.users', 'People'), value: s.users },
+      { label: this.t('platform.leads', 'Enquiries'), value: s.leads },
+      { label: this.t('platform.storage', 'Stored media'), value: this.storage(s.storageBytes) }
+    ];
+  });
+
+  /** The table's columns, in the order an operator scans them: the workspace, its state, then its contents. */
+  readonly columns = computed<DataColumn[]>(() => [
+    { label: this.t('platform.colWorkspace', 'Workspace') },
+    { label: this.t('platform.colStatus', 'Status') },
+    { label: this.t('platform.colPlanTrial', 'Plan and trial') },
+    { label: this.t('platform.colCreated', 'Created') },
+    { label: this.t('platform.users', 'People'), numeric: true },
+    { label: this.t('platform.properties', 'Units'), numeric: true },
+    { label: this.t('platform.colProjects', 'Projects'), numeric: true },
+    { label: this.t('platform.leads', 'Enquiries'), numeric: true },
+    { label: this.t('platform.colActions', 'Actions'), numeric: true }
+  ]);
 
   ngOnInit(): void { void this.permissions.load(); void this.load(); void this.loadTrialTerms(); }
 
