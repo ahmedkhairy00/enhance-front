@@ -40,8 +40,25 @@ html[dir='rtl'] body { font-family: var(--font-family-arabic); }
    in the other still ends where its reader expects: no full stop jumping to the front of the line. */
 :is(p, li, dd, dt, figcaption, blockquote, label) { unicode-bidi: plaintext; }
 
-/* Arabic headlines use Amiri so both scripts keep the same classical voice. */
-html[dir='rtl'] { --font-family-display: var(--font-family-display-arabic); }
+/* Arabic headlines use Amiri so both scripts keep the same classical voice, and the display type gets the rules a
+   naskh needs rather than the Latin ones: no tracking (letter-spacing closes the joins), a line tall enough for the
+   ascenders and the kasra (1.04 is a Latin line), and a size about a tenth above the Latin so the two scripts read at
+   the same optical size. These are the tokens the display classes read, so every heading in the product obeys them. */
+html[dir='rtl'] {
+  --font-family-display: var(--font-family-display-arabic);
+  --font-display-xl: clamp(2.9rem, 1.8rem + 5vw, 5.75rem);
+  --font-display-xl-line: 1.35;
+  --font-display-xl-tracking: 0;
+  --font-display: clamp(2rem, 1.4rem + 2.8vw, 3.5rem);
+  --font-display-line: 1.35;
+  --font-display-tracking: 0;
+  --font-h1: clamp(1.95rem, 1.4rem + 2.5vw, 3.375rem);
+  --font-h1-line: 1.35;
+  --font-h1-tracking: 0;
+  --font-h2: clamp(1.6rem, 1.3rem + 1.3vw, 2.125rem);
+  --font-h2-line: 1.35;
+  --font-h2-tracking: 0;
+}
 
 img { max-width: 100%; display: block; }
 a { color: inherit; }
@@ -66,10 +83,10 @@ button { font: inherit; }
 .surface-raised { background: var(--color-semantic-surface-raised); color: var(--color-semantic-text-on-dark); }
 .surface-light { background: var(--color-semantic-surface-light); color: var(--color-semantic-text-on-light); }
 
-.type-display-xl { font-family: var(--font-family-display); font-size: var(--font-display-xl); line-height: var(--font-display-xl-line); letter-spacing: var(--font-display-xl-tracking); margin: 0; }
-.type-display { font-family: var(--font-family-display); font-size: var(--font-display); line-height: var(--font-display-line); letter-spacing: var(--font-display-tracking); margin: 0; }
-.type-h1 { font-family: var(--font-family-display); font-size: var(--font-h1); line-height: var(--font-h1-line); letter-spacing: var(--font-h1-tracking); margin: 0; }
-.type-h2 { font-family: var(--font-family-display); font-size: var(--font-h2); line-height: var(--font-h2-line); margin: 0; }
+.type-display-xl { font-family: var(--font-family-display); font-size: var(--font-display-xl); line-height: var(--font-display-xl-line); letter-spacing: var(--font-display-xl-tracking); font-weight: var(--font-weight-display); margin: 0; }
+.type-display { font-family: var(--font-family-display); font-size: var(--font-display); line-height: var(--font-display-line); letter-spacing: var(--font-display-tracking); font-weight: var(--font-weight-display); margin: 0; }
+.type-h1 { font-family: var(--font-family-display); font-size: var(--font-h1); line-height: var(--font-h1-line); letter-spacing: var(--font-h1-tracking); font-weight: var(--font-weight-display); margin: 0; }
+.type-h2 { font-family: var(--font-family-display); font-size: var(--font-h2); line-height: var(--font-h2-line); font-weight: var(--font-weight-display); margin: 0; }
 .type-h3 { font-family: var(--font-family-body); font-size: var(--font-h3); line-height: var(--font-h3-line); font-weight: var(--font-weight-medium); margin: 0; }
 .type-body-lg { font-size: var(--font-body-lg); line-height: var(--font-body-lg-line); }
 .type-body { font-size: var(--font-body); line-height: var(--font-body-line); }
