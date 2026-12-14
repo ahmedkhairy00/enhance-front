@@ -1,9 +1,10 @@
-import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
+import { NxPageSkeleton } from '../../shared/nx-page-skeleton/nx-page-skeleton';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { SeoService } from '../../core/seo.service';
 import { currentOrigin } from '../../core/browser';
@@ -27,315 +28,327 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
  */
 @Component({
   selector: 'app-platform-home',
-  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal],
+  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal, NxPageSkeleton],
   template: `
-    <header class="top">
-      <div class="top__inner">
-        <a class="top__brand" routerLink="/">Enhance</a>
-        <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
-          <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
-          <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
-        </nav>
-        <div class="top__end">
-          <!-- Selected on the option, not on the select: the select's own value is set before its options exist,
-               so binding it there left the picker reading English on an Arabic page. -->
-          <select class="lang" (change)="switchLanguage($event)"
-            [attr.aria-label]="t('platform.langLabel', 'Language')">
-            @for (option of language.languages(); track option.code) {
-              <option [value]="option.code" [selected]="option.code === language.current()">{{ option.nativeName }}</option>
-            }
-          </select>
-          <a class="top__cta" routerLink="/signup">
-            <span class="top__ctaFull"><nx-button size="md">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></span>
-            <span class="top__ctaShort"><nx-button size="md">{{ t('platform.hero.ctaShort', 'Try free') }}</nx-button></span>
-          </a>
-        </div>
-      </div>
-    </header>
-
-    @for (key of order(); track key) {
-      @switch (layoutOf(key)) {
-        @case ('hero') {
-    <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
-      <div class="hero__media" aria-hidden="true">
-        @for (slide of slides(); track slide.key; let i = $index) {
-          <!-- The operator can put a video where the photograph was. It plays muted and looping with no controls,
-               because it is the page's background rather than something a visitor is meant to operate. -->
-          @if (slide.video) {
-            <video class="hero__img" [class.is-active]="i === index()" [src]="slide.video" [attr.poster]="slide.poster"
-              autoplay muted loop playsinline [attr.preload]="i === 0 ? 'auto' : 'metadata'"></video>
-          } @else {
-            <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
-              [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
-          }
-        }
-      </div>
-      <div class="hero__scrim" aria-hidden="true"></div>
-
-      <div class="container hero__inner">
-        <nx-eyebrow [text]="heroEyebrow()" />
-        <!-- One slide at a time, keyed by the slide: the block is rebuilt on a change, so its arrival animation
-             runs again and a screen reader reads the new headline rather than the old one. -->
-        <!-- On a slider the slide is the unit: the hero block's own title and body are the fallback for a hero with
-             no slides, and the console says so, so a title typed there while slides exist is not lost - it is simply
-             not what a slider shows. -->
-        @for (slide of active(); track slide.key) {
-          <div class="hero__words">
-            <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
-            <p class="type-body-lg hero__sub">{{ slide.body }}</p>
-            <div class="hero__actions">
-              @if (slide.isAnchor) {
-                <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
-              } @else {
-                <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
-              }            </div>
+    @if (!ready()) {
+      <nx-page-skeleton />
+    } @else {
+      <header class="top">
+        <div class="top__inner">
+          <a class="top__brand" routerLink="/">Enhance</a>
+          <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
+            <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
+            <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
+          </nav>
+          <div class="top__end">
+            <!-- Selected on the option, not on the select: the select's own value is set before its options exist,
+                 so binding it there left the picker reading English on an Arabic page. -->
+            <select class="lang" (change)="switchLanguage($event)"
+              [attr.aria-label]="t('platform.langLabel', 'Language')">
+              @for (option of language.languages(); track option.code) {
+                <option [value]="option.code" [selected]="option.code === language.current()">{{ option.nativeName }}</option>
+              }
+            </select>
+            <a class="top__cta" routerLink="/signup">
+              <span class="top__ctaFull"><nx-button size="md">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></span>
+              <span class="top__ctaShort"><nx-button size="md">{{ t('platform.hero.ctaShort', 'Try free') }}</nx-button></span>
+            </a>
           </div>
-        }
-      </div>
+        </div>
+      </header>
 
-      <!-- One slide has nothing to step through, so the bar carries no dots, no counter and no arrows: every one of
-           them would be a control for something that cannot move. -->
-      @if (slides().length > 1) {
-      <div class="container hero__bar">
-        <div class="hero__dots">
+      @for (key of order(); track key) {
+        @switch (layoutOf(key)) {
+          @case ('hero') {
+      <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
+        <div class="hero__media" aria-hidden="true">
           @for (slide of slides(); track slide.key; let i = $index) {
-            <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
-              [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
-              [attr.aria-current]="i === index() ? 'true' : null"></button>
+            <!-- The operator can put a video where the photograph was. It plays muted and looping with no controls,
+                 because it is the page's background rather than something a visitor is meant to operate. -->
+            @if (slide.video) {
+              <video class="hero__img" [class.is-active]="i === index()" [src]="slide.video" [attr.poster]="slide.poster"
+                autoplay muted loop playsinline [attr.preload]="i === 0 ? 'auto' : 'metadata'"></video>
+            } @else {
+              <img class="hero__img" [class.is-active]="i === index()" [src]="slide.image" alt=""
+                [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'low'" />
+            }
           }
         </div>
-        <div class="hero__controls">
-          <span class="hero__count" dir="ltr">{{ counter() }}</span>
-          <button class="hero__arrow" type="button" (click)="step(-1)"
-            [attr.aria-label]="t('common.previous', 'Previous')"><span aria-hidden="true">‹</span></button>
-          <button class="hero__arrow" type="button" (click)="step(1)"
-            [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
-        </div>
-      </div>
-      }
-    </section>
-    <!-- One note for the page, under the only picture on it that is licensed photography rather than our own screen. -->
-    @if (heroHasPicture()) {
-      <p class="showcase__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
-    }
-        }
-        @case ('gate-gets') {
-    <nx-section surface="light">
-      <h2 class="type-h2" nxReveal>{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
-      <ul class="benefits">
-        @for (item of benefitsRows(); track $index; let i = $index) {
-          <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1" [nxReveal]="i * 70">
-            @if (item.title) { <h3 class="benefit__title">{{ item.title }}</h3> }
-            @if (item.body) { <p class="benefit__body">{{ item.body }}</p> }
-          </li>
-        }
-      </ul>
-    </nx-section>
+        <div class="hero__scrim" aria-hidden="true"></div>
 
-    <!-- The desk used to be a table of invented enquiries: names, properties and dates nobody had entered, on the
-         page that sells the product. Under the rule that nothing here is invented, it is a block the operator fills
-         with a screenshot or a video of their own desk, and it stays off the page until they do. -->
-        }
-        @case ('evidence') {
-    @if (evidenceMedia(); as media) {
-      <nx-section surface="raised" anchor="desk">
-        <div class="desk__head" nxReveal>
-          <h2 class="type-h2">{{ text('evidence', 'title', 'platform.desk.title', 'This is the desk.') }}</h2>
-          <p class="desk__lede">{{ text('evidence', 'body', 'platform.desk.body', '') }}</p>
-        </div>
-        <div class="desk__panel" nxReveal>
-          @if (media.video) {
-            <video class="desk__media" [src]="media.video" [attr.poster]="media.poster || null"
-              muted loop playsinline autoplay></video>
-          } @else {
-            <img class="desk__media" [src]="media.image" [alt]="t('platform.desk.caption', '')" />
+        <div class="container hero__inner">
+          <nx-eyebrow [text]="heroEyebrow()" />
+          <!-- One slide at a time, keyed by the slide: the block is rebuilt on a change, so its arrival animation
+               runs again and a screen reader reads the new headline rather than the old one. -->
+          <!-- On a slider the slide is the unit: the hero block's own title and body are the fallback for a hero with
+               no slides, and the console says so, so a title typed there while slides exist is not lost - it is simply
+               not what a slider shows. -->
+          @for (slide of active(); track slide.key) {
+            <div class="hero__words">
+              <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
+              <p class="type-body-lg hero__sub">{{ slide.body }}</p>
+              <div class="hero__actions">
+                @if (slide.isAnchor) {
+                  <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
+                } @else {
+                  <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
+                }            </div>
+            </div>
           }
         </div>
-      </nx-section>
-    }
 
-    <!-- The pricing block stays, but only when it carries an offer the operator has actually made. A heading that
-         says "what a workspace costs" over nothing is worse than no block at all, so it is off the page until there
-         is a price to stand behind. -->
-        }
-        @case ('price') {
-    @if (priceShown()) {
-    <nx-section surface="light" anchor="pricing">
-      <!-- When the operator has filled this block, everything on it is theirs: the heading, the line under it, one
-           item per thing the price covers, and the button. The built-in layout below is only for a page that carries
-           the block without any words in it yet. -->
-      @if (priceHasWords()) {
-        <div class="price">
-          <div class="price__lead" nxReveal>
-            @if (text('price', 'title', '', '')) { <h2 class="type-h2">{{ text('price', 'title', '', '') }}</h2> }
-            @if (text('price', 'body', '', '')) { <p class="price__body">{{ text('price', 'body', '', '') }}</p> }
-            @if (priceItems().length) {
-              <ul class="price__list">
-                @for (line of priceItems(); track $index) {
-                  <li>
-                    @if (line.title) { <strong>{{ line.title }}</strong> }
-                    @if (line.body) { <span class="price__lineBody">{{ line.body }}</span> }
-                  </li>
-                }
-              </ul>
+        <!-- One slide has nothing to step through, so the bar carries no dots, no counter and no arrows: every one of
+             them would be a control for something that cannot move. -->
+        @if (slides().length > 1) {
+        <div class="container hero__bar">
+          <div class="hero__dots">
+            @for (slide of slides(); track slide.key; let i = $index) {
+              <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
+                [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
+                [attr.aria-current]="i === index() ? 'true' : null"></button>
             }
           </div>
-          <div class="price__card" nxReveal>
-            @if (text('price', 'subtitle', '', '')) { <p class="price__cardTitle">{{ text('price', 'subtitle', '', '') }}</p> }
-            <div class="price__actions">
-              <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
-                <nx-button size="lg">{{ text('price', 'actionLabel', '', 'Start a free trial') }}</nx-button>
-              </a>
-            </div>
+          <div class="hero__controls">
+            <span class="hero__count" dir="ltr">{{ counter() }}</span>
+            <button class="hero__arrow" type="button" (click)="step(-1)"
+              [attr.aria-label]="t('common.previous', 'Previous')"><span aria-hidden="true">‹</span></button>
+            <button class="hero__arrow" type="button" (click)="step(1)"
+              [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
           </div>
         </div>
-      } @else {
-      <div class="price">
-        <div class="price__lead" nxReveal>
-          <h2 class="type-h2">{{ text('price', 'title', 'platform.price.title', 'Priced per workspace.') }}</h2>
-          <p class="price__body">{{ text('price', 'body', 'platform.price.body', '') }}</p>
-          <ul class="price__list">
-            @for (line of includes; track line) { <li>{{ t(line, '') }}</li> }
-          </ul>
-        </div>
-        <div class="price__card" nxReveal>
-          <p class="price__cardTitle">{{ t('platform.price.cardTitle', 'What a workspace costs') }}</p>
-          <ul class="price__facts">
-            @for (line of priceFacts; track line) { <li>{{ t(line, '') }}</li> }
-          </ul>
-          <div class="price__actions">
-            <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-            <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
-          </div>
-          <p class="price__note">{{ t('platform.price.note', '') }}</p>
-        </div>
-      </div>
-      }
-    </nx-section>
-
-    }
-
         }
-        @case ('gate-nots') {
-    <nx-section surface="dark" anchor="limits">
-      <div class="limits">
-        <div nxReveal>
-          <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.limits.title', 'What it does not do') }}</h2>
-          <p class="limits__body">{{ text('gate-nots', 'body', 'platform.limits.body', '') }}</p>
-        </div>
-        <ul class="limits__list">
-          @for (line of limitsRows(); track $index; let i = $index) {
-            <li [nxReveal]="i * 60">{{ line.body || line.title }}</li>
+      </section>
+      <!-- One note for the page, under the only picture on it that is licensed photography rather than our own screen. -->
+      @if (heroHasPicture()) {
+        <p class="showcase__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
+      }
+          }
+          @case ('gate-gets') {
+      <nx-section surface="light">
+        <h2 class="type-h2" nxReveal>{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
+        <ul class="benefits">
+          @for (item of benefitsRows(); track $index; let i = $index) {
+            <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1" [nxReveal]="i * 70">
+              @if (item.title) { <h3 class="benefit__title">{{ item.title }}</h3> }
+              @if (item.body) { <p class="benefit__body">{{ item.body }}</p> }
+            </li>
           }
         </ul>
-      </div>
-    </nx-section>
+      </nx-section>
 
-        }
-        @case ('close') {
-    <nx-section surface="raised">
-      <div class="close" nxReveal>
-        <div class="close__lead">
-          <p class="close__eyebrow">{{ text('close', 'eyebrow', 'platform.close.eyebrow', 'START HERE') }}</p>
-          <h2 class="type-display">{{ text('close', 'title', 'platform.close.title', 'Start with your own workspace') }}</h2>
-          <p class="close__body">{{ text('close', 'body', 'platform.close.body', '') }}</p>
-        </div>
-        <div class="close__side">
-          <!-- The block's own action, when the operator gave it one: one way in, in their words, to their address.
-               The trial line and the two template buttons are only what a close block with no words of its own
-               falls back to, so nothing here overrides what the console saved. -->
-          @if (text('close', 'actionLabel', '', '')) {
-            @if (text('close', 'subtitle', '', '')) { <p class="close__trial">{{ text('close', 'subtitle', '', '') }}</p> }
-            <a class="close__cta" [routerLink]="text('close', 'actionUrl', '', '/contact')"><nx-button size="lg">{{ text('close', 'actionLabel', '', '') }}</nx-button></a>
-          } @else {
-            <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
-            <a class="close__cta" routerLink="/signup"><nx-button size="lg" [block]="true">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-            <a class="close__cta" routerLink="/contact"><nx-button size="lg" variant="outline" [block]="true">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+      <!-- The desk used to be a table of invented enquiries: names, properties and dates nobody had entered, on the
+           page that sells the product. Under the rule that nothing here is invented, it is a block the operator fills
+           with a screenshot or a video of their own desk, and it stays off the page until they do. -->
           }
-        </div>
-      </div>
-    </nx-section>
-        }
-        @case ('gallery') {
-    <!-- Full-bleed panels: the picture is the block, the words sit on it, and the screen edge is the frame rather
-         than a container. This is the shape the references use and the one the middle was missing. -->
-    @if (panelsOf(key); as panels) {
-      <div class="showcase">
-        @for (panel of panels; track $index; let i = $index) {
-          <figure class="showcase__panel" [class.showcase__panel--tall]="i % 2 === 1"
-                  [class.showcase__panel--empty]="!mediaOf(key, i)">
-            @if (mediaOf(key, i); as media) {
-              <img class="showcase__img" [src]="media.image" [alt]="panel.title" loading="lazy" />
+          @case ('evidence') {
+      @if (evidenceMedia(); as media) {
+        <nx-section surface="raised" anchor="desk">
+          <div class="desk__head" nxReveal>
+            <h2 class="type-h2">{{ text('evidence', 'title', 'platform.desk.title', 'This is the desk.') }}</h2>
+            <p class="desk__lede">{{ text('evidence', 'body', 'platform.desk.body', '') }}</p>
+          </div>
+          <div class="desk__panel" nxReveal>
+            @if (media.video) {
+              <video class="desk__media" [src]="media.video" [attr.poster]="media.poster || null"
+                muted loop playsinline autoplay></video>
+            } @else {
+              <img class="desk__media" [src]="media.image" [alt]="t('platform.desk.caption', '')" />
             }
-            <!-- No picture is a deliberate state, not a gap: a panel about the product carries the operator's own
-                 screenshot or it carries nothing. A licensed photograph of somebody's living room standing in for
-                 the desk would be the one thing this page must not do. -->
-            <div class="showcase__scrim" aria-hidden="true"></div>
-            <figcaption class="showcase__words" nxReveal>
-              @if (panel.title) { <p class="showcase__title">{{ panel.title }}</p> }
-              @if (panel.body) { <p class="showcase__line">{{ panel.body }}</p> }
-            </figcaption>
-          </figure>
+          </div>
+        </nx-section>
+      }
+
+      <!-- The pricing block stays, but only when it carries an offer the operator has actually made. A heading that
+           says "what a workspace costs" over nothing is worse than no block at all, so it is off the page until there
+           is a price to stand behind. -->
+          }
+          @case ('price') {
+      @if (priceShown()) {
+      <nx-section surface="light" anchor="pricing">
+        <!-- When the operator has filled this block, everything on it is theirs: the heading, the line under it, one
+             item per thing the price covers, and the button. The built-in layout below is only for a page that carries
+             the block without any words in it yet. -->
+        @if (priceHasWords()) {
+          <div class="price">
+            <div class="price__lead" nxReveal>
+              @if (text('price', 'title', '', '')) { <h2 class="type-h2">{{ text('price', 'title', '', '') }}</h2> }
+              @if (text('price', 'body', '', '')) { <p class="price__body">{{ text('price', 'body', '', '') }}</p> }
+              @if (priceItems().length) {
+                <ul class="price__list">
+                  @for (line of priceItems(); track $index) {
+                    <li>
+                      @if (line.title) { <strong>{{ line.title }}</strong> }
+                      @if (line.body) { <span class="price__lineBody">{{ line.body }}</span> }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            <div class="price__card" nxReveal>
+              @if (text('price', 'subtitle', '', '')) { <p class="price__cardTitle">{{ text('price', 'subtitle', '', '') }}</p> }
+              <div class="price__actions">
+                <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
+                  <nx-button size="lg">{{ text('price', 'actionLabel', '', 'Start a free trial') }}</nx-button>
+                </a>
+              </div>
+            </div>
+          </div>
+        } @else {
+        <div class="price">
+          <div class="price__lead" nxReveal>
+            <h2 class="type-h2">{{ text('price', 'title', 'platform.price.title', 'Priced per workspace.') }}</h2>
+            <p class="price__body">{{ text('price', 'body', 'platform.price.body', '') }}</p>
+            <ul class="price__list">
+              @for (line of includes; track line) { <li>{{ t(line, '') }}</li> }
+            </ul>
+          </div>
+          <div class="price__card" nxReveal>
+            <p class="price__cardTitle">{{ t('platform.price.cardTitle', 'What a workspace costs') }}</p>
+            <ul class="price__facts">
+              @for (line of priceFacts; track line) { <li>{{ t(line, '') }}</li> }
+            </ul>
+            <div class="price__actions">
+              <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
+              <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+            </div>
+            <p class="price__note">{{ t('platform.price.note', '') }}</p>
+          </div>
+        </div>
         }
-      </div>
-    }
-        }
-        @case ('projects') {
-    <!-- A statement, then the screen that proves it. Stacked rather than held: a picture that stays while the words
-         scroll past needs more room than these blocks have, and it leaves a band of nothing when the words are short. -->
-    @if (stackedOf(key); as blocks) {
-    <nx-section surface="raised" [attr.anchor]="key">
-      @for (block of blocks; track $index; let i = $index) {
-        <div class="stacked" [class.stacked--follow]="i > 0 && (block.title || block.body)" nxReveal>
-          @if (block.title) { <h2 class="type-h2 stacked__title">{{ block.title }}</h2> }
-          @if (block.body) { <p class="stacked__body">{{ block.body }}</p> }
-          @if (block.media; as media) {
-            <figure class="stacked__panel">
-              <img class="stacked__img" [src]="media.image" [alt]="block.title" loading="lazy" />
+      </nx-section>
+
+      }
+
+          }
+          @case ('gate-nots') {
+      <nx-section surface="dark" anchor="limits">
+        <div class="limits">
+          <div nxReveal>
+            <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.limits.title', 'What it does not do') }}</h2>
+            <p class="limits__body">{{ text('gate-nots', 'body', 'platform.limits.body', '') }}</p>
+          </div>
+          <ul class="limits__list">
+            @for (line of limitsRows(); track $index; let i = $index) {
+              <li [nxReveal]="i * 60">{{ line.body || line.title }}</li>
+            }
+          </ul>
+        </div>
+      </nx-section>
+
+          }
+          @case ('close') {
+      <nx-section surface="raised">
+        <div class="close" nxReveal>
+          <div class="close__lead">
+            <p class="close__eyebrow">{{ text('close', 'eyebrow', 'platform.close.eyebrow', 'START HERE') }}</p>
+            <h2 class="type-display">{{ text('close', 'title', 'platform.close.title', 'Start with your own workspace') }}</h2>
+            <p class="close__body">{{ text('close', 'body', 'platform.close.body', '') }}</p>
+          </div>
+          <div class="close__side">
+            <!-- The block's own action, when the operator gave it one: one way in, in their words, to their address.
+                 The trial line and the two template buttons are only what a close block with no words of its own
+                 falls back to, so nothing here overrides what the console saved. -->
+            @if (text('close', 'actionLabel', '', '')) {
+              @if (text('close', 'subtitle', '', '')) { <p class="close__trial">{{ text('close', 'subtitle', '', '') }}</p> }
+              <a class="close__cta" [routerLink]="text('close', 'actionUrl', '', '/contact')"><nx-button size="lg">{{ text('close', 'actionLabel', '', '') }}</nx-button></a>
+            } @else {
+              <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
+              <a class="close__cta" routerLink="/signup"><nx-button size="lg" [block]="true">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
+              <a class="close__cta" routerLink="/contact"><nx-button size="lg" variant="outline" [block]="true">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
+            }
+          </div>
+        </div>
+      </nx-section>
+          }
+          @case ('gallery') {
+      <!-- Full-bleed panels: the picture is the block, the words sit on it, and the screen edge is the frame rather
+           than a container. This is the shape the references use and the one the middle was missing. -->
+      @if (panelsOf(key); as panels) {
+        <div class="showcase">
+          @for (panel of panels; track $index; let i = $index) {
+            <figure class="showcase__panel" [class.showcase__panel--tall]="i % 2 === 1"
+                    [class.showcase__panel--empty]="!mediaOf(key, i)">
+              @if (mediaOf(key, i); as media) {
+                <img class="showcase__img" [src]="media.image" [alt]="panel.title" loading="lazy" />
+              }
+              <!-- No picture is a deliberate state, not a gap: a panel about the product carries the operator's own
+                   screenshot or it carries nothing. A licensed photograph of somebody's living room standing in for
+                   the desk would be the one thing this page must not do. -->
+              <div class="showcase__scrim" aria-hidden="true"></div>
+              <figcaption class="showcase__words" nxReveal>
+                @if (panel.title) { <p class="showcase__title">{{ panel.title }}</p> }
+                @if (panel.body) { <p class="showcase__line">{{ panel.body }}</p> }
+              </figcaption>
             </figure>
           }
         </div>
       }
-    </nx-section>
-    }
-        }
-        @default {
-          <!-- A block the console has that this page has no layout for yet: the words it carries are shown plainly
-               rather than dropped, so nothing an operator writes is invisible to a visitor. -->
-          <nx-section surface="raised" [attr.anchor]="key">
-            <div class="close" nxReveal>
-              <div class="close__lead">
-                @if (text(key, 'eyebrow', '', '')) { <p class="close__eyebrow">{{ text(key, 'eyebrow', '', '') }}</p> }
-                @if (text(key, 'title', '', '')) { <h2 class="type-h2">{{ text(key, 'title', '', '') }}</h2> }
-                @if (text(key, 'body', '', '')) { <p class="close__body">{{ text(key, 'body', '', '') }}</p> }
-              </div>
-            </div>
-            @if (rows(key); as items) {
-              <ul class="limits__list">
-                @for (item of items; track $index) {
-                  <li>
-                    @if (item.title) { <strong>{{ item.title }}</strong> }
-                    @if (item.body) { {{ item.body }} }
-                    @if (item.label) { <span>{{ item.label }}: {{ item.value }}</span> }
-                  </li>
-                }
-              </ul>
+          }
+          @case ('projects') {
+      <!-- A statement, then the screen that proves it. Stacked rather than held: a picture that stays while the words
+           scroll past needs more room than these blocks have, and it leaves a band of nothing when the words are short. -->
+      @if (stackedOf(key); as blocks) {
+      <nx-section surface="raised" [attr.anchor]="key">
+        @for (block of blocks; track $index; let i = $index) {
+          <div class="stacked" [class.stacked--follow]="i > 0 && (block.title || block.body)" nxReveal>
+            @if (block.title) { <h2 class="type-h2 stacked__title">{{ block.title }}</h2> }
+            @if (block.body) { <p class="stacked__body">{{ block.body }}</p> }
+            @if (block.media; as media) {
+              <figure class="stacked__panel">
+                <img class="stacked__img" [src]="media.image" [alt]="block.title" loading="lazy" />
+              </figure>
             }
-          </nx-section>
+          </div>
+        }
+      </nx-section>
+      }
+          }
+          @default {
+            <!-- A block the console has that this page has no layout for yet: the words it carries are shown plainly
+                 rather than dropped, so nothing an operator writes is invisible to a visitor. -->
+            <nx-section surface="raised" [attr.anchor]="key">
+              <div class="close" nxReveal>
+                <div class="close__lead">
+                  @if (text(key, 'eyebrow', '', '')) { <p class="close__eyebrow">{{ text(key, 'eyebrow', '', '') }}</p> }
+                  @if (text(key, 'title', '', '')) { <h2 class="type-h2">{{ text(key, 'title', '', '') }}</h2> }
+                  @if (text(key, 'body', '', '')) { <p class="close__body">{{ text(key, 'body', '', '') }}</p> }
+                </div>
+              </div>
+              @if (rows(key); as items) {
+                <ul class="limits__list">
+                  @for (item of items; track $index) {
+                    <li>
+                      @if (item.title) { <strong>{{ item.title }}</strong> }
+                      @if (item.body) { {{ item.body }} }
+                      @if (item.label) { <span>{{ item.label }}: {{ item.value }}</span> }
+                    </li>
+                  }
+                </ul>
+              }
+            </nx-section>
+          }
         }
       }
-    }
 
-    <footer class="foot">
-      <p class="foot__brand">Enhance</p>
-      <p class="foot__line">{{ t('platform.foot', 'A workspace for real estate brokerages.') }}</p>
-    </footer>
+      <footer class="foot">
+        <p class="foot__brand">Enhance</p>
+        <p class="foot__line">{{ t('platform.foot', 'A workspace for real estate brokerages.') }}</p>
+      </footer>
+    }
   `,
   styleUrl: './platform-home.page.scss'
 })
 export class PlatformHomePage implements OnDestroy {
   readonly language = inject(LanguageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * Whether this page may draw itself yet. The build that writes the served HTML has no reader, so it renders in the
+   * default language; a visitor was served that finished page and watched it turn into their own. The page keeps its
+   * shape, and no words, until the browser has the reader's dictionary in hand: the initialiser has loaded it before
+   * the first render here, so the flip is one frame and never shows another language.
+   */
+  readonly ready = signal(false);
 
   private readonly seo = inject(SeoService);
   private readonly pendingTasks = inject(PendingTasks);
@@ -624,6 +637,8 @@ export class PlatformHomePage implements OnDestroy {
   });
 
   constructor() {
+    // afterNextRender never runs during the build, so the HTML a visitor is served stays the skeleton.
+    afterNextRender(() => this.ready.set(true));
     this.start();
     void this.loadPage();
     this.applySeo();

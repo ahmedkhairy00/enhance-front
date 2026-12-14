@@ -1,0 +1,91 @@
+/* The page's shape with no words in it. Every colour, space and radius comes from the token pipeline; the widths
+   here are proportions, because a skeleton is a silhouette of the page and not a second design of it. Logical
+   properties throughout, so an Arabic reader gets the mirror of the same silhouette rather than a left-to-right one
+   flipped after the fact. */
+
+:host {
+  display: block;
+}
+
+.sk {
+  min-block-size: 100vh;
+  background: var(--color-semantic-surface-page);
+}
+
+.sk__block {
+  display: block;
+  background: var(--color-semantic-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+/* A slow breath, so it reads as a page arriving rather than a page that failed to. Anyone who asked their device
+   for less motion gets the same blocks, still. */
+@media (prefers-reduced-motion: no-preference) {
+  .sk__block {
+    animation: sk-breathe 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes sk-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.sk__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  block-size: var(--size-header-height);
+  padding-inline: var(--space-8);
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.sk__brand { inline-size: 9rem; block-size: 1rem; }
+.sk__nav { inline-size: 14rem; block-size: 0.75rem; margin-inline-start: auto; }
+.sk__cta { inline-size: 13rem; block-size: 2.75rem; border-radius: var(--radius-md); }
+
+.sk__hero {
+  display: flex;
+  align-items: center;
+  min-block-size: 62vh;
+  padding-block: var(--space-24);
+}
+
+.sk__inner {
+  inline-size: 100%;
+  max-inline-size: var(--size-container);
+  margin-inline: auto;
+  padding-inline: var(--space-8);
+}
+
+.sk__eyebrow { inline-size: 22rem; max-inline-size: 60%; block-size: 0.6rem; }
+.sk__title { inline-size: 34rem; max-inline-size: 80%; block-size: clamp(2rem, 4vw, 3.5rem); margin-block-start: var(--space-6); }
+.sk__title--short { inline-size: 24rem; max-inline-size: 60%; margin-block-start: var(--space-2); }
+.sk__line { inline-size: 32rem; max-inline-size: 70%; block-size: 0.9rem; margin-block-start: var(--space-6); }
+.sk__line--short { inline-size: 22rem; max-inline-size: 50%; margin-block-start: var(--space-2); }
+.sk__button { inline-size: 15rem; block-size: 3rem; margin-block-start: var(--space-8); border-radius: var(--radius-md); }
+
+.sk__band {
+  padding-block: var(--space-24);
+  border-block-start: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.sk__band--tall { padding-block-end: var(--space-24); }
+
+.sk__heading { inline-size: 18rem; max-inline-size: 50%; block-size: 1.75rem; }
+
+.sk__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+  margin-block-start: var(--space-8);
+}
+
+.sk__card { block-size: 9rem; border-radius: var(--radius-md); }
+
+@media (max-width: 720px) {
+  .sk__cards { grid-template-columns: 1fr; }
+  .sk__nav { display: none; }
+  .sk__cta { inline-size: 8rem; }
+  .sk__hero { min-block-size: 56vh; }
+}
