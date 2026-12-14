@@ -10,6 +10,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
 import { PermissionsService } from '../../core/permissions.service';
 import { PLATFORM_CREATE, PLATFORM_DEACTIVATE, allows } from '../../core/platform-access';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 interface WorkspaceTotals { total: number; active: number; inactive: number; createdLast30Days: number }
 interface PlatformSummary {
@@ -32,7 +33,7 @@ interface CreateDraft { companyName: string; fullName: string; email: string; pa
  */
 @Component({
   selector: 'app-admin-platform',
-  imports: [DatePipe, DecimalPipe, NxField, NxButton, NxBrand],
+  imports: [DatePipe, DecimalPipe, NxField, NxButton, NxBrand, NxTableCards],
   templateUrl: './admin-platform.page.html',
   styleUrl: './admin-platform.page.scss'
 })

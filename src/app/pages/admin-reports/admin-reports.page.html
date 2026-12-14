@@ -38,7 +38,7 @@
         <h2 class="type-h2">{{ t('reports.recipients', 'Who receives it') }}</h2>
         <p class="hint">{{ t('reports.recipientsHint', 'Only an admin or a manager who holds the scheduled reports permission receives it. Turn the switch off in privileges and the name stops receiving.') }}</p>
         <div class="table-wrap">
-          <table class="table">
+          <table class="table" nxTableCards>
             <thead>
               <tr>
                 <th>{{ t('reports.name', 'Name') }}</th>
@@ -70,7 +70,7 @@
       <section class="panel">
         <h2 class="type-h2">{{ t('reports.cadences', 'When it goes out') }}</h2>
         <div class="table-wrap">
-          <table class="table">
+          <table class="table" nxTableCards>
             <thead>
               <tr>
                 <th>{{ t('reports.cadence', 'Report') }}</th>

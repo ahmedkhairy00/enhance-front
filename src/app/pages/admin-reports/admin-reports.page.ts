@@ -9,6 +9,7 @@ import { describeApiError } from '../../core/api-error';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxSection } from '../../shared/nx-section/nx-section';
+import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 
 interface Cadence { cadence: string; label: string; lastSentPeriod: string | null; nextDue: string | null }
 interface Recipient { id: string; name: string; email: string | null; role: string; receives: boolean }
@@ -25,7 +26,7 @@ interface ReportPreview { subject: string; periodLabel: string; range: string; h
  */
 @Component({
   selector: 'app-admin-reports',
-  imports: [RouterLink, NxSection, NxButton, NxBadge],
+  imports: [RouterLink, NxSection, NxButton, NxBadge, NxTableCards],
   templateUrl: './admin-reports.page.html',
   styleUrl: './admin-reports.page.scss'
 })

@@ -1557,5 +1557,6 @@
   "admin.vip": "VIP",
   "admin.vipOn": "ضع علامة VIP",
   "admin.vipOff": "أزل علامة VIP",
-  "platform.illustration": "صور توضيحية: تصوير معماري مرخّص، وليست مباني عملائنا."
+  "platform.illustration": "صور توضيحية: تصوير معماري مرخّص، وليست مباني عملائنا.",
+  "sales.noEnquiries": "لا توجد استفسارات مسندة إليك بعد."
 }
