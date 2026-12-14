@@ -12,3 +12,10 @@ playwright-report/
 
 # local credentials for the checks; see .env.example
 .env.local
+
+# Test output never sits in the repository root. A script that drives the browser writes its frames and its dumps into
+# artifacts/ (ignored above); anything it leaves at the root is junk that ends up in every diff built on the branch.
+/*.mjs
+/*.png
+/*.jpg
+/*.log
