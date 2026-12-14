@@ -29,7 +29,22 @@
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   background: var(--color-semantic-surface-raised);
   min-width: 0;
+  /* A figure is a way into the section that holds it, so the card is a link and says so: the border answers the
+     pointer, the chevron gives the direction, and the focus ring is the one every control on the site uses. */
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 150ms ease;
 }
+.kpi:hover { border-color: var(--color-semantic-text-accent); }
+.kpi__go {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  color: var(--color-semantic-text-accent);
+  line-height: 0;
+}
+html[dir='rtl'] .kpi__go { transform: scaleX(-1); }
 .kpi__icon { color: var(--color-semantic-text-accent); }
 .kpi__label {
   margin: 0;
@@ -52,6 +67,8 @@
 .grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
 
 .card {
+  /* A section opened from a figure or from the sidebar lands under the sticky bar rather than behind it. */
+  scroll-margin-block-start: var(--size-header-height);
   display: grid;
   gap: var(--space-3);
   align-content: start;
