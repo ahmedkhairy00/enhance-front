@@ -807,6 +807,11 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
   font-weight: var(--font-weight-regular);
 }
 
+/* An odd number of claims leaves the last one alone in a column, and the section stops reading as a set. It takes the
+   whole row instead, which is what the benefits block does with its closing language point. Written for any count,
+   because the operator adds and removes these rows from the console. */
+.limits__list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 html[dir='rtl'] .limits .limits__list li { font-family: var(--font-family-display-arabic); }
 
 @media (max-width: 900px) {
