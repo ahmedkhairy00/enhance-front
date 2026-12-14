@@ -244,6 +244,20 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
               <nx-field id="project-approval-authority" [label]="t('admin.approvalAuthority', 'Issued by')" formControlName="approvalAuthority" />
               <label class="check"><input type="checkbox" formControlName="isPublished" /> {{ t('admin.published', 'Published') }}</label>
               <label class="check"><input type="checkbox" formControlName="isFeatured" /> {{ t('admin.featured', 'Featured') }}</label>
+              @if (!editingProject()) {
+                <div class="project-photos">
+                  <nx-media-upload [directUpload]="false" [label]="t('admin.projectPhotos', 'Photographs (optional)')"
+                                   accept="image/*" (picked)="addProjectPhoto($event)" />
+                  <p class="muted-on-dark">{{ t('admin.projectPhotosHint', 'They go up as soon as the project is saved. If one fails, the project stays saved and the one that failed is named.') }}</p>
+                  @if (projectPhotos().length) {
+                    <ul class="photo-list">
+                      @for (photo of projectPhotos(); track photo.name) {
+                        <li>{{ projectPhotoLine(photo) }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
               <nx-button type="submit" size="lg" [busy]="savingProjectForm()">
                 {{ editingProject() ? t('admin.saveProject', 'Save project') : t('admin.createProject', 'Create project') }}
               </nx-button>
@@ -1043,6 +1057,49 @@ export class AdminBackofficePage implements OnInit {
   readonly projectFormOpen = signal(false);
   readonly editingProject = signal<string | null>(null);
   readonly savingProjectForm = signal(false);
+
+  /**
+   * Photographs chosen while the project does not exist yet. Held here and sent one at a time once the create has
+   * answered with an id, because a photograph is stored against a project. Nothing about saving depends on them.
+   */
+  readonly projectPhotos = signal<{ file: File; name: string; state: 'waiting' | 'uploading' | 'done' | 'failed'; percent: number; error: string | null }[]>([]);
+
+  addProjectPhoto(file: File | null): void {
+    if (!file) return;
+    this.projectPhotos.update(current => [...current, { file, name: file.name, state: 'waiting', percent: 0, error: null }]);
+  }
+
+  projectPhotoLine(photo: { name: string; state: string; percent: number; error: string | null }): string {
+    if (photo.state === 'failed') return `${photo.name}: ${photo.error ?? this.t('admin.photoFailed', 'That photograph was not uploaded.')}`;
+    if (photo.state === 'done') return `${photo.name}: ${this.t('propEdit.photoDone', 'Uploaded')}`;
+    if (photo.state === 'uploading') return `${photo.name}: ${this.t('propEdit.uploading', 'Uploading')}… ${photo.percent}%`;
+    return `${photo.name}: ${this.t('propEdit.photoWaiting', 'Waiting')}`;
+  }
+
+  /**
+   * Sends the chosen photographs to a project that now exists. It never throws: a failed picture is recorded against
+   * its own name and the rest carry on, because the project is already saved and losing one picture must not lose it.
+   */
+  private async uploadProjectPhotos(projectId: string): Promise<string[]> {
+    const pending = this.projectPhotos();
+    if (!pending.length) return [];
+    const failed: string[] = [];
+    for (const photo of pending) {
+      this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'uploading', percent: 0 } : item));
+      try {
+        await this.uploader.upload(photo.file, {
+          projectId,
+          onProgress: percent => this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, percent } : item))
+        });
+        this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'done', percent: 100 } : item));
+      } catch (error) {
+        const message = describeApiError(error, (key, fallback) => this.t(key, fallback));
+        failed.push(`${photo.name}: ${message}`);
+        this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'failed', error: message } : item));
+      }
+    }
+    return failed;
+  }
   readonly developers = signal<DeveloperAdmin[]>([]);
   readonly filterDeveloper = signal('');
   readonly visibleProjects = computed(() => {
@@ -1766,12 +1823,21 @@ export class AdminBackofficePage implements OnInit {
     };
     try {
       const id = this.editingProject();
-      if (id) await this.api.put(`/api/admin/projects/${id}`, body).toPromise();
-      else await this.api.post('/api/admin/projects', body).toPromise();
+      let photoFailures: string[] = [];
+      if (id) {
+        await this.api.put(`/api/admin/projects/${id}`, body).toPromise();
+      } else {
+        const created = await firstValueFrom(this.api.post<{ id: string; slug: string }>('/api/admin/projects', body));
+        // The project exists from here on. Whatever happens to its photographs, it is saved.
+        photoFailures = created?.id ? await this.uploadProjectPhotos(created.id) : [];
+      }
       await this.loadProjects();
       this.projectFormOpen.set(false);
       this.editingProject.set(null);
-      this.projectNotice.set(this.t('admin.projectSaved', 'Project saved.'));
+      this.projectPhotos.set([]);
+      this.projectNotice.set(photoFailures.length
+        ? `${this.t('admin.projectSavedSomePhotos', 'The project was saved, but these photographs were not uploaded:')} ${photoFailures.join('; ')}`
+        : this.t('admin.projectSaved', 'Project saved.'));
     } catch {
       this.projectNotice.set(this.t('admin.projectSaveFailed', 'That project was not saved. Check the fields and try again.'));
     } finally {
