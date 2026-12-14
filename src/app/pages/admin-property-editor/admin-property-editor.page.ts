@@ -333,7 +333,15 @@ export class AdminPropertyEditorPage implements OnInit {
   readonly pendingDeleteUnit = signal(false);
   readonly deleting = signal(false);
 
-  readonly publicUrl = computed(() => `${location.origin}/properties/${this.slug() ?? ''}`);
+  /**
+   * The unit on the workspace's own site. The site answers under /s/<workspace>, so a link without it works only in a
+   * browser that already carries the workspace and lands everyone else on the platform's page.
+   */
+  readonly publicUrl = computed(() => {
+    const slug = this.auth.workspace()?.slug;
+    const site = slug ? `/s/${slug}` : '';
+    return `${location.origin}${site}/properties/${this.slug() ?? ''}`;
+  });
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
 
