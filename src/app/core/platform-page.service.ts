@@ -23,11 +23,13 @@ export class PlatformPageService {
   /**
    * What the page renders: the blocks that are on, in the order the operator put them, in the visitor's language,
    * falling back field by field to the page's own words. Anonymous, because a visitor reads it before signing in.
+   *
+   * No client-side timeout. The page has already painted from its own words by the time this answers, so an answer
+   * that arrives late still belongs on the screen, and cutting the call off at eight seconds was the one thing that
+   * could leave a visitor on the wrong page for good. A read that fails leaves the page exactly as it was.
    */
   async readPublic(lang: string): Promise<PublicPage> {
-    return firstValueFrom(
-      this.api.get<PublicPage>('/api/content/platform/page', { lang }).pipe(timeout(8000))
-    );
+    return firstValueFrom(this.api.get<PublicPage>('/api/content/platform/page', { lang }));
   }
 
   /** Every block, including the ones switched off, with every language on the block and on each item. */
