@@ -60,6 +60,16 @@ html[dir='rtl'] {
   --font-h2-tracking: 0;
 }
 
+/* The eyebrow inside its own component could not reach the page's direction: the rule lived in the component's
+   styles, which are scoped to it, and an Arabic eyebrow kept the Latin tracking and the uppercase it does not have.
+   Written here it is one global rule and it applies wherever the eyebrow is used. */
+html[dir='rtl'] .eyebrow {
+  font-family: var(--font-family-arabic);
+  font-size: var(--font-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 button { font: inherit; }
