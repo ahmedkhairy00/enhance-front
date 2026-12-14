@@ -1,0 +1,89 @@
+/* The operator table at a desk: a dense grid, ruled by hairlines, header pinned. Nothing here changes the identity
+   of the console; the phone rules below only rearrange the same cells. */
+
+.op-table__wrap {
+  overflow-x: auto;
+}
+
+.op-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.op-table th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--color-semantic-surface-page);
+  font-size: var(--console-label-size);
+  letter-spacing: var(--console-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-muted-on-dark);
+  text-align: start;
+  padding: var(--console-cell-pad);
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  white-space: nowrap;
+}
+
+.op-table td {
+  padding: var(--console-cell-pad);
+  border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  vertical-align: middle;
+}
+
+.op-table .num,
+.op-table td.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below a phone width the same table is one card per row: every value on its own line with its column name beside
+   it. The header row leaves the screen but not the document, so a reader still hears which column a value is in. */
+@media (max-width: 600px) {
+  .op-table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .op-table,
+  .op-table tbody,
+  .op-table tr,
+  .op-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .op-table tr {
+    margin-block-end: var(--space-3);
+    border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .op-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .op-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: var(--console-label-size);
+    letter-spacing: var(--console-label-tracking);
+    text-transform: uppercase;
+    color: var(--color-semantic-text-muted-on-dark);
+  }
+
+  .op-table td.num {
+    text-align: start;
+  }
+}
