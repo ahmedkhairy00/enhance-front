@@ -126,9 +126,12 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           @case ('gate-gets') {
       <nx-section surface="light">
         <h2 class="type-h2" nxReveal>{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
-        <ul class="benefits">
+        <!-- The list arrives as one block. Item by item, a reader arriving at the section watched the rows fill in
+             one after another, and a capture of the page caught half of them still invisible and read as a broken
+             layout. The motion stays on the block, where it says the section has arrived. -->
+        <ul class="benefits" nxReveal>
           @for (item of benefitsRows(); track $index; let i = $index) {
-            <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1" [nxReveal]="i * 70">
+            <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1">
               @if (item.title) { <h3 class="benefit__title">{{ item.title }}</h3> }
               @if (item.body) { <p class="benefit__body">{{ item.body }}</p> }
             </li>
@@ -227,9 +230,9 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
             <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.limits.title', 'What it does not do') }}</h2>
             <p class="limits__body">{{ text('gate-nots', 'body', 'platform.limits.body', '') }}</p>
           </div>
-          <ul class="limits__list">
-            @for (line of limitsRows(); track $index; let i = $index) {
-              <li [nxReveal]="i * 60">{{ line.body || line.title }}</li>
+          <ul class="limits__list" nxReveal>
+            @for (line of limitsRows(); track $index) {
+              <li>{{ line.body || line.title }}</li>
             }
           </ul>
         </div>
