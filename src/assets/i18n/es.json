@@ -1557,5 +1557,6 @@
   "admin.vip": "VIP",
   "admin.vipOn": "Marcar como VIP",
   "admin.vipOff": "Quitar la marca VIP",
-  "platform.illustration": "Ilustración: fotografía de arquitectura con licencia, no son los edificios de nuestros clientes."
+  "platform.illustration": "Ilustración: fotografía de arquitectura con licencia, no son los edificios de nuestros clientes.",
+  "sales.noEnquiries": "Todavía no tienes consultas asignadas."
 }

@@ -1557,5 +1557,6 @@
   "admin.vip": "VIP",
   "admin.vipOn": "Als VIP markieren",
   "admin.vipOff": "VIP-Markierung entfernen",
-  "platform.illustration": "Illustration: lizenzierte Architekturfotografie, nicht die Gebäude unserer Kunden."
+  "platform.illustration": "Illustration: lizenzierte Architekturfotografie, nicht die Gebäude unserer Kunden.",
+  "sales.noEnquiries": "Ihnen sind noch keine Anfragen zugewiesen."
 }

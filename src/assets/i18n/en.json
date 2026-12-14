@@ -1557,5 +1557,6 @@
   "admin.vip": "VIP",
   "admin.vipOn": "Mark as VIP",
   "admin.vipOff": "Remove the VIP mark",
-  "platform.illustration": "Illustration: licensed architecture photography, not our clients' buildings."
+  "platform.illustration": "Illustration: licensed architecture photography, not our clients' buildings.",
+  "sales.noEnquiries": "No enquiries are assigned to you yet."
 }
