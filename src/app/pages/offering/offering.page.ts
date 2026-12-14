@@ -13,7 +13,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
   imports: [RouterLink, NxSection, NxEyebrow, NxButton],
   template: `
     @if (sections().length === 0) {
-      <nx-section surface="dark">
+      <nx-section surface="dark" data-empty-state="content-missing">
         <h1 class="type-display-xl">{{ t('nav.offering', 'What we offer') }}</h1>
         <p class="type-body-lg muted-on-dark lead">{{ failed() && inBrowser ? t('error.serverUnreachable', 'The server cannot be reached right now. Check your connection and try again in a moment.') : t('common.loading', 'Loading content') }}</p>
       </nx-section>
