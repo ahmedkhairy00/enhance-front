@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { RoleLabels } from '../../core/role-label';
 import { AuthService } from '../../core/auth.service';
@@ -10,6 +10,13 @@ import { LanguageService } from '../../core/language.service';
 import { AdminOverview, MapPoint, Reports } from '../../core/models';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { ThemeService } from '../../core/theme.service';
+
+/**
+ * Where a figure goes when it is pressed: the screen that holds the set it counts, and - for a role the API does not
+ * let into that screen - the panel on this page that shows the same set. A card never offers a screen that would
+ * refuse the person pressing it.
+ */
+interface KpiTarget { route: string; path: string; query?: Record<string, string>; fragment?: string; panel: string }
 
 interface Bar { label: string; leads: number; closed: number; x1: number; x2: number; y1: number; y2: number; w: number; cx: number }
 
@@ -23,12 +30,17 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
   imports: [DatePipe, DecimalPipe, RouterLink, NxBadge],
   template: `
     <div class="page">
+      @if (refused(); as path) {
+        <p class="refused" role="status">
+          {{ t('dash.notAllowed', 'That screen is not open to your role. Ask a workspace admin if you need it.') }}
+        </p>
+      }
       <header class="head">
         <div>
           <p class="eyebrow">{{ t('dash.eyebrow', 'BACK OFFICE') }}</p>
           <h1 class="type-h1">{{ t('dash.title', 'Today at a glance') }}</h1>
           <p class="head__sub">
-            {{ overview()?.tenant || t('dash.workspace', 'Workspace') }}
+            {{ overview()?.tenant || auth.workspace()?.slug || t('dash.workspace', 'Workspace') }}
             @if (auth.workspace()?.slug; as slug) {
               · <a class="head__site" [href]="'/s/' + slug" target="_blank" rel="noopener">{{ t('dash.yourSite', 'Your site') }}: /s/{{ slug }}</a>
             }
@@ -45,7 +57,8 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
       @if (reports(); as r) {
         <section class="kpis" [attr.aria-label]="t('dash.kpis', 'Key figures')">
           @for (kpi of kpis(); track kpi.key) {
-            <article class="kpi">
+            @let to = target(kpi.key);
+            <a class="kpi" [routerLink]="to.path" [queryParams]="to.query" [fragment]="to.fragment" (click)="opened(to)">
               <span class="kpi__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
                   @switch (kpi.key) {
@@ -62,7 +75,12 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
               <p class="kpi__label">{{ kpi.label }}</p>
               <p class="kpi__value">{{ kpi.value }}</p>
               @if (kpi.hint) { <p class="kpi__hint">{{ kpi.hint }}</p> }
-            </article>
+              <span class="kpi__go" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </span>
+            </a>
           }
         </section>
 
@@ -100,8 +118,10 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
 
-        @if (personal()) {
-          <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
+        <!-- The card that names the enquiries nobody has worked belongs on every dashboard, not only the personal
+             one: an admin's own dashboard is where he lands, and it was the one screen that never pointed at the
+             board. What differs by scope is the numbers, and the API already scopes those. -->
+        <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.needsLook', 'Needs a look') }}</h2>
               @if (newLeads()) {
@@ -121,10 +141,9 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             } @else {
               <p class="empty">{{ t('dash.needsLook.none', 'Nothing needs a look today.') }}</p>
             }
-          </section>
-        }
+        </section>
 
-          <section class="card" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
+          <section class="card" id="panel-pipeline" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.pipeline', 'Enquiries by status') }}</h2>
             </header>
@@ -143,7 +162,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
 
-          <section class="card" [attr.aria-label]="t('dash.bestSelling', 'Best-selling properties')">
+          <section class="card" id="panel-best-selling" [attr.aria-label]="t('dash.bestSelling', 'Best-selling properties')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.bestSelling', 'Best-selling properties') }}</h2>
             </header>
@@ -164,7 +183,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
             }
           </section>
 
-          <section class="card" [attr.aria-label]="t('dash.leaderboard', 'Broker leaderboard')">
+          <section class="card" id="panel-leaderboard" [attr.aria-label]="t('dash.leaderboard', 'Broker leaderboard')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.leaderboard', 'Broker leaderboard') }}</h2>
             </header>
@@ -233,7 +252,15 @@ export class AdminDashboardPage {
   private layer: any = null;
   private map: any = null;
 
+  /**
+   * The address the person was sent away from, when a guard moved them here. A screen they may not open says so on
+   * the page they land on, instead of leaving them to wonder which part of the address they mistyped.
+   */
+  readonly refused = signal<string | null>(null);
+  private readonly route = inject(ActivatedRoute);
+
   constructor() {
+    this.refused.set(this.route.snapshot.queryParamMap.get('refused'));
     // The figures are picked by what the API allows, so the answer has to be in hand before the first call: asked any
     // earlier, both routes look refused and the panel shows an error on a screen the person is allowed to open.
     void (async () => {
@@ -249,6 +276,52 @@ export class AdminDashboardPage {
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
+
+  /**
+   * The section each figure counts, keyed by the API's own name for it. The first entry is the screen; when the API
+   * does not let this person into that screen, the panel below is where the same set is shown, so pressing a figure
+   * always arrives somewhere that holds it rather than at a screen that would turn the person away.
+   */
+  private readonly kpiTargets: Record<string, KpiTarget> = {
+    soldValue: { route: '/api/admin/properties', path: '/admin/properties', query: { status: 'sold' }, panel: 'panel-best-selling' },
+    pipelineValue: { route: '/api/admin/properties', path: '/admin/properties', query: { status: 'available' }, panel: 'panel-best-selling' },
+    leads: { route: '/api/admin/leads', path: '/admin/backoffice', fragment: 'leads', panel: 'panel-pipeline' },
+    conversion: { route: '/api/admin/leads', path: '/admin/backoffice', fragment: 'leads', panel: 'panel-pipeline' },
+    properties: { route: '/api/admin/properties', path: '/admin/properties', panel: 'panel-best-selling' },
+    avgPrice: { route: '/api/admin/properties', path: '/admin/properties', query: { visibility: 'published' }, panel: 'panel-best-selling' },
+    users: { route: '/api/admin/users', path: '/admin/backoffice', fragment: 'people', panel: 'panel-leaderboard' }
+  };
+
+  /**
+   * A section that is drawn only once its own data arrives is not in the page yet when the router does its single
+   * scroll, which leaves the person at the top of the screen they asked for. So the section is looked for again after
+   * it appears - the same patience the sidebar uses when it opens a section.
+   */
+  opened(to: { fragment?: string }): void {
+    const id = to.fragment;
+    if (!id) return;
+    let tries = 0;
+    const reveal = (): void => {
+      const target = document.getElementById(id);
+      // The page above a section grows as its own rows arrive, which pushes the section back out of view after the
+      // first scroll. So it is put back while that settles, and the watching stops on its own.
+      if (target) {
+        const top = target.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight / 2) target.scrollIntoView({ block: 'start' });
+      }
+      if (++tries > 25) return;
+      setTimeout(reveal, 100);
+    };
+    setTimeout(reveal, 120);
+  }
+
+  /** Where this figure leads for this person, answered by the same route answer every guarded screen asks. */
+  target(key: string): { path: string; query: Record<string, string>; fragment?: string } {
+    const to = this.kpiTargets[key];
+    if (!to) return { path: '/admin/dashboard', query: {} };
+    if (this.permissions.can('GET', to.route)) return { path: to.path, query: to.query ?? {}, fragment: to.fragment };
+    return { path: '/admin/dashboard', query: {}, fragment: to.panel };
+  }
 
   /** The server labels its figures in English; the screen says them in the reader's language. */
   readonly kpis = computed(() => {
@@ -407,6 +480,10 @@ export class AdminDashboardPage {
       if (!figures) { this.error.set(null); return; }
       if (!reports) this.error.set(this.t('dash.noData', 'The figures could not be read just now.'));
     } catch (error) {
+      // A session that has just ended is not this workspace refusing anything: the frame is already sending the
+      // person to the sign-in page, and a sentence about withheld figures would be the last thing they read before
+      // it, blaming their own workspace for a refusal it did not make.
+      if (!this.auth.token()) { this.error.set(null); return; }
       // A refusal is not a fault: refreshing will never fix it, and telling somebody to refresh turns a
       // permission into a broken product. Say which of the two happened.
       const status = (error as { status?: number })?.status;

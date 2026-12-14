@@ -7,7 +7,7 @@ import { RoleLabels } from '../../core/role-label';
 import { MediaUrlPipe, mediaUrl } from '../../core/media-url';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
-import { AdminOverview, AdminUser, Campaign, DeveloperAdmin, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
+import { AdminOverview, AdminUser, AssignablePerson, Campaign, DeveloperAdmin, Entitlement, Lead, Media, MissingTranslation, PagedResult, ProjectAdmin, Reports, RoutingRow, SitePage } from '../../core/models';
 import { PermissionsService } from '../../core/permissions.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -19,6 +19,7 @@ import { ThemeService } from '../../core/theme.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
+import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
 interface ContentPageSummary { id: string; slug: string; title: string; isPublished: boolean; sections: number }
@@ -53,9 +54,15 @@ interface PrivilegeModuleView { key: string; label: string; rows: PrivilegeRow[]
 
 interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key?: string; label?: string }
 
+/** Server sentences that carry no machine-readable code yet, mapped to the code their wording stands for. */
+const SERVER_MESSAGE_CODES: Record<string, string> = {
+  'That email already has an account on the platform.': 'email.exists',
+  'That email already has an account.': 'email.exists'
+};
+
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload],
   template: `
     <div class="container page">
       <header class="top">
@@ -67,7 +74,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <h1 class="type-h1">{{ t('admin.title', 'Everything, in one place') }}</h1>
           <p class="muted-on-dark">
             @if (auth.workspaceName(); as workspace) { <span class="top__workspace">{{ workspace }}</span> · }
-            {{ auth.user()?.fullName }} · {{ roleLabels.text(auth.user()?.roles, auth.user()?.roleLabels) }}
+            {{ auth.user()?.fullName }} · {{ roleLabels.workspaceText(auth.user()?.roles, auth.user()?.roleLabels) }}
           </p>
         </div>
         <div class="top__actions">
@@ -92,6 +99,49 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
       @if (can('/api/admin/users')) {
       <section class="panel" id="people">
         <h2 class="type-h2">{{ t('admin.people', 'People') }}</h2>
+
+        <!-- The one thing a new workspace needs first: a way to add the people who work in it. -->
+        <!-- (submit), not (ngSubmit): this form carries no formGroup, so Angular binds a plain DOM event and
+             ngSubmit would never fire. The default action is stopped so the page is not reloaded. -->
+        <form class="add-person" (submit)="addPerson($event)">
+          <h3 class="type-h3">{{ t('admin.addPerson', 'Add a person') }}</h3>
+          <p class="muted-on-dark">{{ t('admin.addPersonHint', 'They sign in with this email and the password you set here, and change it from their own password screen.') }}</p>
+          @for (round of [personFormRound()]; track round) {
+            <div class="add-person__grid">
+              <nx-field id="new-person-name" [label]="t('admin.name', 'Name')" [required]="true"
+                [error]="personError('fullName')" [(value)]="newName" />
+              <nx-field id="new-person-email" type="email" [label]="t('form.email', 'Email')" [required]="true"
+                [error]="personError('email')" [(value)]="newEmail" />
+              <nx-field id="new-person-job" [label]="t('admin.jobTitle', 'Job title')"
+                [error]="personError('jobTitle')" [(value)]="newJob" />
+              <nx-field id="new-person-password" type="password" [label]="t('admin.tempPassword', 'Password you give them')"
+                [hint]="t('admin.tempPasswordHint', 'At least eight characters.')" [required]="true"
+                [error]="personError('password')" [(value)]="newPassword" />
+              <label class="add-person__select">
+                <span class="add-person__label">{{ t('admin.role', 'Role') }}</span>
+                <select [value]="newRole()" (change)="newRole.set($any($event.target).value)">
+                  @for (role of assignableRoles; track role) {
+                    <option [value]="role">{{ roleLabels.one(role) }}</option>
+                  }
+                </select>
+                @if (personError('role')) { <span class="add-person__error" role="alert">{{ personError('role') }}</span> }
+              </label>
+            </div>
+          }
+          @if (personMessage()) {
+            <p class="notice" [class.notice--bad]="personFailed()" role="status">{{ personMessage() }}</p>
+          }
+          <div class="add-person__photo">
+            <nx-avatar [src]="newPhotoPreview()" [name]="newName() || newEmail() || '?'" [size]="44" />
+            <div class="add-person__photoText">
+              <nx-media-upload [directUpload]="false" [label]="t('admin.photoOptional', 'Photo (optional)')"
+                               accept="image/*" (picked)="chooseNewPhoto($event)" />
+              <p class="add-person__photoHint">{{ t('admin.photoOptionalHint', 'Left empty, the person keeps their initials until you add a photo from their row.') }}</p>
+            </div>
+          </div>
+          <nx-button type="submit" [busy]="addingPerson()">{{ t('admin.addPersonAction', 'Add the person') }}</nx-button>
+        </form>
+
         <div class="table-wrap">
           <table class="table">
             <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
@@ -101,13 +151,11 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
                   <td><nx-avatar [src]="user.avatarUrl" [name]="user.fullName" [size]="36" /></td>
                   <td>{{ user.fullName }}</td>
                   <td>{{ user.email }}</td>
-                  <td>{{ roleLabels.text(user.roles, user.roleLabels) }}</td>
+                  <td>{{ roleLabels.workspaceText(user.roles, user.roleLabels) }}</td>
                   <td><nx-badge [tone]="user.isActive ? 'available' : 'sold'">{{ user.isActive ? 'active' : 'disabled' }}</nx-badge></td>
                   <td>
-                    <label class="avatar-pick">
-                      <input type="file" accept="image/*" (change)="uploadAvatar(user.id, $event)" />
-                      <span>{{ t('admin.choose', 'Choose') }}</span>
-                    </label>
+                    <nx-media-upload [directUpload]="false" [label]="t('admin.choose', 'Choose')"
+                                     accept="image/*" (picked)="uploadAvatar(user.id, $event)" />
                   </td>
                 </tr>
               }
@@ -172,7 +220,13 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               </div>
               <div class="field">
                 <label class="field__label" for="project-completion">{{ t('admin.completion', 'Completion') }}</label>
-                <input id="project-completion" class="field__control" type="date" formControlName="completionDate" />
+                <!-- A typed date, in the order this product writes dates. The browser's own date box prints its
+                     format from the browser's locale, so an Egyptian operator on an English browser was asked for
+                     mm/dd/yyyy on his own product. -->
+                <input id="project-completion" class="field__control" type="text" inputmode="numeric"
+                  [placeholder]="t('admin.datePlaceholder', 'dd/mm/yyyy')" formControlName="completionDate"
+                  [attr.aria-describedby]="'project-completion-hint'" />
+                <p class="muted-on-dark" id="project-completion-hint">{{ t('admin.dateHint', 'Day, then month, then year: 31/12/2026.') }}</p>
               </div>
               <div class="field">
                 <label class="field__label" for="project-status">{{ t('admin.status', 'Status') }}</label>
@@ -190,6 +244,20 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
               <nx-field id="project-approval-authority" [label]="t('admin.approvalAuthority', 'Issued by')" formControlName="approvalAuthority" />
               <label class="check"><input type="checkbox" formControlName="isPublished" /> {{ t('admin.published', 'Published') }}</label>
               <label class="check"><input type="checkbox" formControlName="isFeatured" /> {{ t('admin.featured', 'Featured') }}</label>
+              @if (!editingProject()) {
+                <div class="project-photos">
+                  <nx-media-upload [directUpload]="false" [label]="t('admin.projectPhotos', 'Photographs (optional)')"
+                                   accept="image/*" (picked)="addProjectPhoto($event)" />
+                  <p class="muted-on-dark">{{ t('admin.projectPhotosHint', 'They go up as soon as the project is saved. If one fails, the project stays saved and the one that failed is named.') }}</p>
+                  @if (projectPhotos().length) {
+                    <ul class="photo-list">
+                      @for (photo of projectPhotos(); track photo.name) {
+                        <li>{{ projectPhotoLine(photo) }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
               <nx-button type="submit" size="lg" [busy]="savingProjectForm()">
                 {{ editingProject() ? t('admin.saveProject', 'Save project') : t('admin.createProject', 'Create project') }}
               </nx-button>
@@ -274,10 +342,40 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
           <table class="table">
             <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
+              @if (!leads().length) {
+                <tr><td colspan="7" class="muted-on-dark">{{ t('admin.noLeads', 'No enquiries yet. One sent from your site lands here with the unit it came from.') }}</td></tr>
+              }
               @for (lead of leads(); track lead.id) {
                 <tr>
                   <td>{{ lead.name }}<br /><span class="muted-on-dark">{{ lead.email }}</span></td>
-                  <td>{{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}</td>
+                  <td>
+                    @if (canAssign()) {
+                      <select class="assign" [disabled]="assigning() === lead.id"
+                              [attr.aria-label]="t('admin.assignTo', 'Hand this enquiry to')"
+                              (change)="assignLead(lead, $any($event.target).value)">
+                        <option value="" [selected]="!lead.ownerId">{{ t('admin.unassigned', 'Unassigned') }}</option>
+                        @if (lead.ownerId && !onTeam(lead.ownerId)) {
+                          <option [value]="lead.ownerId" selected>{{ lead.ownerName }}</option>
+                        }
+                        @for (person of assignable(); track person.id) {
+                          <option [value]="person.id" [selected]="person.id === lead.ownerId">{{ person.name }}</option>
+                        }
+                      </select>
+                      <!-- A workspace with nobody to hand work to says so, instead of showing a dropdown that opens on
+                           the name already there and nothing else. -->
+                      @if (!assignable().length) {
+                        <span class="assign-note">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
+                      }
+                      <!-- Only a person's move is named. The row an enquiry was created on was placed by the routing
+                           rule, which is not somebody, and printing its internal name in an Arabic console is the
+                           wrong language in the wrong place. -->
+                      @if (lead.lastMovedByName) {
+                        <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
+                      }
+                    } @else {
+                      {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
+                    }
+                  </td>
                   <td>{{ lead.propertyTitle || '—' }}</td>
                   <td>
                     {{ lead.nextStep || '—' }}
@@ -297,6 +395,8 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
             </tbody>
                   </table>
         </div>
+        @if (assignNotice()) { <p class="muted-on-dark" role="status">{{ assignNotice() }}</p> }
+        @if (assignError()) { <p class="muted-on-dark" role="alert">{{ assignError() }}</p> }
       </section>
 
       @if (can('/api/billing/subscription') && plan(); as p) {
@@ -699,6 +799,7 @@ interface PendingReset { kind: 'row' | 'module' | 'all'; moduleKey?: string; key
   `,
   styleUrl: './admin-backoffice.page.scss'
 })
+
 export class AdminBackofficePage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
@@ -719,12 +820,182 @@ export class AdminBackofficePage implements OnInit {
   readonly overview = signal<AdminOverview | null>(null);
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
+
+  // ---------------------------------------------------------------- adding a person
+  /**
+   * The roles a new person can be given, in the order the product means them. Admin is not one of them: a workspace
+   * has one Admin, its owner, and the API refuses a second one rather than creating somebody the owner cannot switch
+   * off. The list is the API's own role set, and a role the server has never heard of is refused with a field message.
+   */
+  readonly assignableRoles = ['Manager', 'Sales', 'Editor', 'Customer'];
+  readonly newName = signal('');
+  readonly newEmail = signal('');
+  readonly newJob = signal('');
+  readonly newRole = signal('Sales');
+  readonly newPassword = signal('');
+  readonly addingPerson = signal(false);
+
+  /**
+   * The photo chosen on the form. It is held here rather than sent with the create call, because the picture is
+   * stored against a person and that person has no id until the create has answered. Optional at every step: no
+   * photo means the initials avatar exactly as before, and a photo that fails to save cannot undo the account.
+   */
+  readonly newPhoto = signal<File | null>(null);
+  readonly newPhotoPreview = signal<string | null>(null);
+
+  chooseNewPhoto(file: File | null): void {
+    const previous = this.newPhotoPreview();
+    if (previous) URL.revokeObjectURL(previous);
+    this.newPhoto.set(file ?? null);
+    this.newPhotoPreview.set(file ? URL.createObjectURL(file) : null);
+  }
+  readonly personMessage = signal('');
+  readonly personFailed = signal(false);
+  /** The server's own refusals, on the box it named, so a seat limit or a taken email reads where the person is typing. */
+  readonly personFieldErrors = signal<Record<string, string>>({});
+  /** Bumped after a save so the fields are built fresh, without the error state of the form that was just sent. */
+  readonly personFormRound = signal(0);
+
+  personError(field: string): string | null { return this.personFieldErrors()[field] ?? null; }
+
+  async addPerson(event?: Event): Promise<void> {
+    event?.preventDefault();
+    if (this.addingPerson()) return;
+    this.addingPerson.set(true);
+    this.personFieldErrors.set({});
+    this.personMessage.set('');
+    try {
+      const created = await firstValueFrom(this.api.post<{ id: string }>('/api/admin/users', {
+        email: this.newEmail().trim(),
+        fullName: this.newName().trim() || this.newEmail().trim(),
+        password: this.newPassword(),
+        role: this.newRole(),
+        jobTitle: this.newJob().trim() || null
+      }));
+      // The account exists before the picture is tried, through the same uploader the person's own row uses.
+      const photo = this.newPhoto();
+      let photoSaved = false;
+      if (photo && created?.id) {
+        const form = new FormData();
+        form.append('file', photo);
+        try {
+          await firstValueFrom(this.api.upload(`/api/admin/users/${created.id}/avatar`, form));
+          photoSaved = true;
+        } catch {
+          photoSaved = false;
+        }
+      }
+      this.personMessage.set(photo
+        ? (photoSaved
+            ? this.t('admin.personAddedWithPhoto', 'The person was added with their photo.')
+            : this.t('admin.personAddedPhotoFailed', 'The person was added, but the photo was not saved. Add it from their row.'))
+        : this.t('admin.personAdded', 'The person was added. They sign in with the password you set.'));
+      this.personFailed.set(false);
+      this.chooseNewPhoto(null);
+      this.newName.set(''); this.newEmail.set(''); this.newJob.set(''); this.newPassword.set('');
+      this.personFormRound.update(n => n + 1);
+      const page = await firstValueFrom(this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 200 }));
+      this.users.set(page?.items ?? []);
+    } catch (error) {
+      const body = (error as {
+        error?: {
+          errors?: Record<string, string[]>;
+          errorCodes?: Record<string, { code?: string } | undefined>;
+          detail?: string;
+          title?: string;
+        };
+      }).error;
+      const fields: Record<string, string> = {};
+      for (const [key, value] of Object.entries(body?.errors ?? {})) {
+        // The API sends a code beside the sentence so a screen never has to read English to know what happened.
+        // A code this console has wording for is shown in the console's language; anything else keeps the server's
+        // sentence rather than inventing one.
+        const code = body?.errorCodes?.[key]?.code;
+        // Two endpoints still send this one without a code, so its sentence is recognised by its own wording until
+        // the API carries the code. Anything unrecognised keeps the server's sentence rather than a guess.
+        const fromCode = code ? this.t(`error.code.${code}`, '') : '';
+        const fromMessage = SERVER_MESSAGE_CODES[value?.[0] ?? ''];
+        // A code this console has no wording for is not an answer: the sentence it stands for may still be known.
+        const translated = fromCode || (fromMessage ? this.t(`error.code.${fromMessage}`, '') : '');
+        fields[key] = translated || value?.[0] || '';
+      }
+      this.personFieldErrors.set(fields);
+      const named = Object.keys(fields).length > 0;
+      this.personFailed.set(true);
+      // A seat limit or a workspace rule is not a field, so it is said in words above the button rather than lost.
+      this.personMessage.set(named ? '' : (body?.detail ?? describeApiError(error, (key, fallback) => this.t(key, fallback))));
+    } finally {
+      this.addingPerson.set(false);
+    }
+  }
   readonly leads = signal<Lead[]>([]);
 
   /**
    * The VIP mark on a person, set from the row he is on. It is the admin's own judgement and it is what the VIP
    * campaign goes to, so it is saved the moment it is pressed and the row only changes once the server has taken it.
    */
+  readonly assigning = signal<string | null>(null);
+  readonly assignNotice = signal<string | null>(null);
+  readonly assignError = signal<string | null>(null);
+
+  /**
+   * The people this person may hand an enquiry to, asked of the API directly.
+   *
+   * It used to read the routing board, which only lists people in the Sales and Manager roles. A workspace whose only
+   * account was its admin therefore got a dropdown with nothing in it but the name already on the row: the control
+   * looked broken because there was nobody behind it. This list is the answer the assign endpoint itself accepts -
+   * every person in reach who can hold an enquiry - so the picker can neither offer somebody the server refuses nor
+   * hide somebody it would take.
+   */
+  readonly assignable = signal<AssignablePerson[]>([]);
+
+  /** The API decides who may hand work out; ask it rather than keeping a copy of the rule here. */
+  readonly canAssign = computed(() => this.permissions.routes().some(route =>
+    route.method.toUpperCase() === 'PUT' && route.allowed && /^\/api\/admin\/leads\/\{[^}]+\}\/owner$/.test(route.path)));
+
+  onTeam(ownerId: string): boolean { return this.assignable().some(person => person.id === ownerId); }
+
+  async loadAssignable(): Promise<void> {
+    try {
+      const result = await firstValueFrom(this.api.get<{ people: AssignablePerson[] }>('/api/admin/leads/assignable'));
+      this.assignable.set(result?.people ?? []);
+    } catch {
+      this.assignable.set([]);
+    }
+  }
+
+  async assignLead(lead: Lead, ownerId: string): Promise<void> {
+    if (ownerId === (lead.ownerId ?? '')) return;
+    const person = this.assignable().find(row => row.id === ownerId);
+    this.assigning.set(lead.id);
+    this.assignError.set(null);
+    this.assignNotice.set(null);
+    try {
+      // The owner the screen was showing goes with the request. If somebody else moved this enquiry while it was on
+      // screen, the API refuses by name instead of letting the second move silently overwrite the first.
+      const saved = await firstValueFrom(this.api.put<{ ownerId: string | null; ownerName: string | null; movedBy: string }>(
+        `/api/admin/leads/${lead.id}/owner`, { ownerId: ownerId || null, sawOwnerId: lead.ownerId ?? '' }));
+      this.leads.set(this.leads().map(row => row.id === lead.id
+        ? { ...row, ownerId: saved?.ownerId ?? null, ownerName: saved?.ownerName ?? null, lastMovedByName: saved?.movedBy ?? null }
+        : row));
+      this.assignNotice.set(ownerId
+        ? `${this.t('admin.assigned', 'Handed to')} ${saved?.ownerName ?? person?.name ?? ''}`.trim()
+        : this.t('admin.assignedNobody', 'Back in the unassigned pool.'));
+      await Promise.all([this.loadRouting(), this.loadAssignable()]);
+    } catch (error) {
+      const body = (error as { error?: { detail?: string; errorCode?: string } })?.error;
+      const detail = body?.detail;
+      this.assignError.set(
+        body?.errorCode === 'lead.moved_on'
+          ? this.t('admin.assignMovedOn', 'Somebody else moved this enquiry while you were looking at it. Reload the board to see who has it now.')
+          : detail || this.t('admin.assignFailed', 'That enquiry could not be handed to that person.'));
+      // The board on screen is now older than the server, so re-read it rather than leave a row that disagrees.
+      if (body?.errorCode === 'lead.moved_on') await this.refresh();
+    } finally {
+      this.assigning.set(null);
+    }
+  }
+
   async toggleLeadVip(lead: Lead): Promise<void> {
     try {
       await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/vip`, { isVip: !lead.isVip }));
@@ -786,6 +1057,49 @@ export class AdminBackofficePage implements OnInit {
   readonly projectFormOpen = signal(false);
   readonly editingProject = signal<string | null>(null);
   readonly savingProjectForm = signal(false);
+
+  /**
+   * Photographs chosen while the project does not exist yet. Held here and sent one at a time once the create has
+   * answered with an id, because a photograph is stored against a project. Nothing about saving depends on them.
+   */
+  readonly projectPhotos = signal<{ file: File; name: string; state: 'waiting' | 'uploading' | 'done' | 'failed'; percent: number; error: string | null }[]>([]);
+
+  addProjectPhoto(file: File | null): void {
+    if (!file) return;
+    this.projectPhotos.update(current => [...current, { file, name: file.name, state: 'waiting', percent: 0, error: null }]);
+  }
+
+  projectPhotoLine(photo: { name: string; state: string; percent: number; error: string | null }): string {
+    if (photo.state === 'failed') return `${photo.name}: ${photo.error ?? this.t('admin.photoFailed', 'That photograph was not uploaded.')}`;
+    if (photo.state === 'done') return `${photo.name}: ${this.t('propEdit.photoDone', 'Uploaded')}`;
+    if (photo.state === 'uploading') return `${photo.name}: ${this.t('propEdit.uploading', 'Uploading')}… ${photo.percent}%`;
+    return `${photo.name}: ${this.t('propEdit.photoWaiting', 'Waiting')}`;
+  }
+
+  /**
+   * Sends the chosen photographs to a project that now exists. It never throws: a failed picture is recorded against
+   * its own name and the rest carry on, because the project is already saved and losing one picture must not lose it.
+   */
+  private async uploadProjectPhotos(projectId: string): Promise<string[]> {
+    const pending = this.projectPhotos();
+    if (!pending.length) return [];
+    const failed: string[] = [];
+    for (const photo of pending) {
+      this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'uploading', percent: 0 } : item));
+      try {
+        await this.uploader.upload(photo.file, {
+          projectId,
+          onProgress: percent => this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, percent } : item))
+        });
+        this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'done', percent: 100 } : item));
+      } catch (error) {
+        const message = describeApiError(error, (key, fallback) => this.t(key, fallback));
+        failed.push(`${photo.name}: ${message}`);
+        this.projectPhotos.update(current => current.map(item => item === photo ? { ...item, state: 'failed', error: message } : item));
+      }
+    }
+    return failed;
+  }
   readonly developers = signal<DeveloperAdmin[]>([]);
   readonly filterDeveloper = signal('');
   readonly visibleProjects = computed(() => {
@@ -810,7 +1124,7 @@ export class AdminBackofficePage implements OnInit {
     if (!this.auth.user()) await this.auth.restore();
     if (!this.auth.isAuthenticated()) { await this.router.navigateByUrl('/admin/login'); return; }
     await this.refresh();
-    await Promise.all([this.loadPlan(), this.loadCatalogue(), this.loadReports(), this.loadRouting()]);
+    await Promise.all([this.loadPlan(), this.loadCatalogue(), this.loadReports(), this.loadRouting(), this.loadAssignable()]);
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -1121,9 +1435,8 @@ export class AdminBackofficePage implements OnInit {
     }
   }
 
-  async uploadAvatar(userId: string, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+  /** The picture the uploader hands back once it has been cropped and turned, stored against that person. */
+  async uploadAvatar(userId: string, file: File): Promise<void> {
     if (!file) return;
     const form = new FormData();
     form.append('file', file);
@@ -1132,8 +1445,6 @@ export class AdminBackofficePage implements OnInit {
       await this.refresh();
     } catch {
       this.uploadMessage.set(this.t('admin.avatarFailed', 'The photo was not saved. Use a JPG, PNG or WebP image.'));
-    } finally {
-      input.value = '';
     }
   }
 
@@ -1182,7 +1493,7 @@ export class AdminBackofficePage implements OnInit {
     this.sectionMessage.set(null);
     if (!slug) { this.sectionDrafts.set([]); return; }
     try {
-      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`).toPromise();
+      const page = await this.api.get<SitePage>(`/api/admin/content/pages/${slug}`, { lang: this.sectionLanguage() }).toPromise();
       this.sectionDrafts.set((page?.sections ?? []).map(section => ({
         id: section.id,
         key: section.key,
@@ -1207,7 +1518,16 @@ export class AdminBackofficePage implements OnInit {
     }
   }
 
-  setSectionLanguage(code: string): void { this.sectionLanguage.set(code); }
+  /**
+   * The dropdown names the language every save writes. The boxes have to follow it, or an owner typing Arabic is
+   * reading the default language over his own words: the read answers in the language asked for, and asking again is
+   * what puts that language on the screen.
+   */
+  setSectionLanguage(code: string): void {
+    if (code === this.sectionLanguage()) return;
+    this.sectionLanguage.set(code);
+    void this.setContentPage(this.contentPage());
+  }
 
   setDraftField(id: string, field: 'eyebrow' | 'title' | 'subtitle' | 'body' | 'imageUrl', value: string): void {
     this.sectionDrafts.update(list => list.map(draft => draft.id === id ? { ...draft, [field]: value } : draft));
@@ -1443,12 +1763,32 @@ export class AdminBackofficePage implements OnInit {
     this.projectNotice.set(null);
   }
 
+  /** A stored date, printed in the order this product writes dates: day, then month, then year. */
+  private dmy(iso: string | null | undefined): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+    return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+  }
+
+  /** Back to the one shape the API stores. A date that does not exist is refused rather than rolled into the next month. */
+  private isoFromDmy(text: string): string | null | 'bad' {
+    const trimmed = text.trim();
+    if (!trimmed) return null;
+    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+    if (!match) return 'bad';
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return 'bad';
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
   editProject(project: ProjectAdmin): void {
     this.editingProject.set(project.id);
     this.projectForm.reset({
       name: project.name, slug: project.slug, city: project.city, district: project.district,
       developer: project.developer ?? '', developerId: project.developerId ?? '', description: project.description ?? '',
-      completionDate: project.completionDate ?? '', status: project.status,
+      completionDate: this.dmy(project.completionDate), status: project.status,
       approvalReference: project.approvalReference ?? '', approvalAuthority: project.approvalAuthority ?? '',
       isPublished: project.isPublished, isFeatured: project.isFeatured
     });
@@ -1467,23 +1807,37 @@ export class AdminBackofficePage implements OnInit {
       this.projectNotice.set(this.t('admin.projectNeedsNameAndCity', 'A project needs a name and a city.'));
       return;
     }
+    const completion = this.isoFromDmy(String(value.completionDate ?? ''));
+    if (completion === 'bad') {
+      this.projectNotice.set(this.t('admin.completionBad', 'Completion date: day, then month, then year, like 31/12/2026.'));
+      return;
+    }
     this.savingProjectForm.set(true);
     this.projectNotice.set(null);
     const body = {
       name: value.name.trim(), description: value.description || null, city: value.city.trim(),
       district: value.district || '', developer: value.developer || null, developerId: value.developerId || null,
-      completionDate: value.completionDate || null, status: value.status,
+      completionDate: completion, status: value.status,
       isPublished: !!value.isPublished, isFeatured: !!value.isFeatured, slug: value.slug || null,
       approvalReference: value.approvalReference?.trim() || null, approvalAuthority: value.approvalAuthority?.trim() || null
     };
     try {
       const id = this.editingProject();
-      if (id) await this.api.put(`/api/admin/projects/${id}`, body).toPromise();
-      else await this.api.post('/api/admin/projects', body).toPromise();
+      let photoFailures: string[] = [];
+      if (id) {
+        await this.api.put(`/api/admin/projects/${id}`, body).toPromise();
+      } else {
+        const created = await firstValueFrom(this.api.post<{ id: string; slug: string }>('/api/admin/projects', body));
+        // The project exists from here on. Whatever happens to its photographs, it is saved.
+        photoFailures = created?.id ? await this.uploadProjectPhotos(created.id) : [];
+      }
       await this.loadProjects();
       this.projectFormOpen.set(false);
       this.editingProject.set(null);
-      this.projectNotice.set(this.t('admin.projectSaved', 'Project saved.'));
+      this.projectPhotos.set([]);
+      this.projectNotice.set(photoFailures.length
+        ? `${this.t('admin.projectSavedSomePhotos', 'The project was saved, but these photographs were not uploaded:')} ${photoFailures.join('; ')}`
+        : this.t('admin.projectSaved', 'Project saved.'));
     } catch {
       this.projectNotice.set(this.t('admin.projectSaveFailed', 'That project was not saved. Check the fields and try again.'));
     } finally {

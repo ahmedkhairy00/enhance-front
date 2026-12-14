@@ -137,7 +137,7 @@ const LANGUAGES = [
 
               @if (hasItems(s.key)) {
                 <h3 class="type-h3">{{ t('pageEditor.items', 'Items') }}</h3>
-                <p class="muted-on-dark">{{ t('pageEditor.itemsHint', 'Each item is its own title and body, and its own picture if it has one. Removing an item removes it from the page.') }}</p>
+                <p class="muted-on-dark">{{ itemsHint(s.key) }}</p>
                 @for (item of s.items; track item; let i = $index) {
                   <div class="pp__item">
                     <div class="pp__item-head">
@@ -150,10 +150,29 @@ const LANGUAGES = [
                         <button type="button" class="pp__tool pp__tool--remove" (click)="removeItem(s, i)">{{ t('pageEditor.remove', 'Remove') }}</button>
                       </div>
                     </div>
+                    <div class="pp__media">
+                      <label class="pp__select">
+                        <span>{{ t('pageEditor.itemMediaType', 'Picture or video') }}</span>
+                        <select [value]="item.media.type ?? 'none'" (change)="setItemMediaType(s, item, $any($event.target).value)">
+                          <option value="none">{{ t('pageEditor.mediaNone', 'None') }}</option>
+                          <option value="image">{{ t('pageEditor.mediaImage', 'Picture') }}</option>
+                          <option value="video">{{ t('pageEditor.mediaVideo', 'Video') }}</option>
+                        </select>
+                      </label>
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-media-url'" [label]="item.media.type === 'video' ? t('pageEditor.videoUrl', 'Video address') : t('pageEditor.imageUrl', 'Picture address')"
+                        [value]="item.media.url ?? ''" (valueChange)="setItemMediaUrl(s, item, $event)" />
+                      <nx-field [id]="'pp-' + s.key + '-' + i + '-url'" [label]="itemLinkLabel(s.key)"
+                        [hint]="itemLinkHint(s.key)"
+                        [value]="item.url ?? ''" (valueChange)="setItemUrl(s, item, $event)" />
+                      @if (item.media.type === 'video') {
+                        <nx-field [id]="'pp-' + s.key + '-' + i + '-media-poster'" [label]="t('pageEditor.posterUrl', 'Poster frame address')"
+                          [value]="item.media.posterUrl ?? ''" (valueChange)="setItemMediaPoster(s, item, $event)" />
+                      }
+                    </div>
                     @for (field of itemFields(s.key); track field) {
                       <nx-field [id]="'pp-' + s.key + '-' + i + '-' + lang() + '-' + field"
                         [type]="field === 'body' ? 'textarea' : 'text'"
-                        [label]="fieldLabel(field) + ' - ' + languageName()"
+                        [label]="itemFieldLabel(s.key, field) + ' - ' + languageName()"
                         [hint]="errorForItem(s.key, i, field)"
                         [value]="itemText(item, field)"
                         (valueChange)="setItemText(item, field, $event)" />
@@ -271,6 +290,25 @@ export class AdminPlatformPageEditorPage {
   hasItems(key: string): boolean { return blockFor(key).items; }
   /** An item is a card or a quote: a title and a body, a label and a value on a stats block, and its own media. */
   itemFields(key: string): string[] { return blockFor(key).itemFields ?? ['title', 'body']; }
+  /**
+   * What the items are on this block. A slide is a slide, not a card, and the hint says how the hero reads them: two
+   * or more step through themselves, one is a single picture.
+   */
+  itemsHint(key: string): string {
+    return key === 'hero'
+      ? this.t('pageEditor.heroItemsHint', 'Each item is one slide: its own words, the picture or video it carries, and the button on it. Two or more slides step through themselves; one slide is a single picture.')
+      : this.t('pageEditor.itemsHint', 'Each item is its own title and body, and its own picture if it has one. Removing an item removes it from the page.');
+  }
+  itemFieldLabel(key: string, field: string): string {
+    return blockFor(key).itemFieldLabels?.[field] ?? FIELD_LABELS[field] ?? field;
+  }
+  /** A slide's link is its button's destination; on any other block it is where a card goes. */
+  itemLinkLabel(key: string): string {
+    return blockFor(key).itemLink?.label ?? this.t('pageEditor.itemLink', 'Where this item links to');
+  }
+  itemLinkHint(key: string): string {
+    return blockFor(key).itemLink?.hint ?? this.t('pageEditor.itemLinkHint', 'Optional. A visitor who picks this item goes here.');
+  }
   fieldLabel(field: string): string { return this.language.t(`pageEditor.field.${field}`, FIELD_LABELS[field] ?? field); }
   languageName(): string { return this.languages().find(l => l.code === this.lang())?.name ?? this.lang(); }
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -298,6 +336,31 @@ export class AdminPlatformPageEditorPage {
   }
 
   setMediaUrl(section: PageSection, url: string): void { this.patch(section, () => { section.media = { ...section.media, url: url || null }; }); }
+
+  /**
+   * A picture on one item, which is how a slide and a full-bleed panel get theirs. The block's own picture is a
+   * different field on a different object, so a panel with no picture of its own is not given the block's.
+   */
+  setItemMediaType(section: PageSection, item: PageItem, type: string): void {
+    this.patch(section, () => {
+      item.media = type === 'none'
+        ? emptyMedia()
+        : { type: type === 'video' ? 'video' : 'image', url: item.media.url, posterUrl: item.media.posterUrl };
+    });
+  }
+
+  setItemUrl(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.url = url || null; });
+  }
+
+  setItemMediaUrl(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.media = { ...item.media, url: url || null }; });
+  }
+
+  setItemMediaPoster(section: PageSection, item: PageItem, url: string): void {
+    this.patch(section, () => { item.media = { ...item.media, posterUrl: url || null }; });
+  }
+
   setMediaPoster(section: PageSection, url: string): void { this.patch(section, () => { section.media = { ...section.media, posterUrl: url || null }; }); }
 
   toggle(section: PageSection): void { this.patch(section, () => { section.isVisible = !section.isVisible; }); }
@@ -466,7 +529,9 @@ export class AdminPlatformPageEditorPage {
     this.fieldErrors.set(null);
     try {
       const page = await this.service.save(this.payload());
-      this.sections.set(page.sections ?? this.sections());
+      // The route answers with the page it stored, so the screen shows what is really there rather than what was
+      // sent. A route that answers with a count instead is read back, so the editor never keeps a stale list.
+      this.sections.set(page?.sections?.length ? page.sections : await this.reload());
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
       this.failed.set(false);
       this.status.set(this.language.t('pageEditor.saved', 'Saved. The page is live.'));
@@ -482,6 +547,12 @@ export class AdminPlatformPageEditorPage {
     }
   }
 
+  /** The page as the API now holds it, for a save that answered without one. */
+  private async reload(): Promise<PageSection[]> {
+    try { return (await this.service.read()).sections; }
+    catch { return this.sections(); }
+  }
+
   /** The whole page, in the order on screen. Position is the order; the server takes it from the array. */
   private payload(): PageWrite {
     return {
@@ -493,7 +564,7 @@ export class AdminPlatformPageEditorPage {
         isVisible: section.isVisible,
         media: section.media,
         translations: section.translations,
-        items: section.items.map(item => ({ ...(item.id ? { id: item.id } : {}), media: item.media, translations: item.translations }))
+        items: section.items.map(item => ({ ...(item.id ? { id: item.id } : {}), url: item.url ?? null, media: item.media, translations: item.translations }))
       }))
     };
   }

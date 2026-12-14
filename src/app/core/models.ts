@@ -81,7 +81,7 @@ export interface PropertyUpsert {
   bedrooms: number; bathrooms: number; areaSqm: number; parkingSpaces: number | null; floor: number | null;
   city: string; district: string; address: string | null; latitude: number | null; longitude: number | null;
   projectId: string | null; agentId: string | null; isPublished: boolean; isFeatured: boolean;
-  features: string[] | null; slug: string | null; category?: string | null;
+  features: string[] | null; slug: string | null; category?: string | null; unitId?: string | null;
 }
 
 export interface PagedResult<T> { items: T[]; page: number; pageSize: number; total: number; totalPages: number }
@@ -129,7 +129,13 @@ export interface Lead {
   routingReason: string | null; followUpCount: number; isOverdue: boolean;
   assistantContext?: AssistantContext | null;
   isVip?: boolean;
+  assignedAt?: string | null;
+  /** Who last put this enquiry on the desk it is on. Null on rows written before the move was recorded. */
+  lastMovedByName?: string | null;
 }
+
+/** One person an enquiry can be handed to, as the API answers: the roles that can hold one, and their load. */
+export interface AssignablePerson { id: string; name: string; email: string; role: string; openEnquiries: number }
 
 export interface Campaign {
   id: string; name: string; subject: string; audience: string; status: string; totalCount: number;

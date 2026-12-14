@@ -11,6 +11,7 @@ import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
+import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
 
 /**
  * The salesperson's desk. Appointments they own, the customers routed to them and the next step on each one.
@@ -18,7 +19,7 @@ import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
  */
 @Component({
   selector: 'app-sales',
-  imports: [RouterLink, NxSection, NxAvatar, NxBadge, NxButton, NxCalendar],
+  imports: [RouterLink, NxSection, NxAvatar, NxBadge, NxButton, NxCalendar, NxMediaUpload],
   template: `
     <nx-section surface="dark" [tight]="true">
       @if (!ready()) {
@@ -38,10 +39,8 @@ import { NxCalendar } from '../../shared/nx-calendar/nx-calendar';
             <p class="desk__role">{{ desk.role }}</p>
           </div>
           <div class="desk__photo">
-            <label class="desk__upload">
-              <span>{{ t('sales.photo', 'Change photo') }}</span>
-              <input type="file" accept="image/*" (change)="uploadAvatar($event)" />
-            </label>
+            <nx-media-upload [directUpload]="false" [label]="t('sales.photo', 'Change photo')"
+                             accept="image/*" (picked)="uploadAvatar($event)" />
             @if (avatarStatus() === 'saving') { <span class="desk__hint">{{ t('common.saving', 'Saving') }}…</span> }
             @if (avatarStatus() === 'error') { <span class="desk__error" role="alert">{{ avatarError() }}</span> }
           </div>
@@ -271,9 +270,8 @@ export class SalesPage implements OnInit {
     }
   }
 
-  async uploadAvatar(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+  /** The picture the uploader hands over once it has been cropped and turned: it goes straight to the person. */
+  async uploadAvatar(file: File): Promise<void> {
     if (!file) return;
     const form = new FormData();
     form.append('file', file);
@@ -286,8 +284,6 @@ export class SalesPage implements OnInit {
     } catch (error) {
       this.avatarStatus.set('error');
       this.avatarError.set((error as { error?: { detail?: string } })?.error?.detail ?? this.t('sales.photoFailed', 'That photo could not be saved.'));
-    } finally {
-      input.value = '';
     }
   }
 

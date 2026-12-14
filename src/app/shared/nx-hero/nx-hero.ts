@@ -59,8 +59,11 @@ export interface HeroSettings {
       </div>
       <div class="hero__scrim" aria-hidden="true"></div>
 
-
-
+      <!-- The words wait for the workspace's own hero settings. The dictionary and the bundled slides are the
+           fallback for a failed or empty read, not a first draft: painting them first meant a visitor read one
+           headline and watched it change a second later. The photograph and the scrim belong to nobody, so they
+           paint straight away. -->
+      @if (wordsSettled()) {
       <div class="container hero__inner">
         <nx-eyebrow [text]="eyebrowText()" />
         <h1 class="type-display-xl hero__title">
@@ -79,6 +82,7 @@ export interface HeroSettings {
           }
         </div>
       </div>
+      }
 
       @if (heroType() === 'slider' && slides().length > 1) {
         <div class="hero__nav">
@@ -104,6 +108,8 @@ export class NxHero implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly settings = signal<HeroSettings | null>(null);
+  /** Whether the workspace's own hero settings have come back, either way: the words paint only once they have. */
+  readonly wordsSettled = signal(false);
   readonly index = signal(0);
   private timer: ReturnType<typeof setInterval> | null = null;
   /** A visitor reading the hero, or tabbing through its controls, is not asking for it to move under them. */
@@ -181,11 +187,14 @@ export class NxHero implements OnDestroy {
   }
 
   private async load(lang: string): Promise<void> {
+    this.wordsSettled.set(false);
     try {
       const hero = await this.api.get<HeroSettings>('/api/content/hero', { lang }).toPromise();
       if (hero) this.settings.set(hero);
     } catch {
       // The dictionary and the bundled slides above are the fallback; a settings outage must not empty the page.
+    } finally {
+      this.wordsSettled.set(true);
     }
     this.start();
   }

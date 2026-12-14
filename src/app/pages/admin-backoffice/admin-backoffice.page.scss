@@ -15,7 +15,9 @@
   overflow-wrap: anywhere;
 }
 .stats span { color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }
-.panel { padding: var(--space-8); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
+.panel {
+  /* A section opened from a figure or from the sidebar lands under the sticky bar rather than behind it. */
+  scroll-margin-block-start: var(--size-header-height); padding: var(--space-8); border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); }
 .composer { display: grid; gap: var(--space-4); margin-block-start: var(--space-6); align-items: end; grid-template-columns: minmax(0, 1fr); }
 .composer > nx-button, .composer > button { align-self: end; }
 .audience { display: flex; flex-direction: column; gap: var(--space-2); font-family: var(--font-family-mono);
@@ -24,7 +26,9 @@
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark); color: var(--color-semantic-text-on-dark); font-family: var(--font-family-body); }
 .notice { margin: 0; color: var(--color-semantic-feedback-success); }
 /* Same as the platform table: the sideways scroll of the columns must not count towards the width of the page. */
-.table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; contain: paint; }
+/* No paint containment here: it makes the table the containing block for anything fixed inside it, which is
+   how the picture dialog came to open as a strip inside a row instead of over the page. */
+.table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; margin-block-start: var(--space-4); font-size: var(--font-small); }
 .table th { text-align: start; padding: var(--space-3); border-bottom: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking);
@@ -361,3 +365,56 @@
   cursor: pointer;
 }
 .vip--on { border-color: var(--color-semantic-text-accent); color: var(--color-semantic-text-accent); }
+
+/* Adding a person: the first thing a new workspace needs, so it sits above the table rather than behind a dialog. */
+.add-person { display: grid; gap: var(--space-3); margin-block: var(--space-4); justify-items: start; }
+.add-person__grid { display: grid; gap: var(--space-3); inline-size: 100%; }
+@media (min-width: 768px) { .add-person__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.add-person__select { display: grid; gap: var(--space-2); inline-size: 100%; }
+.add-person__label {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: var(--font-caption-tracking);
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+html[dir='rtl'] .add-person__label { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0; text-transform: none; }
+.add-person__select select {
+  min-height: var(--size-touch-target);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-semantic-action-ghost);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-none);
+  color: var(--color-semantic-text-on-dark);
+  font-family: var(--font-family-body);
+  font-size: var(--font-body);
+}
+.add-person__error { color: var(--color-semantic-feedback-danger-on-dark); font-size: var(--font-small); }
+
+/* Under the owner picker: who moved the enquiry, or the one line that says there is nobody to hand it to. On its own
+   row, because beside a narrow select it wrapped into two words a line. */
+.assign-note {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--font-small);
+  line-height: 1.4;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+/* The optional photo on the add-a-person form: a preview where the picture will be, the same uploader as the row. */
+.add-person__photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+.add-person__photoText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.add-person__photoHint {
+  margin: 0;
+  font-size: var(--font-caption);
+  color: var(--color-semantic-text-on-dark-muted);
+}

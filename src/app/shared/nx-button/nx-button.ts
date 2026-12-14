@@ -10,9 +10,9 @@ type Size = 'md' | 'lg';
       [type]="type()"
       [class]="classes()"
       [attr.aria-busy]="busy()"
-      [attr.aria-disabled]="disabled()"
+      [attr.aria-disabled]="disabled() || busy()"
       [attr.aria-label]="ariaLabel()"
-      [disabled]="disabled()"
+      [disabled]="disabled() || busy()"
       (click)="pressed.emit($event)">
       <span class="label"><ng-content></ng-content></span>
       @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
@@ -24,6 +24,11 @@ export class NxButton {
   readonly variant = input<Variant>('primary');
   readonly size = input<Size>('md');
   readonly type = input<'button' | 'submit'>('button');
+  /**
+   * Working, not just spinning. A busy button is disabled too: it used to show a spinner and stay pressable, so a
+   * second press sent the same thing twice - two enquiries from one visitor, and the same shape on every other form
+   * that posts and then waits. The spinner says what is happening; disabled says stop pressing.
+   */
   readonly busy = input(false);
   readonly disabled = input(false);
   readonly block = input(false);
