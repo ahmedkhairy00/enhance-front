@@ -76,7 +76,7 @@ html[dir='rtl'] .count { font-family: var(--font-family-arabic); letter-spacing:
 
 .tbl {
   inline-size: 100%;
-  min-inline-size: 46rem;
+  min-inline-size: 42rem;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: var(--font-small);
@@ -88,7 +88,7 @@ html[dir='rtl'] .count { font-family: var(--font-family-arabic); letter-spacing:
 .col-layout { inline-size: 12%; }
 .col-status { inline-size: 10%; }
 .col-published { inline-size: 10%; }
-.col-actions { inline-size: 14rem; }
+.col-actions { inline-size: 12.5rem; }
 
 .tbl th {
   text-align: start;
@@ -130,6 +130,8 @@ html[dir='rtl'] .tbl th { font-family: var(--font-family-arabic); letter-spacing
 .flag--off { color: var(--color-semantic-text-on-dark-muted); }
 
 .actions { display: flex; gap: var(--space-2); flex-wrap: nowrap; justify-content: end; }
+/* Two words in a row, at a size that fits the column: the table's actions are a row action, not a page action. */
+.tbl .actions button.btn { padding-inline: var(--space-3); }
 .actions-cell { white-space: nowrap; }
 
 .visually-hidden {
@@ -146,6 +148,12 @@ html[dir='rtl'] .tbl th { font-family: var(--font-family-arabic); letter-spacing
 
 @media (min-width: 768px) {
   .page { padding-inline: var(--space-8); }
+  /* Two by two until there is room for four: at 1024 four columns left "All project" and "Any categ" cut off
+     mid-word, which reads as broken rather than as tight. */
+  .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
   .toolbar { grid-template-columns: 2fr 1fr 1fr 1fr; }
 }
 
