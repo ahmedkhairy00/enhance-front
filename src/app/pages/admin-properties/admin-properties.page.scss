@@ -86,8 +86,8 @@ html[dir='rtl'] .count { font-family: var(--font-family-arabic); letter-spacing:
 .col-unit { inline-size: auto; }
 .col-price { inline-size: 12%; }
 .col-layout { inline-size: 12%; }
-.col-status { inline-size: 10%; }
-.col-published { inline-size: 10%; }
+.col-status { inline-size: 13%; }
+.col-published { inline-size: 11%; }
 .col-actions { inline-size: 12.5rem; }
 
 .tbl th {
@@ -126,6 +126,9 @@ html[dir='rtl'] .tbl th { font-family: var(--font-family-arabic); letter-spacing
 .layout__area { display: block; color: var(--color-semantic-text-on-dark-muted); font-variant-numeric: tabular-nums; }
 
 .flag { font-size: var(--font-caption); white-space: nowrap; }
+/* A badge is wider than the word it carries: give the cell its own line rather than letting it run into the
+   published flag beside it. */
+.tbl td:has(nx-badge) { white-space: nowrap; }
 .flag--on { color: var(--color-semantic-feedback-success-on-dark); }
 .flag--off { color: var(--color-semantic-text-on-dark-muted); }
 
@@ -153,9 +156,6 @@ html[dir='rtl'] .tbl th { font-family: var(--font-family-arabic); letter-spacing
   .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 1200px) {
-  .toolbar { grid-template-columns: 2fr 1fr 1fr 1fr; }
-}
 
 /* Under a tablet a row becomes a card: the same facts, one under the other, each with its own label. */
 @media (max-width: 899px) {
