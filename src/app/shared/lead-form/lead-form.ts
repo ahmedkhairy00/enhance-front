@@ -70,6 +70,10 @@ export class LeadForm implements OnInit {
     this.form.get('phone')?.setValidators([this.validation.phone()]);
     this.form.get('message')?.setValidators([this.validation.messageLength()]);
     this.form.updateValueAndValidity({ emitEvent: false });
+    // Typing again after a send means a second enquiry, so the thank-you makes way for the form it belongs to.
+    this.form.valueChanges.subscribe(() => {
+      if (this.status() === 'sent') this.status.set('idle');
+    });
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
@@ -89,8 +93,11 @@ export class LeadForm implements OnInit {
   }
 
   async submit(): Promise<void> {
-    // A second press while the first is in flight is not a second enquiry.
-    if (this.status() === 'sending') return;
+    // One enquiry per press, and none while it is in flight. Without this a second press - an impatient visitor,
+    // or a key pressed twice - sends a second enquiry, and a press after the thank-you is worse: the form has just
+    // been emptied, so the visitor is shown "This field is required." under the fields that just succeeded, with
+    // the thank-you still on screen, and reasonably sends again.
+    if (this.status() === 'sending' || this.status() === 'sent') return;
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) { focusFirstInvalid(this.formEl()?.nativeElement); return; }
