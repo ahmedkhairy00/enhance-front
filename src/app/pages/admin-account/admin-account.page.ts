@@ -8,6 +8,9 @@ import { NxField } from '../../shared/nx-field/nx-field';
 import { NxPhoneField } from '../../shared/nx-phone-field/nx-phone-field';
 import { RefusalBody, refusalFor } from '../../core/phone-refusal';
 import { NxButton } from '../../shared/nx-button/nx-button';
+import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
+import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
+import { AuthService } from '../../core/auth.service';
 
 
 /**
@@ -17,7 +20,7 @@ import { NxButton } from '../../shared/nx-button/nx-button';
  */
 @Component({
   selector: 'app-admin-account',
-  imports: [ReactiveFormsModule, NxField, NxPhoneField, NxButton],
+  imports: [ReactiveFormsModule, NxField, NxPhoneField, NxButton, NxAvatar, NxMediaUpload],
   template: `
     <div class="container page">
       <header class="top">
@@ -25,6 +28,21 @@ import { NxButton } from '../../shared/nx-button/nx-button';
         <h1 class="type-h1">{{ t('account.title', 'Your password') }}</h1>
         <p class="muted-on-dark">{{ t('account.lede', 'Choose a new password. You stay signed in on this device, and the new password is the one to use next time.') }}</p>
       </header>
+
+      <section class="panel">
+        <h2 class="type-h2">{{ t('account.photoTitle', 'Your photo') }}</h2>
+        <p class="muted-on-dark">{{ t('account.photoLede', 'The face your colleagues see next to your name. It is yours to set, whatever your role.') }}</p>
+        <div class="account-photo">
+          <nx-avatar [src]="auth.user()?.avatarUrl ?? null" [name]="auth.user()?.fullName ?? ''" [size]="64" />
+          <div class="account-photo__side">
+            <nx-media-upload [directUpload]="false" [label]="t('account.photoChoose', 'Choose a photo')"
+                             accept="image/*" (picked)="uploadPhoto($event)" />
+            @if (photoStatus() === 'saving') { <p class="muted-on-dark" role="status">{{ t('common.saving', 'Saving') }}…</p> }
+            @if (photoStatus() === 'saved') { <p class="notice" role="status">{{ t('account.photoSaved', 'Your photo has been saved.') }}</p> }
+            @if (photoStatus() === 'error') { <p class="failure" role="alert">{{ photoError() }}</p> }
+          </div>
+        </div>
+      </section>
 
       <section class="panel">
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -70,7 +88,30 @@ export class AdminAccountPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
 
+  readonly auth = inject(AuthService);
   readonly saving = signal(false);
+  readonly photoStatus = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  readonly photoError = signal<string | null>(null);
+
+  /**
+   * The picture the uploader hands over once it has been cropped and turned. It goes to the endpoint the sales desk
+   * already uses, and then the session is re-read so the new photo shows everywhere the person is named.
+   */
+  async uploadPhoto(file: File): Promise<void> {
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    this.photoStatus.set('saving');
+    this.photoError.set(null);
+    try {
+      await firstValueFrom(this.api.upload<{ avatarUrl: string }>('/api/me/avatar', form));
+      await this.auth.restore();
+      this.photoStatus.set('saved');
+    } catch (error) {
+      this.photoStatus.set('error');
+      this.photoError.set((error as { error?: { detail?: string } })?.error?.detail ?? this.t('account.photoFailed', 'That photo could not be saved. Use a JPG, PNG or WebP image.'));
+    }
+  }
   readonly changed = signal(false);
   readonly failure = signal<string | null>(null);
   readonly serverErrors = signal<Record<string, string>>({});
