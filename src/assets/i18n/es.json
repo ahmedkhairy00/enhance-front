@@ -493,6 +493,7 @@
   "dash.noPipeline": "Sin consultas todavía, así que todos los estados están vacíos.",
   "dash.noProperties": "Todavía no hay propiedades publicadas. Añade una y aparecerá aquí con sus consultas.",
   "dash.notAllowed": "Esa pantalla no está disponible para tu rol. Pídesela a un administrador del espacio de trabajo si la necesitas.",
+  "dash.notPlatform": "La consola de la plataforma pertenece al propietario de la plataforma. Este es tu panel.",
   "dash.pipeline": "Consultas por estado",
   "dash.points": "puntos",
   "dash.project": "Proyecto",
