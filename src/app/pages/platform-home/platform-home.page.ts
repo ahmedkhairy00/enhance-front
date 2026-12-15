@@ -357,6 +357,16 @@ export class PlatformHomePage implements OnDestroy {
   private readonly pendingTasks = inject(PendingTasks);
 
   /**
+   * Whether anything is waiting to read this render. The build has no reader, so there it draws the whole page and
+   * the served HTML carries the content a crawler indexes; a browser has one, so it keeps the page back until the
+   * reader's own dictionary is in hand and never paints another language first. Written as a question rather than a
+   * bare `typeof window` test so the next person to read the constructor sees which case they are in.
+   */
+  private hasReader(): boolean {
+    return typeof window !== 'undefined';
+  }
+
+  /**
    * The slides on the page: the operator's, when the API carries them, and the built-in three when it does not.
    * A workspace - or a platform - that has never saved a slide must still have a front page, so the fallback is the
    * whole slider rather than an empty hero.
@@ -640,8 +650,12 @@ export class PlatformHomePage implements OnDestroy {
   });
 
   constructor() {
-    // afterNextRender never runs during the build, so the HTML a visitor is served stays the skeleton.
+    // In the browser the page waits for the frame after the first render, so the reader's dictionary is in hand
+    // before any of its words are painted. The build has no reader, and there the page is drawn: the HTML it writes
+    // is what a crawler indexes, and for two days it carried nothing but the loading line because this hook never
+    // runs outside a browser. See hasReader() for why the two cases differ.
     afterNextRender(() => this.ready.set(true));
+    if (!this.hasReader()) this.ready.set(true);
     this.start();
     void this.loadPage();
     this.applySeo();

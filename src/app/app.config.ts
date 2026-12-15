@@ -28,7 +28,13 @@ export const appConfig: ApplicationConfig = {
       if (typeof window !== 'undefined') inject(ThemeService);
       const language = inject(LanguageService);
       const content = inject(ContentService);
-      return language.initialise().then(() => content.load());
+      // The reader's words first, then the page may be painted: the served HTML is the default language, and the
+      // rule in src/index.html holds it back until this point. Content follows on its own, behind the page's own
+      // skeleton, which is what the skeleton is for.
+      return language.initialise().then(() => {
+        if (typeof window !== 'undefined') document.documentElement.removeAttribute('data-booting');
+        return content.load();
+      });
     })
   ]
 };

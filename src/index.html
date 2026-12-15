@@ -14,12 +14,26 @@
   <!-- The reader's language, before anything paints. The page is served in the site's default language and the
        bundle that knows better arrives later, so the direction of the first paint is decided here instead. Same rule
        as LanguageService.initialCode, so the two never disagree. -->
+  <style>
+    /* The served HTML carries the whole page, in the site's default language, so a crawler indexes words rather than a
+       loading line. A reader of another language would see that page for the frames before their own words arrive,
+       which is the "another page appears" the loading skeleton was introduced to stop, so the page is not painted
+       until the language is in hand (app.config.ts lifts this attribute) and the band holds the page's own background
+       colour until then. Same document for the crawler and for the reader: nothing is served to one and hidden from
+       the other. */
+    html { background: #08090C; }
+    html[data-booting] app-root { visibility: hidden; }
+  </style>
   <script>
     (function () {
       try {
         var stored = localStorage.getItem('enhance.lang');
         var code = stored || (navigator.language || 'en').split('-')[0];
         if (['ar', 'en', 'es', 'de', 'fr'].indexOf(code) < 0) code = 'en';
+        document.documentElement.setAttribute('data-booting', '');
+        // A page that never boots is a page that would stay hidden: the words are already in the document, so after
+        // four seconds they are shown whether or not the bundle arrived.
+        setTimeout(function () { document.documentElement.removeAttribute('data-booting'); }, 4000);
         document.documentElement.setAttribute('lang', code);
         document.documentElement.setAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
       } catch (e) { /* a browser with storage blocked is a first visit, not a failure */ }
