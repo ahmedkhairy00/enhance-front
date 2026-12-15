@@ -1,0 +1,11 @@
+/* The company's line, over its own site: bottom corner, clear of the footer, and on the reader's right in both
+   directions because the inset is logical - in Arabic it sits on the left, where the eye starts. */
+.wa { position: fixed; inset-block-end: var(--space-4); inset-inline-end: var(--space-4); z-index: 40;
+  display: inline-flex; align-items: center; justify-content: center; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 50%;
+  background: var(--color-palette-whatsapp-500); color: var(--color-palette-ink-900); text-decoration: none;
+  box-shadow: var(--shadow-float); transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.wa svg { inline-size: 60%; block-size: 60%; fill: currentColor; }
+.wa:hover { transform: translateY(-2px); }
+.wa:focus-visible { outline: var(--border-width-focus) solid var(--color-semantic-text-accent); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) { .wa { transition: none; } .wa:hover { transform: none; } }

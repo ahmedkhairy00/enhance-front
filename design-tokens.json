@@ -33,6 +33,9 @@
       },
       "red": {
         "500": "#A8452F"
+      },
+      "whatsapp": {
+        "500": "#25D366"
       }
     },
     "semantic": {
@@ -176,7 +179,8 @@
   },
   "shadow": {
     "raised": "0 18px 40px rgba(8,9,12,0.16)",
-    "card": "0 1px 0 rgba(8,9,12,0.06)"
+    "card": "0 1px 0 rgba(8,9,12,0.06)",
+    "float": "0 6px 20px rgba(8,9,12,0.35)"
   },
   "motion": {
     "fast": "120ms",

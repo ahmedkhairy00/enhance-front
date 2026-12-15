@@ -1564,5 +1564,6 @@
   "admin.vipOn": "Als VIP markieren",
   "admin.vipOff": "VIP-Markierung entfernen",
   "platform.illustration": "Illustration: lizenzierte Architekturfotografie, nicht die Gebäude unserer Kunden.",
-  "sales.noEnquiries": "Ihnen sind noch keine Anfragen zugewiesen."
+  "sales.noEnquiries": "Ihnen sind noch keine Anfragen zugewiesen.",
+  "whatsapp.label": "Schreib uns auf WhatsApp"
 }

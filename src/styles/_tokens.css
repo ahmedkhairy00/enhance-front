@@ -15,6 +15,7 @@
   --color-palette-neutral-600: #4A4F57;
   --color-palette-green-500: #3F7A5A;
   --color-palette-red-500: #A8452F;
+  --color-palette-whatsapp-500: #25D366;
   --color-semantic-surface-page: #08090C;
   --color-semantic-surface-raised: #12141A;
   --color-semantic-surface-light: #F4EFE6;
@@ -107,6 +108,7 @@
   --border-width-strong: 2px;
   --shadow-raised: 0 18px 40px rgba(8,9,12,0.16);
   --shadow-card: 0 1px 0 rgba(8,9,12,0.06);
+  --shadow-float: 0 6px 20px rgba(8,9,12,0.35);
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-slow: 320ms;

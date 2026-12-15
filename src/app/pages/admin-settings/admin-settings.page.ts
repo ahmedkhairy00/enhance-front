@@ -81,6 +81,7 @@ export class AdminSettingsPage implements OnInit {
   readonly contactFields: Field[] = [
     { key: 'contact.email', label: 'Email', hint: 'Shown on the contact page.' },
     { key: 'contact.phone', label: 'Phone', hint: 'Shown on the contact page.' },
+    { key: 'contact.whatsapp', label: 'WhatsApp number', hint: 'The number the WhatsApp button on your site opens, with the country code. Leave it empty and the button does not appear.' },
     { key: 'contact.address', label: 'Address', hint: 'Shown on the contact page.' },
     { key: 'contact.hours', label: 'Opening hours', hint: 'Shown on the contact page. Leave it empty rather than guessing.' }
   ];

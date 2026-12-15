@@ -5,15 +5,19 @@ import { NavigationEnd } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { NxHeader } from './shared/nx-header/nx-header';
 import { NxFooter } from './shared/nx-footer/nx-footer';
+import { NxWhatsApp } from './shared/nx-whatsapp/nx-whatsapp';
 import { siteSlug } from './core/site-context';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NxHeader, NxFooter],
+  imports: [RouterOutlet, NxHeader, NxFooter, NxWhatsApp],
   template: `
     @if (!isAdmin() && !isPlatformRoot()) { <nx-header [minimal]="isForm()" /> }
     <main><router-outlet /></main>
     @if (!isAdmin() && !isPlatformRoot()) { <nx-footer /> }
+    <!-- The company's own line belongs to a workspace's site. The platform's own pages have no workspace, so they
+         never get it: the front page stays email and contact form. -->
+    @if (isTenantSite()) { <nx-whatsapp /> }
   `,
   styleUrl: './app.scss'
 })
@@ -37,6 +41,14 @@ export class App {
     map(event => event.urlAfterRedirects.split('?')[0] === '/' && siteSlug() === null)
     ),
     { initialValue: true }
+  );
+  /** A workspace's site, which is the only place a company's own WhatsApp line belongs. */
+  readonly isTenantSite = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => siteSlug() !== null)
+    ),
+    { initialValue: siteSlug() !== null }
   );
   readonly isAdmin = toSignal(
     this.router.events.pipe(
