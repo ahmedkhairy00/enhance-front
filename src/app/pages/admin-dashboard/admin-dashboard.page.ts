@@ -32,7 +32,9 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
     <div class="page">
       @if (refused(); as path) {
         <p class="refused" role="status">
-          {{ t('dash.notAllowed', 'That screen is not open to your role. Ask a workspace admin if you need it.') }}
+          {{ path.startsWith('/api/platform')
+            ? t('dash.notPlatform', 'The platform console belongs to the platform owner. This is your dashboard.')
+            : t('dash.notAllowed', 'That screen is not open to your role. Ask a workspace admin if you need it.') }}
         </p>
       }
       <header class="head">

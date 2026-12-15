@@ -8,3 +8,7 @@ form { display: grid; gap: var(--space-4); }
   border-inline-start: var(--border-width-strong) solid var(--color-semantic-text-accent);
 }
 .failure { margin: 0; color: var(--color-semantic-danger); }
+
+/* The photo panel: the face where it will appear, the picker beside it. */
+.account-photo { display: flex; align-items: center; gap: var(--space-4); margin-block: var(--space-3); }
+.account-photo__side { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
