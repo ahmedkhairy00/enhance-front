@@ -488,6 +488,7 @@
   "dash.noPipeline": "No enquiries yet, so every status is empty.",
   "dash.noProperties": "No published properties yet. Add one and it appears here with its enquiries.",
   "dash.notAllowed": "That screen is not open to your role. Ask a workspace admin if you need it.",
+  "dash.notPlatform": "The platform console belongs to the platform owner. This is your dashboard.",
   "dash.pipeline": "Enquiries by status",
   "dash.points": "points",
   "dash.project": "Project",

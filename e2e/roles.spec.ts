@@ -119,3 +119,19 @@ test('a signed-out visitor cannot reach an admin screen', async ({ page }) => {
   expect(sentToSignIn || body.length > 150, 'either sent to sign in or shown a refusal').toBeTruthy();
   await page.screenshot({ path: `${SHOTS}/signed-out--admin-dashboard--en.png`, fullPage: true });
 });
+
+/**
+ * The platform console is the operator's screen, and a workspace admin who types its address has to be told that
+ * rather than moved somewhere else without a word. It used to be worse than silent: the permission read threw
+ * inside the guard, the navigation was cancelled, and the wildcard route left a signed-in admin on the public
+ * marketing page. So this asserts the landing, not only that a notice exists.
+ */
+test('a workspace admin who types the platform console lands on his dashboard with a word', async ({ page, request }) => {
+  const auth = await token(request, 'omar@enhance.local', 'TestHero2026!');
+  await signIn(page, auth, 'en');
+  await page.goto('/admin/platform', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(800);
+  expect(new URL(page.url()).pathname, 'the console is not where a workspace admin lands').toBe('/admin/dashboard');
+  await expect(page.locator('.refused')).toContainText(/platform console/i);
+  await page.screenshot({ path: `${SHOTS}/manager--platform-refused--en.png`, fullPage: true });
+});
