@@ -300,12 +300,12 @@
                 <span>{{ t('campaigns.target', 'Send to') }}</span>
                 <p class="note">{{ t('campaigns.noteTarget', 'The whole workspace, or the teams you name. A team brings the people on it and the clients its brokers hold. The list is read when the campaign is sent, so somebody who joins a team before then is included and somebody who leaves is not.') }}</p>
                 <div class="row row--wrap">
-                  <label class="field field--inline">
+                  <label class="pick">
                     <input type="checkbox" [checked]="targetTeams().length === 0" (change)="addressWholeWorkspace()" />
                     <span>{{ t('campaigns.wholeWorkspace', 'The whole workspace') }}</span>
                   </label>
                   @for (team of teams(); track team.id) {
-                    <label class="field field--inline">
+                    <label class="pick">
                       <input type="checkbox" [checked]="targetTeams().includes(team.id)" (change)="toggleTeam(team.id)" />
                       <span>{{ team.name }} ({{ team.memberCount }})</span>
                     </label>
