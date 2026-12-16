@@ -1565,5 +1565,7 @@
   "admin.vipOff": "Retirer la marque VIP",
   "platform.illustration": "Illustration : photographie d’architecture sous licence, et non les bâtiments de nos clients.",
   "sales.noEnquiries": "Aucune demande ne vous est encore attribuée.",
-  "whatsapp.label": "Écrivez-nous sur WhatsApp"
+  "whatsapp.label": "Écrivez-nous sur WhatsApp",
+  "error.code.auth.account_disabled": "Ce compte est désactivé. Demandez à un administrateur de le réactiver.",
+  "error.code.auth.workspace_off": "Cet espace de travail est désactivé. Demandez à un administrateur de le réactiver."
 }
