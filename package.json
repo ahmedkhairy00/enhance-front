@@ -24,7 +24,7 @@
     "check:viewing": "node scripts/check-viewing.mjs",
     "config:api": "node scripts/write-runtime-config.mjs",
     "ng": "ng",
-    "prebuild": "npm run tokens && node scripts/write-runtime-config.mjs && node scripts/warm-api.mjs && node scripts/check-gates.mjs && node scripts/check-contracts.mjs && node scripts/check-design-system.mjs",
+    "prebuild": "node scripts/check-i18n.mjs && npm run tokens && node scripts/write-runtime-config.mjs && node scripts/warm-api.mjs && node scripts/check-gates.mjs && node scripts/check-contracts.mjs && node scripts/check-design-system.mjs",
     "prestart": "npm run tokens",
     "start": "ng serve --port 4200",
     "tokens": "node scripts/build-tokens.mjs",
