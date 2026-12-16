@@ -35,13 +35,19 @@ interface Audiences {
   users: number; leads: number; everyone: number; roles: AudienceRole[]; unitOwners: number;
   /** Leads an admin marked by hand. Not inferred from anything the lead did. */
   vips: number;
+  /** True when the caller runs the workspace, so he is the one who chooses the teams a campaign is addressed to. */
+  canTargetTeams: boolean;
 }
+/** A team this workspace works in, as the target picker lists it. */
+interface TeamOption { id: string; name: string; memberCount: number }
 interface PreviewDto { html: string; text: string; blockCount: number; sizeBytes: number }
 interface StarterDto { subject: string; preheader: string | null; blocks: Block[] }
 interface TestDto { to: string; provider: string; subject: string; sentAt: string }
 interface CampaignRow {
   id: string; name: string; subject: string; audience: string; audienceRole: string | null; status: string;
   totalCount: number; sentCount: number; failedCount: number; skippedCount: number; blockCount: number; createdAt: string;
+  /** The teams the campaign is addressed to. Empty is the whole workspace. */
+  teamIds?: string[]; teamNames?: string[];
 }
 interface CampaignDetail extends CampaignRow {
   preheader: string | null; htmlBody: string; textBody: string | null; blocks: Block[];
@@ -90,6 +96,10 @@ export class AdminCampaignsPage implements OnInit {
   readonly audienceRole = signal('');
   readonly customRecipients = signal('');
   readonly audiences = signal<Audiences | null>(null);
+  /** The teams this workspace works in. Empty for anyone who does not run the workspace, who picks no target. */
+  readonly teams = signal<TeamOption[]>([]);
+  /** The teams this campaign is addressed to. Empty is the whole workspace, which is what a campaign always meant. */
+  readonly targetTeams = signal<string[]>([]);
 
   readonly properties = signal<PropertyAdminSummary[]>([]);
   readonly projects = signal<ProjectRow[]>([]);
@@ -130,6 +140,7 @@ export class AdminCampaignsPage implements OnInit {
     await this.permissions.load();
     if (!this.allowed()) { this.loading.set(false); return; }
     await Promise.all([this.loadAudiences(), this.loadProperties(), this.loadProjects(), this.loadMedia(), this.loadCampaigns()]);
+    await this.loadTeams();
     this.testTo.set(this.auth.user()?.email ?? '');
     await this.startFromStarter();
     this.loading.set(false);
@@ -137,9 +148,50 @@ export class AdminCampaignsPage implements OnInit {
 
   // ---- loading -------------------------------------------------------------------------------------------
 
+  /**
+   * The numbers beside the audience picker. They are asked for the target that is ticked, not for the workspace: a
+   * team's numbers are the numbers the send will use, and the server answers with the same boundary it mails.
+   */
   private async loadAudiences(): Promise<void> {
-    try { this.audiences.set(await firstValueFrom(this.api.get<Audiences>('/api/admin/audiences'))); }
+    const target = this.targetTeams();
+    const query = target.length ? `?teams=${target.join(',')}` : '';
+    try { this.audiences.set(await firstValueFrom(this.api.get<Audiences>(`/api/admin/audiences${query}`))); }
     catch { this.audiences.set(null); }
+  }
+
+  private async loadTeams(): Promise<void> {
+    if (!this.audiences()?.canTargetTeams) { this.teams.set([]); return; }
+    try {
+      const rows = await firstValueFrom(this.api.get<TeamOption[]>('/api/admin/teams'));
+      this.teams.set(rows.map(row => ({ id: row.id, name: row.name, memberCount: row.memberCount })));
+    } catch { this.teams.set([]); }
+  }
+
+  /** Ticking a team re-asks the count for the target that is now picked, so the number is the one the send will use. */
+  async toggleTeam(id: string): Promise<void> {
+    const chosen = this.targetTeams();
+    this.targetTeams.set(chosen.includes(id) ? chosen.filter(other => other !== id) : [...chosen, id]);
+    await this.loadAudiences();
+  }
+
+  async addressWholeWorkspace(): Promise<void> {
+    if (this.targetTeams().length === 0) return;
+    this.targetTeams.set([]);
+    await this.loadAudiences();
+  }
+
+  /** The teams a saved campaign is addressed to, in one line for the list. */
+  rowTarget(row: CampaignRow): string {
+    const names = row.teamNames ?? [];
+    return names.length ? names.join(' · ') : this.t('campaigns.wholeWorkspace', 'The whole workspace');
+  }
+
+  /** What the campaign is addressed to, in the words the picker uses. */
+  targetLabel(): string {
+    const names = this.targetTeams()
+      .map(id => this.teams().find(team => team.id === id)?.name)
+      .filter((name): name is string => !!name);
+    return names.length ? names.join(' · ') : this.t('campaigns.wholeWorkspace', 'The whole workspace');
   }
 
   private async loadProperties(): Promise<void> {
@@ -391,7 +443,9 @@ export class AdminCampaignsPage implements OnInit {
       textBody: null,
       audience: kind,
       audienceRole: kind === 'role' ? this.audienceRole() : null,
-      customRecipients: kind === 'custom' ? this.customRecipients() : null
+      customRecipients: kind === 'custom' ? this.customRecipients() : null,
+      // Typed addresses are the whole target; a team has nothing to narrow there.
+      teamIds: kind === 'custom' ? null : this.targetTeams()
     };
   }
 
@@ -489,6 +543,8 @@ export class AdminCampaignsPage implements OnInit {
       this.blocks.set((detail.blocks ?? []).map(b => ({ ...b })));
       this.audience.set(detail.audience || 'everyone');
       this.audienceRole.set(detail.audienceRole ?? '');
+      this.targetTeams.set(detail.teamIds ?? []);
+      await this.loadAudiences();
       this.queuePreview();
     } catch (error) {
       this.error.set(this.problem(error));
@@ -498,6 +554,8 @@ export class AdminCampaignsPage implements OnInit {
   startNew(): void {
     this.campaignId.set(null);
     this.name.set('');
+    this.targetTeams.set([]);
+    void this.loadAudiences();
     void this.startFromStarter();
     this.notice.set(null);
     this.error.set(null);
