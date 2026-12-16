@@ -294,11 +294,32 @@
             }
           </div>
 
+          @if (audiences()?.canTargetTeams) {
+            <div class="fields">
+              <div class="field field--wide">
+                <span>{{ t('campaigns.target', 'Send to') }}</span>
+                <p class="note">{{ t('campaigns.noteTarget', 'The whole workspace, or the teams you name. A team brings the people on it and the clients its brokers hold. The list is read when the campaign is sent, so somebody who joins a team before then is included and somebody who leaves is not.') }}</p>
+                <div class="row row--wrap">
+                  <label class="field field--inline">
+                    <input type="checkbox" [checked]="targetTeams().length === 0" (change)="addressWholeWorkspace()" />
+                    <span>{{ t('campaigns.wholeWorkspace', 'The whole workspace') }}</span>
+                  </label>
+                  @for (team of teams(); track team.id) {
+                    <label class="field field--inline">
+                      <input type="checkbox" [checked]="targetTeams().includes(team.id)" (change)="toggleTeam(team.id)" />
+                      <span>{{ team.name }} ({{ team.memberCount }})</span>
+                    </label>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
           <p class="count">
             @if (audience() === 'vip') {
               <p class="note">{{ t('campaigns.noteVip', 'VIP is your own mark on a person, set on the Enquiries screen. This group is only the leads you marked yourself: nothing is added to it automatically.') }}</p>
             }
-            {{ t('campaigns.reaches', 'Sends to') }} <strong>{{ audienceCount() }}</strong>
+            {{ targetLabel() }} · {{ t('campaigns.reaches', 'Sends to') }} <strong>{{ audienceCount() }}</strong>
             {{ audienceCount() === 1 ? t('campaigns.address', 'address') : t('campaigns.addresses', 'addresses') }}.
           </p>
           @if (audienceCount() === 0) {
@@ -361,7 +382,10 @@
                 @for (row of campaigns(); track row.id) {
                   <tr>
                     <td>{{ row.subject }}</td>
-                    <td>{{ row.audienceRole ? row.audience + ' · ' + row.audienceRole : row.audience }}</td>
+                    <td>
+                      {{ row.audienceRole ? row.audience + ' · ' + row.audienceRole : row.audience }}
+                      <br /><small>{{ rowTarget(row) }}</small>
+                    </td>
                     <td><nx-badge [tone]="row.status === 'sent' ? 'available' : 'neutral'">{{ row.status }}</nx-badge></td>
                     <td>{{ row.sentCount }} / {{ row.totalCount }}</td>
                     <td>{{ when(row.createdAt) }}</td>
