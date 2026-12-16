@@ -325,6 +325,7 @@
           @if (audienceCount() === 0) {
             <p class="warn">{{ t('campaigns.audienceEmpty', 'This group is empty. Nothing would be sent.') }}</p>
           }
+          <p class="hint">{{ t('campaigns.countNow', 'The count is what the target holds now, not a promise about the list at send time.') }}</p>
           @if ((audiences()?.unitOwners ?? 0) > 0) {
             <p class="hint">{{ t('campaigns.unitOwners', 'Buyers on contracts, by phone, with no address to send to:') }} {{ audiences()?.unitOwners }}</p>
           }
@@ -386,7 +387,10 @@
                       {{ row.audienceRole ? row.audience + ' · ' + row.audienceRole : row.audience }}
                       <br /><small>{{ rowTarget(row) }}</small>
                     </td>
-                    <td><nx-badge [tone]="row.status === 'sent' ? 'available' : 'neutral'">{{ row.status }}</nx-badge></td>
+                    <td>
+                      <nx-badge [tone]="row.status === 'sent' ? 'available' : 'neutral'">{{ row.status }}</nx-badge>
+                      @if (row.statusReason) { <br /><small>{{ row.statusReason }}</small> }
+                    </td>
                     <td>{{ row.sentCount }} / {{ row.totalCount }}</td>
                     <td>{{ when(row.createdAt) }}</td>
                     <td>

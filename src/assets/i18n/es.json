@@ -1243,6 +1243,7 @@
   "campaigns.target": "Enviar a",
   "campaigns.wholeWorkspace": "Todo el espacio de trabajo",
   "campaigns.noteTarget": "Todo el espacio de trabajo, o los equipos que nombre. Un equipo trae a las personas que lo forman y a los clientes de sus agentes. La lista se lee al enviar, así que quien se une a un equipo antes queda incluido y quien lo deja no.",
+  "campaigns.countNow": "El número es lo que el destino tiene ahora, no una promesa sobre la lista al enviar.",
   "campaigns.group": "Grupo",
   "campaigns.audienceEveryone": "Todos",
   "campaigns.audienceUsers": "Personal",
