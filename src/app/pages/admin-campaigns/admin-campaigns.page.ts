@@ -48,6 +48,8 @@ interface CampaignRow {
   totalCount: number; sentCount: number; failedCount: number; skippedCount: number; blockCount: number; createdAt: string;
   /** The teams the campaign is addressed to. Empty is the whole workspace. */
   teamIds?: string[]; teamNames?: string[];
+  /** Why it ended the way it did, when the reason is not the send itself - teams that were gone before it went out. */
+  statusReason?: string | null;
 }
 interface CampaignDetail extends CampaignRow {
   preheader: string | null; htmlBody: string; textBody: string | null; blocks: Block[];
