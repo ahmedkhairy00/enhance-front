@@ -21,6 +21,7 @@ import { NxBadge } from '../../shared/nx-badge/nx-badge';
 import { NxTableCards } from '../../shared/nx-table-cards/nx-table-cards';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
+import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
 import { NxBrand } from '../../shared/nx-brand/nx-brand';
 
 interface ContentPageSummary { id: string; slug: string; title: string; isPublished: boolean; sections: number }
@@ -63,7 +64,7 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
 
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload, NxTableCards],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload, NxTableCards, NxConfirm],
   template: `
     <div class="container page">
       <header class="top">
@@ -143,9 +144,32 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
           <nx-button type="submit" [busy]="addingPerson()">{{ t('admin.addPersonAction', 'Add the person') }}</nx-button>
         </form>
 
+        @if (switchNotice()) { <p class="notice" [class.notice--bad]="switchFailed()" role="status">{{ switchNotice() }}</p> }
+        @if (pendingSwitch(); as person) {
+          <nx-confirm
+            [title]="(person.isActive ? t('admin.switchOffTitle', 'Switch this person off?') : t('admin.switchOnTitle', 'Switch this person back on?')) + ' ' + person.fullName"
+            [body]="person.isActive
+              ? t('admin.switchOffBody', 'They cannot sign in any more, and the session they are holding now stops working on their next request. Nothing is deleted: their name stays on every enquiry, viewing and contract they touched, and you can switch them back on here at any time.')
+              : t('admin.switchOnBody', 'They can sign in again and use the console as their role allows. Nothing else about them changes.')"
+            [confirmLabel]="person.isActive ? t('admin.switchOff', 'Switch off') : t('admin.switchOn', 'Switch on')"
+            [workingLabel]="t('admin.switchWorking', 'Working') + '…'"
+            [cancelLabel]="t('admin.cancel', 'Cancel')"
+            [busy]="switching() === person.id"
+            (confirmed)="confirmSwitch()"
+            (cancelled)="cancelSwitch()" />
+        }
+        @if (switchHoldsWork(); as held) {
+          <div class="notice notice--bad" role="alert">
+            <p>{{ t('admin.switchHeldWork', 'This person still holds open enquiries, so switching them off would leave work nobody can open. Hand the enquiries over first: they move by the same rule a new one follows, and every move is recorded.') }}</p>
+            <nx-button size="md" (click)="handoverAndSwitchOff()" [busy]="switching() === held.id">
+              {{ t('admin.switchHandover', 'Hand the enquiries over, then switch off') }}
+            </nx-button>
+          </div>
+        }
+
         <div class="table-wrap">
           <table class="table" nxTableCards>
-            <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th></tr></thead>
+            <thead><tr><th>{{ t('admin.photo', 'Photo') }}</th><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('form.email', 'Email') }}</th><th>{{ t('admin.role', 'Role') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.avatar', 'Change photo') }}</th><th>{{ t('admin.access', 'Access') }}</th></tr></thead>
             <tbody>
               @for (user of users(); track user.id) {
                 <tr>
@@ -157,6 +181,19 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                   <td>
                     <nx-media-upload [directUpload]="false" [label]="t('admin.choose', 'Choose')"
                                      accept="image/*" (picked)="uploadAvatar(user.id, $event)" />
+                  </td>
+                  <td>
+                    <!-- The owner is the one account nobody sits above, so the switch is not offered on his row: the
+                         API refuses it, and a control that always refuses reads as a broken screen. -->
+                    @if (isWorkspaceOwner(user)) {
+                      <span class="muted-on-dark">{{ t('admin.ownerNoSwitch', 'The owner cannot be switched off') }}</span>
+                    } @else {
+                      <nx-button size="md" variant="outline"
+                                 [busy]="switching() === user.id"
+                                 (click)="askSwitch(user)">
+                        {{ user.isActive ? t('admin.switchOff', 'Switch off') : t('admin.switchOn', 'Switch on') }}
+                      </nx-button>
+                    }
                   </td>
                 </tr>
               }
@@ -821,6 +858,80 @@ export class AdminBackofficePage implements OnInit {
   readonly overview = signal<AdminOverview | null>(null);
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
+
+  /**
+   * Switching a person off is a membership question, not a deletion: the account stays, their name stays on every
+   * record they touched, and the API already refuses the two ways this goes wrong quietly - the workspace owner, and
+   * somebody still holding open enquiries. This screen asks before it does it, says what it means, and offers the
+   * hand-over the API asks for instead of leaving the admin to find it.
+   */
+  readonly switching = signal<string | null>(null);
+  readonly pendingSwitch = signal<AdminUser | null>(null);
+  readonly switchHoldsWork = signal<AdminUser | null>(null);
+  readonly switchNotice = signal<string | null>(null);
+  readonly switchFailed = signal(false);
+
+  /** The one account with nobody above it. The API refuses it, so the screen does not offer it. */
+  isWorkspaceOwner(user: AdminUser): boolean {
+    return (user.roles ?? []).some(role => role === 'Admin');
+  }
+
+  askSwitch(user: AdminUser): void {
+    this.switchNotice.set(null);
+    this.switchHoldsWork.set(null);
+    this.pendingSwitch.set(user);
+  }
+
+  cancelSwitch(): void { this.pendingSwitch.set(null); }
+
+  async confirmSwitch(): Promise<void> {
+    const person = this.pendingSwitch();
+    if (!person) return;
+    this.pendingSwitch.set(null);
+    await this.setPersonActive(person, !person.isActive);
+  }
+
+  private async setPersonActive(person: AdminUser, active: boolean): Promise<void> {
+    this.switching.set(person.id);
+    this.switchFailed.set(false);
+    this.switchHoldsWork.set(null);
+    try {
+      await firstValueFrom(this.api.patch(`/api/admin/users/${person.id}/active`, { isActive: active }));
+      this.users.set(this.users().map(row => row.id === person.id ? { ...row, isActive: active } : row));
+      this.switchNotice.set(active
+        ? `${person.fullName} ${this.t('admin.switchedOn', 'can sign in again.')}`
+        : `${person.fullName} ${this.t('admin.switchedOff', 'can no longer sign in. Their name stays on everything they worked.')}`);
+    } catch (error) {
+      const body = (error as { error?: { detail?: string; openLeads?: number } })?.error;
+      // The API answers 409 with the count when the person still holds work. That is not a failure to report as one:
+      // it is the next step, and the screen offers it.
+      if ((error as { status?: number })?.status === 409 && body?.openLeads) {
+        this.switchHoldsWork.set(person);
+        return;
+      }
+      this.switchFailed.set(true);
+      this.switchNotice.set(body?.detail || describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    } finally {
+      this.switching.set(null);
+    }
+  }
+
+  /** Hand every open enquiry over by the routing rule, then switch the person off - the two halves of one action. */
+  async handoverAndSwitchOff(): Promise<void> {
+    const person = this.switchHoldsWork();
+    if (!person) return;
+    this.switching.set(person.id);
+    try {
+      await firstValueFrom(this.api.post(`/api/admin/users/${person.id}/handover`, {}));
+      this.switchHoldsWork.set(null);
+      await this.setPersonActive(person, false);
+    } catch (error) {
+      this.switchFailed.set(true);
+      this.switchNotice.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+    } finally {
+      this.switching.set(null);
+    }
+  }
 
   // ---------------------------------------------------------------- adding a person
   /**
