@@ -3,6 +3,7 @@ import { operatorConsoleMatch } from './core/operator-console.guard';
 import { listingsGuard } from './core/listings.guard';
 import { routeAccessGuard } from './core/route-access.guard';
 import { adminLandingGuard } from './core/admin-landing.guard';
+import { adminSessionGuard } from './core/admin-session.guard';
 import { onPlatformSite, onWorkspaceSite } from './core/site-route.guard';
 
 export const routes: Routes = [
@@ -54,6 +55,9 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
+    // The frame answers for the session once, for every address inside it, instead of leaving each screen to
+    // remember: a signed-out visitor is sent to the sign-in page before any of the console is drawn.
+    canActivate: [adminSessionGuard],
     loadComponent: () => import('./shared/nx-admin-shell/nx-admin-shell').then(m => m.NxAdminShell),
     children: [
       // Signing in lands here. Which screen that is belongs to the person, so it is answered rather than fixed:
