@@ -32,6 +32,14 @@ export class PlatformPageService {
     return firstValueFrom(this.api.get<PublicPage>('/api/content/platform/page', { lang }));
   }
 
+  /**
+   * The address `readPublic` calls, so a build that could not read the page can name it in the log rather than
+   * saying "the API" and leaving the next person to guess which API and which route.
+   */
+  publicPageUrl(lang: string): string {
+    return `${this.api.url('/api/content/platform/page')}?lang=${encodeURIComponent(lang)}`;
+  }
+
   /** Every block, including the ones switched off, with every language on the block and on each item. */
   async read(): Promise<ConsolePage> {
     return firstValueFrom(this.api.get<ConsolePage>('/api/platform/page').pipe(timeout(15000)));
