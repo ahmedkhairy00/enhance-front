@@ -676,31 +676,55 @@ export class PlatformHomePage implements OnDestroy {
     // replaces it in place when the API answers, so nothing a reader sees waits on this read: it is given two
     // seconds and let go, and the designed page stands if the answer comes later.
     //
-    // The build is not that. It has no reader and no second chance: whatever it writes is the page a crawler keeps
-    // and the page a visitor's first paint shows, and a read abandoned after two seconds writes the designed
-    // defaults as though they were the operator's page. That is what shipped on 16 December - the live HTML carried
-    // five built-in limits while the same page in a browser carried the operator's eight - because the production
-    // API took longer than two seconds from the build machine. So while prerendering the read is waited on in full,
-    // and a read that fails fails the build instead of shipping a page nobody wrote.
+    // The build is not that: whatever it writes is the page a crawler keeps and the page a first paint shows, so a
+    // read abandoned after two seconds writes the designed defaults as though they were the operator's page. That is
+    // what shipped on 16 December - the live HTML carried five built-in limits while the same page in a browser
+    // carried the operator's eight - because the production API took longer than two seconds from the build machine.
+    //
+    // While prerendering the read is therefore retried, three times with a growing pause and a generous timeout on
+    // each, because a build machine's first call to a cold API can take longer than any single attempt allows. If all
+    // three fail the build continues rather than stopping the release, and says in the log - in those words - that
+    // the page shipped with the designed defaults. A build that stops is a deploy nobody gets; a build that ships
+    // the default page and says so is one somebody can fix. The distinction has to be visible in the log, not left
+    // to be discovered by diffing character counts.
     const prerendering = !this.hasReader();
     const done = this.pendingTasks.add();
     let released = false;
     const release = (): void => { if (!released) { released = true; done(); } };
     const within = <T>(ms: number, onLate: () => T): Promise<T> =>
       new Promise<T>((resolve, reject) => setTimeout(() => { try { resolve(onLate()); } catch (error) { reject(error); } }, ms));
+    const pause = (ms: number): Promise<void> => new Promise<void>(resolve => setTimeout(resolve, ms));
+    const ATTEMPTS = 3;
+    const ATTEMPT_MS = 30_000;
     try {
-      const read = this.pages.readPublic(this.language.current());
-      const page = prerendering
-        ? await Promise.race([read, within(45_000, () => { throw new Error('the saved page did not arrive within 45 seconds'); })])
-        : await Promise.race([read, within(2_000, () => null)]);
-      if (page?.sections?.length) this.page.set(page);
-    } catch (error) {
-      if (prerendering) {
-        throw new Error('platform-home: the saved page could not be read while prerendering, so the served HTML '
-          + 'would carry the designed defaults instead of the page the operator wrote (' + ((error as Error)?.message ?? error)
-          + '). Check that the build can reach the API the runtime config points at, then build again.');
+      if (!prerendering) {
+        const page = await Promise.race([this.pages.readPublic(this.language.current()), within(2_000, () => null)]);
+        if (page?.sections?.length) this.page.set(page);
+        return;
       }
-      // In a browser the built-in page stands, and the visitor is never shown an error for it.
+      let lastError: unknown = null;
+      for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+        try {
+          const page = await Promise.race([
+            this.pages.readPublic(this.language.current()),
+            within(ATTEMPT_MS, () => { throw new Error(`no answer within ${ATTEMPT_MS / 1000} seconds`); })
+          ]);
+          // An answer that carries no sections is still an answer: the platform has saved nothing yet, and the
+          // designed page is the correct page.
+          if (page?.sections?.length) this.page.set(page);
+          return;
+        } catch (error) {
+          lastError = error;
+          if (attempt < ATTEMPTS) await pause(attempt * 2_000);
+        }
+      }
+      console.error(
+        `platform-home: THE PAGE SHIPPED WITH THE DESIGNED DEFAULTS. ${this.pages.publicPageUrl(this.language.current())} `
+        + `could not be read in ${ATTEMPTS} attempts (last error: ${(lastError as Error)?.message ?? lastError}). `
+        + 'The HTML this build wrote carries the built-in page, not the page the operator saved, so the served page '
+        + 'and the page a browser shows are different pages. The build continued on purpose so the release is not '
+        + 'stopped by a page read; treat this build as degraded and build again when the API answers.'
+      );
     } finally {
       release();
     }
