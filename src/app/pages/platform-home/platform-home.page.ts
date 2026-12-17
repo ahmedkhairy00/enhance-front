@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
-import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxPageSkeleton } from '../../shared/nx-page-skeleton/nx-page-skeleton';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { SeoService } from '../../core/seo.service';
@@ -22,13 +21,19 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
  * The page sells in this order and stops: a slider that says what the thing is in one line and offers one way in,
  * four things a brokerage gets, the desk itself at a size you can read, the price, the limits, and one more way in.
  *
+ * Nothing on this page waits to be scrolled into view. It is the page a brokerage reads before it signs up and the
+ * page he judges from a screenshot, and a section that arrives on scroll is a section missing from every capture of
+ * it: a full-page screenshot resizes the viewport and photographs the 0.32s reveal half-done, and a section nobody
+ * scrolls to never arrives at all. The reveal directive stays in the product for the screens where a block arriving
+ * is an event; here the page paints, all of it, at once.
+ *
  * Every sentence comes from the dictionary, so an Arabic page is Arabic rather than English with an Arabic
  * direction, and anything the operator has written in the console wins over the dictionary. The three built-in slides
  * in platform-home.content.ts are the designed default for a page nobody has written yet.
  */
 @Component({
   selector: 'app-platform-home',
-  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxReveal, NxPageSkeleton],
+  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxPageSkeleton],
   template: `
     @if (!ready()) {
       <nx-page-skeleton />
@@ -125,11 +130,11 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           }
           @case ('gate-gets') {
       <nx-section surface="light">
-        <h2 class="type-h2" nxReveal>{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
+        <h2 class="type-h2">{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
         <!-- The list arrives as one block. Item by item, a reader arriving at the section watched the rows fill in
              one after another, and a capture of the page caught half of them still invisible and read as a broken
              layout. The motion stays on the block, where it says the section has arrived. -->
-        <ul class="benefits" nxReveal>
+        <ul class="benefits">
           @for (item of benefitsRows(); track $index; let i = $index) {
             <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1">
               @if (item.title) { <h3 class="benefit__title">{{ item.title }}</h3> }
@@ -146,11 +151,11 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           @case ('evidence') {
       @if (evidenceMedia(); as media) {
         <nx-section surface="raised" anchor="desk">
-          <div class="desk__head" nxReveal>
+          <div class="desk__head">
             <h2 class="type-h2">{{ text('evidence', 'title', 'platform.desk.title', 'This is the desk.') }}</h2>
             <p class="desk__lede">{{ text('evidence', 'body', 'platform.desk.body', '') }}</p>
           </div>
-          <div class="desk__panel" nxReveal>
+          <div class="desk__panel">
             @if (media.video) {
               <video class="desk__media" [src]="media.video" [attr.poster]="media.poster || null"
                 muted loop playsinline autoplay></video>
@@ -173,7 +178,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
              the block without any words in it yet. -->
         @if (priceHasWords()) {
           <div class="price">
-            <div class="price__lead" nxReveal>
+            <div class="price__lead">
               @if (text('price', 'title', '', '')) { <h2 class="type-h2">{{ text('price', 'title', '', '') }}</h2> }
               @if (text('price', 'body', '', '')) { <p class="price__body">{{ text('price', 'body', '', '') }}</p> }
               @if (priceItems().length) {
@@ -187,7 +192,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
                 </ul>
               }
             </div>
-            <div class="price__card" nxReveal>
+            <div class="price__card">
               @if (text('price', 'subtitle', '', '')) { <p class="price__cardTitle">{{ text('price', 'subtitle', '', '') }}</p> }
               <div class="price__actions">
                 <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
@@ -198,14 +203,14 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           </div>
         } @else {
         <div class="price">
-          <div class="price__lead" nxReveal>
+          <div class="price__lead">
             <h2 class="type-h2">{{ text('price', 'title', 'platform.price.title', 'Priced per workspace.') }}</h2>
             <p class="price__body">{{ text('price', 'body', 'platform.price.body', '') }}</p>
             <ul class="price__list">
               @for (line of includes; track line) { <li>{{ t(line, '') }}</li> }
             </ul>
           </div>
-          <div class="price__card" nxReveal>
+          <div class="price__card">
             <p class="price__cardTitle">{{ t('platform.price.cardTitle', 'What a workspace costs') }}</p>
             <ul class="price__facts">
               @for (line of priceFacts; track line) { <li>{{ t(line, '') }}</li> }
@@ -226,11 +231,11 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           @case ('gate-nots') {
       <nx-section surface="dark" anchor="limits">
         <div class="limits">
-          <div nxReveal>
+          <div>
             <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.limits.title', 'What it does not do') }}</h2>
             <p class="limits__body">{{ text('gate-nots', 'body', 'platform.limits.body', '') }}</p>
           </div>
-          <ul class="limits__list" nxReveal>
+          <ul class="limits__list">
             @for (line of limitsRows(); track $index) {
               <li>{{ line.body || line.title }}</li>
             }
@@ -241,7 +246,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
           }
           @case ('close') {
       <nx-section surface="raised">
-        <div class="close" nxReveal>
+        <div class="close">
           <div class="close__lead">
             <p class="close__eyebrow">{{ text('close', 'eyebrow', 'platform.close.eyebrow', 'START HERE') }}</p>
             <h2 class="type-display">{{ text('close', 'title', 'platform.close.title', 'Start with your own workspace') }}</h2>
@@ -278,7 +283,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
                    screenshot or it carries nothing. A licensed photograph of somebody's living room standing in for
                    the desk would be the one thing this page must not do. -->
               <div class="showcase__scrim" aria-hidden="true"></div>
-              <figcaption class="showcase__words" nxReveal>
+              <figcaption class="showcase__words">
                 @if (panel.title) { <p class="showcase__title">{{ panel.title }}</p> }
                 @if (panel.body) { <p class="showcase__line">{{ panel.body }}</p> }
               </figcaption>
@@ -293,7 +298,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
       @if (stackedOf(key); as blocks) {
       <nx-section surface="raised" [attr.anchor]="key">
         @for (block of blocks; track $index; let i = $index) {
-          <div class="stacked" [class.stacked--follow]="i > 0 && (block.title || block.body)" nxReveal>
+          <div class="stacked" [class.stacked--follow]="i > 0 && (block.title || block.body)">
             @if (block.title) { <h2 class="type-h2 stacked__title">{{ block.title }}</h2> }
             @if (block.body) { <p class="stacked__body">{{ block.body }}</p> }
             @if (block.media; as media) {
@@ -310,7 +315,7 @@ const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', '
             <!-- A block the console has that this page has no layout for yet: the words it carries are shown plainly
                  rather than dropped, so nothing an operator writes is invisible to a visitor. -->
             <nx-section surface="raised" [attr.anchor]="key">
-              <div class="close" nxReveal>
+              <div class="close">
                 <div class="close__lead">
                   @if (text(key, 'eyebrow', '', '')) { <p class="close__eyebrow">{{ text(key, 'eyebrow', '', '') }}</p> }
                   @if (text(key, 'title', '', '')) { <h2 class="type-h2">{{ text(key, 'title', '', '') }}</h2> }
@@ -667,21 +672,36 @@ export class PlatformHomePage implements OnDestroy {
    * the page exactly as this file writes it, so the page is never empty and a build never fails on it.
    */
   private async loadPage(): Promise<void> {
-    // The page is whole before this read starts. The built-in page is what paints, at once, and the saved page
-    // replaces it in place whenever the API answers - so nothing waits on this read. The one thing that did wait
-    // was the prerender, which held the build for as long as a cold API takes and then wrote whichever page it
-    // happened to get; it now gives the read two seconds and then writes the page it already has.
+    // The page is whole before this read starts. In a browser the built-in page paints at once and the saved page
+    // replaces it in place when the API answers, so nothing a reader sees waits on this read: it is given two
+    // seconds and let go, and the designed page stands if the answer comes later.
+    //
+    // The build is not that. It has no reader and no second chance: whatever it writes is the page a crawler keeps
+    // and the page a visitor's first paint shows, and a read abandoned after two seconds writes the designed
+    // defaults as though they were the operator's page. That is what shipped on 16 December - the live HTML carried
+    // five built-in limits while the same page in a browser carried the operator's eight - because the production
+    // API took longer than two seconds from the build machine. So while prerendering the read is waited on in full,
+    // and a read that fails fails the build instead of shipping a page nobody wrote.
+    const prerendering = !this.hasReader();
     const done = this.pendingTasks.add();
     let released = false;
     const release = (): void => { if (!released) { released = true; done(); } };
-    const budget = setTimeout(release, 2000);
+    const within = <T>(ms: number, onLate: () => T): Promise<T> =>
+      new Promise<T>((resolve, reject) => setTimeout(() => { try { resolve(onLate()); } catch (error) { reject(error); } }, ms));
     try {
-      const page = await this.pages.readPublic(this.language.current());
+      const read = this.pages.readPublic(this.language.current());
+      const page = prerendering
+        ? await Promise.race([read, within(45_000, () => { throw new Error('the saved page did not arrive within 45 seconds'); })])
+        : await Promise.race([read, within(2_000, () => null)]);
       if (page?.sections?.length) this.page.set(page);
-    } catch {
-      // The built-in page stands.
+    } catch (error) {
+      if (prerendering) {
+        throw new Error('platform-home: the saved page could not be read while prerendering, so the served HTML '
+          + 'would carry the designed defaults instead of the page the operator wrote (' + ((error as Error)?.message ?? error)
+          + '). Check that the build can reach the API the runtime config points at, then build again.');
+      }
+      // In a browser the built-in page stands, and the visitor is never shown an error for it.
     } finally {
-      clearTimeout(budget);
       release();
     }
   }
