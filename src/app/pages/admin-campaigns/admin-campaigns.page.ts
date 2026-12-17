@@ -156,8 +156,10 @@ export class AdminCampaignsPage implements OnInit {
    */
   private async loadAudiences(): Promise<void> {
     const target = this.targetTeams();
-    const query = target.length ? `?teams=${target.join(',')}` : '';
-    try { this.audiences.set(await firstValueFrom(this.api.get<Audiences>(`/api/admin/audiences${query}`))); }
+    // The teams are a query parameter, not part of the path: the request is still GET /api/admin/audiences, which is
+    // the one route the server exposes, and building the string by hand put the query inside the route the contracts
+    // gate reads - so the front claimed a route that does not exist. Pass them as params and the route stays a route.
+    try { this.audiences.set(await firstValueFrom(this.api.get<Audiences>('/api/admin/audiences', { teams: target.length ? target.join(',') : undefined }))); }
     catch { this.audiences.set(null); }
   }
 

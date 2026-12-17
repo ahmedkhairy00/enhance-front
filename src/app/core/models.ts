@@ -142,6 +142,10 @@ export interface Campaign {
   sentCount: number; failedCount: number; skippedCount: number; blockCount?: number;
   preheader?: string | null; audienceRole?: string | null; createdAt: string;
   startedAt: string | null; completedAt: string | null;
+  /** The teams the campaign is addressed to. Empty is the whole workspace, which is what a campaign always meant. */
+  teamIds: string[]; teamNames: string[];
+  /** Why it ended the way it did, when the reason is not the send itself - teams that were gone before it went out. */
+  statusReason: string | null;
 }
 
 /** The workspace the session is signed into. A server one commit behind sends none, so it is optional. */
