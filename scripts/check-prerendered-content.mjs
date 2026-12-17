@@ -16,7 +16,7 @@
  * A route also fails if it carries the loading skeleton, because a skeleton is what a page shows before its words
  * exist: an HTML file holding one is a page that was never rendered, however many characters surround it.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MIN_TEXT = 200;
@@ -59,5 +59,31 @@ if (failures.length) {
   console.error('"content load failed"); a component read the global `document` or `window` during the server render,');
   console.error('which aborts the render of that route; or the API answered with a tenant that has no content for it.');
   process.exit(1);
+}
+// The prerender says why it fell back to the designed page, in a meta tag in the document it wrote. Copy that into a
+// static file beside the runtime config, so the reason can be read with one curl against the deployed site by
+// somebody who cannot open the build log. Absent tag means the build read the page.
+const indexFile = join(out, 'index.html');
+let status = { status: 'ok' };
+if (existsSync(indexFile)) {
+  const html = readFileSync(indexFile, 'utf8');
+  const match = /<meta[^>]+name="prerender-status"[^>]+content="([^"]*)"/i.exec(html);
+  if (match) {
+    try {
+      status = JSON.parse(match[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+    } catch {
+      status = { status: 'degraded', reason: match[1] };
+    }
+  }
+}
+status.checkedAt = new Date().toISOString();
+status.routes = routes;
+writeFileSync(join(out, 'prerender-status.json'), JSON.stringify(status, null, 2) + '\n');
+if (status.status !== 'ok') {
+  console.error('prerendered content: DEGRADED - the build shipped the designed page instead of the saved one:');
+  console.error(`  ${status.url ?? 'unknown url'} - ${status.errorName ?? ''}: ${status.errorMessage ?? status.reason ?? ''}`);
+  console.error(`  written to ${join(out, 'prerender-status.json')} and served at /prerender-status.json`);
+} else {
+  console.log('prerender status: ok, the saved page was read and the HTML carries it');
 }
 console.log(`prerendered content: ok, ${routes.length} public routes carry text and none carries the skeleton`);

@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
@@ -359,6 +360,7 @@ export class PlatformHomePage implements OnDestroy {
   readonly ready = signal(false);
 
   private readonly seo = inject(SeoService);
+  private readonly meta = inject(Meta);
   private readonly pendingTasks = inject(PendingTasks);
 
   /**
@@ -718,8 +720,22 @@ export class PlatformHomePage implements OnDestroy {
           if (attempt < ATTEMPTS) await pause(attempt * 2_000);
         }
       }
+      const url = this.pages.publicPageUrl(this.language.current());
+      const reason = {
+        status: 'degraded',
+        url,
+        attempts: ATTEMPTS,
+        attemptMs: ATTEMPT_MS,
+        errorName: (lastError as Error)?.name ?? typeof lastError,
+        errorMessage: String((lastError as Error)?.message ?? lastError),
+        at: new Date().toISOString()
+      };
+      // The build log is where a degraded build says so, and nobody on this side can read Vercel's log. So the same
+      // reason goes into the document the build wrote, as a meta tag: invisible to a reader, one curl away for us,
+      // and impossible to separate from the HTML it describes. Stripped of nothing - the exact error is the point.
+      this.meta.addTag({ name: 'prerender-status', content: JSON.stringify(reason) });
       console.error(
-        `platform-home: THE PAGE SHIPPED WITH THE DESIGNED DEFAULTS. ${this.pages.publicPageUrl(this.language.current())} `
+        `platform-home: THE PAGE SHIPPED WITH THE DESIGNED DEFAULTS. ${url} `
         + `could not be read in ${ATTEMPTS} attempts (last error: ${(lastError as Error)?.message ?? lastError}). `
         + 'The HTML this build wrote carries the built-in page, not the page the operator saved, so the served page '
         + 'and the page a browser shows are different pages. The build continued on purpose so the release is not '
