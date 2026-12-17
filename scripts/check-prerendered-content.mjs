@@ -81,7 +81,7 @@ status.routes = routes;
 writeFileSync(join(out, 'prerender-status.json'), JSON.stringify(status, null, 2) + '\n');
 if (status.status !== 'ok') {
   console.error('prerendered content: DEGRADED - the build shipped the designed page instead of the saved one:');
-  console.error(`  ${status.url ?? 'unknown url'} - ${status.errorName ?? ''}: ${status.errorMessage ?? status.reason ?? ''}`);
+  console.error(`  route ${status.route ?? 'unknown'}, ${status.attempts ?? '?'} attempts of ${status.attemptMs ?? '?'}ms, reason ${status.kind ?? 'unknown'}${status.at ? `, at ${status.at}` : ''}`);
   console.error(`  written to ${join(out, 'prerender-status.json')} and served at /prerender-status.json`);
 } else {
   console.log('prerender status: ok, the saved page was read and the HTML carries it');
