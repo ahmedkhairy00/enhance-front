@@ -31,10 +31,17 @@ export const appConfig: ApplicationConfig = {
       // The reader's words first, then the page may be painted: the served HTML is the default language, and the
       // rule in src/index.html holds it back until this point. Content follows on its own, behind the page's own
       // skeleton, which is what the skeleton is for.
-      return language.initialise().then(() => {
+      // The page is held invisible until the reader's dictionary is in hand, so every way out of this has to lift
+      // that hold: a reader whose language differs from the served document would otherwise be left with a blank
+      // page because a fetch failed. A page in the wrong language is better than no page, and the words are already
+      // in the document. The rejection is re-thrown so the failure is still a failure, and the four-second failsafe
+      // in index.html covers the case where this code never runs at all.
+      const reveal = (): void => {
         if (typeof window !== 'undefined') document.documentElement.removeAttribute('data-booting');
-        return content.load();
-      });
+      };
+      return language.initialise()
+        .then(() => { reveal(); return content.load(); })
+        .catch((error: unknown) => { reveal(); throw error; });
     })
   ]
 };
