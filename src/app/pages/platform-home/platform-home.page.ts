@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, PendingTasks, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Meta } from '@angular/platform-browser';
 import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
@@ -359,6 +360,7 @@ export class PlatformHomePage implements OnDestroy {
   readonly ready = signal(false);
 
   private readonly seo = inject(SeoService);
+  private readonly meta = inject(Meta);
   private readonly pendingTasks = inject(PendingTasks);
 
   /**
@@ -718,9 +720,33 @@ export class PlatformHomePage implements OnDestroy {
           if (attempt < ATTEMPTS) await pause(attempt * 2_000);
         }
       }
+      const url = this.pages.publicPageUrl(this.language.current());
+      // What leaves this process for the public file is a category, not the transport's own words: an upstream error
+      // can carry the full request URL and whatever else it chose to include, and none of that belongs in a document
+      // anyone can fetch. The exact error stays in the build log below, which only we can read.
+      const kind = ((): string => {
+        const status = (lastError as { status?: number })?.status;
+        const message = String((lastError as Error)?.message ?? lastError);
+        if (/no answer within/i.test(message)) return 'timeout';
+        if (status === 0) return 'transport-failure';
+        if (typeof status === 'number' && status > 0) return 'non-200';
+        return 'unknown';
+      })();
+      const reason = {
+        status: 'degraded',
+        route: 'platform page',
+        attempts: ATTEMPTS,
+        attemptMs: ATTEMPT_MS,
+        kind,
+        at: new Date().toISOString()
+      };
+      // The build log is where a degraded build says so in full, and nobody on this side can read Vercel's log. So
+      // the category goes into the document the build wrote, as a meta tag: invisible to a reader, one curl away for
+      // us, and impossible to separate from the HTML it describes.
+      this.meta.addTag({ name: 'prerender-status', content: JSON.stringify(reason) });
       console.error(
-        `platform-home: THE PAGE SHIPPED WITH THE DESIGNED DEFAULTS. ${this.pages.publicPageUrl(this.language.current())} `
-        + `could not be read in ${ATTEMPTS} attempts (last error: ${(lastError as Error)?.message ?? lastError}). `
+        `platform-home: THE PAGE SHIPPED WITH THE DESIGNED DEFAULTS. ${url} `
+        + `could not be read in ${ATTEMPTS} attempts, classified ${kind} (full error: ${(lastError as Error)?.message ?? lastError}). `
         + 'The HTML this build wrote carries the built-in page, not the page the operator saved, so the served page '
         + 'and the page a browser shows are different pages. The build continued on purpose so the release is not '
         + 'stopped by a page read; treat this build as degraded and build again when the API answers.'

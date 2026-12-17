@@ -27,15 +27,24 @@
   <script>
     (function () {
       try {
+        // The language the document was built in, read before it is overwritten: the prerendered HTML carries the
+        // site's default language, so this is the language of the words already on screen.
+        var built = document.documentElement.getAttribute('lang') || 'en';
         var stored = localStorage.getItem('enhance.lang');
         var code = stored || (navigator.language || 'en').split('-')[0];
         if (['ar', 'en', 'es', 'de', 'fr'].indexOf(code) < 0) code = 'en';
-        document.documentElement.setAttribute('data-booting', '');
-        // A page that never boots is a page that would stay hidden: the words are already in the document, so after
-        // four seconds they are shown whether or not the bundle arrived.
-        setTimeout(function () { document.documentElement.removeAttribute('data-booting'); }, 4000);
         document.documentElement.setAttribute('lang', code);
         document.documentElement.setAttribute('dir', code === 'ar' ? 'rtl' : 'ltr');
+        // Held back only when this reader would be shown a language that is not theirs. The page is already whole
+        // in the document, so holding it back costs the reader the whole download of the bundle: measured at 2.8s on
+        // fast 3G and 3.2s on slow 3G. A reader whose language matches the built one has nothing to wait for, and
+        // sees the page as soon as it parses. The app lifts this attribute once the reader's dictionary is in hand.
+        if (code !== built) {
+          document.documentElement.setAttribute('data-booting', '');
+          // A page that never boots is a page that would stay hidden: the words are already in the document, so
+          // after four seconds they are shown whether or not the bundle arrived.
+          setTimeout(function () { document.documentElement.removeAttribute('data-booting'); }, 4000);
+        }
       } catch (e) { /* a browser with storage blocked is a first visit, not a failure */ }
     })();
   </script>
