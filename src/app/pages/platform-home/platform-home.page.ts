@@ -667,21 +667,36 @@ export class PlatformHomePage implements OnDestroy {
    * the page exactly as this file writes it, so the page is never empty and a build never fails on it.
    */
   private async loadPage(): Promise<void> {
-    // The page is whole before this read starts. The built-in page is what paints, at once, and the saved page
-    // replaces it in place whenever the API answers - so nothing waits on this read. The one thing that did wait
-    // was the prerender, which held the build for as long as a cold API takes and then wrote whichever page it
-    // happened to get; it now gives the read two seconds and then writes the page it already has.
+    // The page is whole before this read starts. In a browser the built-in page paints at once and the saved page
+    // replaces it in place when the API answers, so nothing a reader sees waits on this read: it is given two
+    // seconds and let go, and the designed page stands if the answer comes later.
+    //
+    // The build is not that. It has no reader and no second chance: whatever it writes is the page a crawler keeps
+    // and the page a visitor's first paint shows, and a read abandoned after two seconds writes the designed
+    // defaults as though they were the operator's page. That is what shipped on 16 December - the live HTML carried
+    // five built-in limits while the same page in a browser carried the operator's eight - because the production
+    // API took longer than two seconds from the build machine. So while prerendering the read is waited on in full,
+    // and a read that fails fails the build instead of shipping a page nobody wrote.
+    const prerendering = !this.hasReader();
     const done = this.pendingTasks.add();
     let released = false;
     const release = (): void => { if (!released) { released = true; done(); } };
-    const budget = setTimeout(release, 2000);
+    const within = <T>(ms: number, onLate: () => T): Promise<T> =>
+      new Promise<T>((resolve, reject) => setTimeout(() => { try { resolve(onLate()); } catch (error) { reject(error); } }, ms));
     try {
-      const page = await this.pages.readPublic(this.language.current());
+      const read = this.pages.readPublic(this.language.current());
+      const page = prerendering
+        ? await Promise.race([read, within(45_000, () => { throw new Error('the saved page did not arrive within 45 seconds'); })])
+        : await Promise.race([read, within(2_000, () => null)]);
       if (page?.sections?.length) this.page.set(page);
-    } catch {
-      // The built-in page stands.
+    } catch (error) {
+      if (prerendering) {
+        throw new Error('platform-home: the saved page could not be read while prerendering, so the served HTML '
+          + 'would carry the designed defaults instead of the page the operator wrote (' + ((error as Error)?.message ?? error)
+          + '). Check that the build can reach the API the runtime config points at, then build again.');
+      }
+      // In a browser the built-in page stands, and the visitor is never shown an error for it.
     } finally {
-      clearTimeout(budget);
       release();
     }
   }
