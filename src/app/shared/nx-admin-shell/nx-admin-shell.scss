@@ -3,7 +3,13 @@
 .shell {
   --rail: 17rem;
   display: grid;
-  grid-template-columns: 1fr;
+  /*
+   * One column, and it may shrink below its content's own minimum. A bare `1fr` is `minmax(auto, 1fr)`, whose minimum
+   * is the widest thing inside it: the header bar's row of controls then decided the width of the whole frame, and a
+   * phone got a document wider than its window with the bar's right-hand end out of reach. The frame is the window's
+   * width; anything that cannot shrink inside it wraps.
+   */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   background: var(--color-semantic-surface-page);
   color: var(--color-semantic-text-on-dark);
@@ -145,6 +151,14 @@
   padding: var(--space-3) var(--space-4);
   background: var(--color-semantic-surface-header);
   border-block-end: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  /*
+   * The bar carries four controls and the words between them. On a phone they do not all fit on one line, and a
+   * control is not allowed to shrink below its label, so the bar wraps onto a second line instead of widening the
+   * page. That keeps the frame inside the window whatever a translated label happens to be: the width of a word can
+   * no longer decide whether the console scrolls sideways.
+   */
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
 }
 .bar__theme {
   margin-inline-start: auto;
@@ -251,6 +265,11 @@
 /* A phone keeps both controls and drops the words that would push them off the bar. */
 @media (max-width: 720px) {
   .bar__crumb, .bar__workspaceName { display: none; }
+  /*
+   * The hamburger keeps its name for a screen reader, so the word beside it is the first thing to go when the bar has
+   * to fit a phone: with it the row was about as wide as the phone itself, which held only until a label grew.
+   */
+  .bar__menuText { display: none; }
   .bar { gap: var(--space-2); }
 }
 

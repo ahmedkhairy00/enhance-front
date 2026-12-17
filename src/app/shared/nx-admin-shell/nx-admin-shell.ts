@@ -53,7 +53,8 @@ interface NavGroup { key: string; title: string; items: NavItem[] }
       @if (open()) { <button class="scrim" type="button" (click)="close()" [attr.aria-label]="t('admin.closeMenu', 'Close the menu')"></button> }
       <div class="shell__main">
         <header class="bar">
-          <button class="bar__menu" type="button" [attr.aria-expanded]="open()" aria-controls="admin-nav" (click)="toggle()">
+          <button class="bar__menu" type="button" [attr.aria-expanded]="open()" aria-controls="admin-nav"
+                  [attr.aria-label]="t('admin.menu', 'Sections')" (click)="toggle()">
             <span class="bar__lines" aria-hidden="true"></span>
             <span class="bar__menuText">{{ t('admin.menu', 'Sections') }}</span>
           </button>
@@ -114,6 +115,10 @@ export class NxAdminShell {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => {
         this.readUrl(this.router.url);
+        // A session that ends while the console is open - signed out in another tab, or a token the API no longer
+        // accepts - must not leave the frame standing over a page whose every call comes back 401. The route guard
+        // answers for arriving; this answers for staying.
+        if (!this.auth.token()) { void this.router.navigateByUrl('/admin/login'); return; }
         // A grant or a revoke reaches the person who holds it on their next move, not only after a full reload.
         void this.permissions.load(true);
       });
