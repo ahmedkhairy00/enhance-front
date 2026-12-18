@@ -17,7 +17,7 @@
 .sheet {
   width: 210mm;
   min-height: 297mm;
-  margin: var(--space-6) auto;
+  margin: 0 auto;
   padding: var(--space-12);
   background: var(--color-palette-cream-50);
   color: var(--color-palette-ink-900);
@@ -25,6 +25,22 @@
   font-size: var(--font-body);
   line-height: var(--font-body-line);
   box-shadow: var(--shadow-raised);
+  /* A screen scale, set by the page from the room it has. Printing resets it, so the paper keeps its own size. */
+  zoom: var(--paper-zoom, 1);
+}
+
+/*
+ * The sheet's 210mm stops at this container instead of widening the document. Left to itself a 794px sheet made the
+ * layout viewport 794 wide on a 390px phone, so the phone showed the left half of the contract and could not pan to
+ * the right one: the window was not scrolled, the page simply was that wide. Sideways panning here, and a fit-to-width
+ * scale set by the page, are the two ways to see all of it.
+ */
+.paper {
+  max-width: 100%;
+  padding: var(--space-6) var(--space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
 }
 .sheet__head { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: var(--border-width-hairline) solid var(--color-palette-ink-600); padding-bottom: var(--space-2); }
 .sheet__workspace { margin: 0; font-family: var(--font-display); font-size: var(--font-display); }
@@ -39,6 +55,8 @@
 @page { size: A4; margin: 0; }
 @media print {
   .bar, .bar__error, .bar__loading { display: none; }
-  .sheet { width: auto; min-height: auto; margin: 0; box-shadow: none; padding: 0; }
+  /* The screen's scale and sideways scroll are not part of the paper: printing goes back to the sheet's own size. */
+  .paper { padding: 0; overflow: visible; }
+  .sheet { width: auto; min-height: auto; margin: 0; box-shadow: none; padding: 0; zoom: 1; }
   body { background: var(--color-palette-cream-50); }
 }
