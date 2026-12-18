@@ -1,0 +1,187 @@
+<!--
+  The document a client-rendered address paints before its bundle runs.
+
+  Every address the build has no file for - the whole back office, a workspace's own site - is served shell.html,
+  whose app root is empty until the bundle has downloaded, parsed and run. Until then the document had nothing to
+  paint, so the reader held a blank band: measured across 22 admin screens on 17 December, first painted text at
+  1.2-2.7s on a desktop connection, 4.7-5.0s on fast 3G and 10.5-11.9s on slow 3G, with the screen's own content up
+  to 14.4s in.
+
+  This fragment is written into shell.html by scripts/write-shell.mjs, and only there: the prerendered public pages
+  are complete documents that paint their own words, and they do not pay for a skeleton they never show.
+
+  It is the shape of a page and nothing else - no words, no logo, no workspace name, no console frame. A signed-out
+  visitor must never see the console (that defect was closed in #165), and a workspace's own address must never show
+  the platform's brand, so the skeleton claims neither. The app renders into the same app-root and takes it away.
+-->
+<style>/* The skeleton is the document's own content, in no language and belonging to no page, so the hold that keeps a
+       half-translated page off the screen must not take it away: a reader of another language would then watch the
+       same blank band the skeleton exists to remove. Only what the bundle renders is held back. */
+    html[data-booting] app-root > :not(.boot) { visibility: hidden; }
+
+    /*
+     * The first paint, before the bundle.
+     *
+     * Every client-rendered address - the whole back office, a workspace's own site - is served the neutral shell,
+     * whose app root is empty until the bundle has downloaded, parsed and run. Until then the document had nothing to
+     * paint, so the reader held a blank band: measured at 1.2-2.7s on a desktop connection, 4.7-5.0s on fast 3G and
+     * 10.5-11.9s on slow 3G before any text appeared, with the screen's own content up to 14.4s in.
+     *
+     * This is the shape of a page and nothing else: no words, no logo, no workspace name, no console frame. A
+     * signed-out visitor must never see the console (that defect was closed in #165), and a workspace's own address
+     * must never show the platform's brand, so the skeleton claims neither. It is replaced the moment the app
+     * bootstraps, because the bundle renders into this same element.
+     *
+     * Every colour, radius and space below is written with its design token first and the token's own value as the
+     * fallback. The token file is usually inlined ahead of this (the build inlines the critical CSS), but the
+     * fallback is what keeps the skeleton from arriving unstyled on the day that changes: a skeleton in the wrong
+     * colour is worse than the blank band it replaced.
+     */
+    app-root { display: block; }
+    .boot {
+      display: block;
+      min-block-size: 100vh;
+      background: var(--color-semantic-surface-page, #08090C);
+    }
+    .boot__bar {
+      display: flex;
+      align-items: center;
+      block-size: var(--size-header-height, 76px);
+      padding-inline: var(--space-8, clamp(1.5rem, 1.08rem + 1.03vw, 2.5rem));
+      border-block-end: var(--border-width-hairline, 1px) solid var(--color-semantic-border-on-dark, rgba(244, 239, 230, 0.16));
+    }
+    /* The one piece of the skeleton that is an image rather than a coloured box, and it is here on purpose: the
+       browser counts an image or a glyph as the first contentful paint, and a page of background-coloured boxes
+       would leave the measurement reading a blank page that is not blank. */
+    .boot__mark {
+      display: block;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      fill: var(--color-semantic-surface-raised, #12141A);
+    }
+    .boot__body {
+      max-inline-size: var(--size-container, 1200px);
+      margin-inline: auto;
+      padding-inline: var(--space-8, clamp(1.5rem, 1.08rem + 1.03vw, 2.5rem));
+      padding-block: 10vh var(--space-8, clamp(1.5rem, 1.08rem + 1.03vw, 2.5rem));
+    }
+    .boot__block {
+      display: block;
+      background: var(--color-semantic-surface-raised, #12141A);
+      border-radius: var(--radius-sm, 2px);
+    }
+    .boot__eyebrow { inline-size: 18rem; max-inline-size: 40%; block-size: 0.6rem; }
+    .boot__title { inline-size: 34rem; max-inline-size: 80%; block-size: clamp(1.75rem, 4vw, 3rem); margin-block-start: var(--space-6, clamp(1.125rem, 0.81rem + 0.77vw, 1.875rem)); }
+    .boot__title--short { inline-size: 24rem; max-inline-size: 55%; margin-block-start: 0.5rem; }
+    .boot__line { inline-size: 30rem; max-inline-size: 65%; block-size: 0.9rem; margin-block-start: var(--space-6, clamp(1.125rem, 0.81rem + 0.77vw, 1.875rem)); }
+    .boot__line--short { inline-size: 20rem; max-inline-size: 45%; margin-block-start: 0.5rem; }
+    .boot__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6, clamp(1.125rem, 0.81rem + 0.77vw, 1.875rem)); margin-block-start: var(--space-8, clamp(1.5rem, 1.08rem + 1.03vw, 2.5rem)); }
+    .boot__card { block-size: 9rem; border-radius: var(--radius-md, 4px); }
+    @media (max-width: 720px) {
+      .boot__cards { grid-template-columns: 1fr; }
+      .boot__card + .boot__card + .boot__card { display: none; }
+      .boot__body { padding-block-start: 6vh; }
+    }
+    /* A slow breath, so it reads as a page arriving rather than a page that stopped. Anyone who asked their device
+       for less motion gets the same blocks, still. */
+    @media (prefers-reduced-motion: no-preference) {
+      .boot__block { animation: boot-breathe 1.8s ease-in-out infinite; }
+    }
+    @keyframes boot-breathe {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    /*
+     * A skeleton that never ends is worse than the blank band it replaced: it is a page pretending to load. If the
+     * bundle has not arrived twenty seconds in - the slowest arrival measured on slow 3G was 14.4s, so this is
+     * headroom, not a threshold - the document says so and offers a way out. It is a CSS timer and a plain link on
+     * purpose: it has to work when the bundle is exactly what is missing, and a page whose scripts are blocked is
+     * the case it exists for. The link carries no address, so it reloads whatever address the reader is on.
+     */
+    .boot__slow {
+      position: fixed;
+      inset-block-end: var(--space-6, clamp(1.125rem, 0.81rem + 0.77vw, 1.875rem));
+      inset-inline: 0;
+      margin: 0;
+      padding-inline: var(--space-6, clamp(1.125rem, 0.81rem + 0.77vw, 1.875rem));
+      text-align: center;
+      font-family: var(--font-family-body, system-ui, sans-serif);
+      font-size: var(--font-small, 0.875rem);
+      line-height: 1.6;
+      color: var(--color-semantic-text-on-dark-muted, #B9B4A8);
+      visibility: hidden;
+      opacity: 0;
+      animation: boot-slow 0s linear 20s forwards;
+    }
+    @keyframes boot-slow {
+      to { visibility: visible; opacity: 1; }
+    }
+    /* The way out is a form that submits to the address the reader is on, and it is a form rather than a link on
+       purpose: the document carries a <base href="/">, so a link with no address would resolve to the site's root and
+       take a reader off the screen they were trying to load. An empty form action resolves to the document's own
+       address, so this reloads exactly the page that did not arrive. It needs no script, which matters most in the
+       one case it exists for. */
+    .boot__reload { display: block; margin-block-start: 0.35em; }
+    .boot__reload button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+    /* The message is written in the five languages the product speaks, and the reader's own is the one shown. The
+       language was already decided above, before anything painted; this only reads that decision back. */
+    .boot__slow [data-lang] { display: none; }
+    html:lang(en) .boot__slow [data-lang='en'],
+    html:lang(ar) .boot__slow [data-lang='ar'],
+    html:lang(es) .boot__slow [data-lang='es'],
+    html:lang(fr) .boot__slow [data-lang='fr'],
+    html:lang(de) .boot__slow [data-lang='de'] { display: block; }
+  </style>
+<!-- boot-skeleton:markup -->
+    <!-- The page's shape, painted from the document itself. The app renders into this element and takes it away. -->
+    <div class="boot" data-boot-skeleton>
+      <div class="boot__bar" aria-hidden="true">
+        <svg class="boot__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <rect x="0" y="0" width="28" height="28" rx="4"></rect>
+        </svg>
+      </div>
+      <div class="boot__body" aria-hidden="true">
+        <span class="boot__block boot__eyebrow"></span>
+        <span class="boot__block boot__title"></span>
+        <span class="boot__block boot__title boot__title--short"></span>
+        <span class="boot__block boot__line"></span>
+        <span class="boot__block boot__line boot__line--short"></span>
+        <div class="boot__cards">
+          <span class="boot__block boot__card"></span>
+          <span class="boot__block boot__card"></span>
+          <span class="boot__block boot__card"></span>
+        </div>
+      </div>
+    </div>
+    <div class="boot__slow" role="status">
+      <div data-lang="en">
+        <span>This is taking longer than usual. If nothing appears, reload the page.</span>
+        <form class="boot__reload" method="get" action=""><button type="submit">Reload the page</button></form>
+      </div>
+      <div data-lang="ar" lang="ar" dir="rtl">
+        <span>يستغرق هذا وقتًا أطول من المعتاد. إذا لم يظهر شيء، أعد تحميل الصفحة.</span>
+        <form class="boot__reload" method="get" action=""><button type="submit">أعد تحميل الصفحة</button></form>
+      </div>
+      <div data-lang="es">
+        <span>Esto está tardando más de lo habitual. Si no aparece nada, recarga la página.</span>
+        <form class="boot__reload" method="get" action=""><button type="submit">Recargar la página</button></form>
+      </div>
+      <div data-lang="fr">
+        <span>Cela prend plus de temps que d'habitude. Si rien n'apparaît, rechargez la page.</span>
+        <form class="boot__reload" method="get" action=""><button type="submit">Recharger la page</button></form>
+      </div>
+      <div data-lang="de">
+        <span>Das dauert länger als üblich. Wenn nichts erscheint, lade die Seite neu.</span>
+        <form class="boot__reload" method="get" action=""><button type="submit">Seite neu laden</button></form>
+      </div>
+    </div>
+  
