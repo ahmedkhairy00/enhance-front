@@ -40,26 +40,26 @@ import { NxButton } from '../../shared/nx-button/nx-button';
 
     @if (document(); as paper) {
       <div class="paper" #paper>
-      <article class="sheet" #sheet [attr.dir]="paper.direction" [attr.lang]="paper.languageCode">
-        <header class="sheet__head">
-          <p class="sheet__workspace">{{ workspace }}</p>
-          <p class="sheet__reference">{{ paper.referenceNumber }}</p>
-        </header>
-        <h1 class="sheet__title">{{ paper.title }}</h1>
-        <div class="sheet__body">
-          @for (line of paper.sheet; track $index) {
-            @if (line.parts.length === 0) {
-              <div class="sheet__gap"></div>
-            } @else {
-              <p class="sheet__line" [attr.dir]="line.direction">@for (part of line.parts; track $index) {@if (part.isValue) {<bdi>{{ part.text }}</bdi>} @else {<span>{{ part.text }}</span>}}</p>
+        <article class="sheet" #sheet [attr.dir]="paper.direction" [attr.lang]="paper.languageCode">
+          <header class="sheet__head">
+            <p class="sheet__workspace">{{ workspace }}</p>
+            <p class="sheet__reference">{{ paper.referenceNumber }}</p>
+          </header>
+          <h1 class="sheet__title">{{ paper.title }}</h1>
+          <div class="sheet__body">
+            @for (line of paper.sheet; track $index) {
+              @if (line.parts.length === 0) {
+                <div class="sheet__gap"></div>
+              } @else {
+                <p class="sheet__line" [attr.dir]="line.direction">@for (part of line.parts; track $index) {@if (part.isValue) {<bdi>{{ part.text }}</bdi>} @else {<span>{{ part.text }}</span>}}</p>
+              }
             }
-          }
-        </div>
-        <footer class="sheet__foot">
-          <span>{{ frozenLine(paper) }}</span>
-          <span class="sheet__stamp" dir="ltr">{{ when(paper.createdAt) }}</span>
-        </footer>
-      </article>
+          </div>
+          <footer class="sheet__foot">
+            <span>{{ frozenLine(paper) }}</span>
+            <span class="sheet__stamp" dir="ltr">{{ when(paper.createdAt) }}</span>
+          </footer>
+        </article>
       </div>
     } @else if (loading()) {
       <p class="bar__loading">{{ t('common.loading', 'Loading') }}…</p>
