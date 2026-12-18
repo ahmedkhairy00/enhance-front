@@ -29,8 +29,10 @@ import { NxButton } from '../../shared/nx-button/nx-button';
                        [attr.aria-pressed]="lang() === option.code" (pressed)="use(option.code)">{{ option.label }}</nx-button>
           }
         </div>
-        <nx-button size="md" variant="outline" (pressed)="toggleFit()">{{
-          fitted() ? t('contracts.actualSize', 'Actual size') : t('contracts.fitWidth', 'Fit to width') }}</nx-button>
+        @if (canFit()) {
+          <nx-button size="md" variant="outline" (pressed)="toggleFit()">{{
+            fitted() ? t('contracts.actualSize', 'Actual size') : t('contracts.fitWidth', 'Fit to width') }}</nx-button>
+        }
         <nx-button size="md" [busy]="loading()" (pressed)="print()">{{ t('contracts.print', 'Print') }}</nx-button>
         <nx-button size="md" variant="outline" [busy]="exporting()" (pressed)="exportPdf()">{{ t('contracts.pdf', 'Download PDF') }}</nx-button>
       </div>
