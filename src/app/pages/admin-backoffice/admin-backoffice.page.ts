@@ -1180,8 +1180,10 @@ export class AdminBackofficePage implements OnInit {
       await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/status`, { status }));
       this.leads.set(this.leads().map(row => row.id === lead.id ? { ...row, status } : row));
       this.assignNotice.set(`${lead.name} · ${this.statusLabel(status)}`);
-      // Closing or reopening changes what the routing board counts as open work.
-      await this.loadRouting();
+      // Closing or reopening moves an enquiry in or out of every open count on this screen: the routing board, the
+      // figures on the cards, the closed share in the reports, and the campaign audience. They are re-read from the
+      // API rather than adjusted here, because a copy of the server's counting rule is right until the rule changes.
+      await Promise.all([this.loadRouting(), this.loadOverview(), this.loadReports(), this.loadAudiences()]);
     } catch (error) {
       this.assignError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
       // The row still shows the old status, so the control has to agree with it again.
@@ -1356,6 +1358,21 @@ export class AdminBackofficePage implements OnInit {
     } finally {
       this.sending.set(false);
     }
+  }
+
+  /**
+   * The figures on the cards. A failed read leaves the ones already on screen: they are the last thing the server
+   * said, and a stale number is better than a screen that empties itself after a save that worked.
+   */
+  async loadOverview(): Promise<void> {
+    if (!this.can('/api/admin/overview')) return;
+    try { this.overview.set(await this.api.get<AdminOverview>('/api/admin/overview').toPromise() ?? null); } catch { /* keep the figures already on screen */ }
+  }
+
+  /** How many people and enquiries a campaign would reach. Same rule as the cards: never emptied by a failed read. */
+  async loadAudiences(): Promise<void> {
+    if (!this.can('/api/admin/audiences')) return;
+    try { this.audiences.set(await this.api.get<{ users: number; leads: number; everyone: number }>('/api/admin/audiences').toPromise() ?? null); } catch { /* keep the figures already on screen */ }
   }
 
   async loadRouting(): Promise<void> {
