@@ -192,8 +192,13 @@ html[dir='rtl'] .type-caption { letter-spacing: 0.06em; text-transform: none; }
     display: block; padding: var(--space-2) 0;
   }
   .table--cards .table__cell--control .table__cell-label { display: block; margin: 0 0 var(--space-1); }
+  /* A control that is only there for the screen reader keeps its own one-pixel box. `width: 100%` on it does not
+     measure the card: the hidden input is positioned absolutely with no positioned ancestor, so its containing block
+     is the initial one and 100% is the window. It then sat outside the card, outside the panel, and widened the whole
+     document - 481px on a 390px phone in English, 645 in Arabic, because the card starts at the other edge in RTL.
+     The file picker on every row of the People table did that. A hidden control is not a control to stretch. */
   .table--cards .table__cell--control select,
-  .table--cards .table__cell--control input,
+  .table--cards .table__cell--control input:not(.sr-only),
   .table--cards .table__cell--control button { width: 100%; max-width: 100%; }
 
   .table--cards .table__cell--title .table__cell-label { display: none; }
