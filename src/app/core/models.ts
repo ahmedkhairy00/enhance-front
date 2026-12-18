@@ -132,6 +132,8 @@ export interface Lead {
   assignedAt?: string | null;
   /** Who last put this enquiry on the desk it is on. Null on rows written before the move was recorded. */
   lastMovedByName?: string | null;
+  /** Who held it before that move. The name stays after the person is switched off, which is what the console promises. */
+  previousOwnerName?: string | null;
 }
 
 /** One person an enquiry can be handed to, as the API answers: the roles that can hold one, and their load. */

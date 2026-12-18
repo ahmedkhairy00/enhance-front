@@ -410,6 +410,12 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                       @if (lead.lastMovedByName) {
                         <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
                       }
+                      <!-- Who held it before that move. The confirm dialog promises that switching a person off keeps
+                           their name on the enquiries they touched, and a handover is where that promise is kept: the
+                           row says who it came from, not only who has it now. -->
+                      @if (lead.previousOwnerName) {
+                        <span class="assign-note">{{ t('admin.previouslyOwnedBy', 'Previously') }} {{ lead.previousOwnerName }}</span>
+                      }
                     } @else {
                       {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
                     }
@@ -925,12 +931,23 @@ export class AdminBackofficePage implements OnInit {
       await firstValueFrom(this.api.post(`/api/admin/users/${person.id}/handover`, {}));
       this.switchHoldsWork.set(null);
       await this.setPersonActive(person, false);
+      // The board is on this screen. Without a reload it keeps showing the enquiries on a desk they have just left,
+      // and the row that now says who held them is the whole point of recording the move.
+      await this.reloadLeads();
     } catch (error) {
       this.switchFailed.set(true);
       this.switchNotice.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
     } finally {
       this.switching.set(null);
     }
+  }
+
+  /** The enquiry board as the API has it now, after a move the screen made. A failure leaves the rows it had. */
+  private async reloadLeads(): Promise<void> {
+    try {
+      const board = await firstValueFrom(this.api.get<PagedResult<Lead>>('/api/admin/leads', { pageSize: 20 }));
+      this.leads.set(board?.items ?? []);
+    } catch { /* the move is already saved; a stale board is a refresh away and never a failed action */ }
   }
 
   // ---------------------------------------------------------------- adding a person
@@ -1085,10 +1102,11 @@ export class AdminBackofficePage implements OnInit {
     try {
       // The owner the screen was showing goes with the request. If somebody else moved this enquiry while it was on
       // screen, the API refuses by name instead of letting the second move silently overwrite the first.
-      const saved = await firstValueFrom(this.api.put<{ ownerId: string | null; ownerName: string | null; movedBy: string }>(
+      const saved = await firstValueFrom(this.api.put<{ ownerId: string | null; ownerName: string | null; movedBy: string; previousOwnerName?: string | null }>(
         `/api/admin/leads/${lead.id}/owner`, { ownerId: ownerId || null, sawOwnerId: lead.ownerId ?? '' }));
       this.leads.set(this.leads().map(row => row.id === lead.id
-        ? { ...row, ownerId: saved?.ownerId ?? null, ownerName: saved?.ownerName ?? null, lastMovedByName: saved?.movedBy ?? null }
+        ? { ...row, ownerId: saved?.ownerId ?? null, ownerName: saved?.ownerName ?? null, lastMovedByName: saved?.movedBy ?? null,
+            previousOwnerName: saved?.previousOwnerName ?? null }
         : row));
       this.assignNotice.set(ownerId
         ? `${this.t('admin.assigned', 'Handed to')} ${saved?.ownerName ?? person?.name ?? ''}`.trim()
