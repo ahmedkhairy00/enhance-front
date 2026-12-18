@@ -279,8 +279,8 @@
                 <span>{{ t('campaigns.role', 'Role') }}</span>
                 <select [value]="audienceRole()" (change)="audienceRole.set(value($event))">
                   <option value="">{{ t('campaigns.chooseRole', 'Choose a role') }}</option>
-                  @for (role of audiences()?.roles ?? []; track role.name) {
-                    <option [value]="role.name" [selected]="audienceRole() === role.name">{{ role.name }} ({{ role.count }})</option>
+                  @for (role of audiences()?.roles ?? []; track role.role) {
+                    <option [value]="role.role" [selected]="audienceRole() === role.role">{{ role.role }} ({{ role.count }})</option>
                   }
                 </select>
               </label>
