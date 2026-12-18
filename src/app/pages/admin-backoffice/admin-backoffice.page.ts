@@ -419,7 +419,21 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                     {{ lead.nextStep || '—' }}
                     @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
                   </td>
-                  <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge></td>
+                  <td>
+                    <nx-badge [tone]="lead.status === 'new' ? 'reserved' : lead.status === 'closed' ? 'sold' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge>
+                    <!-- The status of an enquiry is work, not a label: closing one is what stops it holding a person's
+                         account open when they leave. The control sits with the owner select and VIP because it is the
+                         same kind of act, and the two statuses that take the enquiry out of the open work ask first. -->
+                    @if (canAssign()) {
+                      <select class="assign status" [disabled]="statusSaving() === lead.id"
+                              [attr.aria-label]="t('admin.leadStatus', 'Change the status of this enquiry')"
+                              (change)="askStatus(lead, $any($event.target))">
+                        @for (option of leadStatuses; track option) {
+                          <option [value]="option" [selected]="option === lead.status">{{ statusLabel(option) }}</option>
+                        }
+                      </select>
+                    }
+                  </td>
                   <td>
                     <button type="button" class="vip" [class.vip--on]="lead.isVip"
                             [title]="lead.isVip ? t('admin.vipOff', 'Remove the VIP mark') : t('admin.vipOn', 'Mark as VIP')"
@@ -436,6 +450,24 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
         @if (assignNotice()) { <p class="muted-on-dark" role="status">{{ assignNotice() }}</p> }
         @if (assignError()) { <p class="muted-on-dark" role="alert">{{ assignError() }}</p> }
       </section>
+
+      <!-- Closing or marking spam is the one status change that takes work out of every count on this screen, so it
+           says what it does before it does it. The dialog is outside the table because a row is replaced on save. -->
+      @if (pendingStatus(); as pending) {
+        <nx-confirm
+          [title]="pending.status === 'spam'
+            ? t('admin.spamTitle', 'Mark this enquiry as spam?') + ' ' + pending.lead.name
+            : t('admin.closeTitle', 'Close this enquiry?') + ' ' + pending.lead.name"
+          [body]="pending.status === 'spam'
+            ? t('admin.spamBody', 'It stops being open work: it leaves the totals on this screen, and it stops holding the account open when you switch the person off. It stays on the board with their name on it, and you can set it back to another status at any time.')
+            : t('admin.closeBody', 'It stops being open work: it leaves the totals on this screen, and it stops holding the account open when you switch the person off. It stays on the board with their name on it, and you can set it back to another status at any time.')"
+          [confirmLabel]="pending.status === 'spam' ? t('admin.markSpam', 'Mark as spam') : t('admin.closeIt', 'Close it')"
+          [workingLabel]="t('admin.switchWorking', 'Working') + '…'"
+          [cancelLabel]="t('admin.cancel', 'Cancel')"
+          [busy]="statusSaving() === pending.lead.id"
+          (confirmed)="confirmStatus()"
+          (cancelled)="cancelStatus()" />
+      }
 
       @if (can('/api/billing/subscription') && plan(); as p) {
         <section class="panel" id="plan">
@@ -1050,6 +1082,12 @@ export class AdminBackofficePage implements OnInit {
   readonly assignNotice = signal<string | null>(null);
   readonly assignError = signal<string | null>(null);
 
+  /** The statuses an enquiry can be in, in the order the product means them. The API stores these five. */
+  readonly leadStatuses = ['new', 'contacted', 'qualified', 'closed', 'spam'];
+  readonly statusSaving = signal<string | null>(null);
+  /** A status change that takes work out of the open counts, waiting for a yes. */
+  readonly pendingStatus = signal<{ lead: Lead; status: string } | null>(null);
+
   /**
    * The people this person may hand an enquiry to, asked of the API directly.
    *
@@ -1105,6 +1143,51 @@ export class AdminBackofficePage implements OnInit {
       if (body?.errorCode === 'lead.moved_on') await this.refresh();
     } finally {
       this.assigning.set(null);
+    }
+  }
+
+  /**
+   * A status chosen on the row. Contacted and Qualified are ordinary work and are saved at once; Closed and Spam take
+   * the enquiry out of every open count on this screen and out of the work that holds a person's account open when
+   * they are switched off, so those two ask first. The control is put back to the status the row still has while the
+   * question is open, so the screen never shows a change that has not happened.
+   */
+  askStatus(lead: Lead, select: HTMLSelectElement): void {
+    const next = select.value;
+    if (next === lead.status) return;
+    if (next === 'closed' || next === 'spam') {
+      select.value = lead.status;
+      this.pendingStatus.set({ lead, status: next });
+      return;
+    }
+    void this.saveStatus(lead, next);
+  }
+
+  confirmStatus(): void {
+    const pending = this.pendingStatus();
+    if (!pending) return;
+    this.pendingStatus.set(null);
+    void this.saveStatus(pending.lead, pending.status);
+  }
+
+  cancelStatus(): void { this.pendingStatus.set(null); }
+
+  private async saveStatus(lead: Lead, status: string): Promise<void> {
+    this.statusSaving.set(lead.id);
+    this.assignError.set(null);
+    this.assignNotice.set(null);
+    try {
+      await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/status`, { status }));
+      this.leads.set(this.leads().map(row => row.id === lead.id ? { ...row, status } : row));
+      this.assignNotice.set(`${lead.name} · ${this.statusLabel(status)}`);
+      // Closing or reopening changes what the routing board counts as open work.
+      await this.loadRouting();
+    } catch (error) {
+      this.assignError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+      // The row still shows the old status, so the control has to agree with it again.
+      this.leads.set(this.leads().map(row => row.id === lead.id ? { ...row } : row));
+    } finally {
+      this.statusSaving.set(null);
     }
   }
 
