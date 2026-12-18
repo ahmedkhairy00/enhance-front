@@ -1,0 +1,452 @@
+{
+  "lang": "es",
+  "source": "https://enahnce.runasp.net/api/content/platform/page?lang=es",
+  "fetchedAt": "2026-12-18T09:29:40.112Z",
+  "page": {
+    "slug": "platform",
+    "updatedAt": "2026-12-10T10:56:49.0382533+00:00",
+    "sections": [
+      {
+        "id": "921dbcf9-2e42-45ff-99b5-d53aa6bdce72",
+        "key": "hero",
+        "kind": "hero",
+        "sortOrder": 0,
+        "media": {},
+        "text": {
+          "eyebrow": "PARA AGENCIAS INMOBILIARIAS",
+          "title": "El lugar desde el que trabaja su agencia.",
+          "subtitle": "Propiedades, consultas, visitas, contratos y la web que los sostiene, en un espacio de trabajo al que su equipo entra cada mañana.",
+          "body": null,
+          "actionLabel": "Empezar una prueba",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      },
+      {
+        "id": "21e308ae-a360-40fd-bee5-fc2589b8d932",
+        "key": "holds",
+        "kind": "offering",
+        "sortOrder": 1,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Lo que contiene el espacio de trabajo",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "de0e679d-309b-4e09-a255-d48ff5f7f712",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Propiedades y proyectos",
+              "body": "Unidades y proyectos sobre plano con sus fotografías, planos, precio y estado, publicados en su propia web en el momento en que los guarda.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "3a9bb206-49be-485a-a4d3-4494ed46c2f9",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Consultas",
+              "body": "Cada consulta de la web, los portales y el teléfono llega a un solo lugar con la unidad de la que viene, y tiene un asesor con nombre.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "7ed9e7bf-e9b6-45fc-8994-f227696b262c",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Visitas",
+              "body": "El visitante elige una hora del calendario del propio asesor. La reserva aparece en el espacio de trabajo y en la agenda del asesor.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0a6a3d0b-12b1-43ff-85d2-20a96cd9dc0f",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Contratos",
+              "body": "El documento en sí: las dos partes, importes, condiciones de pago y fechas, con su propio texto, impreso como copia congelada o en PDF.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "6e6a8bfd-e744-4f9c-a3fe-51b68212393e",
+        "key": "who",
+        "kind": "richtext",
+        "sortOrder": 2,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Para quién es",
+          "subtitle": "Agencias que venden en el tramo alto del mercado en Egipto, los Emiratos y el Golfo. El propietario firma, el director comercial lleva el equipo, los asesores trabajan las consultas y marketing publica la web.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e549f0d8-82fc-48b4-ac27-069fd35a7760",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Propietario",
+              "body": "Ve las cifras y decide quién puede hacer qué.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "91bb0396-05da-45a2-81e9-8d6f0e914b03",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Director comercial",
+              "body": "Lleva el equipo y el seguimiento.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "f4e4319e-043f-4e30-bb5a-5e6fed8a637e",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Asesor",
+              "body": "Trabaja las consultas que le pertenecen.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "489a12ea-3282-4889-8c54-00a76c7b459e",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Marketing",
+              "body": "Publica la web y las propiedades.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "d6a8b021-1f4b-4cc1-a076-aacd91f1e673",
+        "key": "day",
+        "kind": "stats",
+        "sortOrder": 3,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Un día con ella",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "fc32559b-f097-43f5-bb81-7d21aa523541",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Mañana",
+              "body": "Las consultas de la noche esperan, cada una ya ligada a una unidad y a un asesor.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0713deea-7cad-461c-a2dd-72f2be9b2830",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Mediodía",
+              "body": "Una unidad nueva sube con sus fotografías; está en la web antes de que se vaya el fotógrafo.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "a19b945c-c97a-4e8f-9f6d-78b0f71497e8",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Tarde",
+              "body": "Una visita se reserva en el calendario de un asesor desde la web, y se confirma.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "aa2cf1e1-738e-47c6-a80a-6c6f0a2707f9",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Noche",
+              "body": "El propietario lee el día: qué entró, qué se respondió, qué sigue abierto.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "95979d84-5049-415a-bcfe-3a1af45d548c",
+        "key": "evidence",
+        "kind": "richtext",
+        "sortOrder": 4,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Cómo es el escritorio",
+          "subtitle": "La pantalla de consultas de un espacio de trabajo: cada una con la unidad de la que viene, el asesor que la lleva y en qué punto está.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": []
+      },
+      {
+        "id": "5e1c751e-419b-42d5-b7ae-2bab59525aa3",
+        "key": "gate-gets",
+        "kind": "richtext",
+        "sortOrder": 5,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Lo que recibe una agencia",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "6806807c-1c85-4b7f-9654-fb655fa28238",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Propiedades y proyectos con sus medios, en su propia web",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "4f0ba46f-129b-47e1-8af4-881b0df4e189",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Consultas que llegan a un asesor con nombre",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "993d6242-6025-4ee7-ad81-d24d6d46b736",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Visitas reservadas en línea, en el calendario del asesor",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "ba86bcab-abe0-48d8-800b-e878894142e4",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Contratos: el registro, su propio texto, una copia congelada por impresión y un PDF",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "07fdde36-75ab-47c1-aa46-bd397a454655",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Informes de lo que el equipo hizo con lo que entró",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "43c1fdd6-6960-4256-8530-9c4d8ee5ac8b",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Cinco idiomas, con el árabe de derecha a izquierda",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "634e013d-bdff-4e58-bbeb-48eab584192e",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Una web pública para el espacio de trabajo, en su propia dirección",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "abac8933-2f7d-4634-8a28-9b0a39938c9a",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "Un equipo con roles y permisos",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "78343621-6af3-4d36-bf44-e764e53af37f",
+        "key": "gate-nots",
+        "kind": "richtext",
+        "sortOrder": 6,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Lo que no hace",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e1d9f29a-a914-46b1-abf2-da84d565e53a",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Reservas o bloqueos de una unidad",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "6358f120-0256-4b7a-aba6-b2b124aa75a1",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Ofertas y contraofertas",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "e6e01c71-623f-4e8a-8e31-e499f37d1cea",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Comisiones, pagos o contabilidad",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "2560cfd0-da84-4b64-9838-8ce5a7a95485",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Alquileres y gestión de arrendamientos",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "b8758afe-d3a9-4eae-a9a2-55be9e4b25eb",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Un archivo de documentos más allá del papel del contrato",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "59a7d48c-12a7-4558-b868-f61bf00d4e17",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Historial de actividad de clientes y detección de duplicados",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "d5c3e255-4680-4425-b52b-3ce606891833",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Publicación en portales y un escritorio de WhatsApp dentro de la aplicación",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "c382afa9-7470-4ded-9a3f-37a15beeaa31",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "Un enlace de contraseña olvidada: cambiar la contraseña exige estar dentro",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "c0355d30-4494-474b-91eb-cde1d7b0a45a",
+        "key": "close",
+        "kind": "cta",
+        "sortOrder": 8,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Empiece con su propio espacio de trabajo",
+          "subtitle": "Publique una propiedad, reciba una consulta e imprima un contrato antes de decidir nada.",
+          "body": "",
+          "actionLabel": "",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      }
+    ]
+  }
+}

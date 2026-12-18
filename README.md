@@ -127,6 +127,38 @@ npm run build          # production bundle in dist/web/browser
 npx ng serve --port 4200
 ```
 
+### The platform page is prerendered from a committed snapshot
+
+The root page is prerendered at build time, and what the build writes is what a crawler indexes and what the first
+paint shows. The page itself lives in the API, so the build used to read it from there. On 17 December it could not:
+`/prerender-status.json` on the deployed site read `status: degraded`, `attempts: 3`, `attemptMs: 30000`,
+`kind: transport-failure`, while the same API answered 200 from every other network. The build host's egress is not
+ours to fix, so the build no longer depends on it.
+
+```bash
+npm run snapshot:page                 # fetch the page for every language the site ships
+npm run snapshot:page -- ar en        # named languages only
+API_BASE_URL=http://localhost:5080 npm run snapshot:page   # against a local API
+```
+
+That writes one file per language to `src/app/core/prerender-snapshot/platform-page.<lang>.json`. Each file carries
+the page exactly as the API served it, the address it came from, and the time it was fetched. The prerender reads
+that file first; the API is asked only for a language with no snapshot, and the designed page is written only when
+neither is available. Commit the files.
+
+**When to run it:** after anything that changes what the platform page says - a merge that changes its content, an
+operator saving the page in the console, or an API deploy that changes its shape. The next build carries whatever
+the last snapshot held, so a release that should publish new words needs a fresh snapshot before it.
+
+**If it is never run:** the site keeps serving the last snapshot. That is the operator's page, not the designed one,
+so it is right - and it is old. `/prerender-status.json` (also in the page as a `prerender-status` meta tag) says
+where the page came from, when the snapshot was fetched, how old it was at build time, and marks it stale past a
+week. The build prints the same thing and warns when the snapshot is stale.
+
+A snapshot is refused if the API answers with no sections, because an empty page pinned into a build would look as
+fresh as a real one and say nothing. The files are written only after every requested language has been fetched, so
+a failed refresh leaves the previous set whole.
+
 ## Deploy on Vercel
 
 Framework preset: Angular. Build command `npm run build`, output directory

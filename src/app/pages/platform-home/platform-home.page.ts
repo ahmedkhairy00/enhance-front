@@ -10,10 +10,19 @@ import { SeoService } from '../../core/seo.service';
 import { currentOrigin } from '../../core/browser';
 import { PlatformPageService } from '../../core/platform-page.service';
 import { PublicPage } from '../../core/platform-page.models';
+import { PAGE_SNAPSHOTS, PageSnapshot, describeAge, snapshotAgeHours } from '../../core/prerender-snapshot';
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /** The order this page renders when nothing has been saved: the order it was designed in. */
 const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', 'close'];
+
+/**
+ * How old a committed snapshot may be before a build says out loud that it is shipping an old page. A week is not a
+ * fault: the page changes when somebody changes it, and a page that has not changed in a week is a page that has not
+ * changed in a week. Past this the build still ships it, because the snapshot is still the operator's page and the
+ * designed one is not, and says how old it is so the next person can decide whether to refresh it.
+ */
+const SNAPSHOT_STALE_HOURS = 24 * 7;
 
 /**
  * The platform's own front page: the page a brokerage reads before it signs up. It is not a workspace site -
@@ -364,6 +373,13 @@ export class PlatformHomePage implements OnDestroy {
   private readonly pendingTasks = inject(PendingTasks);
 
   /**
+   * The page the API served when `npm run snapshot:page` last ran, by language. Provided by the build's own config
+   * and by nothing else, so in a browser this is null - a visitor reads the live page, never a committed file - and
+   * the build reads it instead of the API, which on 17 December it could not reach at all.
+   */
+  private readonly snapshots = inject(PAGE_SNAPSHOTS, { optional: true });
+
+  /**
    * Whether anything is waiting to read this render. The build has no reader, so there it draws the whole page and
    * the served HTML carries the content a crawler indexes; a browser has one, so it keeps the page back until the
    * reader's own dictionary is in hand and never paints another language first. Written as a question rather than a
@@ -689,6 +705,13 @@ export class PlatformHomePage implements OnDestroy {
     // the page shipped with the designed defaults. A build that stops is a deploy nobody gets; a build that ships
     // the default page and says so is one somebody can fix. The distinction has to be visible in the log, not left
     // to be discovered by diffing character counts.
+    //
+    // That retry is the fallback now, not the plan. On 17 December the build machine could not reach the API at all -
+    // three attempts of thirty seconds, classified transport-failure in /prerender-status.json - while the API
+    // answered everybody else, so retrying harder was never going to help. The page is therefore read from the
+    // committed snapshot first (npm run snapshot:page), and the API is asked only for a language that has no
+    // snapshot. Whichever of the two produced the page, the document this build writes says which, and how old a
+    // snapshot was when it was used.
     const prerendering = !this.hasReader();
     const done = this.pendingTasks.add();
     let released = false;
@@ -704,6 +727,17 @@ export class PlatformHomePage implements OnDestroy {
         if (page?.sections?.length) this.page.set(page);
         return;
       }
+      // The committed snapshot first. It is what makes this build independent of a network it does not control, and
+      // it is also what makes the HTML reproducible from the commit: the same files in, the same page out. A language
+      // with no snapshot behaves exactly as this build did before - ask the API, and if that fails, ship the designed
+      // page and say so - so deleting the files is a supported way to go back to the old behaviour.
+      const lang = this.language.current();
+      const snapshot = this.snapshots?.[lang];
+      if (snapshot?.page?.sections?.length) {
+        this.page.set(snapshot.page);
+        this.reportSnapshot(lang, snapshot);
+        return;
+      }
       let lastError: unknown = null;
       for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
         try {
@@ -714,6 +748,7 @@ export class PlatformHomePage implements OnDestroy {
           // An answer that carries no sections is still an answer: the platform has saved nothing yet, and the
           // designed page is the correct page.
           if (page?.sections?.length) this.page.set(page);
+          this.reportLiveRead(lang, page?.sections?.length ?? 0);
           return;
         } catch (error) {
           lastError = error;
@@ -746,14 +781,63 @@ export class PlatformHomePage implements OnDestroy {
       this.meta.addTag({ name: 'prerender-status', content: JSON.stringify(reason) });
       console.error(
         `platform-home: THE PAGE SHIPPED WITH THE DESIGNED DEFAULTS. ${url} `
-        + `could not be read in ${ATTEMPTS} attempts, classified ${kind} (full error: ${(lastError as Error)?.message ?? lastError}). `
+        + `could not be read in ${ATTEMPTS} attempts, classified ${kind} (full error: ${(lastError as Error)?.message ?? lastError}), `
+        + `and there is no committed snapshot for ${lang} to stand in for it. `
         + 'The HTML this build wrote carries the built-in page, not the page the operator saved, so the served page '
         + 'and the page a browser shows are different pages. The build continued on purpose so the release is not '
-        + 'stopped by a page read; treat this build as degraded and build again when the API answers.'
+        + 'stopped by a page read; treat this build as degraded and run npm run snapshot:page, which removes the '
+        + 'dependency on this build reaching the API at all.'
       );
     } finally {
       release();
     }
+  }
+
+  /**
+   * Says, in the build log and in the document it wrote, that the page came from the committed snapshot and how old
+   * that snapshot is. The age is the whole point: a snapshot with no date is a trap, and a build that cannot say
+   * whether the crawler is reading yesterday's page is a build nobody can trust to be current.
+   */
+  private reportSnapshot(lang: string, snapshot: PageSnapshot): void {
+    const ageHours = snapshotAgeHours(snapshot);
+    const status = {
+      status: 'snapshot',
+      route: 'platform page',
+      lang,
+      source: 'snapshot',
+      sections: snapshot.page.sections.length,
+      snapshotFetchedAt: snapshot.fetchedAt,
+      snapshotAgeHours: ageHours,
+      snapshotSource: snapshot.source,
+      stale: ageHours === null || ageHours > SNAPSHOT_STALE_HOURS,
+      at: new Date().toISOString()
+    };
+    this.meta.addTag({ name: 'prerender-status', content: JSON.stringify(status) });
+    console.log(
+      `platform-home: the page came from the committed snapshot for ${lang}, fetched ${describeAge(ageHours)} ago `
+      + `(${snapshot.fetchedAt}, ${snapshot.page.sections.length} sections, read from ${snapshot.source}). `
+      + 'This build did not ask the API for it. Run npm run snapshot:page to refresh it.'
+    );
+    if (status.stale) {
+      console.warn(
+        `platform-home: that snapshot is ${describeAge(ageHours)} old. The page it carries is the operator's, not the `
+        + 'designed one, so shipping it is right - but if the page has been edited since, the crawler and the first '
+        + 'paint are reading the older words until somebody runs npm run snapshot:page.'
+      );
+    }
+  }
+
+  /**
+   * The other half of the same diagnostic: this build did reach the API, so the HTML carries the page it read now
+   * rather than a committed copy. Written down for the same reason - the served document should say which of the two
+   * produced it, not leave the answer to be guessed from character counts.
+   */
+  private reportLiveRead(lang: string, sections: number): void {
+    const status = {
+      status: 'ok', route: 'platform page', lang, source: 'api', sections, at: new Date().toISOString()
+    };
+    this.meta.addTag({ name: 'prerender-status', content: JSON.stringify(status) });
+    console.log(`platform-home: the page was read from the API during this build (${lang}, ${sections} sections).`);
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }

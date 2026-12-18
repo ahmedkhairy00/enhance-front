@@ -1,0 +1,452 @@
+{
+  "lang": "ar",
+  "source": "https://enahnce.runasp.net/api/content/platform/page?lang=ar",
+  "fetchedAt": "2026-12-18T09:29:40.112Z",
+  "page": {
+    "slug": "platform",
+    "updatedAt": "2026-12-10T10:56:49.0382533+00:00",
+    "sections": [
+      {
+        "id": "921dbcf9-2e42-45ff-99b5-d53aa6bdce72",
+        "key": "hero",
+        "kind": "hero",
+        "sortOrder": 0,
+        "media": {},
+        "text": {
+          "eyebrow": "لشركات الوساطة العقارية",
+          "title": "المكان الذي تعمل منه شركتك.",
+          "subtitle": "الوحدات والاستفسارات والمعاينات والعقود والموقع الذي يحملها، في مساحة عمل واحدة يدخلها فريقك كل صباح.",
+          "body": null,
+          "actionLabel": "ابدأ تجربة",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      },
+      {
+        "id": "21e308ae-a360-40fd-bee5-fc2589b8d932",
+        "key": "holds",
+        "kind": "offering",
+        "sortOrder": 1,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "ما تحتويه مساحة العمل",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "de0e679d-309b-4e09-a255-d48ff5f7f712",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "الوحدات والمشاريع",
+              "body": "وحدات ومشاريع تحت الإنشاء بصورها ومخططاتها وسعرها وحالتها، تُنشر على موقعك لحظة حفظها.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "3a9bb206-49be-485a-a4d3-4494ed46c2f9",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "الاستفسارات",
+              "body": "كل استفسار من الموقع والبوابات والهاتف يصل إلى مكان واحد مع الوحدة التي جاء منها، وله مستشار بالاسم.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "7ed9e7bf-e9b6-45fc-8994-f227696b262c",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "المعاينات",
+              "body": "يختار الزائر موعدًا من تقويم المستشار نفسه. يظهر الحجز في مساحة العمل وفي مفكرة المستشار.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0a6a3d0b-12b1-43ff-85d2-20a96cd9dc0f",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "العقود",
+              "body": "الورقة نفسها: الطرفان والمبالغ وشروط السداد والتواريخ، بصياغتكم، تُطبع كنسخة محفوظة أو ملف PDF.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "6e6a8bfd-e744-4f9c-a3fe-51b68212393e",
+        "key": "who",
+        "kind": "richtext",
+        "sortOrder": 2,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "لمن هذه المنصة",
+          "subtitle": "شركات وساطة تبيع في أعلى شريحة من السوق في مصر والإمارات والخليج. المالك يتعاقد، ومدير المبيعات يدير المكتب، والمستشارون يعملون على الاستفسارات، والتسويق ينشر الموقع.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e549f0d8-82fc-48b4-ac27-069fd35a7760",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "المالك",
+              "body": "يرى الأرقام ويحدد من يفعل ماذا.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "91bb0396-05da-45a2-81e9-8d6f0e914b03",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "مدير المبيعات",
+              "body": "يدير المكتب والمتابعة.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "f4e4319e-043f-4e30-bb5a-5e6fed8a637e",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "المستشار",
+              "body": "يعمل على الاستفسارات المسندة إليه.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "489a12ea-3282-4889-8c54-00a76c7b459e",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "التسويق",
+              "body": "ينشر الموقع والوحدات.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "d6a8b021-1f4b-4cc1-a076-aacd91f1e673",
+        "key": "day",
+        "kind": "stats",
+        "sortOrder": 3,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "يوم مع المنصة",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "fc32559b-f097-43f5-bb81-7d21aa523541",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "الصباح",
+              "body": "استفسارات الليل في انتظارك، كل واحد منها مرتبط بوحدة ومستشار.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0713deea-7cad-461c-a2dd-72f2be9b2830",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "منتصف النهار",
+              "body": "وحدة جديدة تُنشر بصورها؛ تكون على الموقع قبل أن يغادر المصور.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "a19b945c-c97a-4e8f-9f6d-78b0f71497e8",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "بعد الظهر",
+              "body": "تُحجز معاينة في تقويم المستشار من الموقع، وتُؤكَّد.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "aa2cf1e1-738e-47c6-a80a-6c6f0a2707f9",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "المساء",
+              "body": "يقرأ المالك يومه: ما وصل، وما تم الرد عليه، وما لا يزال مفتوحًا.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "95979d84-5049-415a-bcfe-3a1af45d548c",
+        "key": "evidence",
+        "kind": "richtext",
+        "sortOrder": 4,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "كيف يبدو مكتب العمل",
+          "subtitle": "شاشة الاستفسارات من مساحة عمل: كل استفسار مع الوحدة التي جاء منها، والمستشار المسؤول عنه، وحالته.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": []
+      },
+      {
+        "id": "5e1c751e-419b-42d5-b7ae-2bab59525aa3",
+        "key": "gate-gets",
+        "kind": "richtext",
+        "sortOrder": 5,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "ما تحصل عليه الشركة",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "6806807c-1c85-4b7f-9654-fb655fa28238",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "الوحدات والمشاريع بوسائطها، على موقعك",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "4f0ba46f-129b-47e1-8af4-881b0df4e189",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "استفسارات تصل إلى مستشار بالاسم",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "993d6242-6025-4ee7-ad81-d24d6d46b736",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "معاينات تُحجز إلكترونيًا في تقويم المستشار",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "ba86bcab-abe0-48d8-800b-e878894142e4",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "العقود: السجل، وصياغتكم، ونسخة محفوظة لكل طباعة، وملف PDF",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "07fdde36-75ab-47c1-aa46-bd397a454655",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "تقارير عما فعله الفريق بما وصل",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "43c1fdd6-6960-4256-8530-9c4d8ee5ac8b",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "خمس لغات، والعربية من اليمين إلى اليسار",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "634e013d-bdff-4e58-bbeb-48eab584192e",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "موقع عام لمساحة العمل، على عنوانها الخاص",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "abac8933-2f7d-4634-8a28-9b0a39938c9a",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "فريق بأدوار وصلاحيات",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "78343621-6af3-4d36-bf44-e764e53af37f",
+        "key": "gate-nots",
+        "kind": "richtext",
+        "sortOrder": 6,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "ما لا تفعله",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e1d9f29a-a914-46b1-abf2-da84d565e53a",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "حجز الوحدات أو تعليقها",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "6358f120-0256-4b7a-aba6-b2b124aa75a1",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "العروض والعروض المضادة",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "e6e01c71-623f-4e8a-8e31-e499f37d1cea",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "العمولة أو المدفوعات أو المحاسبة",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "2560cfd0-da84-4b64-9838-8ce5a7a95485",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "الإيجار وإدارة الإيجارات",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "b8758afe-d3a9-4eae-a9a2-55be9e4b25eb",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "مستودع مستندات يتجاوز ورقة العقد",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "59a7d48c-12a7-4558-b868-f61bf00d4e17",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "سجل نشاط العملاء المحتملين وكشف التكرار",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "d5c3e255-4680-4425-b52b-3ce606891833",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "النشر على البوابات ومكتب واتساب داخل التطبيق",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "c382afa9-7470-4ded-9a3f-37a15beeaa31",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "رابط نسيت كلمة المرور: تغييرها يتطلب تسجيل الدخول",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "c0355d30-4494-474b-91eb-cde1d7b0a45a",
+        "key": "close",
+        "kind": "cta",
+        "sortOrder": 8,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "ابدأ بمساحة عملك",
+          "subtitle": "انشر وحدة، واستقبل استفسارًا، واطبع عقدًا قبل أن تقرر شيئًا.",
+          "body": "",
+          "actionLabel": "",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      }
+    ]
+  }
+}
