@@ -28,7 +28,9 @@
     "prestart": "npm run tokens",
     "start": "ng serve --port 4200",
     "tokens": "node scripts/build-tokens.mjs",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "test:e2e": "playwright test",
+    "test:e2e:live": "node e2e/live/sign-in.mjs && playwright test --config playwright.live.config.ts"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -50,6 +52,7 @@
     "@angular/build": "^21.2.32",
     "@angular/cli": "^21.2.32",
     "@angular/compiler-cli": "^21.2.0",
+    "@playwright/test": "1.66.0",
     "axe-core": "^4.14.1",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
