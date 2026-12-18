@@ -10,6 +10,9 @@ import { chromeBinary } from './scripts/lib/chrome.mjs';
  */
 export default defineConfig({
   testDir: './e2e',
+  // e2e/live drives the deployed pair and needs a real sign-in; it has its own config (playwright.live.config.ts)
+  // and must never be picked up by the local run, which would try to reach it at localhost.
+  testIgnore: ['live/**'],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,

@@ -31,7 +31,9 @@
     "start": "ng serve --port 4200",
     "tokens": "node scripts/build-tokens.mjs",
     "watch": "ng build --watch --configuration development",
-    "check:validation": "node scripts/check-validation-parity.mjs"
+    "check:validation": "node scripts/check-validation-parity.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:live": "node e2e/live/sign-in.mjs && playwright test --config playwright.live.config.ts"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
