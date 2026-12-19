@@ -24,9 +24,13 @@ export class NxTableCards implements AfterViewInit, OnDestroy {
     const table = this.host.nativeElement as HTMLTableElement;
     table.classList.add('table--cards');
     this.apply();
-    // Rows arrive from signals long after the view is created; labels follow them instead of being written once.
+    // Rows arrive from signals long after the view is created, and the header row is rewritten when the console's
+    // language changes. Both have to reach the labels, so the observer watches the header's text nodes as well as
+    // the rows: a language switch rewrites the text inside each <th> instead of replacing the element, and that is a
+    // character-data change, which a child-list observer never sees. Without it the labels kept the language the
+    // table was first drawn in while the rest of the page changed around them.
     this.observer = new MutationObserver(() => this.apply());
-    this.observer.observe(table, { childList: true, subtree: true });
+    this.observer.observe(table, { childList: true, subtree: true, characterData: true });
   }
 
   ngOnDestroy(): void {
@@ -45,12 +49,15 @@ export class NxTableCards implements AfterViewInit, OnDestroy {
         cell.classList.toggle('table__cell--title', index === this.titleColumn);
         // A cell holding a control is not a value to read: it gets its own full-width row so a thumb can reach it.
         cell.classList.toggle('table__cell--control', !!cell.querySelector('select, input, textarea, button'));
-        if (!cell.querySelector(':scope > .table__cell-label')) {
-          const span = document.createElement('span');
+        let span = cell.querySelector<HTMLElement>(':scope > .table__cell-label');
+        if (!span) {
+          span = document.createElement('span');
           span.className = 'table__cell-label';
-          span.textContent = label;
           cell.insertBefore(span, cell.firstChild);
         }
+        // Written on every pass, not only when the label is created: the header row is the source of the label, and
+        // it says something else after a language switch.
+        if (span.textContent !== label) span.textContent = label;
       });
     }
   }
