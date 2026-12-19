@@ -26,7 +26,7 @@ interface Block {
   projectId?: string;
 }
 
-interface AudienceRole { name: string; count: number }
+interface AudienceRole { role: string; count: number }
 interface ProjectRow {
   id: string; name: string; city: string; district: string; status: string; isPublished: boolean;
   propertyCount: number; imageUrl: string | null; isVip: boolean;
@@ -386,7 +386,7 @@ export class AdminCampaignsPage implements OnInit {
       case 'users': return data?.users ?? 0;
       case 'leads': return data?.leads ?? 0;
       case 'vip': return data?.vips ?? 0;
-      case 'role': return data?.roles.find(r => r.name === this.audienceRole())?.count ?? 0;
+      case 'role': return data?.roles.find(r => r.role === this.audienceRole())?.count ?? 0;
       case 'custom': return this.customRecipients().split(/[\s,;]+/).filter(line => line.includes('@')).length;
       default: return data?.everyone ?? 0;
     }
