@@ -4,6 +4,8 @@
 // drifted offers a person a value the server refuses, so this gate compares the copy against the server's own source
 // and fails the build when they differ.
 //
+// validators.ts keeps a second copy of the per-field limits, used by the pure validate() function the forms call, so
+// it is compared too: a limit that lives in two frontend files drifts twice as fast.
 // The rules are read from the backend source (API_ROOT, the same variable check-contracts.mjs uses) rather than from a
 // running API, so the gate runs on a laptop with no server and cannot pass by accident against a stale response.
 import { readFileSync } from 'node:fs';
@@ -85,6 +87,14 @@ const expected = {
   }
 };
 
+// The pure validator's own limits, read from validators.ts.
+const validatorSource = readFileSync(resolve('src/app/core/validators.ts'), 'utf8');
+const limitOf = (kind) => {
+  const match = validatorSource.match(new RegExp(`${kind}:\\s*\\{\\s*min:\\s*([0-9]+),\\s*max:\\s*([0-9]+)\\s*\\}`));
+  if (!match) fail(`validators.ts has no LIMITS entry for ${kind}`);
+  return { min: Number(match[1]), max: Number(match[2]) };
+};
+
 const differences = [];
 const walk = (want, have, path) => {
   if (Array.isArray(want) || Array.isArray(have)) {
@@ -106,6 +116,21 @@ const walk = (want, have, path) => {
   if (want !== have) differences.push(`${path}: server ${JSON.stringify(want)} vs frontend ${JSON.stringify(have)}`);
 };
 walk(expected, fallback, 'rules');
+
+// Only the limits the server states as numbers can be compared; phone and slug are decided by patterns there.
+const limitPairs = [
+  ['name', 'lengths.name'],
+  ['email', 'lengths.email'],
+  ['password', 'lengths.password']
+];
+for (const [kind, key] of limitPairs) {
+  const client = limitOf(kind);
+  const server = key.split('.').reduce((value, part) => value?.[part], expected);
+  if (server?.min !== undefined && client.min !== server.min)
+    differences.push(`validators.ts ${kind}.min: server ${server.min} vs frontend ${client.min}`);
+  if (server?.max !== undefined && client.max !== server.max)
+    differences.push(`validators.ts ${kind}.max: server ${server.max} vs frontend ${client.max}`);
+}
 
 if (differences.length) {
   console.error('validation parity: the frontend fallback has drifted from the server rules');
