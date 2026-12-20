@@ -1593,5 +1593,6 @@
   "sales.noEnquiries": "No enquiries are assigned to you yet.",
   "whatsapp.label": "Chat with us on WhatsApp",
   "error.code.auth.account_disabled": "This account is switched off. Ask an administrator to switch it back on.",
-  "error.code.auth.workspace_off": "This workspace is switched off. Ask an administrator to switch it back on."
+  "error.code.auth.workspace_off": "This workspace is switched off. Ask an administrator to switch it back on.",
+  "validate.negative": "Use a number above zero."
 }

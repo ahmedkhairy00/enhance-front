@@ -1593,5 +1593,6 @@
   "sales.noEnquiries": "لا توجد استفسارات مسندة إليك بعد.",
   "whatsapp.label": "تواصل معنا على واتساب",
   "error.code.auth.account_disabled": "هذا الحساب موقوف. اطلب من المسؤول إعادة تشغيله.",
-  "error.code.auth.workspace_off": "هذه المساحة موقوفة. اطلب من المسؤول إعادة تشغيلها."
+  "error.code.auth.workspace_off": "هذه المساحة موقوفة. اطلب من المسؤول إعادة تشغيلها.",
+  "validate.negative": "استخدم رقمًا أكبر من صفر."
 }

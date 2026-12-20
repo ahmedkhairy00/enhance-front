@@ -1593,5 +1593,6 @@
   "sales.noEnquiries": "Ihnen sind noch keine Anfragen zugewiesen.",
   "whatsapp.label": "Schreib uns auf WhatsApp",
   "error.code.auth.account_disabled": "Dieses Konto ist deaktiviert. Bitten Sie einen Administrator, es wieder zu aktivieren.",
-  "error.code.auth.workspace_off": "Dieser Arbeitsbereich ist deaktiviert. Bitten Sie einen Administrator, ihn wieder zu aktivieren."
+  "error.code.auth.workspace_off": "Dieser Arbeitsbereich ist deaktiviert. Bitten Sie einen Administrator, ihn wieder zu aktivieren.",
+  "validate.negative": "Verwende eine Zahl größer als null."
 }
