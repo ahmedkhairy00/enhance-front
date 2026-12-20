@@ -25,12 +25,13 @@
     "check:viewing": "node scripts/check-viewing.mjs",
     "config:api": "node scripts/write-runtime-config.mjs",
     "ng": "ng",
-    "prebuild": "node scripts/check-i18n.mjs && npm run tokens && node scripts/write-runtime-config.mjs && node scripts/warm-api.mjs && node scripts/check-gates.mjs && node scripts/check-contracts.mjs && node scripts/check-design-system.mjs",
+    "prebuild": "node scripts/check-i18n.mjs && npm run tokens && node scripts/write-runtime-config.mjs && node scripts/warm-api.mjs && node scripts/check-gates.mjs && node scripts/check-contracts.mjs && node scripts/check-design-system.mjs && node scripts/check-validation-parity.mjs",
     "prestart": "npm run tokens",
     "snapshot:page": "node scripts/snapshot-platform-page.mjs",
     "start": "ng serve --port 4200",
     "tokens": "node scripts/build-tokens.mjs",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "check:validation": "node scripts/check-validation-parity.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
