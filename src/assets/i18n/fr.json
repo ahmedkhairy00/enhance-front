@@ -1593,5 +1593,6 @@
   "sales.noEnquiries": "Aucune demande ne vous est encore attribuée.",
   "whatsapp.label": "Écrivez-nous sur WhatsApp",
   "error.code.auth.account_disabled": "Ce compte est désactivé. Demandez à un administrateur de le réactiver.",
-  "error.code.auth.workspace_off": "Cet espace de travail est désactivé. Demandez à un administrateur de le réactiver."
+  "error.code.auth.workspace_off": "Cet espace de travail est désactivé. Demandez à un administrateur de le réactiver.",
+  "validate.negative": "Utilisez un nombre supérieur à zéro."
 }

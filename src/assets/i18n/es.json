@@ -1593,5 +1593,6 @@
   "sales.noEnquiries": "Todavía no tienes consultas asignadas.",
   "whatsapp.label": "Escríbenos por WhatsApp",
   "error.code.auth.account_disabled": "Esta cuenta está desactivada. Pide a un administrador que la vuelva a activar.",
-  "error.code.auth.workspace_off": "Este espacio de trabajo está desactivado. Pide a un administrador que lo vuelva a activar."
+  "error.code.auth.workspace_off": "Este espacio de trabajo está desactivado. Pide a un administrador que lo vuelva a activar.",
+  "validate.negative": "Usa un número mayor que cero."
 }
