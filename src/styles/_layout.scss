@@ -46,3 +46,34 @@
   color: var(--color-semantic-text-on-dark-muted);
   font-size: var(--font-small);
 }
+
+/* ---- containers that fit the phone ---------------------------------------------------------------- */
+
+/*
+ * Two screens overflowed a 390 phone in both languages: the campaign composer by 48px and the new-unit editor
+ * by 56px. The cause was the same in both, and it was not either screen: something inside a container was
+ * deciding the container's width.
+ *
+ * A grid or flex child has an automatic minimum of its own content, so a row holding a control that is 240px
+ * before it will wrap cannot shrink below that, and the panel around it grows to fit. And a <select> takes its
+ * intrinsic width from its longest option - on the new-unit form a type list whose longest label is 430px wide -
+ * so a single dropdown widened the page. A long unbroken word does the same: a team named after a tag with no
+ * spaces in it held the composer open by 18px on its own.
+ *
+ * These rules are the fix rather than two screen exceptions: a container's width is the window's, and what is
+ * inside it yields. min-inline-size rather than min-width so they hold in Arabic, and overflow-wrap:anywhere so
+ * a name somebody typed cannot widen a page either.
+ */
+.panel, .fields, .field, .row, .row > *, .grid, .grid > *, .head, .head > * { min-inline-size: 0; }
+
+select, input, textarea, .field__control, .pick, .pick > select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.row, .row--wrap, .pick, .field__label, .field__hint { overflow-wrap: anywhere; }
+
+/* A picker keeps its own text on one line so the control does not jump, and that is right for a short word. A name
+   somebody typed is not a short word: a team named with no spaces in it held the composer open by 18px, and the
+   nowrap is why wrapping it changed nothing. The label wraps, the control stays put. */
+.pick > span, .pick > label { white-space: normal; overflow-wrap: anywhere; }
