@@ -60,7 +60,9 @@
               <input class="search" type="search" [value]="managerQuery()" (input)="managerQuery.set($any($event.target).value)"
                 [placeholder]="t('teams.managerSearch', 'Search people by name or email')"
                 [attr.aria-label]="t('teams.managerSearch', 'Search people by name or email')" />
-              @if (!managers().length) {
+              @if (!canReadPeople()) {
+                <p class="hint">{{ t('teams.peopleRefused', 'Your account cannot read the people list, so there is nobody to choose from here. A workspace admin can switch that screen on for you.') }}</p>
+              } @else if (!managers().length) {
                 <p class="hint">{{ t('teams.noEligible', 'Nobody can manage a team yet. Give somebody the Manager role first.') }}</p>
               } @else {
                 <ul class="picker__list">

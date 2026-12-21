@@ -209,11 +209,17 @@ export class AdminCampaignsPage implements OnInit {
   }
 
   private async loadProjects(): Promise<void> {
+    // A broker composes to his own book and does not hold admin.listings, so the project picker is not his to read.
+    // Ask first, the way loadProperties above does, instead of taking a 403 for an answer.
+    if (!this.permissions.can('GET', '/api/admin/projects')) { this.projects.set([]); return; }
     try { this.projects.set(await firstValueFrom(this.api.get<ProjectRow[]>('/api/admin/projects')) ?? []); }
     catch { this.projects.set([]); }
   }
 
   private async loadMedia(): Promise<void> {
+    // The same: the media library is the catalogue's, and a composer that offers it to somebody who cannot read it
+    // leaves two of its pickers empty and two refusals in the console.
+    if (!this.permissions.can('GET', '/api/admin/media')) { this.media.set([]); return; }
     try {
       const page = await firstValueFrom(this.api.get<PagedResult<Media>>('/api/admin/media', { pageSize: 40 }));
       this.media.set((page.items ?? []).filter(m => m.kind === 'image' && m.url));
