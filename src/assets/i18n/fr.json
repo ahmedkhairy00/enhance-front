@@ -415,6 +415,8 @@
   "contracts.pdfFailed": "Le PDF n'est pas arrivé. Rédigez d'abord le texte du contrat, puis réessayez.",
   "contracts.phone": "Téléphone",
   "contracts.pickUnit": "Choisissez un bien",
+  "contracts.unitsRefused": "Votre compte ne peut pas lire la liste des biens, il n'y a donc aucun bien à choisir ici. L'administration de l'espace de travail peut activer l'écran des biens pour vous.",
+  "contracts.leadsRefused": "Votre compte ne peut pas lire la liste des demandes, ce contrat ne peut donc être lié à aucune. L'administration de l'espace de travail peut activer l'écran des demandes pour vous.",
   "contracts.print": "Imprimer",
   "contracts.printed": "copies enregistrées",
   "contracts.reference": "Numéro du contrat",

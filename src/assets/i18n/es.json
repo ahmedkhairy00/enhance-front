@@ -415,6 +415,8 @@
   "contracts.pdfFailed": "El PDF no llegó. Escriba primero el texto del contrato y vuelva a intentarlo.",
   "contracts.phone": "Teléfono",
   "contracts.pickUnit": "Elija una unidad",
+  "contracts.unitsRefused": "Su cuenta no puede leer la lista de unidades, así que no hay ninguna unidad que elegir aquí. La administración del espacio de trabajo puede activarle la pantalla de unidades.",
+  "contracts.leadsRefused": "Su cuenta no puede leer la lista de consultas, así que este contrato no puede vincularse a ninguna. La administración del espacio de trabajo puede activarle la pantalla de consultas.",
   "contracts.print": "Imprimir",
   "contracts.printed": "copias guardadas",
   "contracts.reference": "Número de contrato",
