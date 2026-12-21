@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
+import { PermissionsService } from '../../core/permissions.service';
 import { ContractDetail, ContractStatus, ContractType } from '../../core/models';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxField } from '../../shared/nx-field/nx-field';
@@ -77,6 +78,9 @@ interface ContractForm {
             <option value="">{{ t('contracts.pickUnit', 'Choose a unit') }}</option>
             @for (unit of units(); track unit.id) { <option [value]="unit.id">{{ unit.title }}</option> }
           </select>
+          @if (!canReadUnits() || unitsRefused()) {
+            <p class="hint">{{ t('contracts.unitsRefused', 'Your account cannot read the unit list, so there is no unit to choose here. A workspace admin can switch the listings screen on for you.') }}</p>
+          }
         </div>
         <div class="grid__cell">
           <label class="label" for="contract-lead">{{ t('contracts.enquiry', 'Enquiry (optional)') }}</label>
@@ -84,6 +88,9 @@ interface ContractForm {
             <option value="">{{ t('contracts.noEnquiry', 'Not from an enquiry') }}</option>
             @for (lead of leads(); track lead.id) { <option [value]="lead.id">{{ lead.name }}</option> }
           </select>
+          @if (!canReadLeads() || leadsRefused()) {
+            <p class="hint">{{ t('contracts.leadsRefused', 'Your account cannot read the enquiry list, so this contract cannot be linked to one. A workspace admin can switch the enquiries screen on for you.') }}</p>
+          }
         </div>
       </div>
 
@@ -152,12 +159,16 @@ export class AdminContractEditorPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly permissions = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly detail = signal<ContractDetail | null>(null);
   readonly units = signal<UnitOption[]>([]);
+  /** True when the list was refused rather than empty: the picker says so instead of pretending. */
+  readonly unitsRefused = signal(false);
   readonly leads = signal<LeadOption[]>([]);
+  readonly leadsRefused = signal(false);
   readonly errors = signal<Record<string, string>>({});
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
@@ -176,21 +187,33 @@ export class AdminContractEditorPage implements OnInit {
     paymentTerms: '', issueDate: new Date().toISOString().slice(0, 10), startDate: '', endDate: ''
   });
 
+  /** Whether this reader may read the unit list and the enquiry list at all. */
+  readonly canReadUnits = computed(() => this.permissions.can('GET', '/api/admin/properties'));
+  readonly canReadLeads = computed(() => this.permissions.can('GET', '/api/admin/leads'));
+
   async ngOnInit(): Promise<void> {
     if (!this.auth.user()) await this.auth.restore();
     this.id.set(this.route.snapshot.paramMap.get('id'));
 
     // Both admin lists answer with a page: { items, page, pageSize, total }. Reading them as bare arrays leaves the
     // unit dropdown empty, which is how a contract ends up saved against no unit at all.
-    try {
-      const units = await firstValueFrom(this.api.get<{ items: { id: string; title: string }[] }>('/api/admin/properties', { pageSize: 100 }));
-      this.units.set(AdminContractEditorPage.rows(units).map(unit => ({ id: unit.id, title: unit.title })));
-    } catch { this.units.set([]); }
+    //
+    // Both are also lists a role may not read: a broker may write a contract and may not read the unit list, so the
+    // call used to come back 403 and the screen drew an empty picker over the refusal - a control nobody could fill,
+    // saying nothing about why. Ask first, and say what is missing when the answer is no.
+    if (this.canReadUnits()) {
+      try {
+        const units = await firstValueFrom(this.api.get<{ items: { id: string; title: string }[] }>('/api/admin/properties', { pageSize: 100 }));
+        this.units.set(AdminContractEditorPage.rows(units).map(unit => ({ id: unit.id, title: unit.title })));
+      } catch { this.unitsRefused.set(true); }
+    }
 
-    try {
-      const leads = await firstValueFrom(this.api.get<{ items: { id: string; name: string }[] }>('/api/admin/leads', { pageSize: 100 }));
-      this.leads.set(AdminContractEditorPage.rows(leads).map(lead => ({ id: lead.id, name: lead.name })));
-    } catch { this.leads.set([]); }
+    if (this.canReadLeads()) {
+      try {
+        const leads = await firstValueFrom(this.api.get<{ items: { id: string; name: string }[] }>('/api/admin/leads', { pageSize: 100 }));
+        this.leads.set(AdminContractEditorPage.rows(leads).map(lead => ({ id: lead.id, name: lead.name })));
+      } catch { this.leadsRefused.set(true); }
+    }
 
     if (this.id()) await this.load(this.id()!);
   }

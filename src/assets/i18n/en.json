@@ -415,6 +415,8 @@
   "contracts.pdfFailed": "The PDF did not come back. Write the contract wording first, then try again.",
   "contracts.phone": "Phone",
   "contracts.pickUnit": "Choose a unit",
+  "contracts.unitsRefused": "Your account cannot read the unit list, so there is no unit to choose here. A workspace admin can switch the listings screen on for you.",
+  "contracts.leadsRefused": "Your account cannot read the enquiry list, so this contract cannot be linked to one. A workspace admin can switch the enquiries screen on for you.",
   "contracts.print": "Print",
   "contracts.printed": "stored copies",
   "contracts.reference": "Contract number",

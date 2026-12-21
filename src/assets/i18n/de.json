@@ -415,6 +415,8 @@
   "contracts.pdfFailed": "Das PDF kam nicht zurück. Schreiben Sie zuerst den Vertragstext und versuchen Sie es erneut.",
   "contracts.phone": "Telefon",
   "contracts.pickUnit": "Wählen Sie ein Objekt",
+  "contracts.unitsRefused": "Ihr Konto kann die Einheitenliste nicht lesen, daher gibt es hier keine Einheit zur Auswahl. Die Administration des Workspace kann Ihnen die Einheitenansicht freischalten.",
+  "contracts.leadsRefused": "Ihr Konto kann die Anfrageliste nicht lesen, daher lässt sich dieser Vertrag mit keiner Anfrage verknüpfen. Die Administration des Workspace kann Ihnen die Anfragenansicht freischalten.",
   "contracts.print": "Drucken",
   "contracts.printed": "gespeicherte Kopien",
   "contracts.reference": "Vertragsnummer",
