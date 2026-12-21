@@ -205,15 +205,22 @@ html[dir='rtl'] .hero__offer { letter-spacing: 0.04em; text-transform: none; fon
   background: color-mix(in srgb, var(--color-semantic-surface-page) 82%, transparent);
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
   border-radius: var(--radius-md);
-  overflow: hidden;
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(8px);
 }
 
-.hero__card img { display: block; inline-size: 100%; block-size: auto; }
+/* The card is not clipped: a card whose height runs past the row it sits in had its own caption cut in half at
+   1440, and the caption is the line that says which screen a reader is looking at. */
+.hero__card img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
 
 .hero__card figcaption {
   display: flex;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -605,6 +612,19 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 
 .foot__line { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
 
+/* The provenance line, at the foot of the page: small, quiet, and present. */
+.foot__legal {
+  margin: 0;
+  margin-inline-start: auto;
+  max-width: 46ch;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark-muted) 80%, transparent);
+}
+
+html[dir='rtl'] .foot__legal { font-family: var(--font-family-arabic); letter-spacing: 0; }
+
 /* ---------- narrower screens ---------- */
 
 @media (max-width: 1000px) {
@@ -663,4 +683,5 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
   .week__cta a { inline-size: 100%; }
   .week__cta { gap: var(--space-4); }
   .foot { flex-direction: column; gap: var(--space-2); padding-inline: var(--space-4); }
+  .foot__legal { margin-inline-start: 0; }
 }
