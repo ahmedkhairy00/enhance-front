@@ -1,5 +1,9 @@
-/* The platform's own front page. Every colour, space, size and radius comes from the token pipeline; the numbers
-   written here are layout only - a maximum width for the desk, a measure for prose, a column ratio. */
+/* The platform's own front page, as the page a brokerage reads before it signs up.
+   Every colour, space, size and radius comes from the token pipeline; the numbers written here are layout only - a
+   measure for prose, a column ratio, a height for a band. Logical properties throughout: the page is read right to
+   left in Arabic, and a layout written with left and right is a layout that has to be fixed twice. */
+
+/* ---------- header ---------- */
 
 .top {
   position: sticky;
@@ -35,7 +39,6 @@
 
 html[dir='rtl'] .top__brand { letter-spacing: 0; }
 
-/* The menu, quiet: it says where the page goes without competing with the one gold button beside it. */
 .top__nav {
   display: flex;
   align-items: center;
@@ -55,7 +58,6 @@ html[dir='rtl'] .top__brand { letter-spacing: 0; }
 
 .top__end { display: flex; align-items: center; gap: var(--space-4); margin-inline-start: auto; }
 
-/* A language is a setting, not a call to action: no box, no border, the quietest thing in the row. */
 .lang {
   min-height: var(--size-touch-target);
   padding-inline: 0;
@@ -71,28 +73,22 @@ html[dir='rtl'] .top__brand { letter-spacing: 0; }
 
 .top__ctaShort { display: none; }
 
-/* ---------- hero ---------- */
+/* ---------- the slider ---------- */
 
-/* The slider fills the window under the header. dvh, not vh: on a phone the browser's own chrome comes and goes,
-   and vh measures the tallest state, which pushes the bottom controls under it. */
+/* The picture is the page's ground and it fills the band edge to edge in both directions. The image is positioned
+   against the section, not against the container, so no gutter, no max-width and no writing direction can leave a
+   strip of page showing beside it: that strip was the Arabic-only defect on the page this replaces. */
 .hero {
   position: relative;
   isolation: isolate;
-  display: grid;
-  align-content: safe center;
-  min-block-size: calc(100vh - var(--size-header-height));
-  min-block-size: calc(100dvh - var(--size-header-height));
-  padding-block: var(--space-16) var(--space-24);
+  display: flex;
+  align-items: flex-end;
+  min-block-size: calc(100svh - var(--size-header-height));
   overflow: hidden;
   background: var(--color-semantic-surface-page);
 }
 
-.hero__media {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  overflow: hidden;
-}
+.hero__media { position: absolute; inset: 0; }
 
 .hero__img {
   position: absolute;
@@ -104,730 +100,560 @@ html[dir='rtl'] .top__brand { letter-spacing: 0; }
   transition: opacity var(--motion-slow) var(--motion-ease);
 }
 
-/* The photograph drifts in over its turn on screen. The box around it hides the overflow, so a 2% scale cannot
-   widen the page at 320px the way a bare scaled photograph does. */
-.hero__img.is-active {
-  opacity: 1;
-  animation: heroDrift 9s var(--motion-ease) both;
-}
-
-@keyframes heroDrift {
-  from { transform: scale(1); }
-  to { transform: scale(1.02); }
-}
+.hero__img.is-active { opacity: 1; }
 
 .hero__scrim {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  /* A flat tint under the gradients: a photograph with a bright sky leaves cream type unreadable whatever the
-     gradient does, and these photographs are all shot at dusk. */
   background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 80%, transparent), transparent 46%),
-    linear-gradient(to top, var(--color-semantic-surface-page) 4%, color-mix(in srgb, var(--color-semantic-surface-page) 62%, transparent) 34%, transparent 80%),
-    linear-gradient(to right, color-mix(in srgb, var(--color-semantic-surface-page) 86%, transparent), color-mix(in srgb, var(--color-semantic-surface-page) 40%, transparent) 58%, transparent 92%),
-    color-mix(in srgb, var(--color-semantic-surface-page) 38%, transparent);
+    linear-gradient(180deg, color-mix(in srgb, var(--color-semantic-surface-page) 88%, transparent) 0%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 45%, transparent) 34%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 30%, transparent) 62%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 94%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-semantic-surface-page) 58%, transparent) 52%,
+      transparent 88%);
 }
 
-/* The words sit on the side the reader starts from, so the scrim has to cover that side. Arabic sentences run
-   longer than their English, so this one reaches further across before it lets the photograph through. */
-html[dir='rtl'] .hero__scrim {
-  background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-semantic-surface-page) 80%, transparent), transparent 46%),
-    linear-gradient(to top, var(--color-semantic-surface-page) 4%, color-mix(in srgb, var(--color-semantic-surface-page) 62%, transparent) 34%, transparent 80%),
-    linear-gradient(to left, color-mix(in srgb, var(--color-semantic-surface-page) 90%, transparent), color-mix(in srgb, var(--color-semantic-surface-page) 58%, transparent) 62%, transparent 98%),
-    color-mix(in srgb, var(--color-semantic-surface-page) 40%, transparent);
-}
+/* The gradient is written for a page that starts on the left. In Arabic it is mirrored, so the words keep their
+   ground and the picture keeps its open side. */
+html[dir='rtl'] .hero__scrim { transform: scaleX(-1); }
 
-.hero__inner { display: grid; gap: var(--space-4); }
-
-.hero__words {
+.hero__inner {
+  position: relative;
   display: grid;
-  gap: var(--space-4);
-  justify-items: start;
-  animation: wordsIn var(--motion-slow) var(--motion-ease) both;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: var(--space-12);
+  align-items: end;
+  inline-size: 100%;
+  padding-block: calc(var(--space-24) + var(--size-header-height)) var(--space-8);
 }
 
-@keyframes wordsIn {
-  from { opacity: 0; transform: translateY(var(--space-4)); }
+.hero__words { max-width: 40rem; }
+
+.hero__slide { animation: hero-in var(--motion-slow) var(--motion-ease) both; }
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
   to { opacity: 1; transform: none; }
 }
 
-.hero__title {
-  max-inline-size: 16ch;
-  text-wrap: balance;
-}
+/* The Arabic display face is Amiri: taller per line than Fraunces and set at a larger size by the tokens, so the
+   heading is given a measure and a bottom margin of its own here rather than inheriting the Latin rhythm. */
+.hero__title { margin-block: var(--space-4) 0; max-width: 15ch; }
 
-/* Amiri sets taller than Cormorant, and the 1.04 leading the Latin display face wants closes the Arabic lines
-   up until the descenders touch. Arabic display type gets its own leading, here and in the closing block. */
-html[dir='rtl'] .hero__title,
-html[dir='rtl'] .limits h2,
-html[dir='rtl'] .limits .limits__list li,
-html[dir='rtl'] .close h2 { line-height: 1.32; }
+html[dir='rtl'] .hero__title { max-width: 18ch; line-height: 1.28; }
 
 .hero__sub {
-  margin: 0;
-  max-inline-size: 42ch;
-  color: var(--color-semantic-text-on-dark-muted);
+  margin-block: var(--space-6) 0;
+  max-width: 46ch;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 82%, transparent);
 }
 
 .hero__actions {
   display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-block-start: var(--space-8);
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-block-start: var(--space-2);
 }
 
-.hero__bar {
-  position: absolute;
-  inset-block-end: var(--space-8);
-  inset-inline: 0;
-  margin-inline: auto;
+.hero__second {
+  color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-small);
+  text-decoration: none;
+  border-bottom: var(--border-width-hairline) solid var(--color-semantic-text-accent);
+  padding-block-end: var(--space-1);
+}
+
+.hero__second:hover { color: var(--color-semantic-text-accent); }
+
+/* The offer, stated before anything is asked for. Three facts, gold separators, no boxes. */
+.hero__offer {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-block: var(--space-8) 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+}
+
+html[dir='rtl'] .hero__offer { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); }
+
+.hero__offer li { display: flex; align-items: center; gap: var(--space-4); }
+
+.hero__offer li + li::before {
+  content: '';
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: var(--radius-round);
+  background: var(--color-semantic-text-accent);
+  opacity: 0.7;
+}
+
+/* The desk, in the first screen: the product at a size a brokerage can read, in a frame that says it is a screen. */
+.hero__card {
+  margin: 0;
+  justify-self: end;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  background: color-mix(in srgb, var(--color-semantic-surface-page) 82%, transparent);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(8px);
+}
+
+.hero__card img { display: block; inline-size: 100%; block-size: auto; }
+
+.hero__card figcaption {
+  display: flex;
   justify-content: space-between;
   gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
 }
 
-.hero__dots { display: flex; align-items: center; gap: var(--space-2); }
+html[dir='rtl'] .hero__card figcaption { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); }
+
+.hero__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  inline-size: 100%;
+  padding-block: var(--space-4) var(--space-6);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.hero__dots { display: flex; gap: var(--space-2); }
 
 .hero__dot {
-  inline-size: var(--space-8);
-  block-size: var(--border-width-strong);
+  inline-size: 28px;
+  block-size: 2px;
   padding: 0;
   border: 0;
-  background: var(--color-semantic-border-on-dark);
+  background: color-mix(in srgb, var(--color-semantic-text-on-dark) 28%, transparent);
   cursor: pointer;
-  transition: background var(--motion-base) var(--motion-ease);
 }
 
-.hero__dot.is-active { background: var(--color-semantic-action-primary); }
+.hero__dot.is-active { background: var(--color-semantic-text-accent); }
 
-.hero__controls { display: flex; align-items: center; gap: var(--space-2); }
+.hero__controls { display: flex; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
 
 .hero__count {
-  color: var(--color-semantic-text-on-dark-muted);
   font-family: var(--font-family-mono);
-  font-size: var(--font-small);
-  letter-spacing: 0.1em;
+  font-size: var(--font-caption);
+  letter-spacing: 0.14em;
+  color: var(--color-semantic-text-on-dark-muted);
 }
 
 .hero__arrow {
-  display: grid;
-  place-items: center;
-  inline-size: var(--size-touch-target);
-  block-size: var(--size-touch-target);
-  padding: 0;
+  min-inline-size: var(--size-touch-target);
+  min-block-size: var(--size-touch-target);
+  background: transparent;
   border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  background: color-mix(in srgb, var(--color-semantic-surface-page) 55%, transparent);
+  border-radius: var(--radius-sm);
   color: var(--color-semantic-text-on-dark);
-  font-size: var(--font-body-lg);
-  line-height: 1;
   cursor: pointer;
-  transition: border-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease);
 }
 
-.hero__arrow:hover {
-  border-color: var(--color-semantic-action-primary);
-  color: var(--color-semantic-action-primary);
-}
-
-/* ---------- what a brokerage gets ---------- */
-
-.benefits {
-  list-style: none;
-  margin: var(--space-8) 0 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.benefit {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding-block-start: var(--space-4);
-  border-top: var(--border-width-strong) solid var(--color-semantic-text-accent-on-light);
-}
-
-.benefit__title {
-  /* Side by side, a one-line title and a two-line title leave their bodies on different baselines.
-     Every card reserves two lines of its own leading, so the bodies in a row start level. */
-  min-block-size: 2.6em;
+.hero__note {
   margin: 0;
-  font-family: var(--font-family-body);
-  font-size: var(--font-h3);
-  line-height: var(--font-h3-line);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-semantic-text-on-light);
+  margin-inline-start: auto;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark-muted) 80%, transparent);
 }
 
-.benefit__body {
+/* ---------- a picture edge to edge ---------- */
+
+.showcase { position: relative; }
+
+.showcase__panel {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-block-size: 62vh;
   margin: 0;
-  color: var(--color-semantic-text-on-light-muted);
-  max-inline-size: 34ch;
+  overflow: hidden;
+  background: var(--color-semantic-surface-raised);
 }
 
-/* The language point closes the grid on its own row instead of hanging under the first column. */
-.benefit--wide {
+.showcase__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.showcase__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--color-semantic-surface-page) 92%, transparent) 100%);
+}
+
+.showcase__words {
+  position: relative;
+  inline-size: 100%;
+  max-width: var(--size-container);
+  margin-inline: auto;
+  padding: var(--space-16) var(--space-8);
+}
+
+.showcase__title { max-width: 22ch; }
+
+.showcase__line {
+  margin-block: var(--space-4) 0;
+  max-width: 52ch;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 78%, transparent);
+}
+
+/* ---------- one band per thing the desk does ---------- */
+
+.band {
+  padding-block: var(--space-24);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.band__inner { display: grid; gap: var(--space-8); }
+
+.band__head {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: end;
+}
+
+.band__index {
   grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+}
+
+html[dir='rtl'] .band__index { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); }
+
+.band__title { max-width: 20ch; }
+
+.band__body {
+  margin: 0;
+  max-width: 48ch;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 78%, transparent);
+}
+
+.band__shot { margin: 0; }
+
+.band__shot img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-semantic-surface-raised);
+}
+
+.band__shot figcaption {
+  margin-block-start: var(--space-3);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-semantic-text-on-dark-muted);
+}
+
+html[dir='rtl'] .band__shot figcaption { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); }
+
+/* ---------- who it is for ---------- */
+
+.who {
+  padding-block: var(--space-24);
+  background: var(--color-semantic-surface-raised);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.who__head { max-width: 52ch; }
+
+.who__body {
+  margin-block: var(--space-4) 0;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 78%, transparent);
+}
+
+.who__cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6);
-  align-items: baseline;
-  margin-block-start: var(--space-2);
+  margin-block-start: var(--space-12);
+}
+
+.who__card {
+  padding: var(--space-8);
+  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-md);
+}
+
+.who__card h3 { color: var(--color-semantic-text-on-dark); }
+
+.who__list {
+  margin-block: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.who__list li {
+  position: relative;
+  padding-inline-start: var(--space-6);
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 80%, transparent);
+  font-size: var(--font-small);
+}
+
+.who__list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.55em;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--radius-round);
+  background: var(--color-semantic-text-accent);
+}
+
+/* ---------- the free week ---------- */
+
+.week {
+  padding-block: var(--space-24);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.week__eyebrow {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-caption);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-semantic-text-accent);
+}
+
+html[dir='rtl'] .week__eyebrow { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); }
+
+.week__title { margin-block-start: var(--space-4); max-width: 24ch; }
+
+.week__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin-block-start: var(--space-16);
+}
+
+.week__step {
+  border-top: var(--border-width-strong) solid var(--color-semantic-text-accent);
   padding-block-start: var(--space-6);
 }
 
-.benefit--wide .benefit__body { max-inline-size: 56ch; }
-
-/* ---------- the desk ---------- */
-
-.desk__head {
-  display: grid;
-  gap: var(--space-3);
-  max-inline-size: 52rem;
-}
-
-.desk__lede {
+.week__n {
   margin: 0;
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-body-lg);
-  line-height: var(--font-body-lg-line);
-  max-inline-size: 46ch;
-}
-
-.desk__media { display: block; inline-size: 100%; block-size: auto; max-inline-size: 100%; }
-.desk__panel {
-  margin-block-start: var(--space-8);
-  max-inline-size: 76rem;
-  padding: var(--space-6);
-  border: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
-  background: var(--color-semantic-surface-page);
-}
-
-.desk__panelTitle {
-  margin: 0 0 var(--space-4);
   font-family: var(--font-family-display);
-  font-size: var(--font-h3);
-  line-height: var(--font-h3-line);
-}
-
-/* Fixed layout and a column width each: a cell cannot make its row taller than its neighbours, whatever is
-   written in it. The next step is one line, ellipsised, and the status chip has a column of its own. */
-.desk__table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.desk__table th {
-  padding-block: var(--space-3);
-  /* Cells had no side padding, so in Arabic the Latin next-step sentence ran into the property name: two strings
-     touching across a column edge is a collision with no scroll to measure it by. The gutter is what stops it, and
-     it holds in either direction because it is a physical gap between cells, not an alignment. */
-  padding-inline: var(--space-3);
-  text-align: start;
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase;
-  color: var(--color-semantic-text-on-dark-muted);
-}
-
-.desk__table th:nth-child(1) { inline-size: 24%; }
-.desk__table th:nth-child(2) { inline-size: 13%; }
-.desk__table th:nth-child(3) { inline-size: 19%; }
-.desk__table th:nth-child(4) { inline-size: 22%; }
-.desk__table th:nth-child(5) { inline-size: 13%; }
-.desk__table th:nth-child(6) { inline-size: 9%; }
-
-.desk__table td {
-  padding-block: var(--space-4);
-  padding-inline: var(--space-3);
-  /* A sentence keeps its own reading direction inside a cell: English in an Arabic table reads left to right and
-     sits on the side it starts from, instead of being pushed against the neighbouring column. */
-  unicode-bidi: plaintext;
-  /* A long single word - "Abgeschlossen", "Qualifiziert" - has nowhere to wrap inside a fixed-width column, so it
-     ran past the cell edge and into the next column's text at 1024px. German shows it first because it builds its
-     words long; the break is allowed anywhere so the cell stays inside its own column in every language. */
-  overflow-wrap: anywhere;
-  vertical-align: middle;
-  font-size: var(--font-small);
-  line-height: var(--font-small-line);
-}
-
-
-/* A status word is a single word in every language, and German builds them long: "Abgeschlossen" is wider than
-   its column at 1024px, so the chip wraps inside its own cell instead of running into the date beside it. */
-.desk__table .chip {
-  /* The status column is narrow and German's status words are long, so the chip gives back the padding and the
-     tracking it wears elsewhere on the page, and wraps inside its own cell when even that is not enough. */
-  padding-inline: var(--space-2);
-  letter-spacing: 0.02em;
-  white-space: normal;
-  max-inline-size: 100%;
-}
-
-.cell__name { display: block; color: var(--color-semantic-text-on-dark); }
-
-.cell__mail {
-  display: block;
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-caption);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cell__step { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.cell__muted { color: var(--color-semantic-text-on-dark-muted); }
-
-.cell--date {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  color: var(--color-semantic-text-on-dark-muted);
-  white-space: nowrap;
-}
-
-.chip {
-  display: inline-block;
-  justify-self: start;
-  padding-block: var(--space-1);
-  padding-inline: var(--space-3);
-  border: var(--border-width-hairline) solid var(--color-semantic-text-accent);
+  font-size: var(--font-h2);
+  line-height: 1;
   color: var(--color-semantic-text-accent);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-caption);
-  letter-spacing: var(--font-caption-tracking);
-  text-transform: uppercase;
-  white-space: nowrap;
+  font-weight: var(--font-weight-light);
 }
 
-.chip--quiet {
-  border-color: var(--color-semantic-border-on-dark);
-  color: var(--color-semantic-text-on-dark-muted);
-}
+.week__step h3 { margin-block-start: var(--space-4); max-width: 22ch; }
 
-.chip--overdue {
-  border-color: var(--color-semantic-feedback-danger-on-dark);
-  color: var(--color-semantic-feedback-danger-on-dark);
-}
-
-html[dir='rtl'] .chip {
-  font-family: var(--font-family-arabic);
+.week__step p:last-child {
+  margin-block: var(--space-3) 0;
   font-size: var(--font-small);
-  letter-spacing: 0;
-  text-transform: none;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 74%, transparent);
 }
 
-.desk__caption {
-  margin: var(--space-4) 0 0;
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-small);
-}
-
-/* ---------- the price ---------- */
-
-.price {
-  display: grid;
+.week__cta {
+  display: flex;
+  align-items: center;
   gap: var(--space-8);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  flex-wrap: wrap;
+  margin-block-start: var(--space-16);
+}
+
+.week__cta small { font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
+
+/* ---------- the limits, after the offer ---------- */
+
+.limits {
+  padding-block: var(--space-24);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+}
+
+.limits__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--space-16);
   align-items: start;
 }
 
-.price__lead { display: grid; gap: var(--space-4); align-content: start; }
-
-.price__body {
-  margin: 0;
-  color: var(--color-semantic-text-on-light-muted);
-  font-size: var(--font-body-lg);
-  line-height: var(--font-body-lg-line);
-  max-inline-size: 40ch;
-}
-
-.price__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-  color: var(--color-semantic-text-on-light-muted);
-}
-
-.price__list li {
-  position: relative;
-  padding-inline-start: var(--space-4);
-}
-
-.price__list strong { display: block; color: var(--color-semantic-text-on-light); font-weight: var(--font-weight-medium, 600); }
-
-.price__lineBody { display: block; color: var(--color-semantic-text-on-light-muted); }
-
-.price__list li::before {
-  content: '+';
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--color-semantic-text-accent-on-light);
-}
-
-/* The card sits on the dark surface, so the thing a buyer reads first is what the price depends on rather than a
-   number nobody has approved. There is no figure anywhere on this page: the plans carry prices, the page does not
-   publish one. */
-.price__card {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-8);
-  background: var(--color-semantic-surface-page);
-  color: var(--color-semantic-text-on-dark);
-}
-
-.price__cardTitle {
-  margin: 0;
-  font-family: var(--font-family-display);
-  font-size: var(--font-h3);
-  line-height: var(--font-h3-line);
-  color: var(--color-semantic-text-on-dark);
-}
-
-html[dir='rtl'] .price__cardTitle { font-family: var(--font-family-arabic); }
-
-.price__facts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-small);
-  line-height: var(--font-small-line);
-}
-
-.price__facts li {
-  position: relative;
-  padding-inline-start: var(--space-4);
-}
-
-.price__facts li::before {
-  content: '+';
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--color-semantic-text-accent);
-}
-
-.price__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-block-start: var(--space-4);
-}
-
-.price__note {
-  margin: 0;
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-small);
-}
-
-/* ---------- what it does not do ---------- */
-
-.limits {
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: 1fr;
-  /* More air above the statement than below it: a block that says what the product does not do should arrive with a
-     pause in front of it, and hand straight over to the next thing once it has said it. */
-  padding-block: var(--space-24) var(--space-6);
-}
-
 .limits__body {
-  margin: var(--space-3) 0 0;
-  color: var(--color-semantic-text-on-dark-muted);
-  max-inline-size: 38ch;
+  margin-block: var(--space-4) 0;
+  max-width: 40ch;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 76%, transparent);
 }
 
 .limits__list {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-8);
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-8);
+  list-style: none;
 }
 
 .limits__list li {
+  padding-block: var(--space-4);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
+  font-size: var(--font-small);
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 82%, transparent);
+}
+
+/* ---------- the closing band ---------- */
+
+.closing {
   position: relative;
-  color: var(--color-semantic-text-on-dark);
-}
-
-/* ---------- the last way in ---------- */
-
-/* A panel, not a column: the closing ask fills the band it sits in and the two buttons have a side of their own. */
-.close {
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  /* The border is gone but the inset is not: the panel is a block of colour, and words that touch its edge read as
-     a block that overflowed rather than as a panel with something in it. */
-  padding: var(--space-12) var(--space-8);
-  background: var(--color-semantic-surface-page);
+  min-block-size: 64vh;
+  overflow: hidden;
+  background: var(--color-semantic-surface-raised);
 }
 
-.close__lead { display: grid; gap: var(--space-3); }
+.closing__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
 
-.close__eyebrow {
+.closing__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-semantic-surface-page) 94%, transparent) 0%,
+    color-mix(in srgb, var(--color-semantic-surface-page) 62%, transparent) 60%, transparent 100%);
+}
+
+html[dir='rtl'] .closing__scrim { transform: scaleX(-1); }
+
+.closing__inner { position: relative; padding-block: var(--space-24); max-width: 46rem; }
+
+.closing__eyebrow {
   margin: 0;
   font-family: var(--font-family-mono);
   font-size: var(--font-caption);
-  letter-spacing: var(--font-caption-tracking);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-semantic-text-accent);
 }
 
-html[dir='rtl'] .close__eyebrow { font-family: var(--font-family-arabic); font-size: var(--font-small); letter-spacing: 0; text-transform: none; }
+html[dir='rtl'] .closing__eyebrow { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-family-arabic); }
 
-.close__body {
-  margin: 0;
-  color: var(--color-semantic-text-on-dark-muted);
-  font-size: var(--font-body-lg);
-  line-height: var(--font-body-lg-line);
-  max-inline-size: 42ch;
+.closing__title { margin-block-start: var(--space-4); max-width: 20ch; }
+
+.closing__body {
+  margin-block: var(--space-6) 0;
+  max-width: 46ch;
+  color: color-mix(in srgb, var(--color-semantic-text-on-dark) 80%, transparent);
 }
 
-.close__side { display: grid; gap: var(--space-3); }
-
-.close__trial {
-  margin: 0 0 var(--space-2);
-  color: var(--color-semantic-text-accent);
-  font-size: var(--font-small);
-  max-inline-size: 42ch;
-}
-
-.close__cta { display: block; }
-
-/* The button fills the column: a closing panel with two ragged-width buttons under it reads as a draft. */
-.close__cta nx-button { display: inline-block; }
+.closing__actions { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-block-start: var(--space-8); }
 
 /* ---------- foot ---------- */
 
 .foot {
-  display: grid;
-  gap: var(--space-1);
-  padding-block: var(--space-6);
-  padding-inline: var(--space-6);
-  background: var(--color-semantic-surface-page);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  max-width: var(--size-container);
+  margin-inline: auto;
+  padding: var(--space-12) var(--space-8);
+  border-top: var(--border-width-hairline) solid var(--color-semantic-border-on-dark);
 }
 
 .foot__brand {
   margin: 0;
   font-family: var(--font-family-display);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 
-.foot__line { margin: 0; color: var(--color-semantic-text-on-dark-muted); }
+.foot__line { margin: 0; font-size: var(--font-small); color: var(--color-semantic-text-on-dark-muted); }
 
-/* ---------- narrower ---------- */
+/* ---------- narrower screens ---------- */
 
-@media (max-width: 1199px) {
-  .top__nav { gap: var(--space-4); }
-  .top__link { font-size: var(--font-caption); }
-}
-
-@media (max-width: 1023px) {
+@media (max-width: 1000px) {
   .top__nav { display: none; }
-  .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .close { grid-template-columns: minmax(0, 1fr); padding: var(--space-8); }
+  .top__ctaFull { display: none; }
+  .top__ctaShort { display: inline-flex; }
+
+  /* The card goes under the words rather than beside them, and the picture stays the ground: the hero is one
+     column here, so the strip that used to appear beside the image in Arabic has nothing to appear in. */
+  .hero { min-block-size: auto; }
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    padding-block: calc(var(--size-header-height) + var(--space-16)) var(--space-8);
+  }
+  .hero__card { justify-self: stretch; max-inline-size: none; }
+  .hero__title { max-width: 100%; }
+  html[dir='rtl'] .hero__title { max-width: 100%; }
+  .hero__bar { flex-wrap: wrap; row-gap: var(--space-3); }
+  .hero__note { margin-inline-start: 0; }
+
+  .band__head { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .who__cards { grid-template-columns: minmax(0, 1fr); }
+  .week__steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .limits__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .limits__list { grid-template-columns: minmax(0, 1fr); }
+  .showcase__panel { min-block-size: 52vh; }
+  .closing { min-block-size: 0; }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 560px) {
   .top__inner { padding-inline: var(--space-4); gap: var(--space-3); }
   .top__brand { font-size: var(--font-body); letter-spacing: 0.12em; }
-  /* The row of quiet controls beside the trial button. French and German spend more letters on the same words
-     than English does, and at 390px the row was wider than the page; the language picker gives that back rather
-     than the button or the sign-in link, which are the two things a visitor needs. */
-  .top__end { gap: var(--space-2); min-inline-size: 0; }
-  .top__ctaFull { display: none; }
-  .top__ctaShort { display: inline; }
-  .lang { max-inline-size: 4.5rem; }
 
-  .hero { padding-block: var(--space-12) var(--space-24); }
-  .hero__title { max-inline-size: 12ch; }
-  .hero__sub { max-inline-size: 32ch; }
-  .hero__actions { flex-direction: column; align-items: stretch; }
-  .hero__bar { inset-block-end: var(--space-6); }
+  /* Amiri at the phone's display size is a tall line: the heading is given its own measure and the offer follows
+     it, so nothing in the first screen is pushed under the header it sits below. */
+  .hero__title { max-width: 100%; }
+  html[dir='rtl'] .hero__title { line-height: 1.32; }
 
-  .benefits { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .benefit--wide { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  /* One card per row, so a title has nothing beside it to align with and reserves no second line. */
-  .benefit__title { min-block-size: auto; }
+  .hero__actions { gap: var(--space-4); }
+  .hero__actions a { inline-size: 100%; }
+  .hero__offer { gap: var(--space-2) var(--space-4); font-size: 10px; }
+  .hero__card figcaption { font-size: 10px; letter-spacing: 0.08em; }
 
-  /* One card per row: nothing sits beside it, so a title never needs to reserve a second line. */
-  .benefit__title { min-block-size: auto; }
-
-  /* A six-column table cannot be read on a phone, so each enquiry becomes a small card with its labels beside
-     its values. Nothing is dropped and nothing scrolls sideways. */
-  .desk__panel { padding: var(--space-4); }
-  .desk__table, .desk__table tbody, .desk__table tr, .desk__table td { display: block; }
-  .desk__table thead { display: none; }
-  .desk__table tr { padding-block: var(--space-4); }
-  .desk__table td {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: var(--space-3);
-    padding-block: var(--space-1);
-    border: 0;
-    align-items: baseline;
-  }
-  .desk__table td::before {
-    content: attr(data-label);
-    font-family: var(--font-family-mono);
-    font-size: var(--font-caption);
-    letter-spacing: var(--font-caption-tracking);
-    text-transform: uppercase;
-    color: var(--color-semantic-text-on-dark-muted);
-  }
-  .desk__table td:first-child { display: block; padding-block-end: var(--space-2); }
-  .desk__table td:first-child::before { content: none; }
-
-  .price { grid-template-columns: minmax(0, 1fr); }
-  .price__card { padding: var(--space-6); }
-  .price__actions { flex-direction: column; align-items: stretch; }
-
-  .limits { grid-template-columns: minmax(0, 1fr); }
-  .close { padding: var(--space-6); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__img.is-active { animation: none; }
-  .hero__words { animation: none; }
-}
-
-/* ---------------------------------------------------------------------------------------------------------------
-   The middle, after the references: the picture is the block. A panel runs to the edges of the screen, the words sit
-   on it, and nothing is drawn as a card. Type is at two sizes only, which is what makes a page read as designed
-   rather than assembled.
-   --------------------------------------------------------------------------------------------------------------- */
-.showcase { display: grid; }
-.showcase__panel { position: relative; margin: 0; min-height: 78vh; display: grid; align-items: end; overflow: hidden; }
-.showcase__panel--tall { min-height: 92vh; }
-.showcase__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.showcase__scrim {
-  position: absolute; inset: 0;
-  /* Two layers: a veil over the whole picture so cream type survives a bright sky, and a heavier fall into the page
-     colour at the bottom where the words sit. A single soft gradient looked fine on the dusk photographs and left the
-     title unreadable on the daylight ones. */
-  /* A photograph needs a veil at the foot of the frame; a screenshot needs more, because a dashboard is bright
-     exactly where the words land. The stops below carry the page colour a third of the way up and hold it there,
-     so a panel can carry a product screen and still be read. */
-  background: linear-gradient(to top, var(--color-semantic-surface-page) 0%, var(--color-semantic-surface-page) 30%, transparent 88%);
-  opacity: 1;
-}
-.showcase__words { position: relative; padding: var(--space-24) var(--space-8); max-width: 46rem; }
-/* A panel with no picture is a band of type on the page colour: the words sit in the middle of it and the empty
-   half is the point, so it reads as a held breath rather than as a picture that failed to load. */
-/* A pictureless band is shorter than a photographic panel on purpose. At the panel height the photograph earns its
-   emptiness is the picture; with no picture the same height reads as a hole, so the band closes in around the words
-   and keeps them in the middle of it. Phones keep the tall panel: the proportion works there and the words need the
-   room. */
-.showcase__panel--empty { align-items: center; min-height: 48vh; background: var(--color-semantic-surface-page); }
-/* Nothing to darken: the veil exists to make type survive a photograph, and a scrim row of its own would push the
-   words into the top half of the band. */
-.showcase__panel--empty .showcase__scrim { display: none; }
-.showcase__panel--empty .showcase__words { padding-block: var(--space-24); }
-.showcase__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-display); line-height: var(--font-display-line); color: var(--color-semantic-text-on-dark); }
-.showcase__line { margin: var(--space-3) 0 0; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); max-width: 34rem; }
-.showcase__note { margin: 0; padding: var(--space-4) var(--space-8); font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); color: var(--color-semantic-text-on-dark-muted); }
-
-.pinned { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-.pinned__media { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--color-semantic-surface-page); }
-/* The whole screen, not a slice of it: a dashboard cropped through a card reads as a mistake, and the page is
-   dark enough that the space above and below it is not seen. */
-.pinned__img { width: 100%; height: 100%; object-fit: contain; }
-.pinned__scrim { position: absolute; inset: 0; background: var(--color-semantic-surface-page); opacity: 0.18; }
-/* The two halves end together: the words fill the height the picture holds, so the section never leaves a
-   screen of nothing under a short line. */
-.pinned__lines { margin: 0; padding: 0; list-style: none; display: grid; min-height: 100vh; align-content: space-evenly; }
-.pinned__line { min-height: 0; display: grid; align-content: center; gap: var(--space-3); padding: var(--space-16) var(--space-12); }
-.pinned__num { font-family: var(--font-family-mono); font-size: var(--font-caption); letter-spacing: var(--font-caption-tracking); color: var(--color-semantic-accent); }
-.pinned__title { margin: 0; font-family: var(--font-family-display); font-size: var(--font-h1); line-height: var(--font-h1-line); }
-.pinned__body { margin: 0; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); max-width: 30rem; }
-.pinned__note { grid-column: 1 / -1; }
-
-@media (max-width: 900px) {
-  .showcase__panel, .showcase__panel--tall { min-height: 62vh; }
+  .band, .who, .week, .limits { padding-block: var(--space-16); }
   .showcase__words { padding: var(--space-12) var(--space-4); }
-  .pinned { grid-template-columns: 1fr; }
-  /* A phone has no room to hold a picture still beside the words, so the picture comes first and the lines follow. */
-  .pinned__media { position: relative; height: 56vh; }
-  .pinned__line { min-height: 0; padding: var(--space-8) var(--space-4); }
+  .closing__inner { padding-block: var(--space-16); }
+  .closing__actions a { inline-size: 100%; }
+  .week__cta a { inline-size: 100%; }
+  .week__cta { gap: var(--space-4); }
+  .foot { flex-direction: column; gap: var(--space-2); padding-inline: var(--space-4); }
 }
-
-
-/* ---------- two sizes and no rules ---------- */
-
-/* The middle had a rule under every row and a size for every kind of label, which is the page telling the reader
-   where each thing stops. Space does that job with less noise. What is left is a statement size for the sentence
-   that carries a block, and one reading size for everything else in it; the desk panel keeps its own table, which
-   is a table and reads as one. */
-:is(.limits, .close, .price) :is(h1, h2, h3, .type-h2, .type-h3, .type-display) {
-  font-size: var(--font-h1);
-  line-height: var(--font-h1-line);
-}
-
-:is(.limits, .close, .price) :is(p, li, span, strong, .close__eyebrow, .price__note, .price__cardTitle) {
-  font-size: var(--font-body-lg);
-  line-height: var(--font-body-lg-line);
-}
-
-/* The limits block is the one place the page says what it will not do, so it is set as a statement rather than as a
-   list of small print: the sentence is the largest thing in the band and the items stand on their own without a
-   marker in front of them. */
-/* The sentence and the items are the same weight of voice: the heading is the largest thing in the band and the
-   items stand under it in two columns, each one a claim on its own line rather than a bullet in a list. */
-.limits h2 { max-inline-size: 24ch; }
-
-.limits__list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6) var(--space-12);
-  margin-block-start: var(--space-6);
-}
-
-/* Same size as the sentence above it: what the product will not do is a claim, not a footnote, and the two columns
-   are there so the claims read as a set rather than as a list that ends. */
-.limits .limits__list li {
-  max-inline-size: 30ch;
-  font-family: var(--font-family-display);
-  font-size: var(--font-h1);
-  line-height: var(--font-h1-line);
-  font-weight: var(--font-weight-regular);
-}
-
-/* An odd number of claims leaves the last one alone in a column, and the section stops reading as a set. It takes the
-   whole row instead, which is what the benefits block does with its closing language point. Written for any count,
-   because the operator adds and removes these rows from the console. */
-.limits__list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-html[dir='rtl'] .limits .limits__list li { font-family: var(--font-family-display-arabic); }
-
-@media (max-width: 900px) {
-  .limits { padding-block: var(--space-16) var(--space-4); }
-  .limits__list { grid-template-columns: 1fr; gap: var(--space-4); }
-}
-
-/* ---------- a statement and its screen ---------- */
-
-/* The picture sits under its words at a width a phone can still read: the numbers are the evidence, so the frame
-   is capped rather than stretched, and the whole block never leaves more than a line of space under it. */
-.stacked { display: grid; gap: var(--space-3); }
-.stacked--follow { margin-block-start: var(--space-16); }
-.stacked__title { margin: 0; }
-.stacked__body { margin: 0; max-inline-size: 46rem; font-size: var(--font-body-lg); color: var(--color-semantic-text-on-dark-muted); }
-.stacked__panel { margin: var(--space-4) 0 0; max-inline-size: 34rem; }
-/* Two pictures on one statement are one piece of evidence: the second sits close under the first. */
-.stacked:not(.stacked--follow) + .stacked .stacked__panel { margin-block-start: var(--space-2); }
-.stacked__img { display: block; inline-size: 100%; block-size: auto; }

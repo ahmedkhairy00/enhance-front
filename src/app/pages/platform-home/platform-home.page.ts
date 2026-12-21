@@ -14,7 +14,7 @@ import { PAGE_SNAPSHOTS, PageSnapshot, describeAge, snapshotAgeHours } from '../
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /** The order this page renders when nothing has been saved: the order it was designed in. */
-const BUILT_IN_ORDER = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', 'close'];
+const BUILT_IN_ORDER = ['hero', 'statement', 'catalogue', 'enquiries', 'diary', 'papers', 'who', 'price', 'gate-nots', 'close'];
 
 /**
  * How old a committed snapshot may be before a build says out loud that it is shipping an old page. A week is not a
@@ -52,12 +52,12 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
         <div class="top__inner">
           <a class="top__brand" routerLink="/">Enhance</a>
           <nav class="top__nav" [attr.aria-label]="t('platform.navLabel', 'Page')">
+            <a class="top__link" href="#desk">{{ t('platform.b.nav.desk', 'The desk') }}</a>
+            <a class="top__link" href="#offer">{{ t('platform.b.nav.offer', 'The free week') }}</a>
             <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
             <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
           </nav>
           <div class="top__end">
-            <!-- Selected on the option, not on the select: the select's own value is set before its options exist,
-                 so binding it there left the picker reading English on an Arabic page. -->
             <select class="lang" (change)="switchLanguage($event)"
               [attr.aria-label]="t('platform.langLabel', 'Language')">
               @for (option of language.languages(); track option.code) {
@@ -65,8 +65,8 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
               }
             </select>
             <a class="top__cta" routerLink="/signup">
-              <span class="top__ctaFull"><nx-button size="md">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></span>
-              <span class="top__ctaShort"><nx-button size="md">{{ t('platform.hero.ctaShort', 'Try free') }}</nx-button></span>
+              <span class="top__ctaFull"><nx-button size="md">{{ t('platform.b.hero.cta', 'Ask for a workspace') }}</nx-button></span>
+              <span class="top__ctaShort"><nx-button size="md">{{ t('platform.b.hero.ctaShort', 'Ask') }}</nx-button></span>
             </a>
           </div>
         </div>
@@ -75,11 +75,12 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
       @for (key of order(); track key) {
         @switch (layoutOf(key)) {
           @case ('hero') {
+      <!-- The slider: the picture is the page's ground, the words and the desk card sit on it, and the offer is stated
+           before anything is asked for. The card is the product itself at the size the page reads it, so a brokerage
+           sees the desk in the first screen rather than a photograph of a building. -->
       <section class="hero" (pointerenter)="hold()" (pointerleave)="release()">
         <div class="hero__media" aria-hidden="true">
           @for (slide of slides(); track slide.key; let i = $index) {
-            <!-- The operator can put a video where the photograph was. It plays muted and looping with no controls,
-                 because it is the page's background rather than something a visitor is meant to operate. -->
             @if (slide.video) {
               <video class="hero__img" [class.is-active]="i === index()" [src]="slide.video" [attr.poster]="slide.poster"
                 autoplay muted loop playsinline [attr.preload]="i === 0 ? 'auto' : 'metadata'"></video>
@@ -92,209 +93,75 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
         <div class="hero__scrim" aria-hidden="true"></div>
 
         <div class="container hero__inner">
-          <nx-eyebrow [text]="heroEyebrow()" />
-          <!-- One slide at a time, keyed by the slide: the block is rebuilt on a change, so its arrival animation
-               runs again and a screen reader reads the new headline rather than the old one. -->
-          <!-- On a slider the slide is the unit: the hero block's own title and body are the fallback for a hero with
-               no slides, and the console says so, so a title typed there while slides exist is not lost - it is simply
-               not what a slider shows. -->
-          @for (slide of active(); track slide.key) {
-            <div class="hero__words">
-              <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
-              <p class="type-body-lg hero__sub">{{ slide.body }}</p>
-              <div class="hero__actions">
-                @if (slide.isAnchor) {
-                  <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
-                } @else {
-                  <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
-                }            </div>
-            </div>
-          }
-        </div>
-
-        <!-- One slide has nothing to step through, so the bar carries no dots, no counter and no arrows: every one of
-             them would be a control for something that cannot move. -->
-        @if (slides().length > 1) {
-        <div class="container hero__bar">
-          <div class="hero__dots">
-            @for (slide of slides(); track slide.key; let i = $index) {
-              <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
-                [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
-                [attr.aria-current]="i === index() ? 'true' : null"></button>
-            }
-          </div>
-          <div class="hero__controls">
-            <span class="hero__count" dir="ltr">{{ counter() }}</span>
-            <button class="hero__arrow" type="button" (click)="step(-1)"
-              [attr.aria-label]="t('common.previous', 'Previous')"><span aria-hidden="true">‹</span></button>
-            <button class="hero__arrow" type="button" (click)="step(1)"
-              [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
-          </div>
-        </div>
-        }
-      </section>
-      <!-- One note for the page, under the only picture on it that is licensed photography rather than our own screen. -->
-      @if (heroHasPicture()) {
-        <p class="showcase__note">{{ t('platform.illustration', "Illustration: licensed architecture photography, not our clients' buildings.") }}</p>
-      }
-          }
-          @case ('gate-gets') {
-      <nx-section surface="light">
-        <h2 class="type-h2">{{ text('gate-gets', 'title', 'platform.benefits.title', 'What a brokerage gets') }}</h2>
-        <!-- The list arrives as one block. Item by item, a reader arriving at the section watched the rows fill in
-             one after another, and a capture of the page caught half of them still invisible and read as a broken
-             layout. The motion stays on the block, where it says the section has arrived. -->
-        <ul class="benefits">
-          @for (item of benefitsRows(); track $index; let i = $index) {
-            <li class="benefit" [class.benefit--wide]="!rows('gate-gets') && i === benefitsRows().length - 1">
-              @if (item.title) { <h3 class="benefit__title">{{ item.title }}</h3> }
-              @if (item.body) { <p class="benefit__body">{{ item.body }}</p> }
-            </li>
-          }
-        </ul>
-      </nx-section>
-
-      <!-- The desk used to be a table of invented enquiries: names, properties and dates nobody had entered, on the
-           page that sells the product. Under the rule that nothing here is invented, it is a block the operator fills
-           with a screenshot or a video of their own desk, and it stays off the page until they do. -->
-          }
-          @case ('evidence') {
-      @if (evidenceMedia(); as media) {
-        <nx-section surface="raised" anchor="desk">
-          <div class="desk__head">
-            <h2 class="type-h2">{{ text('evidence', 'title', 'platform.desk.title', 'This is the desk.') }}</h2>
-            <p class="desk__lede">{{ text('evidence', 'body', 'platform.desk.body', '') }}</p>
-          </div>
-          <div class="desk__panel">
-            @if (media.video) {
-              <video class="desk__media" [src]="media.video" [attr.poster]="media.poster || null"
-                muted loop playsinline autoplay></video>
-            } @else {
-              <img class="desk__media" [src]="media.image" [alt]="t('platform.desk.caption', '')" />
-            }
-          </div>
-        </nx-section>
-      }
-
-      <!-- The pricing block stays, but only when it carries an offer the operator has actually made. A heading that
-           says "what a workspace costs" over nothing is worse than no block at all, so it is off the page until there
-           is a price to stand behind. -->
-          }
-          @case ('price') {
-      @if (priceShown()) {
-      <nx-section surface="light" anchor="pricing">
-        <!-- When the operator has filled this block, everything on it is theirs: the heading, the line under it, one
-             item per thing the price covers, and the button. The built-in layout below is only for a page that carries
-             the block without any words in it yet. -->
-        @if (priceHasWords()) {
-          <div class="price">
-            <div class="price__lead">
-              @if (text('price', 'title', '', '')) { <h2 class="type-h2">{{ text('price', 'title', '', '') }}</h2> }
-              @if (text('price', 'body', '', '')) { <p class="price__body">{{ text('price', 'body', '', '') }}</p> }
-              @if (priceItems().length) {
-                <ul class="price__list">
-                  @for (line of priceItems(); track $index) {
-                    <li>
-                      @if (line.title) { <strong>{{ line.title }}</strong> }
-                      @if (line.body) { <span class="price__lineBody">{{ line.body }}</span> }
-                    </li>
+          <div class="hero__words">
+            <nx-eyebrow [text]="heroEyebrow()" />
+            @for (slide of active(); track slide.key) {
+              <div class="hero__slide">
+                <h1 class="type-display-xl hero__title">{{ slide.title }}</h1>
+                <p class="type-body-lg hero__sub">{{ slide.body }}</p>
+                <div class="hero__actions">
+                  @if (slide.isAnchor) {
+                    <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
+                  } @else {
+                    <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
                   }
-                </ul>
+                  <a class="hero__second" href="#desk">{{ t('platform.b.hero.secondary', 'See a demo workspace') }}</a>
+                </div>
+              </div>
+            }
+            <!-- The offer, in the first screen: three units, a workspace in the company's name, one week free. A
+                 visitor who reads nothing else still knows what is being asked of him and what he gets. -->
+            <ul class="hero__offer">
+              <li>{{ t('platform.b.hero.offer.units', 'Three units in') }}</li>
+              <li>{{ t('platform.b.hero.offer.name', "A workspace in your company's name") }}</li>
+              <li>{{ t('platform.b.hero.offer.week', 'One week free, no card') }}</li>
+            </ul>
+          </div>
+
+          <figure class="hero__card">
+            <img [src]="heroCard" [alt]="t('platform.b.hero.cardAlt', 'The Enhance console, today at a glance')" />
+            <figcaption>
+              <span>{{ t('platform.b.hero.cardLabel', 'The console') }}</span>
+              <span>{{ t('platform.b.hero.cardLine', 'Today at a glance') }}</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="container hero__bar">
+          @if (slides().length > 1) {
+            <div class="hero__dots">
+              @for (slide of slides(); track slide.key; let i = $index) {
+                <button class="hero__dot" type="button" [class.is-active]="i === index()" (click)="show(i)"
+                  [attr.aria-label]="t('platform.hero.goTo', 'Slide') + ' ' + (i + 1)"
+                  [attr.aria-current]="i === index() ? 'true' : null"></button>
               }
             </div>
-            <div class="price__card">
-              @if (text('price', 'subtitle', '', '')) { <p class="price__cardTitle">{{ text('price', 'subtitle', '', '') }}</p> }
-              <div class="price__actions">
-                <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
-                  <nx-button size="lg">{{ text('price', 'actionLabel', '', 'Start a free trial') }}</nx-button>
-                </a>
-              </div>
+            <div class="hero__controls">
+              <span class="hero__count" dir="ltr">{{ counter() }}</span>
+              <button class="hero__arrow" type="button" (click)="step(-1)"
+                [attr.aria-label]="t('common.previous', 'Previous')"><span aria-hidden="true">‹</span></button>
+              <button class="hero__arrow" type="button" (click)="step(1)"
+                [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
             </div>
-          </div>
-        } @else {
-        <div class="price">
-          <div class="price__lead">
-            <h2 class="type-h2">{{ text('price', 'title', 'platform.price.title', 'Priced per workspace.') }}</h2>
-            <p class="price__body">{{ text('price', 'body', 'platform.price.body', '') }}</p>
-            <ul class="price__list">
-              @for (line of includes; track line) { <li>{{ t(line, '') }}</li> }
-            </ul>
-          </div>
-          <div class="price__card">
-            <p class="price__cardTitle">{{ t('platform.price.cardTitle', 'What a workspace costs') }}</p>
-            <ul class="price__facts">
-              @for (line of priceFacts; track line) { <li>{{ t(line, '') }}</li> }
-            </ul>
-            <div class="price__actions">
-              <a routerLink="/signup"><nx-button size="lg">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-              <a routerLink="/contact"><nx-button size="lg" variant="outline">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
-            </div>
-            <p class="price__note">{{ t('platform.price.note', '') }}</p>
-          </div>
-        </div>
-        }
-      </nx-section>
-
-      }
-
           }
-          @case ('gate-nots') {
-      <nx-section surface="dark" anchor="limits">
-        <div class="limits">
-          <div>
-            <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.limits.title', 'What it does not do') }}</h2>
-            <p class="limits__body">{{ text('gate-nots', 'body', 'platform.limits.body', '') }}</p>
-          </div>
-          <ul class="limits__list">
-            @for (line of limitsRows(); track $index) {
-              <li>{{ line.body || line.title }}</li>
-            }
-          </ul>
-        </div>
-      </nx-section>
-
+          @if (heroHasPicture()) {
+            <p class="hero__note">{{ t('platform.b.hero.note', 'Photographs: units held in this workspace, shown as the product shows them.') }}</p>
           }
-          @case ('close') {
-      <nx-section surface="raised">
-        <div class="close">
-          <div class="close__lead">
-            <p class="close__eyebrow">{{ text('close', 'eyebrow', 'platform.close.eyebrow', 'START HERE') }}</p>
-            <h2 class="type-display">{{ text('close', 'title', 'platform.close.title', 'Start with your own workspace') }}</h2>
-            <p class="close__body">{{ text('close', 'body', 'platform.close.body', '') }}</p>
-          </div>
-          <div class="close__side">
-            <!-- The block's own action, when the operator gave it one: one way in, in their words, to their address.
-                 The trial line and the two template buttons are only what a close block with no words of its own
-                 falls back to, so nothing here overrides what the console saved. -->
-            @if (text('close', 'actionLabel', '', '')) {
-              @if (text('close', 'subtitle', '', '')) { <p class="close__trial">{{ text('close', 'subtitle', '', '') }}</p> }
-              <a class="close__cta" [routerLink]="text('close', 'actionUrl', '', '/contact')"><nx-button size="lg">{{ text('close', 'actionLabel', '', '') }}</nx-button></a>
-            } @else {
-              <p class="close__trial">{{ t('platform.trial', 'Start on a free trial, with no card. Your data stays when it ends.') }}</p>
-              <a class="close__cta" routerLink="/signup"><nx-button size="lg" [block]="true">{{ t('platform.hero.cta', 'Start a free trial') }}</nx-button></a>
-              <a class="close__cta" routerLink="/contact"><nx-button size="lg" variant="outline" [block]="true">{{ t('platform.talkToUs', 'Talk to us') }}</nx-button></a>
-            }
-          </div>
         </div>
-      </nx-section>
+      </section>
           }
           @case ('gallery') {
-      <!-- Full-bleed panels: the picture is the block, the words sit on it, and the screen edge is the frame rather
-           than a container. This is the shape the references use and the one the middle was missing. -->
+      <!-- A picture edge to edge with one line on it: the page breathes once between the hero and the desk. -->
       @if (panelsOf(key); as panels) {
-        <div class="showcase">
+        <div class="showcase" [attr.id]="key">
           @for (panel of panels; track $index; let i = $index) {
-            <figure class="showcase__panel" [class.showcase__panel--tall]="i % 2 === 1"
-                    [class.showcase__panel--empty]="!mediaOf(key, i)">
-              @if (mediaOf(key, i); as media) {
-                <img class="showcase__img" [src]="media.image" [alt]="panel.title" loading="lazy" />
+            <figure class="showcase__panel" [class.showcase__panel--empty]="!panelMedia(key, i)">
+              @if (panelMedia(key, i); as media) {
+                <img class="showcase__img" [src]="media" [alt]="panel.title" loading="lazy" />
               }
-              <!-- No picture is a deliberate state, not a gap: a panel about the product carries the operator's own
-                   screenshot or it carries nothing. A licensed photograph of somebody's living room standing in for
-                   the desk would be the one thing this page must not do. -->
               <div class="showcase__scrim" aria-hidden="true"></div>
               <figcaption class="showcase__words">
-                @if (panel.title) { <p class="showcase__title">{{ panel.title }}</p> }
+                @if (panel.title) { <p class="type-display showcase__title">{{ panel.title }}</p> }
                 @if (panel.body) { <p class="showcase__line">{{ panel.body }}</p> }
               </figcaption>
             </figure>
@@ -302,48 +169,131 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
         </div>
       }
           }
-          @case ('projects') {
-      <!-- A statement, then the screen that proves it. Stacked rather than held: a picture that stays while the words
-           scroll past needs more room than these blocks have, and it leaves a band of nothing when the words are short. -->
-      @if (stackedOf(key); as blocks) {
-      <nx-section surface="raised" [attr.anchor]="key">
-        @for (block of blocks; track $index; let i = $index) {
-          <div class="stacked" [class.stacked--follow]="i > 0 && (block.title || block.body)">
-            @if (block.title) { <h2 class="type-h2 stacked__title">{{ block.title }}</h2> }
-            @if (block.body) { <p class="stacked__body">{{ block.body }}</p> }
-            @if (block.media; as media) {
-              <figure class="stacked__panel">
-                <img class="stacked__img" [src]="media.image" [alt]="block.title" loading="lazy" />
-              </figure>
+          @case ('evidence') {
+      <!-- One band per thing the desk does, in the order a deal happens: the catalogue, the enquiries, the diary, the
+           papers. The screenshot is the block's own picture, so an operator who has not given one gets the words
+           without a frame pretending to hold a screen. -->
+      <section class="band" [attr.id]="key">
+        <div class="container band__inner">
+          <div class="band__head">
+            <p class="band__index">{{ text(key, 'eyebrow', '', '') }}</p>
+            <h2 class="type-h2 band__title">{{ text(key, 'title', '', '') }}</h2>
+            <p class="band__body">{{ text(key, 'body', '', '') }}</p>
+          </div>
+          @if (mediaFor(key); as media) {
+            <figure class="band__shot">
+              <img [src]="media" [alt]="text(key, 'title', '', '')" loading="lazy" />
+              @if (text(key, 'subtitle', '', '')) {
+                <figcaption>{{ text(key, 'subtitle', '', '') }}</figcaption>
+              }
+            </figure>
+          }
+        </div>
+      </section>
+          }
+          @case ('who') {
+      <section class="who" [attr.id]="key">
+        <div class="container">
+          <div class="who__head">
+            <h2 class="type-h2">{{ text('who', 'title', 'platform.b.who.title', 'One office, or twelve.') }}</h2>
+            <p class="who__body">{{ text('who', 'body', 'platform.b.who.body', '') }}</p>
+          </div>
+          <div class="who__cards">
+            @for (row of whoRows(); track $index) {
+              <article class="who__card">
+                <h3 class="type-h3">{{ row.title }}</h3>
+                <ul class="who__list">
+                  @for (line of lines(row.body); track $index) { <li>{{ line }}</li> }
+                </ul>
+              </article>
             }
           </div>
+        </div>
+      </section>
+          }
+          @case ('price') {
+      <!-- The offer, as three moves rather than a price card: there is no approved figure to print, and what a
+           brokerage actually needs to know is what happens after it says yes. -->
+      <section class="week" id="offer" [attr.data-key]="key">
+        <div class="container">
+          <p class="week__eyebrow">{{ text('price', 'eyebrow', 'platform.b.offer.eyebrow', 'The free week') }}</p>
+          <h2 class="type-h2 week__title">{{ text('price', 'title', 'platform.b.offer.title', 'Send three units. Take back a working desk.') }}</h2>
+          <div class="week__steps">
+            @for (row of offerRows(); track $index; let i = $index) {
+              <div class="week__step">
+                <p class="week__n">{{ pad(i + 1) }}</p>
+                <h3 class="type-h3">{{ row.title }}</h3>
+                <p>{{ row.body }}</p>
+              </div>
+            }
+          </div>
+          <div class="week__cta">
+            <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
+              <nx-button size="lg">{{ text('price', 'actionLabel', 'platform.b.offer.cta', 'Ask for a workspace') }}</nx-button>
+            </a>
+            <small>{{ text('price', 'body', 'platform.b.offer.note', 'One week, free. No card.') }}</small>
+          </div>
+        </div>
+      </section>
+          }
+          @case ('gate-nots') {
+      <section class="limits" id="limits">
+        <div class="container limits__grid">
+          <div>
+            <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.b.limits.title', 'What it does not do.') }}</h2>
+            <p class="limits__body">{{ text('gate-nots', 'body', 'platform.b.limits.body', '') }}</p>
+          </div>
+          <ul class="limits__list">
+            @for (line of limitsRows(); track $index) {
+              <li>{{ line.body || line.title }}</li>
+            }
+          </ul>
+        </div>
+      </section>
+          }
+          @case ('close') {
+      <section class="closing" id="close">
+        @if (mediaFor(key); as media) {
+          <img class="closing__img" [src]="media" alt="" loading="lazy" />
         }
-      </nx-section>
-      }
+        <div class="closing__scrim" aria-hidden="true"></div>
+        <div class="container closing__inner">
+          <p class="closing__eyebrow">{{ text('close', 'eyebrow', 'platform.b.close.eyebrow', 'Start here') }}</p>
+          <h2 class="type-display closing__title">{{ text('close', 'title', 'platform.b.close.title', "Ask for a workspace in your company's name.") }}</h2>
+          <p class="closing__body">{{ text('close', 'body', 'platform.b.close.body', '') }}</p>
+          <div class="closing__actions">
+            <a [routerLink]="text('close', 'actionUrl', '', '/signup')">
+              <nx-button size="lg">{{ text('close', 'actionLabel', 'platform.b.close.cta', 'Ask for a workspace') }}</nx-button>
+            </a>
+            <a [routerLink]="text('close', 'subtitle', '', '/contact')">
+              <nx-button size="lg" variant="outline">{{ t('platform.b.close.secondary', 'Talk to us') }}</nx-button>
+            </a>
+          </div>
+        </div>
+      </section>
           }
           @default {
-            <!-- A block the console has that this page has no layout for yet: the words it carries are shown plainly
-                 rather than dropped, so nothing an operator writes is invisible to a visitor. -->
-            <nx-section surface="raised" [attr.anchor]="key">
-              <div class="close">
-                <div class="close__lead">
-                  @if (text(key, 'eyebrow', '', '')) { <p class="close__eyebrow">{{ text(key, 'eyebrow', '', '') }}</p> }
-                  @if (text(key, 'title', '', '')) { <h2 class="type-h2">{{ text(key, 'title', '', '') }}</h2> }
-                  @if (text(key, 'body', '', '')) { <p class="close__body">{{ text(key, 'body', '', '') }}</p> }
+            <!-- A block the console has that this page has no layout for yet: its words are shown plainly rather than
+                 dropped, so nothing an operator writes is invisible to a visitor. -->
+            <section class="band" [attr.id]="key">
+              <div class="container band__inner">
+                <div class="band__head">
+                  @if (text(key, 'eyebrow', '', '')) { <p class="band__index">{{ text(key, 'eyebrow', '', '') }}</p> }
+                  @if (text(key, 'title', '', '')) { <h2 class="type-h2 band__title">{{ text(key, 'title', '', '') }}</h2> }
+                  @if (text(key, 'body', '', '')) { <p class="band__body">{{ text(key, 'body', '', '') }}</p> }
                 </div>
+                @if (rows(key); as items) {
+                  <ul class="limits__list">
+                    @for (item of items; track $index) {
+                      <li>
+                        @if (item.title) { <strong>{{ item.title }}</strong> }
+                        @if (item.body) { {{ item.body }} }
+                      </li>
+                    }
+                  </ul>
+                }
               </div>
-              @if (rows(key); as items) {
-                <ul class="limits__list">
-                  @for (item of items; track $index) {
-                    <li>
-                      @if (item.title) { <strong>{{ item.title }}</strong> }
-                      @if (item.body) { {{ item.body }} }
-                      @if (item.label) { <span>{{ item.label }}: {{ item.value }}</span> }
-                    </li>
-                  }
-                </ul>
-              }
-            </nx-section>
+            </section>
           }
         }
       }
@@ -353,7 +303,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
         <p class="foot__line">{{ t('platform.foot', 'A workspace for real estate brokerages.') }}</p>
       </footer>
     }
-  `,
+`,
   styleUrl: './platform-home.page.scss'
 })
 export class PlatformHomePage implements OnDestroy {
@@ -531,11 +481,14 @@ export class PlatformHomePage implements OnDestroy {
   ];
 
   readonly limits = [
-    'platform.limits.holds',
-    'platform.limits.offers',
-    'platform.limits.money',
-    'platform.limits.rentals',
-    'platform.limits.portals'
+    'platform.b.limits.1',
+    'platform.b.limits.2',
+    'platform.b.limits.3',
+    'platform.b.limits.4',
+    'platform.b.limits.5',
+    'platform.b.limits.6',
+    'platform.b.limits.7',
+    'platform.b.limits.8'
   ];
 
   /**
@@ -557,7 +510,62 @@ export class PlatformHomePage implements OnDestroy {
    * showcase arrives with the key "showcase" and the block that was already there is called "gallery": two names for
    * one layout. This maps both to the case that draws it, so the operator's new block is not rendered as plain text.
    */
-  private static readonly LAYOUT_FOR: Record<string, string> = { showcase: 'gallery', pinned: 'projects' };
+  private static readonly LAYOUT_FOR: Record<string, string> = {
+    showcase: 'gallery', pinned: 'projects',
+    // The page's own order. Each of the four product bands is a block of the existing "what the desk looks like"
+    // kind: the console already lets an operator add as many of those as the page needs, each with its own words and
+    // its own picture, so the redesign needed no new kind and no change to the write.
+    statement: 'gallery',
+    catalogue: 'evidence', enquiries: 'evidence', diary: 'evidence', papers: 'evidence',
+    who: 'who', price: 'price', 'gate-nots': 'gate-nots', close: 'close', hero: 'hero'
+  };
+
+  /**
+   * The picture the page shows for a block when nobody has given it one: the screenshots the product's own console
+   * produces, and the unit photographs a listing carries. A block the operator fills wins over every one of these.
+   */
+  private static readonly BUILT_IN_MEDIA: Record<string, string> = {
+    statement: 'assets/images/photos/property-4.jpg',
+    catalogue: 'assets/images/platform/console-properties.png',
+    enquiries: 'assets/images/platform/console-dashboard.png',
+    diary: 'assets/images/platform/console-calendar.png',
+    papers: 'assets/images/platform/console-contracts.png',
+    close: 'assets/images/photos/property-5.jpg'
+  };
+
+  /** The console, shown in the hero card: the same screen the product opens on. */
+  readonly heroCard = 'assets/images/platform/console-dashboard.png';
+
+  /** A block's picture: the operator's, or the built-in one for this key. */
+  mediaFor(key: string): string | null {
+    return this.blockMedia(key)?.image ?? PlatformHomePage.BUILT_IN_MEDIA[key] ?? null;
+  }
+
+  /** A gallery panel's picture: the item's own, or the block's built-in one for the first panel. */
+  panelMedia(key: string, index: number): string | null {
+    return this.mediaOf(key, index)?.image ?? (index === 0 ? PlatformHomePage.BUILT_IN_MEDIA[key] ?? null : null);
+  }
+
+  /** A step's number, two digits, so the three moves line up under one another. */
+  pad(n: number): string { return n < 10 ? `0${n}` : `${n}`; }
+
+  /** One line per bullet: the audience cards carry three short lines each, written as one body with breaks. */
+  lines(body: string): string[] {
+    return (body ?? '').split('\n').map(line => line.trim()).filter(Boolean);
+  }
+
+  /** Who it is for: the operator's two cards, or the two this page is designed around. */
+  readonly whoRows = computed(() => this.rows('who') ?? [
+    { title: this.t('platform.b.who.one.title', ''), body: this.t('platform.b.who.one.body', ''), label: '', value: '' },
+    { title: this.t('platform.b.who.many.title', ''), body: this.t('platform.b.who.many.body', ''), label: '', value: '' }
+  ]);
+
+  /** The free week, as three moves: the operator's items, or the designed three. */
+  readonly offerRows = computed(() => this.rows('price') ?? [1, 2, 3].map(n => ({
+    title: this.t(`platform.b.offer.step${n}.title`, ''),
+    body: this.t(`platform.b.offer.step${n}.body`, ''),
+    label: '', value: ''
+  })));
 
   layoutOf(key: string): string {
     const kind = this.page()?.sections?.find(section => section.key === key)?.kind ?? '';
@@ -624,7 +632,7 @@ export class PlatformHomePage implements OnDestroy {
   }
 
   /** The blocks the page renders with their own layout; anything else gets the plain block below. */
-  readonly designed = ['hero', 'gate-gets', 'evidence', 'price', 'gate-nots', 'close'];
+  readonly designed = ['hero', 'gallery', 'evidence', 'who', 'price', 'gate-nots', 'close'];
 
   /** What a brokerage gets: the operator's items, or the four this file carries plus the languages line. */
   readonly benefitsRows = computed(() => this.rows('gate-gets') ?? [
