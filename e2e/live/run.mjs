@@ -12,7 +12,8 @@
 // document loaded, nothing failed, nothing overflowed and the page has content.
 
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const API = process.env.API_BASE ?? 'https://enahnce.runasp.net';
@@ -32,6 +33,9 @@ const only = arg('only', null);
 // Reuse a workspace an earlier run made instead of creating another one. A harness that leaves a workspace behind on
 // every invocation turns its own evidence into litter, and the second run of a step needs the same workspace anyway.
 const fresh = argv.includes('--fresh');
+// The inventory half of step 16: list every control a screen offers, so the number of controls that write is a number
+// somebody counted rather than a word in a plan.
+const inventoryMode = argv.includes('--inventory');
 // Reuse by default: one named workspace, created if absent and used if present. A full run covers every screen,
 // width, language and role in one pass, so a workspace per invocation is how a dozen of them end up on the live site
 // by Friday. --fresh creates a tagged one for the runs that need counts nobody else has touched.
@@ -42,50 +46,29 @@ const langs = arg('langs', 'en,ar');
 const PASSWORD = 'Harness-Pass1';
 
 // ---------------------------------------------------------------------------------------------------------------
-// The screens. Each role's own list, taken from the front's role map (docs/roles) rather than invented here: a
-// screen this list does not name is a screen the harness does not claim to have measured.
-const SCREENS = {
-  admin: [
-    ['/admin', 'dashboard'],
-    ['/admin/properties', 'properties'],
-    ['/admin/projects', 'projects'],
-    ['/admin/leads', 'enquiries'],
-    ['/admin/viewings', 'viewings'],
-    ['/admin/contracts', 'contracts'],
-    ['/admin/campaigns', 'campaigns'],
-    ['/admin/reports', 'reports'],
-    ['/admin/users', 'people'],
-    ['/admin/teams', 'teams'],
-    ['/admin/permissions', 'privileges'],
-    ['/admin/deleted', 'deleted records'],
-    ['/admin/site', 'site content'],
-    ['/admin/settings', 'site details'],
-  ],
-  manager: [
-    ['/admin', 'dashboard'],
-    ['/admin/properties', 'properties'],
-    ['/admin/leads', 'enquiries'],
-    ['/admin/viewings', 'viewings'],
-    ['/admin/contracts', 'contracts'],
-    ['/admin/campaigns', 'campaigns'],
-    ['/admin/reports', 'reports'],
-    ['/admin/teams', 'teams'],
-  ],
-  sales: [
-    ['/admin', 'dashboard'],
-    ['/admin/leads', 'enquiries'],
-    ['/admin/viewings', 'viewings'],
-    ['/admin/contracts', 'contracts'],
-    ['/admin/campaigns', 'campaigns'],
-    ['/admin/reports/mine', 'my numbers'],
-  ],
-  editor: [
-    ['/admin', 'dashboard'],
-    ['/admin/site', 'site content'],
-    ['/admin/settings', 'site details'],
-    ['/admin/properties', 'properties'],
-  ],
-};
+// The screens, read out of the router itself (src/app/app.routes.ts): every admin page it declares, with the API path
+// its guard asks about and the title it carries. A list typed by a person drifts from the product the moment a route is
+// added, and a URL that is not a route redirects to the public page, which loads happily and would be counted as a pass.
+// A route with a parameter in it cannot be loaded without an id, so it is reported as not measured rather than guessed.
+const routesFile = [process.env.ROUTES_FILE,
+  new URL('../../src/app/app.routes.ts', import.meta.url).pathname,
+  new URL('../src/app/app.routes.ts', import.meta.url).pathname].find((candidate) => candidate && existsSync(candidate));
+if (!routesFile) throw new Error('app.routes.ts was not found: set ROUTES_FILE to it');
+const routesSource = await readFile(routesFile, 'utf8');
+const ROUTES = [];
+const SKIPPED = [];
+for (const line of routesSource.split('\n')) {
+  const path = line.match(/path:\s*'([^']+)'/)?.[1];
+  if (!path || !line.includes('loadComponent') || !line.includes('./pages/admin-')) continue;
+  // The sign-in page lives under admin- but is not an admin screen: it is the door, and it answers a signed-in person
+  // by sending them on to the console, which is not a screen that refused them.
+  if (line.includes('./pages/admin-login/')) continue;
+  const guard = line.match(/routeAccessGuard\('([^']+)'\)/)?.[1] ?? null;
+  const title = line.match(/title:\s*'([^']+)'/)?.[1] ?? path;
+  if (path.includes(':')) { SKIPPED.push(`/admin/${path} (needs an id)`); continue; }
+  ROUTES.push([`/admin/${path}`, title.toLowerCase(), guard]);
+}
+if (!ROUTES.length) throw new Error('no admin routes were found in app.routes.ts: the list is derived from it, so an empty list is a broken parse, not an empty product');
 
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
@@ -193,7 +176,7 @@ async function setup(companyName) {
 
 // ---------------------------------------------------------------------------------------------------------------
 
-async function measure(browser, { role, token, pathname, label, lang, viewport }) {
+async function measure(browser, { role, token, pathname, label, lang, viewport, expected = true, api = null }) {
   const context = await browser.newContext({
     viewport: VIEWPORTS[viewport],
     locale: lang === 'ar' ? 'ar-EG' : 'en-US',
@@ -228,6 +211,30 @@ async function measure(browser, { role, token, pathname, label, lang, viewport }
   }
   const elapsed = Date.now() - started;
 
+  let controls = null;
+  if (inventoryMode) {
+    controls = await page.evaluate(() => {
+      const label = (element) => (element.getAttribute('aria-label') || element.innerText || element.getAttribute('placeholder')
+        || element.getAttribute('name') || element.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+      const rows = [];
+      document.querySelectorAll('button, a[routerlink], a[href], input, select, textarea, [role="switch"], [role="tab"], [contenteditable="true"]')
+        .forEach((element) => {
+          if (element.closest('[hidden]')) return;
+          const box = element.getBoundingClientRect();
+          if (box.width === 0 && box.height === 0) return;
+          const tag = element.tagName.toLowerCase();
+          rows.push({
+            tag,
+            type: element.getAttribute('type') || element.getAttribute('role') || '',
+            label: label(element),
+            writes: /save|create|add|delete|remove|restore|send|upload|assign|invite|switch|toggle|publish|issue|cancel|approve|decline|mark|update|edit|move/i
+              .test(label(element)) || tag === 'input' || tag === 'select' || tag === 'textarea',
+          });
+        });
+      return rows;
+    });
+  }
+
   let metrics = { overflow: null, paintMs: null, textLength: 0, panels: 0 };
   try {
     metrics = await page.evaluate(() => {
@@ -246,15 +253,24 @@ async function measure(browser, { role, token, pathname, label, lang, viewport }
   try { await page.screenshot({ path: shot, fullPage: false }); } catch { /* screenshot is evidence, not the claim */ }
   await context.close();
 
-  const verdict = error ? 'error'
-    : documentStatus && documentStatus >= 400 ? `status ${documentStatus}`
-    : failures.length ? 'failed request'
-    : metrics.overflow !== null && metrics.overflow > 1 ? `overflow ${metrics.overflow}px`
-    : metrics.textLength < 40 ? 'empty'
-    : 'pass';
+  const finalPath = (() => { try { return new URL(page.url()).pathname; } catch { return null; } })();
+  const redirected = finalPath !== null && finalPath !== pathname;
 
-  return { role, pathname, label, lang, viewport, documentStatus, error, failures, consoleErrors, ...metrics,
-    elapsed, verdict, screenshot: path.relative(process.cwd(), shot) };
+  // The two ways a screen can be wrong: a screen the map allows that refuses or bounces, and a screen the map refuses
+  // that opens anyway. A refusal the map predicts is a pass - the guard did its job.
+  let verdict;
+  if (error) verdict = 'error';
+  else if (expected === false) verdict = (redirected || failures.some((f) => f.startsWith('403')) || documentStatus === 403)
+    ? 'pass (refused as the map says)' : 'WRONG: the map refuses this screen and it opened';
+  else if (redirected) verdict = `WRONG: bounced to ${finalPath}`;
+  else if (documentStatus && documentStatus >= 400) verdict = `status ${documentStatus}`;
+  else if (failures.length) verdict = 'failed request';
+  else if (metrics.overflow !== null && metrics.overflow > 1) verdict = `overflow ${metrics.overflow}px`;
+  else if (metrics.textLength < 40) verdict = 'empty';
+  else verdict = 'pass';
+
+  return { role, pathname, label, lang, viewport, api, expected, finalPath, redirected, documentStatus, error, failures,
+    consoleErrors, ...metrics, controls, elapsed, verdict, screenshot: path.relative(process.cwd(), shot) };
 }
 
 /**
@@ -308,7 +324,7 @@ async function main() {
     ? JSON.stringify(build.json)
     : `the deployed API answers ${build.status} for /api/build, so it predates the route that reports its own commit; /api/health reports ${JSON.stringify(health.json)}`;
 
-  const roles = whichScreens === 'all' ? Object.keys(SCREENS) : whichScreens.split(',');
+  const roles = whichScreens === 'all' ? ['admin', 'manager', 'sales', 'editor'] : whichScreens.split(',');
   const viewportNames = widths === 'both' ? Object.keys(VIEWPORTS) : [widths];
   const langNames = langs.split(',');
 
@@ -316,17 +332,24 @@ async function main() {
   const writeSoFar = async () => {
     await writeFile(path.join(outDir, 'report.json'), JSON.stringify({ ranAt: new Date().toISOString(), front: FRONT,
       api: API, measuredBuild: buildLine, inventory, totals: { screens: rows.length,
-        pass: rows.filter((row) => row.verdict === 'pass').length }, rows }, null, 2));
+        pass: rows.filter((row) => row.verdict.startsWith('pass')).length }, rows }, null, 2));
   };
   try {
   for (const role of roles) {
     const token = inventory.tokens[role];
     if (!token) throw new Error(`no account for ${role}`);
-    for (const [pathname, label] of SCREENS[role]) {
+    // What the product says this role may read, route by route, from the same map the screen draws itself from.
+    const map = {};
+    const mine = await call('/api/permissions/me', { token, slug: inventory.slug });
+    for (const row of mine.json?.routes ?? []) map[row.path] = row.allowed;
+
+    for (const [pathname, label, api] of ROUTES) {
       if (only && label !== only) continue;
+      const expected = api ? (map[api] ?? null) : true;
       for (const lang of langNames) {
         for (const viewport of viewportNames) {
-          rows.push(await measure(browser, { role, token, pathname, label, lang, viewport }));
+          const row = await measure(browser, { role, token, pathname, label, lang, viewport, expected, api });
+          rows.push(row);
           await writeSoFar();
         }
       }
@@ -341,7 +364,7 @@ async function main() {
   }
   await browser.close();
 
-  const passes = rows.filter((row) => row.verdict === 'pass').length;
+  const passes = rows.filter((row) => row.verdict.startsWith('pass')).length;
   const report = {
     ranAt: new Date().toISOString(),
     front: FRONT,
@@ -360,6 +383,10 @@ async function main() {
     `API: ${API}`,
     `Build measured: ${buildLine}`,
     '',
+    `Routes found in ${routesFile}: ${ROUTES.length}`,
+    ...ROUTES.map(([pathname, label, api]) => `- ${pathname} (${label})${api ? ` guard ${api}` : ' no component guard'}`),
+    ...(SKIPPED.length ? ['', 'Not measured, needs an id or a person:', ...SKIPPED.map((line) => `- ${line}`)] : []),
+    '',
     `Screens: ${rows.length}, pass: ${passes}, not pass: ${rows.length - passes}`,
     '',
     '| Role | Screen | Lang | Width | Status | Overflow | Paint ms | Verdict | What went wrong |',
@@ -375,8 +402,36 @@ async function main() {
     '',
   ];
   await writeFile(path.join(outDir, 'measurements.md'), lines.join('\n'));
-  console.log(lines.slice(0, 12).join('\n'));
+
+  if (inventoryMode) {
+    const controlLines = ['# Controls on each screen', '',
+      '| Role | Screen | Lang | Width | Controls | Of which write |', '| --- | --- | --- | --- | --- | --- |'];
+    for (const row of rows) {
+      if (!row.controls) continue;
+      controlLines.push(`| ${row.role} | ${row.label} | ${row.lang} | ${row.viewport} | ${row.controls.length} | ${row.controls.filter((c) => c.writes).length} |`);
+    }
+    controlLines.push('', '## Every control, with what it is', '');
+    for (const row of rows) {
+      if (!row.controls) continue;
+      controlLines.push(`### ${row.role} / ${row.label} (${row.lang}, ${row.viewport})`, '');
+      for (const control of row.controls) {
+        controlLines.push(`- ${control.writes ? '**writes**' : 'reads'} · ${control.tag}${control.type ? '[' + control.type + ']' : ''} · ${control.label || '(no label)'}`);
+      }
+      controlLines.push('');
+    }
+    await writeFile(path.join(outDir, 'controls.md'), controlLines.join('\n'));
+  }
+  console.log(lines.slice(0, 14).join('\n'));
   console.log(`\nWrote ${outDir}/measurements.md and report.json`);
+
+  // A screen that does not behave as the product's own map says is a failure of the run, not a row to read past: the
+  // next person to add a screen that does not exist must not get a green run for it.
+  const wrong = rows.filter((row) => row.verdict.startsWith('WRONG') || row.verdict === 'error');
+  if (wrong.length) {
+    console.error(`\n${wrong.length} screen(s) did not behave as the map says:`);
+    for (const row of wrong) console.error(`  ${row.role} ${row.pathname} ${row.lang} ${row.viewport}: ${row.verdict}`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
