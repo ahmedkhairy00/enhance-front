@@ -65,7 +65,10 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
       { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
       { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your account' },
-      { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
+      // The legacy console holds People, Projects, Media and Privileges, and an Editor reached it and was refused panel
+      // by panel with nothing said on screen - a door that opens onto a wall. The guard is the widest screen inside it
+      // that an Editor is refused: it closes the door to them, and leaves it open for a Manager who uses those panels.
+      { path: 'backoffice', canActivate: [routeAccessGuard('/api/admin/leads')], loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
       { path: 'appointments', loadComponent: () => import('./pages/admin-appointments/admin-appointments.page').then(m => m.AdminAppointmentsPage), title: 'Calendar' },
       { path: 'campaigns', canActivate: [routeAccessGuard('/api/admin/campaigns')], loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
       { path: 'reports', canActivate: [routeAccessGuard('/api/admin/reports/schedule')], loadComponent: () => import('./pages/admin-reports/admin-reports.page').then(m => m.AdminReportsPage), title: 'Scheduled reports' },

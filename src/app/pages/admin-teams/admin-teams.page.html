@@ -30,6 +30,7 @@
         </section>
       }
 
+      @if (canReadPeople()) {
       <section class="panel" [class.panel--first]="firstTeam()">
         <h2 class="type-h2">{{ t('teams.create', 'Make a team') }}</h2>
         @if (firstTeam()) {
@@ -83,6 +84,7 @@
           <nx-button type="button" [busy]="busy()" (pressed)="createTeam()">{{ t('teams.createAction', 'Make the team') }}</nx-button>
         </div>
       </section>
+      }
 
       @if (teams().length) {
         <h2 class="type-h2 section-title">{{ t('teams.listTitle', 'The teams in this workspace') }}</h2>
