@@ -72,6 +72,11 @@ html[dir='rtl'] .pick { font-family: var(--font-family-arabic); font-size: var(-
 }
 .pick select:focus-visible { outline: var(--border-width-strong) solid var(--color-semantic-action-primary); outline-offset: 2px; }
 
+/* A picker's label is a field name and is set like one: mono, small, caps. A sentence that explains the field is not a
+   field name, so it keeps sentence case and the body face that the same .hint gets outside a picker. The RTL override
+   above already resets the caps for Arabic, which is why only the LTR rendering looked like a label. */
+.pick .hint { text-transform: none; font-family: var(--font-family-body); letter-spacing: normal; }
+
 .check {
   display: flex;
   align-items: flex-start;
