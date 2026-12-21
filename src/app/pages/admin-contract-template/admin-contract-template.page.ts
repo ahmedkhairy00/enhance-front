@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { describeApiError } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import {
@@ -209,8 +210,9 @@ export class AdminContractTemplatePage implements OnInit {
       this.catalogue.set(catalogue);
       this.shelf.set(shelf);
       this.body.set(template.body);
-    } catch {
-      this.error.set(this.t('contracts.templateFailed', 'The wording did not load.'));
+    } catch (failure) {
+      // A refusal is not a failure: the wording screen is not everybody's, and refresh will not change that.
+      this.error.set(describeApiError(failure, this.t.bind(this)));
     }
   }
 }
