@@ -19,3 +19,6 @@ playwright-report/
 /*.png
 /*.jpg
 /*.log
+
+# Harness output: screenshots, inventories and reports from a run, never committed.
+runs/

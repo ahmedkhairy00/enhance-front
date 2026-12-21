@@ -9,6 +9,19 @@ node e2e/live/run.mjs --screens admin --widths both --langs en,ar
 `@playwright/test` is a devDependency (it was imported by `playwright.config.ts` without being declared, so a clean
 checkout could not run the existing e2e either); the browser binary is installed once by the command above.
 
+Five click-throughs live beside it: `node e2e/live/click-lead-status.mjs` creates an enquiry and moves it to
+Contacted on the board, reading the status back from the API, and `node e2e/live/click-invite-person.mjs` invites a person from the back office and
+finds them in the API by address, and `node e2e/live/click-create-unit.mjs` creates a unit through the real form and
+finds it in the API by title, and `node e2e/live/click-delete-unit.mjs` and `node e2e/live/click-restore-unit.mjs`.
+`node e2e/live/click-step16-rest.mjs` runs the last of step 16 in one session: a privilege switch turned off and back on for a
+role and read back from `/api/admin/permissions/role/...`, the same switch refused for the workspace owner (400, nothing
+moved, the switch stays on), a required field emptied so the save is refused in the form, and the two screens that only
+exist for one row - a unit by id and a contract by id, the contract created through its own form first so the by-id screen
+has something to open.
+Each does its setup through the API, clicks the real control, and confirms the effect by reading the API afterwards -
+never by the screen. The delete flow showed why that matters: the first click opens a confirmation and writes nothing,
+so a harness that stopped after one click would report a pass on a screen where nothing happened.
+
 The runner checks the API, the front and the browser before it creates anything, and writes `CLEANUP-NEEDED.txt` in
 the run folder if it dies after a workspace exists.
 

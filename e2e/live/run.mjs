@@ -30,6 +30,10 @@ const arg = (name, fallback) => {
 const whichScreens = arg('screens', 'admin');
 // One screen by its label, for a smoke run of the runner itself rather than of the product.
 const only = arg('only', null);
+// Half the derived route list, for a matrix that does not fit in one command: 17 screens x 4 roles x 2 widths x 2
+// languages is more browser time than a single run allows, so a combo is measured in two passes. The split is a slice
+// of the list the router produced, not a list typed here.
+const part = Number(arg('part', '0'));
 // Reuse a workspace an earlier run made instead of creating another one. A harness that leaves a workspace behind on
 // every invocation turns its own evidence into litter, and the second run of a step needs the same workspace anyway.
 const fresh = argv.includes('--fresh');
@@ -58,6 +62,26 @@ const routesSource = await readFile(routesFile, 'utf8');
 const ROUTES = [];
 const SKIPPED = [];
 const UNCLASSIFIED = [];
+
+// The app's own words for "there is nothing here", read from the dictionary beside the router rather than typed into
+// this runner. A hand-typed list of empty-state sentences is the same fault as a hand-typed screen list: it drifts
+// from the product, and it is exactly the sentence a screen uses to report a refusal as an absence.
+// Every language the app ships, not just English: an Arabic screen's empty state is invisible to a rule that only
+// knows the English sentences, which is how the editor's contracts screen read "failed request" in Arabic and
+// "refusal shown as empty" in English for the same defect.
+const EMPTY_CLAIMS = [];
+const CLAIM_LANGUAGES = [];
+try {
+  for (const language of ['en', 'ar', 'de', 'es', 'fr']) {
+    const dictionaryPath = new URL(`../../src/assets/i18n/${language}.json`, import.meta.url).pathname;
+    const dictionary = JSON.parse(await readFile(dictionaryPath, 'utf8'));
+    for (const [key, value] of Object.entries(dictionary)) {
+      if (typeof value !== 'string' || value.trim().length < 12) continue;
+      if (/empty|nothing|noResults|noRows/i.test(key) || /^\s*No\s+[a-z]/i.test(value)) EMPTY_CLAIMS.push(value.trim());
+    }
+    CLAIM_LANGUAGES.push(language);
+  }
+} catch { /* a checkout without the dictionaries leaves the rule unarmed, and the report says so */ }
 for (const line of routesSource.split('\n')) {
   const path = line.match(/path:\s*'([^']+)'/)?.[1];
   if (!path || !line.includes('loadComponent') || !line.includes('./pages/admin-')) continue;
@@ -99,7 +123,10 @@ async function call(pathname, { method = 'GET', token, slug, body } = {}) {
     headers: {
       'content-type': 'application/json',
       ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...(slug ? { host: `${slug}.runasp.net` } : {}),
+      // A signed-in call may name its workspace by host; an anonymous one cannot, because the host in front of the API
+      // answers an unknown hostname itself and the app then falls back to the default workspace - somebody else's.
+      // X-Tenant is what the app reads for a caller who is not signed in.
+      ...(slug ? (token ? { host: `${slug}.runasp.net` } : { 'x-tenant': slug }) : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -249,18 +276,27 @@ async function measure(browser, { role, token, pathname, label, lang, viewport, 
     });
   }
 
-  let metrics = { overflow: null, paintMs: null, textLength: 0, panels: 0 };
+  let metrics = { overflow: null, paintMs: null, textLength: 0, panels: 0, emptyClaims: [], notice: null };
   try {
-    metrics = await page.evaluate(() => {
+    metrics = await page.evaluate(([claims]) => {
       const paint = performance.getEntriesByType('paint').find((entry) => entry.name === 'first-contentful-paint');
       const body = document.body;
+      const text = body?.innerText ?? '';
+      // Which of the product's own "nothing here" sentences are on this screen, and whether the screen says anything
+      // about a request it could not make. Both are read off the page, so the rule below judges what a person sees.
+      const emptyClaims = claims.filter((claim) => text.includes(claim)).slice(0, 3);
+      const said = [...document.querySelectorAll('[role="alert"], [role="status"], .error, .error-block, .notice, .problem, .field__error')]
+        .map((element) => (element.textContent ?? '').trim())
+        .filter((line) => line.length > 3 && !emptyClaims.some((claim) => line.includes(claim)));
       return {
         overflow: body ? body.scrollWidth - window.innerWidth : null,
         paintMs: paint ? Math.round(paint.startTime) : null,
-        textLength: (body?.innerText ?? '').trim().length,
+        textLength: text.trim().length,
         panels: document.querySelectorAll('[role="alert"], .error, .failure').length,
+        emptyClaims,
+        notice: said[0] ? said[0].slice(0, 90) : null,
       };
-    });
+    }, [EMPTY_CLAIMS]);
   } catch { /* a page that would not evaluate is already an error above */ }
 
   const shot = path.join(outDir, `${role}-${lang}-${viewport}-${label.replace(/[^a-z0-9]+/gi, '-')}.png`);
@@ -278,7 +314,18 @@ async function measure(browser, { role, token, pathname, label, lang, viewport, 
     ? 'pass (refused as the map says)' : 'WRONG: the map refuses this screen and it opened';
   else if (redirected) verdict = `WRONG: bounced to ${finalPath}`;
   else if (documentStatus && documentStatus >= 400) verdict = `status ${documentStatus}`;
-  else if (failures.length) verdict = 'failed request';
+  else if (failures.length) {
+    // A refusal is a refusal; a refusal dressed as an absence is worse, because the person is told there is nothing to
+    // chase rather than that they cannot see it. Both are judged from what the screen shows, not from how it looks.
+    const refused = failures.filter((line) => /^(401|403)\b/.test(line));
+    if (refused.length && metrics.emptyClaims.length) {
+      verdict = `refusal shown as empty ("${metrics.emptyClaims[0].slice(0, 60)}")`;
+    } else if (refused.length && !metrics.notice) {
+      verdict = 'refused with nothing said on screen';
+    } else {
+      verdict = 'failed request';
+    }
+  }
   else if (metrics.overflow !== null && metrics.overflow > 1) verdict = `overflow ${metrics.overflow}px`;
   else if (metrics.textLength < 40) verdict = 'empty';
   else verdict = 'pass';
@@ -359,6 +406,8 @@ async function main() {
 
     for (const [pathname, label, api] of ROUTES) {
       if (only && label !== only) continue;
+      if (part === 1 && ROUTES.findIndex(([p]) => p === pathname) % 2 === 1) continue;
+      if (part === 2 && ROUTES.findIndex(([p]) => p === pathname) % 2 === 0) continue;
       const expected = api ? (map[api] ?? null) : true;
       for (const lang of langNames) {
         for (const viewport of viewportNames) {
@@ -398,6 +447,7 @@ async function main() {
     `Build measured: ${buildLine}`,
     '',
     `Routes found in ${routesFile}: ${ROUTES.length}`,
+    `Empty-state sentences read from the dictionaries (${CLAIM_LANGUAGES.join('/') || 'none'}): ${EMPTY_CLAIMS.length}${EMPTY_CLAIMS.length ? '' : ' (the rule that a refusal shown as an empty list fails is UNARMED in this run)'}`,
     ...ROUTES.map(([pathname, label, api]) => `- ${pathname} (${label})${api ? ` guard ${api}` : ' no component guard'}`),
     ...(SKIPPED.length ? ['', 'Not measured, needs an id or a person:', ...SKIPPED.map((line) => `- ${line}`)] : []),
     '',
