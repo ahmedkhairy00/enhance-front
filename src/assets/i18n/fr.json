@@ -1002,6 +1002,7 @@
   "props.signInLink": "Se connecter",
   "props.status": "Statut",
   "props.sub": "Toutes les unités de votre inventaire, avec ce qu'un acheteur demande d'abord. Une modification enregistrée arrive sur le site public au prochain chargement de page.",
+  "props.readOnly": "Votre rôle consulte le catalogue. Ajouter, modifier et supprimer des biens relève de l'administration de l'espace de travail.",
   "props.thActions": "Actions",
   "props.thArea": "Surface",
   "props.thLayout": "Ch. / sdb",

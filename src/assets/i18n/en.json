@@ -1002,6 +1002,7 @@
   "props.signInLink": "Sign in",
   "props.status": "Status",
   "props.sub": "Every unit in your inventory, with what a buyer asks first. A saved change reaches the public site on the next page load.",
+  "props.readOnly": "Your role reads the catalogue. Adding, editing and removing units is a workspace admin's.",
   "props.thActions": "Actions",
   "props.thArea": "Area",
   "props.thLayout": "Beds / baths",
