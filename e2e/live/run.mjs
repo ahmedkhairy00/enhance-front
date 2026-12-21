@@ -29,6 +29,13 @@ const arg = (name, fallback) => {
 const whichScreens = arg('screens', 'admin');
 // One screen by its label, for a smoke run of the runner itself rather than of the product.
 const only = arg('only', null);
+// Reuse a workspace an earlier run made instead of creating another one. A harness that leaves a workspace behind on
+// every invocation turns its own evidence into litter, and the second run of a step needs the same workspace anyway.
+const fresh = argv.includes('--fresh');
+// Reuse by default: one named workspace, created if absent and used if present. A full run covers every screen,
+// width, language and role in one pass, so a workspace per invocation is how a dozen of them end up on the live site
+// by Friday. --fresh creates a tagged one for the runs that need counts nobody else has touched.
+const reuse = arg('reuse', process.env.HARNESS_SLUG ?? 'harness-live');
 const widths = arg('widths', 'both');
 const langs = arg('langs', 'en,ar');
 
@@ -105,9 +112,30 @@ async function call(pathname, { method = 'GET', token, slug, body } = {}) {
   return { status: response.status, json, text };
 }
 
-async function setup() {
-  const companyName = `Harness ${tag}`;
-  const adminEmail = `harness-${tag}@example.com`;
+/** Sign in to a workspace an earlier run created, and use it as it stands. Nothing is created. */
+async function reuseWorkspace(slug) {
+  // The slug a signup derives from "Harness <tag>" is "harness-<tag>", and the accounts are named after the tag.
+  const name = slug.startsWith('harness-') ? slug.slice('harness-'.length) : slug;
+  const adminEmail = `harness-${name}@example.com`;
+  const login = await call('/api/auth/login', { method: 'POST', body: { email: adminEmail, password: PASSWORD } });
+  if (login.status >= 300) throw new Error(`reuse: login answered ${login.status}: ${login.text.slice(0, 200)}`);
+  const tokens = { admin: login.json.token };
+  const people = {};
+  for (const role of ['Manager', 'Sales', 'Editor']) {
+    const email = `${role.toLowerCase()}-${name}@example.com`;
+    const session = await call('/api/auth/login', { method: 'POST', body: { email, password: PASSWORD } });
+    if (session.status >= 300) throw new Error(`reuse: ${role} login answered ${session.status}`);
+    tokens[role.toLowerCase()] = session.json.token;
+    people[role.toLowerCase()] = { email };
+  }
+  const inventory = { companyName: `Harness ${name}`, adminEmail, slug, unitId: null, people, tokens, reused: true };
+  await writeFile(path.join(outDir, 'inventory.json'), JSON.stringify(inventory, null, 2));
+  return inventory;
+}
+
+async function setup(companyName) {
+  const name = companyName.replace(/^Harness /, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const adminEmail = `harness-${name}@example.com`;
   const signup = await call('/api/auth/signup', {
     method: 'POST',
     body: { companyName, fullName: 'Harness Admin', email: adminEmail, password: PASSWORD },
@@ -127,7 +155,7 @@ async function setup() {
 
   const people = {};
   for (const role of ['Manager', 'Sales', 'Editor']) {
-    const email = `${role.toLowerCase()}-${tag}@example.com`;
+    const email = `${role.toLowerCase()}-${name}@example.com`;
     const created = await call('/api/admin/users', {
       method: 'POST', token: adminToken, slug,
       body: { email, fullName: `${role} Person`, password: PASSWORD, role },
@@ -149,7 +177,7 @@ async function setup() {
   });
   await call('/api/leads', {
     method: 'POST', slug,
-    body: { name: 'Harness Visitor', email: `visitor-${tag}@example.com`, message: 'Is it available?' },
+    body: { name: 'Harness Visitor', email: `visitor-${name}@example.com`, message: 'Is it available?' },
   });
 
   const inventory = {
@@ -256,7 +284,17 @@ async function main() {
 
   let inventory;
   try {
-    inventory = await setup();
+    if (fresh) {
+      inventory = await setup(`Harness ${tag}`);
+    } else {
+      try {
+        inventory = await reuseWorkspace(reuse);
+      } catch (error) {
+        // No such workspace yet, which is the first run's ordinary case: create the named one, and say so.
+        console.log(`reuse of ${reuse} failed (${error.message.slice(0, 80)}); creating it`);
+        inventory = await setup(`Harness ${reuse.replace(/^harness-/, '')}`);
+      }
+    }
   } catch (error) {
     // The workspace may exist even though the setup did not finish. Say so, in the run's own folder and on the
     // console, rather than letting a half-built workspace become litter nobody knows about.
