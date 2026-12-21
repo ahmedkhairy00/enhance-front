@@ -81,8 +81,8 @@ html[dir='rtl'] .top__brand { letter-spacing: 0; }
 .hero {
   position: relative;
   isolation: isolate;
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  align-content: end;
   min-block-size: calc(100svh - var(--size-header-height));
   overflow: hidden;
   background: var(--color-semantic-surface-page);
@@ -614,7 +614,9 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
 
   /* The card goes under the words rather than beside them, and the picture stays the ground: the hero is one
      column here, so the strip that used to appear beside the image in Arabic has nothing to appear in. */
-  .hero { min-block-size: auto; }
+  /* The section becomes a plain block rather than a grid: a grid that ends at the bottom of the window is a grid
+     whose rows can overlap the bar when the card is taller than the space left for it. */
+  .hero { display: block; min-block-size: auto; }
   .hero__inner {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
@@ -623,7 +625,7 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
   .hero__card { justify-self: stretch; max-inline-size: none; }
   .hero__title { max-width: 100%; }
   html[dir='rtl'] .hero__title { max-width: 100%; }
-  .hero__bar { flex-wrap: wrap; row-gap: var(--space-3); }
+  .hero__bar { flex-wrap: wrap; row-gap: var(--space-3); margin-block-start: var(--space-6); }
   .hero__note { margin-inline-start: 0; }
 
   .band__head { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
@@ -647,6 +649,11 @@ html[dir='rtl'] .foot__brand { letter-spacing: 0; }
   .hero__actions { gap: var(--space-4); }
   .hero__actions a { inline-size: 100%; }
   .hero__offer { gap: var(--space-2) var(--space-4); font-size: 10px; }
+  /* The bar is a stack on a phone: the dots, the counter and the note cannot share a line at this width without
+     one of them landing on another. */
+  .hero__bar { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  .hero__controls { margin-inline-start: 0; }
+  .hero__note { margin-inline-start: 0; }
   .hero__card figcaption { font-size: 10px; letter-spacing: 0.08em; }
 
   .band, .who, .week, .limits { padding-block: var(--space-16); }
