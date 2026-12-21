@@ -1664,5 +1664,6 @@
   "platform.b.close.title": "Pida un espacio con el nombre de su empresa.",
   "platform.b.close.body": "Díganos las tres unidades y el nombre en la puerta. Lo construimos, lo prueba una semana y luego decide.",
   "platform.b.close.cta": "Pedir un espacio",
-  "platform.b.close.secondary": "Hablar con nosotros"
+  "platform.b.close.secondary": "Hablar con nosotros",
+  "platform.b.foot.legal": "Fotografías: imágenes con licencia y de demostración, no propiedades de clientes."
 }

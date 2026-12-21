@@ -144,9 +144,6 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
                 [attr.aria-label]="t('common.next', 'Next')"><span aria-hidden="true">›</span></button>
             </div>
           }
-          @if (heroHasPicture()) {
-            <p class="hero__note">{{ t('platform.b.hero.note', 'Photographs: units held in this workspace, shown as the product shows them.') }}</p>
-          }
         </div>
       </section>
           }
@@ -301,6 +298,9 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
       <footer class="foot">
         <p class="foot__brand">Enhance</p>
         <p class="foot__line">{{ t('platform.foot', 'A workspace for real estate brokerages.') }}</p>
+        <!-- The provenance line lives here rather than under the slider: what a picture is, is a fact the page owes
+             a reader, and the top of the fold is where it costs the most and informs the least. -->
+        <p class="foot__legal">{{ t('platform.b.foot.legal', 'Photography: licensed and demo imagery, not client properties.') }}</p>
       </footer>
     }
 `,

@@ -1664,5 +1664,6 @@
   "platform.b.close.title": "Ask for a workspace in your company's name.",
   "platform.b.close.body": "Tell us the three units and the name on the door. We build it, you try it for a week, then you decide.",
   "platform.b.close.cta": "Ask for a workspace",
-  "platform.b.close.secondary": "Talk to us"
+  "platform.b.close.secondary": "Talk to us",
+  "platform.b.foot.legal": "Photography: licensed and demo imagery, not client properties."
 }

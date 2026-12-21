@@ -1664,5 +1664,6 @@
   "platform.b.close.title": "اطلب مساحة باسم شركتك.",
   "platform.b.close.body": "أرسل لنا الوحدات الثلاث والاسم على الباب. نبنيها، تجرّبها أسبوعًا، ثم تقرر.",
   "platform.b.close.cta": "اطلب مساحة",
-  "platform.b.close.secondary": "تحدّث إلينا"
+  "platform.b.close.secondary": "تحدّث إلينا",
+  "platform.b.foot.legal": "الصور: صور مرخّصة وصور تجريبية، وليست عقارات عملاء."
 }
