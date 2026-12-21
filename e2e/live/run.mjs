@@ -57,16 +57,30 @@ if (!routesFile) throw new Error('app.routes.ts was not found: set ROUTES_FILE t
 const routesSource = await readFile(routesFile, 'utf8');
 const ROUTES = [];
 const SKIPPED = [];
+const UNCLASSIFIED = [];
 for (const line of routesSource.split('\n')) {
   const path = line.match(/path:\s*'([^']+)'/)?.[1];
   if (!path || !line.includes('loadComponent') || !line.includes('./pages/admin-')) continue;
   // The sign-in page lives under admin- but is not an admin screen: it is the door, and it answers a signed-in person
   // by sending them on to the console, which is not a screen that refused them.
   if (line.includes('./pages/admin-login/')) continue;
-  const guard = line.match(/routeAccessGuard\('([^']+)'\)/)?.[1] ?? null;
+  // Which API path this screen's guard actually asks about. routeAccessGuard names one; listingsGuard asks about the
+  // catalogue; a page with no guard is open to anybody the admin shell lets in. Any other guard is a declaration this
+  // parse does not understand, and it fails loudly rather than treating the screen as unguarded - an unclassified
+  // guard is how a screen silently stops being measured.
+  let guard = line.match(/routeAccessGuard\('([^']+)'\)/)?.[1] ?? null;
+  if (!guard && line.includes('listingsGuard')) guard = '/api/admin/properties';
+  if (!guard && /canActivate:\s*\[[^\]]*[A-Za-z]/.test(line) && !line.includes('listingsGuard')) {
+    UNCLASSIFIED.push(line.trim().slice(0, 120));
+    continue;
+  }
   const title = line.match(/title:\s*'([^']+)'/)?.[1] ?? path;
   if (path.includes(':')) { SKIPPED.push(`/admin/${path} (needs an id)`); continue; }
   ROUTES.push([`/admin/${path}`, title.toLowerCase(), guard]);
+}
+if (UNCLASSIFIED.length) {
+  throw new Error(`the route parse could not classify ${UNCLASSIFIED.length} guard declaration(s), so it refuses to `
+    + `report a count: ${UNCLASSIFIED.join(' | ')}`);
 }
 if (!ROUTES.length) throw new Error('no admin routes were found in app.routes.ts: the list is derived from it, so an empty list is a broken parse, not an empty product');
 
