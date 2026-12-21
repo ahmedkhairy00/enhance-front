@@ -1002,6 +1002,7 @@
   "props.signInLink": "Iniciar sesión",
   "props.status": "Estado",
   "props.sub": "Todas las unidades de tu inventario, con lo primero que pregunta un comprador. Un cambio guardado llega al sitio público en la siguiente carga de página.",
+  "props.readOnly": "Su rol lee el catálogo. Añadir, editar y eliminar unidades corresponde a la administración del espacio de trabajo.",
   "props.thActions": "Acciones",
   "props.thArea": "Superficie",
   "props.thLayout": "Hab. / baños",

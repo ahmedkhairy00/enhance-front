@@ -1002,6 +1002,7 @@
   "props.signInLink": "Anmelden",
   "props.status": "Status",
   "props.sub": "Jede Einheit Ihres Bestands, mit dem, was ein Kaufinteressent zuerst fragt. Eine gespeicherte Änderung erscheint beim nächsten Seitenaufruf auf der öffentlichen Seite.",
+  "props.readOnly": "Ihre Rolle liest den Bestand. Einheiten hinzuzufügen, zu ändern und zu entfernen, ist Sache der Administration des Workspace.",
   "props.thActions": "Aktionen",
   "props.thArea": "Fläche",
   "props.thLayout": "Zimmer / Bäder",

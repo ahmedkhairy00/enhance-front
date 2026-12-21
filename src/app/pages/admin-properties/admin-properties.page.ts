@@ -35,6 +35,10 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
         }
       </header>
 
+      @if (ready() && signedIn() && !isAdmin()) {
+        <p class="hint">{{ t('props.readOnly', 'Your role reads the catalogue. Adding, editing and removing units is a workspace admin\'s.') }}</p>
+      }
+
       @if (!ready()) {
         <p class="hint">{{ t('common.loading', 'Loading') }}…</p>
       } @else if (!signedIn()) {
@@ -97,7 +101,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
         @if (!rows().length) {
           <div class="empty">
             <p class="hint">{{ total() ? t('props.emptyFiltered', 'No unit matches these filters.') : t('props.empty', 'No units yet. Add the first one.') }}</p>
-            @if (!total()) { <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button> }
+            @if (!total() && isAdmin()) { <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button> }
           </div>
         } @else {
           <div class="tbl-scroll">
@@ -153,12 +157,14 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
                   </td>
                   <td class="actions-cell" [attr.data-label]="t('props.thActions', 'Actions')">
                     <div class="actions">
-                      <nx-button size="md" variant="outline" [ariaLabel]="t('admin.edit', 'Edit') + ' ' + row.title" (pressed)="edit(row)">
-                        {{ t('admin.edit', 'Edit') }}
-                      </nx-button>
-                      <nx-button size="md" variant="ghost" [ariaLabel]="t('admin.delete', 'Delete') + ' ' + row.title" (pressed)="askDelete(row)">
-                        {{ t('admin.delete', 'Delete') }}
-                      </nx-button>
+                      @if (isAdmin()) {
+                        <nx-button size="md" variant="outline" [ariaLabel]="t('admin.edit', 'Edit') + ' ' + row.title" (pressed)="edit(row)">
+                          {{ t('admin.edit', 'Edit') }}
+                        </nx-button>
+                        <nx-button size="md" variant="ghost" [ariaLabel]="t('admin.delete', 'Delete') + ' ' + row.title" (pressed)="askDelete(row)">
+                          {{ t('admin.delete', 'Delete') }}
+                        </nx-button>
+                      }
                     </div>
                   </td>
                 </tr>
