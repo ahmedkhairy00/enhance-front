@@ -863,6 +863,7 @@
   "propEdit.address": "Adresse",
   "propEdit.addressHint": "Facultatif. La rue et l'immeuble, tels qu'un acheteur les lirait.",
   "propEdit.agent": "Agent",
+  "propEdit.agentAdminOnly": "Affecter un bien à un agent est une tâche d'administrateur.",
   "propEdit.area": "Surface en mètres carrés",
   "propEdit.areaInvalid": "La surface doit être supérieure à zéro.",
   "propEdit.back": "Toutes les propriétés",

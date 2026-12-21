@@ -863,6 +863,7 @@
   "propEdit.address": "Adresse",
   "propEdit.addressHint": "Optional. Straße und Gebäude, so wie ein Interessent sie liest.",
   "propEdit.agent": "Ansprechpartner",
+  "propEdit.agentAdminOnly": "Die Zuweisung einer Einheit an einen Ansprechpartner ist eine Aufgabe des Administrators.",
   "propEdit.area": "Fläche in Quadratmetern",
   "propEdit.areaInvalid": "Die Fläche muss größer als null sein.",
   "propEdit.back": "Alle Immobilien",

@@ -863,6 +863,7 @@
   "propEdit.address": "Dirección",
   "propEdit.addressHint": "Opcional. La calle y el edificio, como los leería un comprador.",
   "propEdit.agent": "Agente",
+  "propEdit.agentAdminOnly": "Asignar una unidad a un agente es tarea del administrador.",
   "propEdit.area": "Superficie en metros cuadrados",
   "propEdit.areaInvalid": "La superficie tiene que ser mayor que cero.",
   "propEdit.back": "Todas las propiedades",

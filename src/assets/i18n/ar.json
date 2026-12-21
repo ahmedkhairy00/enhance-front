@@ -863,6 +863,7 @@
   "propEdit.address": "العنوان",
   "propEdit.addressHint": "اختياري. الشارع والمبنى كما يقرأهما المشتري.",
   "propEdit.agent": "المسؤول",
+  "propEdit.agentAdminOnly": "إسناد الوحدة إلى مسؤول من مهام مدير النظام.",
   "propEdit.area": "المساحة بالمتر المربع",
   "propEdit.areaInvalid": "المساحة يجب أن تكون أكبر من صفر.",
   "propEdit.back": "كل العقارات",
