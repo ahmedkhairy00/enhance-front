@@ -402,8 +402,9 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                         }
                       </select>
                       <!-- A workspace with nobody to hand work to says so, instead of showing a dropdown that opens on
-                           the name already there and nothing else. -->
-                      @if (!assignable().length) {
+                           the name already there and nothing else. Only after the answer: an empty list on first paint
+                           is a question not yet asked, and a failed read is not a workspace with nobody in it. -->
+                      @if (assignableAnswered() && !assignable().length) {
                         <span class="assign-note">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
                       }
                       <!-- Only a person's move is named. The row an enquiry was created on was placed by the routing
@@ -1112,6 +1113,13 @@ export class AdminBackofficePage implements OnInit {
    */
   readonly assignable = signal<AssignablePerson[]>([]);
 
+  /**
+   * Whether the assignable list has been answered. The sentence "there is nobody to hand this to" is a claim about the
+   * workspace, so it waits for the answer: it used to render from the empty default on the first paint, over a
+   * dropdown that already held the row's own owner, and it stayed up whenever the read failed.
+   */
+  readonly assignableAnswered = signal(false);
+
   /** The API decides who may hand work out; ask it rather than keeping a copy of the rule here. */
   readonly canAssign = computed(() => this.permissions.routes().some(route =>
     route.method.toUpperCase() === 'PUT' && route.allowed && /^\/api\/admin\/leads\/\{[^}]+\}\/owner$/.test(route.path)));
@@ -1122,7 +1130,9 @@ export class AdminBackofficePage implements OnInit {
     try {
       const result = await firstValueFrom(this.api.get<{ people: AssignablePerson[] }>('/api/admin/leads/assignable'));
       this.assignable.set(result?.people ?? []);
+      this.assignableAnswered.set(true);
     } catch {
+      // A refused or failed read leaves the list empty and the sentence unshown: no answer is not "nobody exists".
       this.assignable.set([]);
     }
   }
