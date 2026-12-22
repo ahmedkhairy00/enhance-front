@@ -380,7 +380,9 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
           <table class="table" nxTableCards>
             <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
-              @if (!leads().length) {
+              @if (loading()) {
+                <tr><td colspan="7" class="muted-on-dark">{{ t('common.loading', 'Loading') }}…</td></tr>
+              } @else if (!leads().length) {
                 <tr><td colspan="7" class="muted-on-dark">{{ t('admin.noLeads', 'No enquiries yet. One sent from your site lands here with the unit it came from.') }}</td></tr>
               }
               @for (lead of leads(); track lead.id) {
@@ -544,7 +546,7 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                 @for (person of r.leaderboard; track person.id) {
                   <tr><td>{{ person.name }}</td><td>{{ roleLabels.one(person.role) }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
                 } @empty {
-                  <tr><td colspan="6" class="muted-on-dark">{{ t('admin.noSales', 'No sales activity yet.') }}</td></tr>
+                  <tr><td colspan="6" class="muted-on-dark">{{ loading() ? t('common.loading', 'Loading') + '…' : t('admin.noSales', 'No sales activity yet.') }}</td></tr>
                 }
               </tbody>
                       </table>
@@ -664,7 +666,7 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
         @if (!mediaTarget()) {
           <p class="muted-on-dark">{{ t('admin.mediaPickProject', 'Choose a project to see and add its media.') }}</p>
         } @else if (!media().length) {
-          <p class="muted-on-dark">{{ t('admin.mediaEmpty', 'No media on this project yet.') }}</p>
+          <p class="muted-on-dark">{{ loading() ? t('common.loading', 'Loading') + '…' : t('admin.mediaEmpty', 'No media on this project yet.') }}</p>
         } @else {
           <ul class="media-grid">
             @for (m of media(); track m.id) {
@@ -893,6 +895,12 @@ export class AdminBackofficePage implements OnInit {
    */
   can(path: string): boolean { return this.permissions.can('GET', path); }
   readonly overview = signal<AdminOverview | null>(null);
+  /**
+   * Whether the lists have been answered yet. This component had no such signal, so every list in it rendered its
+   * empty state from first paint and corrected itself when the data landed - "No enquiries yet" over nine enquiries
+   * that were already on their way. The empty state may only appear after a response has said the list is empty.
+   */
+  readonly loading = signal(true);
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
 
@@ -1867,6 +1875,7 @@ export class AdminBackofficePage implements OnInit {
 
   /** Each panel loads on its own: a salesperson is refused the admin panels, and that must not blank the page. */
   private async refresh(): Promise<void> {
+    try {
     await this.loadContentPages();
     // Only ask for what the API will answer for: a refused call is a 403 in the console and nothing on the screen.
     const maybe = <T>(path: string, call: () => Promise<T | null | undefined>) =>
@@ -1889,6 +1898,9 @@ export class AdminBackofficePage implements OnInit {
     this.audiences.set(value(audiences));
     await Promise.all([this.loadProjects(), this.loadDevelopers()]);
     await this.loadMissingTranslations();
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   /** The draft a row is editing, so typing does not overwrite the saved value until Save is pressed. */
