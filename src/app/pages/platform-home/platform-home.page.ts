@@ -5,6 +5,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxEyebrow } from '../../shared/nx-eyebrow/nx-eyebrow';
 import { NxPageSkeleton } from '../../shared/nx-page-skeleton/nx-page-skeleton';
+import { NxReveal } from '../../shared/nx-reveal/nx-reveal';
 import { NxSection } from '../../shared/nx-section/nx-section';
 import { SeoService } from '../../core/seo.service';
 import { currentOrigin } from '../../core/browser';
@@ -43,11 +44,15 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
  */
 @Component({
   selector: 'app-platform-home',
-  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxPageSkeleton],
+  imports: [RouterLink, NxSection, NxEyebrow, NxButton, NxPageSkeleton, NxReveal],
+  host: { '(window:scroll)': 'onScroll()' },
   template: `
     @if (!ready()) {
       <nx-page-skeleton />
     } @else {
+      <!-- The page as a path: a hairline that fills as the reader moves down it, so the top of the page always says
+           how far there is to go. It is decoration for a mouse and information for a reader, and it costs no layout. -->
+      <div class="progress" aria-hidden="true"><span class="progress__bar" [style.transform]="'scaleX(' + progress() + ')'"></span></div>
       <header class="top">
         <div class="top__inner">
           <a class="top__brand" routerLink="/">Enhance</a>
@@ -101,9 +106,9 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
                 <p class="type-body-lg hero__sub">{{ slide.body }}</p>
                 <div class="hero__actions">
                   @if (slide.isAnchor) {
-                    <a [href]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
+                    <a [href]="safeUrl(slide.url)"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
                   } @else {
-                    <a [routerLink]="slide.url"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
+                    <a [routerLink]="safeUrl(slide.url)"><nx-button size="lg">{{ slide.actionLabel }}</nx-button></a>
                   }
                   <a class="hero__second" href="#desk">{{ t('platform.b.hero.secondary', 'See a demo workspace') }}</a>
                 </div>
@@ -170,9 +175,16 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
       <!-- One band per thing the desk does, in the order a deal happens: the catalogue, the enquiries, the diary, the
            papers. The screenshot is the block's own picture, so an operator who has not given one gets the words
            without a frame pretending to hold a screen. -->
-      <section class="band" [attr.id]="key">
+      <section class="band" [attr.id]="key" [nxReveal]="60">
         <div class="container band__inner">
           <div class="band__head">
+            <!-- A shape beside the claim, and a hairline running out of it toward the picture: the band reads as one
+                 movement from a symbol to a sentence to a screen, rather than as a paragraph on a page. -->
+            <span class="band__mark" aria-hidden="true">
+              <svg class="band__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="iconFor(bandIcons, $index)"/></svg>
+              <span class="band__rule"></span>
+            </span>
             <p class="band__index">{{ text(key, 'eyebrow', '', '') }}</p>
             <h2 class="type-h2 band__title">{{ text(key, 'title', '', '') }}</h2>
             <p class="band__body">{{ text(key, 'body', '', '') }}</p>
@@ -197,7 +209,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
           </div>
           <div class="who__cards">
             @for (row of whoRows(); track $index) {
-              <article class="who__card">
+              <article class="who__card" [nxReveal]="$index * 90">
                 <h3 class="type-h3">{{ row.title }}</h3>
                 <ul class="who__list">
                   @for (line of lines(row.body); track $index) { <li>{{ line }}</li> }
@@ -217,7 +229,11 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
           <h2 class="type-h2 week__title">{{ text('price', 'title', 'platform.b.offer.title', 'Send three units. Take back a working desk.') }}</h2>
           <div class="week__steps">
             @for (row of offerRows(); track $index; let i = $index) {
-              <div class="week__step">
+              <div class="week__step" [nxReveal]="i * 120">
+                <span class="week__mark" aria-hidden="true">
+                  <svg class="week__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                       stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="iconFor(stepIcons, i)"/></svg>
+                </span>
                 <p class="week__n">{{ pad(i + 1) }}</p>
                 <h3 class="type-h3">{{ row.title }}</h3>
                 <p>{{ row.body }}</p>
@@ -225,7 +241,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
             }
           </div>
           <div class="week__cta">
-            <a [routerLink]="text('price', 'actionUrl', '', '/signup')">
+            <a [routerLink]="safeUrl(text('price', 'actionUrl', '', '/signup'))">
               <nx-button size="lg">{{ text('price', 'actionLabel', 'platform.b.offer.cta', 'Ask for a workspace') }}</nx-button>
             </a>
             <small>{{ text('price', 'body', 'platform.b.offer.note', 'One week, free. No card.') }}</small>
@@ -234,7 +250,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
       </section>
           }
           @case ('gate-nots') {
-      <section class="limits" id="limits">
+      <section class="limits" id="limits" [nxReveal]="80">
         <div class="container limits__grid">
           <div>
             <h2 class="type-h2">{{ text('gate-nots', 'title', 'platform.b.limits.title', 'What it does not do.') }}</h2>
@@ -249,7 +265,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
       </section>
           }
           @case ('close') {
-      <section class="closing" id="close">
+      <section class="closing" id="close" [nxReveal]="80">
         @if (mediaFor(key); as media) {
           <img class="closing__img" [src]="media" alt="" loading="lazy" />
         }
@@ -259,10 +275,10 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
           <h2 class="type-display closing__title">{{ text('close', 'title', 'platform.b.close.title', "Ask for a workspace in your company's name.") }}</h2>
           <p class="closing__body">{{ text('close', 'body', 'platform.b.close.body', '') }}</p>
           <div class="closing__actions">
-            <a [routerLink]="text('close', 'actionUrl', '', '/signup')">
+            <a [routerLink]="safeUrl(text('close', 'actionUrl', '', '/signup'))">
               <nx-button size="lg">{{ text('close', 'actionLabel', 'platform.b.close.cta', 'Ask for a workspace') }}</nx-button>
             </a>
-            <a [routerLink]="text('close', 'subtitle', '', '/signup')">
+            <a [routerLink]="safeUrl(text('close', 'subtitle', '', '/signup'))">
               <nx-button size="lg" variant="outline">{{ t('platform.b.close.secondary', 'Talk to us') }}</nx-button>
             </a>
           </div>
@@ -433,6 +449,53 @@ export class PlatformHomePage implements OnDestroy {
       isAnchor: slide.isAnchor
     }));
   });
+
+  /**
+   * The platform's own page must never drop a visitor inside a brokerage. These are the addresses a workspace's
+   * public site answers on - they are top-level routes here, so a link written by hand, or a URL an operator typed
+   * into the console, resolves to somebody else's site as if the platform had none of its own. Anything that lands
+   * on one of them is sent to the page's one action instead; a fragment stays a fragment.
+   */
+  private static readonly WORKSPACE_ROUTES = ['/properties', '/projects', '/offering', '/contact', '/assistant', '/sales'];
+
+  safeUrl(url: string | null | undefined, fallback = '/signup'): string {
+    const value = (url ?? '').trim();
+    if (!value) return fallback;
+    if (value.startsWith('#')) return value;
+    const path = (value.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/').toLowerCase();
+    const inside = PlatformHomePage.WORKSPACE_ROUTES.some(route => path === route || path.startsWith(route + '/'));
+    return inside ? fallback : value;
+  }
+
+  /** How far down the page the reader is, 0 to 1. It draws the hairline under the header: the page is a path and
+   * this is the only motion that tells a reader how much of it is left without them having to look for a number. */
+  readonly progress = signal(0);
+
+  onScroll(): void {
+    if (typeof window === 'undefined') return;
+    const height = document.documentElement.scrollHeight - window.innerHeight;
+    this.progress.set(height > 0 ? Math.min(1, Math.max(0, window.scrollY / height)) : 0);
+  }
+
+  /** One shape per band, so a claim has something beside it before a word is read. Indexed by the band's position,
+   * the same way the pictures are: the title is translated, the position is not. */
+  readonly bandIcons = [
+    'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+    'M4 13h4l2 3h4l2-3h4M4 13V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6',
+    'M4 7h16v13H4zM4 11h16M8 3v4M16 3v4',
+    'M7 3h7l4 4v14H7zM14 3v4h4M9 12h6M9 16h6'
+  ];
+
+  /** The three moves of the free week, as shapes rather than numbers alone. */
+  readonly stepIcons = [
+    'M12 16V4M7 9l5-5 5 5M4 20h16',
+    'M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5',
+    'M5 19l7-13 7 13zM12 19v-6'
+  ];
+
+  iconFor(list: readonly string[], i: number): string {
+    return list[i % list.length] ?? '';
+  }
 
   readonly index = signal(0);
 
