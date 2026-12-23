@@ -55,7 +55,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
             <a class="top__link" href="#desk">{{ t('platform.b.nav.desk', 'The desk') }}</a>
             <a class="top__link" href="#offer">{{ t('platform.b.nav.offer', 'The free week') }}</a>
             <a class="top__link" href="#limits">{{ t('platform.nav.limits', 'What it does not do') }}</a>
-            <a class="top__link" routerLink="/contact">{{ t('platform.talkToUs', 'Talk to us') }}</a>
+            <a class="top__link" routerLink="/signup">{{ t('platform.talkToUs', 'Talk to us') }}</a>
           </nav>
           <div class="top__end">
             <select class="lang" (change)="switchLanguage($event)"
@@ -262,7 +262,7 @@ const SNAPSHOT_STALE_HOURS = 24 * 7;
             <a [routerLink]="text('close', 'actionUrl', '', '/signup')">
               <nx-button size="lg">{{ text('close', 'actionLabel', 'platform.b.close.cta', 'Ask for a workspace') }}</nx-button>
             </a>
-            <a [routerLink]="text('close', 'subtitle', '', '/contact')">
+            <a [routerLink]="text('close', 'subtitle', '', '/signup')">
               <nx-button size="lg" variant="outline">{{ t('platform.b.close.secondary', 'Talk to us') }}</nx-button>
             </a>
           </div>
