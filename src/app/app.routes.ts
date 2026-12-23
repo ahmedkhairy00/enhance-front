@@ -64,7 +64,7 @@ export const routes: Routes = [
       // the platform owner opens on his companies, everyone else on their dashboard.
       { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
       { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
-      { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
+      { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your account' },
       { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
       { path: 'appointments', loadComponent: () => import('./pages/admin-appointments/admin-appointments.page').then(m => m.AdminAppointmentsPage), title: 'Calendar' },
       { path: 'campaigns', canActivate: [routeAccessGuard('/api/admin/campaigns')], loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
