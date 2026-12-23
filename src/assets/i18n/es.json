@@ -48,6 +48,7 @@
   "admin.switchHeldWork": "Esta persona aún tiene consultas abiertas, así que desactivarla dejaría trabajo que nadie puede abrir. Entrega primero las consultas: se mueven por la misma regla que una nueva, y cada movimiento queda registrado.",
   "admin.switchHandover": "Entregar las consultas y desactivar",
   "admin.movedBy": "Movido por",
+  "admin.previousOwner": "Antes",
   "admin.leadStatus": "Cambiar el estado de esta consulta",
   "admin.closeTitle": "¿Cerrar esta consulta?",
   "admin.closeBody": "Deja de ser trabajo abierto: sale de los totales de esta pantalla y deja de mantener abierta la cuenta cuando desactivas a la persona. Sigue en el panel con su nombre, y puedes devolverle otro estado cuando quieras.",

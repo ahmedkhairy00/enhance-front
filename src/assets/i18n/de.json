@@ -48,6 +48,7 @@
   "admin.switchHeldWork": "Diese Person hat noch offene Anfragen. Eine Deaktivierung würde Arbeit hinterlassen, die niemand öffnen kann. Übergeben Sie die Anfragen zuerst: Sie folgen derselben Regel wie eine neue, und jede Übergabe wird festgehalten.",
   "admin.switchHandover": "Anfragen übergeben, dann deaktivieren",
   "admin.movedBy": "Verschoben von",
+  "admin.previousOwner": "Zuvor",
   "admin.leadStatus": "Status dieser Anfrage ändern",
   "admin.closeTitle": "Diese Anfrage abschließen?",
   "admin.closeBody": "Sie ist dann keine offene Arbeit mehr: Sie fällt aus den Summen auf diesem Bildschirm und hält das Konto nicht mehr offen, wenn Sie die Person deaktivieren. Sie bleibt mit ihrem Namen auf der Übersicht, und Sie können jederzeit einen anderen Status setzen.",

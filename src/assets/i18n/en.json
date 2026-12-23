@@ -48,6 +48,7 @@
   "admin.switchHeldWork": "This person still holds open enquiries, so switching them off would leave work nobody can open. Hand the enquiries over first: they move by the same rule a new one follows, and every move is recorded.",
   "admin.switchHandover": "Hand the enquiries over, then switch off",
   "admin.movedBy": "Moved by",
+  "admin.previousOwner": "Previously",
   "admin.leadStatus": "Change the status of this enquiry",
   "admin.closeTitle": "Close this enquiry?",
   "admin.closeBody": "It stops being open work: it leaves the totals on this screen, and it stops holding the account open when you switch the person off. It stays on the board with their name on it, and you can set it back to another status at any time.",
