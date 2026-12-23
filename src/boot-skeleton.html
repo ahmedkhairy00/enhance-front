@@ -18,6 +18,13 @@
        half-translated page off the screen must not take it away: a reader of another language would then watch the
        same blank band the skeleton exists to remove. Only what the bundle renders is held back. */
     html[data-booting] app-root > :not(.boot) { visibility: hidden; }
+    /* That hold is on app-root itself in src/index.html, and visibility inherits: hiding the parent takes the frame
+       with it, which is the blank band the frame exists to remove, and the reader who waits longest for a dictionary
+       is the reader who sees it. The frame and the slow message are re-shown by name. Neither carries a word in a
+       language the reader did not ask for: the frame is shapes only, and the message picks its words from html:lang
+       the same way the rest of the document does. */
+    html[data-booting] app-root > .boot,
+    html[data-booting] app-root > .boot__slow { visibility: visible; }
 
     /*
      * The first paint, before the bundle.
