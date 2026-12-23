@@ -153,8 +153,11 @@ export class ContractPrintPage implements OnInit {
       const name = (profile?.name ?? '').trim();
       if (name) this.workspace.set(name);
       if (profile?.logoUrl) this.logo.set(profile.logoUrl);
-    } catch {
-      // The paper still prints; the head falls back to the product's name below.
+    } catch (failure) {
+      // The paper still prints, but a failed read would quietly put the product's name back on a customer's contract -
+      // the defect this page was fixed for. So it says so, once, and only in the console: nobody is meant to read it
+      // on the sheet, and a warning that reaches the page would be worse than the fallback.
+      console.warn('contract print: the workspace profile did not load, so the sheet head falls back', failure);
       if (!this.workspace()) this.workspace.set('Enhance');
     }
   }
