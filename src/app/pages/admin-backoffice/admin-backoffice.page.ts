@@ -645,11 +645,11 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
       @if (can('/api/admin/media')) {
       <section class="panel" id="media">
         <h2 class="type-h2">{{ t('admin.mediaTitle', 'Media library') }}</h2>
-        <p class="muted-on-dark">{{ t('admin.mediaHint', 'Photos and videos attached to a project. The browser compresses each image, then sends it in 10 MB parts, and a dropped connection resumes where it stopped.') }}</p>
+        <p class="muted-on-dark">{{ t('admin.mediaHint', 'Browse photos and videos across this workspace. Choose a project before uploading; All projects includes assets without a project.') }}</p>
         <div class="toolbar">
-          <label class="field__label" for="media-target">{{ t('admin.project', 'Project') }}</label>
+          <label class="field__label" for="media-target">{{ t('admin.mediaFilter', 'Filter by project') }}</label>
           <select id="media-target" class="field__control language-select" (change)="setMediaTarget($any($event.target).value)">
-            <option value="" [selected]="mediaTarget() === ''">{{ t('admin.chooseProject', 'Choose a project') }}</option>
+            <option value="" [selected]="mediaTarget() === ''">{{ t('admin.allProjects', 'All projects') }}</option>
             @for (p of projects(); track p.id) {
               <option [value]="p.id" [selected]="p.id === mediaTarget()">{{ p.name }}</option>
             }
@@ -659,27 +659,39 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
             <input id="media-file" type="file" accept="image/*,video/*" multiple [disabled]="!mediaTarget()" (change)="onFile($event)" />
           </label>
         </div>
+        @if (!mediaTarget()) { <p class="muted-on-dark media-upload-hint">{{ t('admin.mediaUploadProject', 'Choose a project before uploading.') }}</p> }
         @if (uploadProgress() !== null) { <p class="notice">{{ uploadProgress() }}%</p> }
         @if (uploadMessage()) { <p class="notice" role="status">{{ uploadMessage() }}</p> }
-        @if (!mediaTarget()) {
-          <p class="muted-on-dark">{{ t('admin.mediaPickProject', 'Choose a project to see and add its media.') }}</p>
-        } @else if (!media().length) {
-          <p class="muted-on-dark">{{ t('admin.mediaEmpty', 'No media on this project yet.') }}</p>
+        @if (!media().length) {
+          <p class="muted-on-dark">{{ mediaTarget() ? t('admin.mediaEmpty', 'No media on this project yet.') : t('admin.mediaEmptyAll', 'No media in this workspace yet.') }}</p>
         } @else {
           <ul class="media-grid">
             @for (m of media(); track m.id) {
               <li class="media-card">
-                @if (thumbUrl(m); as thumb) {
+                @if (m.status === 'failed') {
+                  <div class="media-card__preview-unavailable">{{ t('admin.mediaPreviewUnavailable', 'Preview unavailable') }}</div>
+                } @else if (thumbUrl(m); as thumb) {
                   <img class="media-card__image" [src]="thumb | mediaUrl" [alt]="t('admin.image', 'Photo')" loading="lazy" />
                 } @else if (m.kind === 'video' && m.url) {
                   <video class="media-card__image" [src]="m.url | mediaUrl" preload="metadata" muted playsinline></video>
                 }
                 <p class="media-card__meta">
-                  <span class="muted-on-dark">{{ m.kind }} · {{ m.status }}</span>
+                  <span class="media-card__status" [class.media-card__status--failed]="m.status === 'failed'">
+                    {{ m.kind }} · {{ m.status === 'failed' ? t('admin.mediaFailed', 'Failed') : m.status }}
+                  </span>
                   @if (m.isCover) { <nx-badge tone="reserved" [onLight]="theme.theme() === 'light'">{{ t('admin.cover', 'Cover') }}</nx-badge> }
                 </p>
+                @if (m.status === 'failed') {
+                  <p class="media-card__error">{{ m.kind === 'video' ? t('admin.mediaVideoFailedReason', 'The video could not be converted.') : t('admin.mediaFailedReason', 'The file could not be processed.') }}</p>
+                  @if (m.error) {
+                    <details class="media-card__details">
+                      <summary>{{ t('admin.mediaErrorDetails', 'Technical details') }}</summary>
+                      <p class="media-card__error media-card__error--detail">{{ m.error }}</p>
+                    </details>
+                  }
+                }
                 <div class="media-card__actions">
-                  @if (!m.isCover) { <nx-button size="md" variant="outline" (click)="makeCover(m)">{{ t('admin.makeCover', 'Make cover') }}</nx-button> }
+                  @if (mediaTarget() && m.status === 'ready' && !m.isCover) { <nx-button size="md" variant="outline" (click)="makeCover(m)">{{ t('admin.makeCover', 'Make cover') }}</nx-button> }
                   <nx-button size="md" variant="ghost" (click)="removeMedia(m)">
                     {{ pendingDelete() === m.id ? t('admin.confirmDelete', 'Confirm delete') : t('admin.delete', 'Delete') }}
                   </nx-button>
@@ -1853,9 +1865,10 @@ export class AdminBackofficePage implements OnInit {
 
   private async loadMedia(): Promise<void> {
     const projectId = this.mediaTarget();
-    if (!projectId) { this.media.set([]); return; }
     try {
-      const result = await this.api.get<PagedResult<Media>>('/api/admin/media', { projectId, pageSize: 40 }).toPromise();
+      const result = await this.api.get<PagedResult<Media>>('/api/admin/media', projectId
+        ? { projectId, pageSize: 40 }
+        : { pageSize: 40 }).toPromise();
       this.media.set(result?.items ?? []);
     } catch { this.media.set([]); }
   }
@@ -1888,6 +1901,7 @@ export class AdminBackofficePage implements OnInit {
     this.campaigns.set(value(campaigns)?.items ?? []);
     this.audiences.set(value(audiences));
     await Promise.all([this.loadProjects(), this.loadDevelopers()]);
+    if (this.can('/api/admin/media')) await this.loadMedia();
     await this.loadMissingTranslations();
   }
 
