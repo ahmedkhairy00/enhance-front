@@ -410,6 +410,11 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                       @if (lead.lastMovedByName) {
                         <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
                       }
+                      <!-- Who held it before the last move. The API has sent this since the handover was recorded;
+                           the row dropped it, so "hand it over and his name stays on it" was true only in the data. -->
+                      @if (lead.previousOwnerName) {
+                        <span class="assign-note">{{ t('admin.previousOwner', 'Previously') }} {{ lead.previousOwnerName }}</span>
+                      }
                     } @else {
                       {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
                     }

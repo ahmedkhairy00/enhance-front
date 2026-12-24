@@ -48,6 +48,7 @@
   "admin.switchHeldWork": "Cette personne détient encore des demandes ouvertes : la désactiver laisserait du travail que personne ne peut ouvrir. Remettez d'abord les demandes : elles suivent la même règle qu'une nouvelle, et chaque déplacement est enregistré.",
   "admin.switchHandover": "Remettre les demandes, puis désactiver",
   "admin.movedBy": "Déplacé par",
+  "admin.previousOwner": "Auparavant",
   "admin.leadStatus": "Changer l'état de cette demande",
   "admin.closeTitle": "Clôturer cette demande ?",
   "admin.closeBody": "Elle cesse d'être du travail ouvert : elle sort des totaux de cet écran et ne retient plus le compte quand vous désactivez la personne. Elle reste sur le tableau avec son nom, et vous pouvez lui redonner un autre état à tout moment.",
