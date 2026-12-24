@@ -863,6 +863,7 @@
   "propEdit.address": "Address",
   "propEdit.addressHint": "Optional. The street and the building, as a buyer would read it.",
   "propEdit.agent": "Agent",
+  "propEdit.agentAdminOnly": "Assigning a unit to an agent is an admin task.",
   "propEdit.area": "Area in square metres",
   "propEdit.areaInvalid": "The area has to be greater than zero.",
   "propEdit.back": "All properties",

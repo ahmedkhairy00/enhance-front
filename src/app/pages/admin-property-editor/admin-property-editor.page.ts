@@ -167,13 +167,21 @@ const blank = (): Draft => ({
                   @for (option of projects(); track option.id) { <option [value]="option.id">{{ option.name }}</option> }
                 </select>
               </label>
-              <label class="pick">
-                <span>{{ t('propEdit.agent', 'Agent') }}</span>
-                <select id="agentId" [value]="form().agentId" (change)="set('agentId', $any($event.target).value)">
-                  <option value="">{{ t('propEdit.noAgent', 'Nobody assigned') }}</option>
-                  @for (option of agents(); track option.id) { <option [value]="option.id">{{ option.fullName }}</option> }
-                </select>
-              </label>
+              @if (canAssignAgent()) {
+                <label class="pick">
+                  <span>{{ t('propEdit.agent', 'Agent') }}</span>
+                  <select id="agentId" [value]="form().agentId" (change)="set('agentId', $any($event.target).value)">
+                    <option value="">{{ t('propEdit.noAgent', 'Nobody assigned') }}</option>
+                    @for (option of agents(); track option.id) { <option [value]="option.id">{{ option.fullName }}</option> }
+                  </select>
+                </label>
+              } @else {
+                <div class="pick">
+                  <span>{{ t('propEdit.agent', 'Agent') }}</span>
+                  <p class="hint">{{ agentName() ?? t('propEdit.noAgent', 'Nobody assigned') }}</p>
+                  <p class="hint">{{ t('propEdit.agentAdminOnly', 'Assigning a unit to an agent is an admin task.') }}</p>
+                </div>
+              }
             </div>
           </section>
 
@@ -339,6 +347,10 @@ export class AdminPropertyEditorPage implements OnInit {
   readonly form = signal<Draft>(blank());
   readonly projects = signal<ProjectAdmin[]>([]);
   readonly agents = signal<AdminUser[]>([]);
+  /** Whether this person may read the people list at all; without it the agent field is read-only, not empty. */
+  readonly canAssignAgent = signal(false);
+  /** The assigned agent as the unit itself reports it, for a person who may not read the people list. */
+  readonly agentName = signal<string | null>(null);
   readonly photos = signal<Media[]>([]);
   readonly uploading = signal(false);
   readonly uploadProgress = signal<number | null>(null);
@@ -698,6 +710,8 @@ export class AdminPropertyEditorPage implements OnInit {
       category: property.category ?? '',
       features: property.features ?? []
     });
+    // The unit names its own agent, so a person who may not read the people list still sees who has it.
+    this.agentName.set(property.agentName ?? null);
     await this.loadPhotos(id);
   }
 
@@ -708,13 +722,29 @@ export class AdminPropertyEditorPage implements OnInit {
     this.photos.set(result?.items ?? []);
   }
 
+  /**
+   * The pickers the form offers.
+   *
+   * People are a granted privilege rather than a role: the API answers 403 to a manager who was not granted
+   * admin.users, and that refusal is correct. Asking anyway is what was wrong - and because both reads shared one
+   * Promise.all, the refusal took the project picker with it and then replaced the whole screen with an error, so a
+   * manager holding admin.listings could not create a unit at all and was told their role was the problem. Each read
+   * is now asked only when the session says this person may make it, and neither can fail the other.
+   */
   private async loadChoices(): Promise<void> {
+    const mayReadPeople = this.permissions.can('GET', '/api/admin/users');
+    this.canAssignAgent.set(mayReadPeople);
     const [projects, users] = await Promise.all([
-      this.api.get<ProjectAdmin[]>('/api/admin/projects').toPromise(),
-      this.api.get<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 100 }).toPromise()
+      this.optional<ProjectAdmin[]>('/api/admin/projects'),
+      mayReadPeople ? this.optional<PagedResult<AdminUser>>('/api/admin/users', { pageSize: 100 }) : Promise.resolve(null)
     ]);
     this.projects.set(projects ?? []);
     this.agents.set((users?.items ?? []).filter(user => user.isActive));
+  }
+
+  /** A read the screen can live without: it answers null instead of failing the form the person came here to fill. */
+  private optional<T>(path: string, params?: Record<string, string | number | boolean | null | undefined>): Promise<T | null> {
+    return this.api.get<T>(path, params).toPromise().then(result => result ?? null).catch(() => null);
   }
 
   private failure(error: unknown, fallback: string): string {
