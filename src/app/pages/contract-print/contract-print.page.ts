@@ -44,7 +44,12 @@ import { NxButton } from '../../shared/nx-button/nx-button';
       <div class="paper" #paper>
         <article class="sheet" #sheet [attr.dir]="paper.direction" [attr.lang]="paper.languageCode">
           <header class="sheet__head">
-            <p class="sheet__workspace">{{ workspace }}</p>
+            @if (logo()) {
+              <img class="sheet__logo" [src]="logo()!" [alt]="workspace()" />
+            }
+            @if (workspace()) {
+              <p class="sheet__workspace">{{ workspace() }}</p>
+            }
             <p class="sheet__reference">{{ paper.referenceNumber }}</p>
           </header>
           <h1 class="sheet__title">{{ paper.title }}</h1>
@@ -81,7 +86,14 @@ export class ContractPrintPage implements OnInit {
   readonly loading = signal(true);
   readonly exporting = signal(false);
   readonly error = signal<string | null>(null);
-  readonly workspace = 'Enhance';
+  /**
+   * The company the buyer is dealing with, which is the workspace's own name - not the platform's. It arrives from
+   * /api/public/tenant, the same answer the server uses for the PDF (WorkspaceNameAsync: the tenant's name, then the
+   * brand setting, then the product's name), so the page and the file that is mailed never disagree about who issued
+   * the contract. Empty until it arrives: a sheet with no name is better than one with the wrong name on it.
+   */
+  readonly workspace = signal('');
+  readonly logo = signal<string | null>(null);
 
   readonly languages = [{ code: 'en', label: 'English' }, { code: 'ar', label: 'العربية' }];
 
@@ -131,7 +143,23 @@ export class ContractPrintPage implements OnInit {
     this.id.set(this.route.snapshot.paramMap.get('id') ?? '');
     const requested = this.route.snapshot.queryParamMap.get('lang');
     this.lang.set(requested ?? this.language.current());
-    await this.load();
+    await Promise.all([this.load(), this.loadWorkspace()]);
+  }
+
+  /** Who issued this paper. A failure here leaves the head as it was rather than failing the sheet. */
+  private async loadWorkspace(): Promise<void> {
+    try {
+      const profile = await firstValueFrom(this.api.get<{ name?: string | null; logoUrl?: string | null }>('/api/public/tenant'));
+      const name = (profile?.name ?? '').trim();
+      if (name) this.workspace.set(name);
+      if (profile?.logoUrl) this.logo.set(profile.logoUrl);
+    } catch (failure) {
+      // The paper still prints, but a failed read would quietly put the product's name back on a customer's contract -
+      // the defect this page was fixed for. So it says so, once, and only in the console: nobody is meant to read it
+      // on the sheet, and a warning that reaches the page would be worse than the fallback.
+      console.warn('contract print: the workspace profile did not load, so the sheet head falls back', failure);
+      if (!this.workspace()) this.workspace.set('Enhance');
+    }
   }
 
   t(key: string, fallback: string): string { return this.language.t(key, fallback); }
