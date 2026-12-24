@@ -35,6 +35,17 @@ export interface SiteContent {
   strings?: Record<string, string>;
 }
 
+/**
+ * The site's frame without its page documents. The landing page used to download every published page to render one
+ * of them, so the frame comes on its own and the page the address needs is fetched separately. `hasPages` travels
+ * with it because the menu decides from it whether its labels are the workspace's own.
+ */
+export interface SiteSummary {
+  language: string; isRtl: boolean; defaultLanguage: string; languages: Language[];
+  settings: Record<string, string>; navigation: NavItem[]; strings?: Record<string, string>;
+  hasPages: boolean;
+}
+
 export interface SiteSetting { key: string; value: string; group: string }
 
 export interface NavAdmin { id: string; label: string; url: string; sortOrder: number; isPublished: boolean }
