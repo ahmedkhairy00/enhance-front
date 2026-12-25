@@ -162,17 +162,17 @@ const blank = (): Draft => ({
             <div class="grid">
               <label class="pick">
                 <span>{{ t('propEdit.project', 'Project') }}</span>
-                <select id="projectId" [value]="form().projectId" (change)="set('projectId', $any($event.target).value)">
-                  <option value="">{{ t('propEdit.noProject', 'No project') }}</option>
-                  @for (option of projects(); track option.id) { <option [value]="option.id">{{ option.name }}</option> }
+                <select id="projectId" (change)="set('projectId', $any($event.target).value)">
+                  <option value="" [selected]="!form().projectId">{{ t('propEdit.noProject', 'No project') }}</option>
+                  @for (option of projects(); track option.id) { <option [value]="option.id" [selected]="option.id === form().projectId">{{ option.name }}</option> }
                 </select>
               </label>
               @if (canAssignAgent()) {
                 <label class="pick">
                   <span>{{ t('propEdit.agent', 'Agent') }}</span>
-                  <select id="agentId" [value]="form().agentId" (change)="set('agentId', $any($event.target).value)">
-                    <option value="">{{ t('propEdit.noAgent', 'Nobody assigned') }}</option>
-                    @for (option of agents(); track option.id) { <option [value]="option.id">{{ option.fullName }}</option> }
+                  <select id="agentId" (change)="set('agentId', $any($event.target).value)">
+                    <option value="" [selected]="!form().agentId">{{ t('propEdit.noAgent', 'Nobody assigned') }}</option>
+                    @for (option of agents(); track option.id) { <option [value]="option.id" [selected]="option.id === form().agentId">{{ option.fullName }}</option> }
                   </select>
                 </label>
               } @else {
