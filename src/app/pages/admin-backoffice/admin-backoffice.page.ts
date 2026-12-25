@@ -89,12 +89,27 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
 
       @if (overview(); as o) {
         <dl class="stat-grid">
-          <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }} <span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></dd></div>
-          <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
-          <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }} <span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></dd></div>
-          <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }} <span>{{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></dd></div>
-          <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }} <span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></dd></div>
-          <div><dt>{{ t('admin.campaigns', 'Campaigns') }}</dt><dd>{{ o.campaigns }}</dd></div>
+          <!-- A figure this role may not read is not shown at all: a zero says "there is none", and the route is
+               refused, so the only honest tile is no tile. -->
+          @if (can('/api/admin/properties')) {
+            <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }} <span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></dd></div>
+          }
+          @if (can('/api/admin/projects')) {
+            <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
+          }
+          @if (can('/api/admin/leads')) {
+            <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }} <span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></dd></div>
+          }
+          @if (can('/api/admin/users')) {
+            <!-- Two numbers, each named: how many people the workspace holds, and how many of them can sign in. -->
+            <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }} <span>{{ t('admin.peopleTotal', 'people') }} · {{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></dd></div>
+          }
+          @if (can('/api/admin/media')) {
+            <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }} <span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></dd></div>
+          }
+          @if (can('/api/admin/campaigns')) {
+            <div><dt>{{ t('admin.campaigns', 'Campaigns') }}</dt><dd>{{ o.campaigns }}</dd></div>
+          }
         </dl>
       }
 
