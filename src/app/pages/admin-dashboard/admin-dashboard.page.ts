@@ -374,15 +374,22 @@ export class AdminDashboardPage {
       const label = this.personal()
         ? this.t(`dash.mine.${row.key}`, this.mineFallback(row.key, row.label))
         : this.t(`dash.kpi.${row.key}`, row.label);
+      // Every hint describes the number above it and nothing else. Where it would only restate the label, it is dropped.
       const hint = {
-        soldValue: this.t('dash.hintSold', 'Sum of properties marked sold'),
-        pipelineValue: this.t('dash.hintPipeline', 'Sum of available listings'),
+        soldValue: this.personal()
+          ? this.t('dash.mine.hintSold', 'Sale prices of the units you have sold')
+          : this.t('dash.hintSold', 'Sum of properties marked sold'),
+        pipelineValue: this.personal()
+          ? this.t('dash.mine.hintPipeline', 'Asking prices of your available units')
+          : this.t('dash.hintPipeline', 'Sum of available listings'),
         leads: `${status('New')} ${this.t('dash.hintNew', 'new')}`,
         conversion: `${status('Closed')} ${this.t('dash.hintClosed', 'closed')}`,
         properties: this.personal()
-          ? this.t('dash.mine.hintProperties', 'Your own listings')
+          ? this.t('dash.mine.hintProperties', 'Units you look after')
           : `${overview?.publishedProperties ?? 0} ${this.t('admin.published', 'published')}`,
-        avgPrice: this.t('dash.hintAvg', 'Published listings'),
+        avgPrice: this.personal()
+          ? this.t('dash.mine.hintAvg', 'Average asking price of your published units')
+          : this.t('dash.hintAvg', 'Average asking price of published units'),
         users: this.personal()
           ? this.t('dash.mine.hintUsers', 'Your team')
           : `${overview?.activeUsers ?? 0} ${this.t('admin.active', 'active')}`
