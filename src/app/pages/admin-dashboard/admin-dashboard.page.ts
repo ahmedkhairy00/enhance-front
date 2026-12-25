@@ -56,6 +56,10 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
         <p class="notice notice--error" role="status">{{ error() }}</p>
       }
 
+      @if (nothingToShow() && roleCovers().length) {
+        <p class="role-line">{{ t('dash.roleCovers', 'Your role covers') }}: {{ roleCovers().join(' · ') }}</p>
+      }
+
       @if (reports(); as r) {
         <section class="kpis" [attr.aria-label]="t('dash.kpis', 'Key figures')">
           @for (kpi of kpis(); track kpi.key) {
@@ -378,6 +382,33 @@ export class AdminDashboardPage {
       return { key: row.key, label, value: row.value, hint };
     });
   });
+
+  /**
+   * What this role does have, for the case where it has none of the key figures. The list is drawn from the same
+   * permission map the tiles use, so it cannot drift from what the API actually lets the person read - a screen added
+   * later appears here by virtue of its route, not because somebody remembered to write it down.
+   */
+  readonly roleCovers = computed(() => {
+    const candidates: { route: string; key: string; label: string }[] = [
+      { route: '/api/admin/leads', key: 'dash.haveEnquiries', label: 'Enquiries' },
+      { route: '/api/admin/appointments', key: 'dash.haveCalendar', label: 'The calendar' },
+      { route: '/api/admin/contracts', key: 'dash.haveContracts', label: 'Contracts' },
+      { route: '/api/admin/properties', key: 'dash.haveProperties', label: 'Properties' },
+      { route: '/api/admin/projects', key: 'dash.haveProjects', label: 'Projects' },
+      { route: '/api/admin/campaigns', key: 'dash.haveCampaigns', label: 'Campaigns' },
+      { route: '/api/admin/media', key: 'dash.haveMedia', label: 'Media' },
+      { route: '/api/admin/teams', key: 'dash.haveTeams', label: 'Teams' },
+      { route: '/api/admin/reports/mine', key: 'dash.haveOwnFigures', label: 'Your own figures' }
+    ];
+    return candidates.filter(row => this.permissions.can('GET', row.route)).map(row => this.t(row.key, row.label));
+  });
+
+  /**
+   * True when every panel on this dashboard would answer "not part of your role": a screen of six refusals tells the
+   * person what they cannot do and nothing about what they can, so the line above says the second thing once.
+   */
+  readonly nothingToShow = computed(() =>
+    !this.mayRead('/api/admin/leads') && !this.mayRead('/api/admin/properties') && !this.mayRead('/api/admin/users'));
 
   /** Whether this role may read the list behind a panel; if not, the panel says so instead of claiming emptiness. */
   mayRead(route: string): boolean { return this.permissions.can('GET', route); }
