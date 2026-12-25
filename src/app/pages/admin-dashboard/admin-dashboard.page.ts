@@ -93,7 +93,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
         @if (personal() && compareLine(); as line) { <p class="compare">{{ line }}</p> }
 
         <div class="grid">
-          @if (mayRead('/api/admin/leads')) {
+          @if (!nothingToShow() && mayRead('/api/admin/leads')) {
             <section class="card" [attr.aria-label]="t('dash.leadsByMonth', 'Enquiries by month')">
               <header class="card__head">
                 <h2 class="type-h3">{{ t('dash.leadsByMonth', 'Enquiries by month') }}</h2>
@@ -124,14 +124,14 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 <p class="empty">{{ t('dash.noMonths', 'No enquiries have come in yet. The chart fills as they arrive.') }}</p>
               }
             </section>
-          } @else {
+          } @else if (!nothingToShow()) {
             <section class="card"><p class="empty">{{ t('dash.notYourRole', 'Not part of your role.') }}</p></section>
           }
 
         <!-- The card that names the enquiries nobody has worked belongs on every dashboard, not only the personal
              one: an admin's own dashboard is where he lands, and it was the one screen that never pointed at the
              board. What differs by scope is the numbers, and the API already scopes those. -->
-        @if (mayRead('/api/admin/leads')) {
+        @if (!nothingToShow() && mayRead('/api/admin/leads')) {
           <section class="card" [attr.aria-label]="t('dash.needsLook', 'Needs a look')">
               <header class="card__head">
                 <h2 class="type-h3">{{ t('dash.needsLook', 'Needs a look') }}</h2>
@@ -153,11 +153,11 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 <p class="empty">{{ t('dash.needsLook.none', 'Nothing needs a look today.') }}</p>
               }
           </section>
-        } @else {
+        } @else if (!nothingToShow()) {
           <section class="card"><p class="empty">{{ t('dash.notYourRole', 'Not part of your role.') }}</p></section>
         }
 
-          @if (mayRead('/api/admin/leads')) {
+          @if (!nothingToShow() && mayRead('/api/admin/leads')) {
             <section class="card" id="panel-pipeline" [attr.aria-label]="t('dash.pipeline', 'Enquiries by status')">
               <header class="card__head">
                 <h2 class="type-h3">{{ t('dash.pipeline', 'Enquiries by status') }}</h2>
@@ -176,11 +176,11 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 <p class="empty">{{ t('dash.noPipeline', 'No enquiries yet, so every status is empty.') }}</p>
               }
             </section>
-          } @else {
+          } @else if (!nothingToShow()) {
             <section class="card"><p class="empty">{{ t('dash.notYourRole', 'Not part of your role.') }}</p></section>
           }
 
-          @if (mayRead('/api/admin/properties')) {
+          @if (!nothingToShow() && mayRead('/api/admin/properties')) {
             <section class="card" id="panel-best-selling" [attr.aria-label]="t('dash.bestSelling', 'Best-selling properties')">
               <header class="card__head">
                 <h2 class="type-h3">{{ t('dash.bestSelling', 'Best-selling properties') }}</h2>
@@ -201,11 +201,11 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 <p class="empty">{{ t('dash.noProperties', 'No published properties yet. Add one and it appears here with its enquiries.') }}</p>
               }
             </section>
-          } @else {
+          } @else if (!nothingToShow()) {
             <section class="card"><p class="empty">{{ t('dash.notYourRole', 'Not part of your role.') }}</p></section>
           }
 
-          @if (mayRead('/api/admin/users')) {
+          @if (!nothingToShow() && mayRead('/api/admin/users')) {
             <section class="card" id="panel-leaderboard" [attr.aria-label]="t('dash.leaderboard', 'Broker leaderboard')">
               <header class="card__head">
                 <h2 class="type-h3">{{ t('dash.leaderboard', 'Broker leaderboard') }}</h2>
@@ -225,12 +225,12 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
                 <p class="empty">{{ t('dash.noBrokers', 'No sales are recorded yet, so the ranking is empty.') }}</p>
               }
             </section>
-          } @else {
+          } @else if (!nothingToShow()) {
             <section class="card"><p class="empty">{{ t('dash.notYourRole', 'Not part of your role.') }}</p></section>
           }
         </div>
 
-        @if (mayRead('/api/admin/properties')) {
+        @if (!nothingToShow() && mayRead('/api/admin/properties')) {
           <section class="card card--map" [attr.aria-label]="t('dash.map', 'Where the stock is')">
             <header class="card__head">
               <h2 class="type-h3">{{ t('dash.map', 'Where the stock is') }}</h2>
@@ -254,7 +254,7 @@ interface Bar { label: string; leads: number; closed: number; x1: number; x2: nu
               </p>
             }
           </section>
-        } @else {
+        } @else if (!nothingToShow()) {
           <section class="card"><p class="empty">{{ t('dash.notYourRole', 'Not part of your role.') }}</p></section>
         }
       } @else if (!error()) {
@@ -369,15 +369,23 @@ export class AdminDashboardPage {
     const status = (name: string) => (this.reports()?.leadsByStatus ?? []).find(row => row.status === name)?.count ?? 0;
     const overview = this.overview();
     return rows.map(row => {
-      const label = this.t(`dash.kpi.${row.key}`, row.label);
+      // On the personal dashboard these are the reader's own numbers, and a label that reads like the workspace's
+      // ("Sum of properties marked sold" over a 0) tells them the brokerage sold nothing. The label says whose it is.
+      const label = this.personal()
+        ? this.t(`dash.mine.${row.key}`, this.mineFallback(row.key, row.label))
+        : this.t(`dash.kpi.${row.key}`, row.label);
       const hint = {
         soldValue: this.t('dash.hintSold', 'Sum of properties marked sold'),
         pipelineValue: this.t('dash.hintPipeline', 'Sum of available listings'),
         leads: `${status('New')} ${this.t('dash.hintNew', 'new')}`,
         conversion: `${status('Closed')} ${this.t('dash.hintClosed', 'closed')}`,
-        properties: `${overview?.publishedProperties ?? 0} ${this.t('admin.published', 'published')}`,
+        properties: this.personal()
+          ? this.t('dash.mine.hintProperties', 'Your own listings')
+          : `${overview?.publishedProperties ?? 0} ${this.t('admin.published', 'published')}`,
         avgPrice: this.t('dash.hintAvg', 'Published listings'),
-        users: `${overview?.activeUsers ?? 0} ${this.t('admin.active', 'active')}`
+        users: this.personal()
+          ? this.t('dash.mine.hintUsers', 'Your team')
+          : `${overview?.activeUsers ?? 0} ${this.t('admin.active', 'active')}`
       }[row.key] ?? row.hint ?? '';
       return { key: row.key, label, value: row.value, hint };
     });
@@ -409,6 +417,19 @@ export class AdminDashboardPage {
    */
   readonly nothingToShow = computed(() =>
     !this.mayRead('/api/admin/leads') && !this.mayRead('/api/admin/properties') && !this.mayRead('/api/admin/users'));
+
+  /** The wording for a figure that is the reader's own rather than the workspace's. */
+  private mineFallback(key: string, label: string): string {
+    return ({
+      soldValue: 'Your sold value',
+      pipelineValue: 'Your available pipeline',
+      leads: 'Your enquiries',
+      conversion: 'Your enquiry to closed',
+      properties: 'Your properties',
+      avgPrice: 'Your average price',
+      users: 'Your team'
+    } as Record<string, string>)[key] ?? `Your ${label.toLowerCase()}`;
+  }
 
   /** Whether this role may read the list behind a panel; if not, the panel says so instead of claiming emptiness. */
   mayRead(route: string): boolean { return this.permissions.can('GET', route); }
