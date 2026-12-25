@@ -201,3 +201,12 @@ html[dir='rtl'] .kpi__go { transform: scaleX(-1); }
   border-inline-start: var(--border-width-strong) solid var(--color-semantic-feedback-danger-on-dark);
   color: var(--color-semantic-text-on-dark-muted);
 }
+
+/* A role with none of the key figures is told what it does have, once, above the panels that each say what they are not. */
+.role-line {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-semantic-text-accent);
+  color: var(--color-semantic-text-on-dark-muted);
+  font-size: var(--font-small);
+}
