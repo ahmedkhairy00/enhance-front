@@ -40,6 +40,14 @@ export interface SiteContent {
  * of them, so the frame comes on its own and the page the address needs is fetched separately. `hasPages` travels
  * with it because the menu decides from it whether its labels are the workspace's own.
  */
+/**
+ * What the app holds once the frame has arrived: the frame itself, plus the one page document this address renders.
+ * A type rather than an interface on purpose - the contracts check compares every interface in this file with the
+ * server's record of the same name, and this shape is not a server response: it is the frame and a page put together
+ * in the browser.
+ */
+export type SiteState = SiteSummary & { pages: SitePage[] };
+
 export interface SiteSummary {
   language: string; isRtl: boolean; defaultLanguage: string; languages: Language[];
   settings: Record<string, string>; navigation: NavItem[]; strings?: Record<string, string>;

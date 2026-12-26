@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ApiService } from './api.service';
 import { LanguageService } from './language.service';
-import { NavItem, Section, SiteContent, SitePage, SiteSummary } from './models';
+import { NavItem, Section, SitePage, SiteState, SiteSummary } from './models';
 import { siteSlug } from './site-context';
 
 @Injectable({ providedIn: 'root' })
@@ -10,7 +10,7 @@ export class ContentService {
   private readonly api = inject(ApiService);
   private readonly language = inject(LanguageService);
 
-  readonly site = signal<SiteContent | null>(null);
+  readonly site = signal<SiteState | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
