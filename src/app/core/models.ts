@@ -35,25 +35,6 @@ export interface SiteContent {
   strings?: Record<string, string>;
 }
 
-/**
- * The site's frame without its page documents. The landing page used to download every published page to render one
- * of them, so the frame comes on its own and the page the address needs is fetched separately. `hasPages` travels
- * with it because the menu decides from it whether its labels are the workspace's own.
- */
-/**
- * What the app holds once the frame has arrived: the frame itself, plus the one page document this address renders.
- * A type rather than an interface on purpose - the contracts check compares every interface in this file with the
- * server's record of the same name, and this shape is not a server response: it is the frame and a page put together
- * in the browser.
- */
-export type SiteState = SiteSummary & { pages: SitePage[] };
-
-export interface SiteSummary {
-  language: string; isRtl: boolean; defaultLanguage: string; languages: Language[];
-  settings: Record<string, string>; navigation: NavItem[]; strings?: Record<string, string>;
-  hasPages: boolean;
-}
-
 export interface SiteSetting { key: string; value: string; group: string }
 
 export interface NavAdmin { id: string; label: string; url: string; sortOrder: number; isPublished: boolean }
