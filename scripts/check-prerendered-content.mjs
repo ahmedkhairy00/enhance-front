@@ -60,9 +60,10 @@ if (failures.length) {
   console.error('which aborts the render of that route; or the API answered with a tenant that has no content for it.');
   process.exit(1);
 }
-// The prerender says why it fell back to the designed page, in a meta tag in the document it wrote. Copy that into a
-// static file beside the runtime config, so the reason can be read with one curl against the deployed site by
-// somebody who cannot open the build log. Absent tag means the build read the page.
+// The prerender says where the page came from, in a meta tag in the document it wrote: the committed snapshot, the
+// API during the build, or the designed page because neither was available. Copy that into a static file beside the
+// runtime config, so the answer can be read with one curl against the deployed site by somebody who cannot open the
+// build log. Absent tag means an older build that only wrote the tag when it had something to complain about.
 const indexFile = join(out, 'index.html');
 let status = { status: 'ok' };
 if (existsSync(indexFile)) {
@@ -78,12 +79,27 @@ if (existsSync(indexFile)) {
 }
 status.checkedAt = new Date().toISOString();
 status.routes = routes;
+// A snapshot with no date on it is a trap: it looks as authoritative as a fresh one. Carry the age into the served
+// file so the answer to "is the crawler reading yesterday's page?" is one curl away rather than a guess.
+const STALE_HOURS = 24 * 7;
+if (status.status === 'snapshot' && typeof status.snapshotAgeHours === 'number') {
+  status.stale = status.snapshotAgeHours > STALE_HOURS;
+}
 writeFileSync(join(out, 'prerender-status.json'), JSON.stringify(status, null, 2) + '\n');
-if (status.status !== 'ok') {
+const age = (hours) => (typeof hours !== 'number' ? 'an unreadable date'
+  : hours < 1 ? `${Math.round(hours * 60)} minutes` : hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`);
+if (status.status === 'snapshot') {
+  console.log(`prerendered content: the page came from the committed snapshot (${status.lang ?? 'en'}), fetched ${age(status.snapshotAgeHours)} ago at ${status.snapshotFetchedAt}.`);
+  if (status.stale) {
+    console.warn(`prerendered content: that snapshot is ${age(status.snapshotAgeHours)} old. The HTML is the operator's page, not the designed one, so it is right to ship - but if the page has changed since, run npm run snapshot:page.`);
+  }
+  console.log(`  written to ${join(out, 'prerender-status.json')} and served at /prerender-status.json`);
+} else if (status.status !== 'ok') {
   console.error('prerendered content: DEGRADED - the build shipped the designed page instead of the saved one:');
   console.error(`  route ${status.route ?? 'unknown'}, ${status.attempts ?? '?'} attempts of ${status.attemptMs ?? '?'}ms, reason ${status.kind ?? 'unknown'}${status.at ? `, at ${status.at}` : ''}`);
+  console.error('  no committed snapshot covered this language, and the API did not answer the build.');
   console.error(`  written to ${join(out, 'prerender-status.json')} and served at /prerender-status.json`);
 } else {
-  console.log('prerender status: ok, the saved page was read and the HTML carries it');
+  console.log(`prerender status: ok, the saved page was read from the API during this build (${status.lang ?? 'en'}, ${status.sections ?? '?'} sections)`);
 }
 console.log(`prerendered content: ok, ${routes.length} public routes carry text and none carries the skeleton`);

@@ -46,7 +46,9 @@ export interface FieldRules {
 
 /** The defaults each kind carries when a field does not say otherwise. */
 const LIMITS: Record<FieldKind, { min: number; max: number }> = {
-  name: { min: 2, max: 60 },
+  // The server's NameMax: a name is accepted up to 120 characters there, so a form that stopped at 60 refused a
+  // person the API would have taken.
+  name: { min: 2, max: 120 },
   email: { min: 5, max: 254 },
   phone: { min: 8, max: 20 },
   slug: { min: 1, max: 120 },
@@ -172,6 +174,12 @@ export function validate(kind: FieldKind, raw: string, rules: FieldRules = {}): 
   }
   if (value.length > max) {
     return { key: 'validate.tooLong', message: `Use at most ${max} characters.` };
+  }
+
+  // A number field is a price, an area or a count: the server refuses a negative price by name, so the form must
+  // refuse it too rather than let the person submit and read the refusal back.
+  if (kind === 'number' && trimmed.startsWith('-')) {
+    return { key: 'validate.negative', message: 'Use a number above zero.' };
   }
 
   // Markup is never acceptable in a plain-text field, whatever its length. The campaign body is the one field

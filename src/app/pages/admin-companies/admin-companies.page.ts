@@ -122,7 +122,7 @@ interface TenantRow { id: string; slug: string; name: string; plan: string; isAc
           </table>
           </div>
         } @else {
-          <p class="muted-on-dark">{{ t('companies.none', 'No workspaces yet.') }}</p>
+          <p class="muted-on-dark">{{ loading() ? t('common.loading', 'Loading') + '…' : t('companies.none', 'No workspaces yet.') }}</p>
         }
       </section>
     </div>
@@ -141,6 +141,8 @@ export class AdminCompaniesPage implements OnInit {
   readonly message = signal('');
   readonly bad = signal(false);
   readonly tenants = signal<TenantRow[]>([]);
+  /** The list is empty only once an answer said so: before that the screen says it is reading. */
+  readonly loading = signal(true);
   readonly checking = signal(false);
   readonly saving = signal(false);
 
@@ -250,6 +252,8 @@ export class AdminCompaniesPage implements OnInit {
       this.tenants.set(await this.api.get<TenantRow[]>('/api/admin/tenants').toPromise() ?? []);
     } catch {
       this.tenants.set([]);
+    } finally {
+      this.loading.set(false);
     }
   }
 }

@@ -37,8 +37,16 @@ import { AuthService } from '../../core/auth.service';
           <div class="account-photo__side">
             <nx-media-upload [directUpload]="false" [label]="t('account.photoChoose', 'Choose a photo')"
                              accept="image/*" (picked)="uploadPhoto($event)" />
+            <!-- Only where there is a photo to take off. It asks before it acts, and it is a quiet button rather
+                 than a warning: the picture comes back by choosing the same file again. -->
+            @if (auth.user()?.avatarUrl) {
+              <nx-button variant="ghost" size="md" [busy]="photoStatus() === 'removing'" (click)="removePhoto()">
+                {{ removing() ? t('account.photoRemoveConfirm', 'Confirm removal') : t('account.photoRemove', 'Remove photo') }}
+              </nx-button>
+            }
             @if (photoStatus() === 'saving') { <p class="muted-on-dark" role="status">{{ t('common.saving', 'Saving') }}…</p> }
             @if (photoStatus() === 'saved') { <p class="notice" role="status">{{ t('account.photoSaved', 'Your photo has been saved.') }}</p> }
+            @if (photoStatus() === 'removed') { <p class="notice" role="status">{{ t('account.photoRemoved', 'Your photo has been removed. Your initials show in its place.') }}</p> }
             @if (photoStatus() === 'error') { <p class="failure" role="alert">{{ photoError() }}</p> }
           </div>
         </div>
@@ -90,8 +98,10 @@ export class AdminAccountPage implements OnInit {
 
   readonly auth = inject(AuthService);
   readonly saving = signal(false);
-  readonly photoStatus = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  readonly photoStatus = signal<'idle' | 'saving' | 'saved' | 'removing' | 'removed' | 'error'>('idle');
   readonly photoError = signal<string | null>(null);
+  /** The remove control's second press: the first asks, the second does it. */
+  readonly removing = signal(false);
 
   /**
    * The picture the uploader hands over once it has been cropped and turned. It goes to the endpoint the sales desk
@@ -101,6 +111,7 @@ export class AdminAccountPage implements OnInit {
     if (!file) return;
     const form = new FormData();
     form.append('file', file);
+    this.removing.set(false);
     this.photoStatus.set('saving');
     this.photoError.set(null);
     try {
@@ -110,6 +121,29 @@ export class AdminAccountPage implements OnInit {
     } catch (error) {
       this.photoStatus.set('error');
       this.photoError.set((error as { error?: { detail?: string } })?.error?.detail ?? this.t('account.photoFailed', 'That photo could not be saved. Use a JPG, PNG or WebP image.'));
+    }
+  }
+
+  /**
+   * Taking the photo off. The API clears the address on the person and leaves the file where it is, so what comes
+   * back is their initials everywhere the photo was: the session is re-read for the same reason the upload re-reads
+   * it. Two presses, the way every other control here asks first, and the first press only arms the second.
+   */
+  async removePhoto(): Promise<void> {
+    if (!this.removing()) {
+      this.removing.set(true);
+      return;
+    }
+    this.removing.set(false);
+    this.photoStatus.set('removing');
+    this.photoError.set(null);
+    try {
+      await firstValueFrom(this.api.delete<{ avatarUrl?: string | null }>('/api/me/avatar'));
+      await this.auth.restore();
+      this.photoStatus.set('removed');
+    } catch {
+      this.photoStatus.set('error');
+      this.photoError.set(this.t('account.photoRemoveFailed', 'The photo was not removed. Try again.'));
     }
   }
   readonly changed = signal(false);

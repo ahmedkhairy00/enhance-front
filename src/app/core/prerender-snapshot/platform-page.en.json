@@ -1,0 +1,452 @@
+{
+  "lang": "en",
+  "source": "https://enahnce.runasp.net/api/content/platform/page?lang=en",
+  "fetchedAt": "2026-12-18T09:29:40.112Z",
+  "page": {
+    "slug": "platform",
+    "updatedAt": "2026-12-10T10:56:49.0382533+00:00",
+    "sections": [
+      {
+        "id": "921dbcf9-2e42-45ff-99b5-d53aa6bdce72",
+        "key": "hero",
+        "kind": "hero",
+        "sortOrder": 0,
+        "media": {},
+        "text": {
+          "eyebrow": "FOR REAL ESTATE BROKERAGES",
+          "title": "The place your brokerage works from.",
+          "subtitle": "Listings, enquiries, viewings, contracts and the site that carries them, in one workspace your team signs into every morning.",
+          "body": null,
+          "actionLabel": "Start a trial",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      },
+      {
+        "id": "21e308ae-a360-40fd-bee5-fc2589b8d932",
+        "key": "holds",
+        "kind": "offering",
+        "sortOrder": 1,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "What the workspace holds",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "de0e679d-309b-4e09-a255-d48ff5f7f712",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Listings and projects",
+              "body": "Units and off-plan projects with their photographs, plans, price and status, published to your own site the moment you save them.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "3a9bb206-49be-485a-a4d3-4494ed46c2f9",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Enquiries",
+              "body": "Every enquiry from the site, the portals and the phone lands in one place with the unit it came from, and is owned by a named advisor.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "7ed9e7bf-e9b6-45fc-8994-f227696b262c",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Viewings",
+              "body": "A visitor picks a time from the advisor's own calendar. The booking appears in the workspace and in the advisor's diary.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0a6a3d0b-12b1-43ff-85d2-20a96cd9dc0f",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Contracts",
+              "body": "The paper itself: both parties, amounts, payment terms and dates, on your own wording, printed as a frozen copy or a PDF.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "6e6a8bfd-e744-4f9c-a3fe-51b68212393e",
+        "key": "who",
+        "kind": "richtext",
+        "sortOrder": 2,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Who it is for",
+          "subtitle": "Brokerages selling at the top of the market in Egypt, the UAE and the Gulf. The owner signs, the sales director runs the desk, the advisors work the enquiries, and marketing publishes the site.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e549f0d8-82fc-48b4-ac27-069fd35a7760",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Owner",
+              "body": "Sees the figures, sets who may do what.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "91bb0396-05da-45a2-81e9-8d6f0e914b03",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Sales director",
+              "body": "Runs the desk and the follow-up.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "f4e4319e-043f-4e30-bb5a-5e6fed8a637e",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Advisor",
+              "body": "Works the enquiries they own.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "489a12ea-3282-4889-8c54-00a76c7b459e",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Marketing",
+              "body": "Publishes the site and the listings.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "d6a8b021-1f4b-4cc1-a076-aacd91f1e673",
+        "key": "day",
+        "kind": "stats",
+        "sortOrder": 3,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "A day with it",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "fc32559b-f097-43f5-bb81-7d21aa523541",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Morning",
+              "body": "The overnight enquiries are waiting, each one already tied to a unit and an advisor.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0713deea-7cad-461c-a2dd-72f2be9b2830",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Midday",
+              "body": "A new unit goes up with its photographs; it is on the site before the photographer leaves.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "a19b945c-c97a-4e8f-9f6d-78b0f71497e8",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Afternoon",
+              "body": "A viewing is booked into an advisor's calendar from the site, and confirmed.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "aa2cf1e1-738e-47c6-a80a-6c6f0a2707f9",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Evening",
+              "body": "The owner reads the day: what came in, what was answered, what is still open.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "95979d84-5049-415a-bcfe-3a1af45d548c",
+        "key": "evidence",
+        "kind": "richtext",
+        "sortOrder": 4,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "What the desk looks like",
+          "subtitle": "The enquiries screen from a workspace: each one with the unit it came from, the advisor who owns it and where it stands.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": []
+      },
+      {
+        "id": "5e1c751e-419b-42d5-b7ae-2bab59525aa3",
+        "key": "gate-gets",
+        "kind": "richtext",
+        "sortOrder": 5,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "What a brokerage gets",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "6806807c-1c85-4b7f-9654-fb655fa28238",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Listings and projects with their media, on your own site",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "4f0ba46f-129b-47e1-8af4-881b0df4e189",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Enquiries that reach a named advisor",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "993d6242-6025-4ee7-ad81-d24d6d46b736",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Viewings booked online, into the advisor's calendar",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "ba86bcab-abe0-48d8-800b-e878894142e4",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Contracts: the record, your own wording, a frozen copy per print and a PDF",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "07fdde36-75ab-47c1-aa46-bd397a454655",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Reports on what the team did with what came in",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "43c1fdd6-6960-4256-8530-9c4d8ee5ac8b",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Five languages, Arabic right to left",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "634e013d-bdff-4e58-bbeb-48eab584192e",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "A public site for the workspace, at its own address",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "abac8933-2f7d-4634-8a28-9b0a39938c9a",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "A team with roles and permissions",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "78343621-6af3-4d36-bf44-e764e53af37f",
+        "key": "gate-nots",
+        "kind": "richtext",
+        "sortOrder": 6,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "What it does not do",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e1d9f29a-a914-46b1-abf2-da84d565e53a",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Reservations or holds on a unit",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "6358f120-0256-4b7a-aba6-b2b124aa75a1",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Offers and counter-offers",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "e6e01c71-623f-4e8a-8e31-e499f37d1cea",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Commission, payouts or accounting",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "2560cfd0-da84-4b64-9838-8ce5a7a95485",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Rentals and tenancy management",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "b8758afe-d3a9-4eae-a9a2-55be9e4b25eb",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "A document store beyond the contract paper",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "59a7d48c-12a7-4558-b868-f61bf00d4e17",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Lead activity history and duplicate detection",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "d5c3e255-4680-4425-b52b-3ce606891833",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Portal publishing and a WhatsApp desk inside the app",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "c382afa9-7470-4ded-9a3f-37a15beeaa31",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "A forgotten-password link: changing a password needs you signed in",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "c0355d30-4494-474b-91eb-cde1d7b0a45a",
+        "key": "close",
+        "kind": "cta",
+        "sortOrder": 8,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Start with your own workspace",
+          "subtitle": "Publish a listing, take an enquiry and print a contract before you decide anything.",
+          "body": "",
+          "actionLabel": "",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      }
+    ]
+  }
+}

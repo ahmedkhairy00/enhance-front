@@ -64,17 +64,20 @@ export const routes: Routes = [
       // the platform owner opens on his companies, everyone else on their dashboard.
       { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
       { path: 'dashboard', loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage), title: 'Dashboard' },
-      { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your password' },
-      { path: 'backoffice', loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
+      { path: 'account', loadComponent: () => import('./pages/admin-account/admin-account.page').then(m => m.AdminAccountPage), title: 'Your account' },
+      // The legacy console holds People, Projects, Media and Privileges, and an Editor reached it and was refused panel
+      // by panel with nothing said on screen - a door that opens onto a wall. The guard is the widest screen inside it
+      // that an Editor is refused: it closes the door to them, and leaves it open for a Manager who uses those panels.
+      { path: 'backoffice', canActivate: [routeAccessGuard('/api/admin/leads')], loadComponent: () => import('./pages/admin-backoffice/admin-backoffice.page').then(m => m.AdminBackofficePage), title: 'Back office' },
       { path: 'appointments', loadComponent: () => import('./pages/admin-appointments/admin-appointments.page').then(m => m.AdminAppointmentsPage), title: 'Calendar' },
       { path: 'campaigns', canActivate: [routeAccessGuard('/api/admin/campaigns')], loadComponent: () => import('./pages/admin-campaigns/admin-campaigns.page').then(m => m.AdminCampaignsPage), title: 'Campaigns' },
       { path: 'reports', canActivate: [routeAccessGuard('/api/admin/reports/schedule')], loadComponent: () => import('./pages/admin-reports/admin-reports.page').then(m => m.AdminReportsPage), title: 'Scheduled reports' },
       { path: 'deleted', canActivate: [routeAccessGuard('/api/admin/deleted')], loadComponent: () => import('./pages/admin-deleted/admin-deleted.page').then(m => m.AdminDeletedPage), title: 'Deleted records' },
       { path: 'teams', canActivate: [routeAccessGuard('/api/admin/teams')], loadComponent: () => import('./pages/admin-teams/admin-teams.page').then(m => m.AdminTeamsPage), title: 'Teams' },
-      { path: 'contracts', loadComponent: () => import('./pages/admin-contracts/admin-contracts.page').then(m => m.AdminContractsPage), title: 'Contracts' },
-      { path: 'contracts/new', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'New contract' },
-      { path: 'contracts/:id', loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'Contract' },
-      { path: 'contract-template', loadComponent: () => import('./pages/admin-contract-template/admin-contract-template.page').then(m => m.AdminContractTemplatePage), title: 'Contract wording' },
+      { path: 'contracts', canActivate: [routeAccessGuard('/api/admin/contracts')], loadComponent: () => import('./pages/admin-contracts/admin-contracts.page').then(m => m.AdminContractsPage), title: 'Contracts' },
+      { path: 'contracts/new', canActivate: [routeAccessGuard('/api/admin/contracts')], loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'New contract' },
+      { path: 'contracts/:id', canActivate: [routeAccessGuard('/api/admin/contracts')], loadComponent: () => import('./pages/admin-contract-editor/admin-contract-editor.page').then(m => m.AdminContractEditorPage), title: 'Contract' },
+      { path: 'contract-template', canActivate: [routeAccessGuard('/api/admin/contracts/template')], loadComponent: () => import('./pages/admin-contract-template/admin-contract-template.page').then(m => m.AdminContractTemplatePage), title: 'Contract wording' },
       { path: 'properties', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-properties/admin-properties.page').then(m => m.AdminPropertiesPage), title: 'Properties' },
       { path: 'properties/new', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'New unit' },
       { path: 'properties/:id', canActivate: [listingsGuard], loadComponent: () => import('./pages/admin-property-editor/admin-property-editor.page').then(m => m.AdminPropertyEditorPage), title: 'Edit unit' },

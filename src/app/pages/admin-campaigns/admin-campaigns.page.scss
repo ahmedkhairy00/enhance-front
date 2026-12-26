@@ -166,3 +166,13 @@
 .check input { inline-size: auto; margin: 0; }
 .check-row { margin-top: var(--space-3); }
 .check-row .hint { max-width: 46ch; }
+
+/* The target picker: a tick and its words together, wrapping, never a label stranded at one edge and its box at the
+   other. It borrows the panel's own type and spacing, so it needs no new values. */
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  cursor: pointer;
+  white-space: nowrap;
+}

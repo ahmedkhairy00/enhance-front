@@ -25,34 +25,46 @@ export interface PlatformSlide {
   video?: string | null;
   /** The frame shown while a video loads, and where a browser refuses to play it. */
   poster?: string | null;
+  /**
+   * Whether the picture is licensed photography standing in for the product rather than a photograph of a unit.
+   * The page carries its illustration note under the slider only while a slide says yes: the hero is now built on
+   * the unit photographs the product itself holds, so the note that used to sit under every hero is a note about a
+   * picture nobody is showing.
+   */
+  licensedPhoto?: boolean;
 }
 
+/**
+ * The three slides. The pictures are the product's own unit photographs - the media a listing in this workspace
+ * carries - rather than licensed architecture photography, so the page shows the thing it is selling and the
+ * illustration note is not raised over it.
+ */
 export const PLATFORM_SLIDES: PlatformSlide[] = [
   {
-    key: 'desk',
-    image: 'assets/images/hero-1.jpg',
-    titleKey: 'platform.hero.desk.title',
-    bodyKey: 'platform.hero.desk.body',
-    actionKey: 'platform.hero.desk.action',
+    key: 'roof',
+    image: 'assets/images/photos/property-1.jpg',
+    titleKey: 'platform.b.slide1.title',
+    bodyKey: 'platform.b.slide1.body',
+    actionKey: 'platform.b.slide1.action',
     url: '/signup',
     isAnchor: false
   },
   {
-    key: 'enquiries',
-    image: 'assets/images/hero-2.jpg',
-    titleKey: 'platform.hero.enquiries.title',
-    bodyKey: 'platform.hero.enquiries.body',
-    actionKey: 'platform.hero.enquiries.action',
-    url: '#desk',
+    key: 'enquiry',
+    image: 'assets/images/photos/property-2.jpg',
+    titleKey: 'platform.b.slide2.title',
+    bodyKey: 'platform.b.slide2.body',
+    actionKey: 'platform.b.slide2.action',
+    url: '#enquiries',
     isAnchor: true
   },
   {
-    key: 'price',
-    image: 'assets/images/hero-3.jpg',
-    titleKey: 'platform.hero.price.title',
-    bodyKey: 'platform.hero.price.body',
-    actionKey: 'platform.hero.price.action',
-    url: '#pricing',
+    key: 'papers',
+    image: 'assets/images/photos/property-3.jpg',
+    titleKey: 'platform.b.slide3.title',
+    bodyKey: 'platform.b.slide3.body',
+    actionKey: 'platform.b.slide3.action',
+    url: '#papers',
     isAnchor: true
   }
 ];

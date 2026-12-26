@@ -1,0 +1,452 @@
+{
+  "lang": "de",
+  "source": "https://enahnce.runasp.net/api/content/platform/page?lang=de",
+  "fetchedAt": "2026-12-18T09:29:40.112Z",
+  "page": {
+    "slug": "platform",
+    "updatedAt": "2026-12-10T10:56:49.0382533+00:00",
+    "sections": [
+      {
+        "id": "921dbcf9-2e42-45ff-99b5-d53aa6bdce72",
+        "key": "hero",
+        "kind": "hero",
+        "sortOrder": 0,
+        "media": {},
+        "text": {
+          "eyebrow": "FÜR IMMOBILIENMAKLER",
+          "title": "Der Ort, von dem aus Ihre Maklerfirma arbeitet.",
+          "subtitle": "Objekte, Anfragen, Besichtigungen, Verträge und die Website, die sie trägt – in einem Arbeitsbereich, in den sich Ihr Team jeden Morgen anmeldet.",
+          "body": null,
+          "actionLabel": "Test starten",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      },
+      {
+        "id": "21e308ae-a360-40fd-bee5-fc2589b8d932",
+        "key": "holds",
+        "kind": "offering",
+        "sortOrder": 1,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Was der Arbeitsbereich enthält",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "de0e679d-309b-4e09-a255-d48ff5f7f712",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Objekte und Projekte",
+              "body": "Objekte und Projekte im Bau mit Fotos, Plänen, Preis und Status, die im Moment des Speicherns auf Ihrer eigenen Website erscheinen.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "3a9bb206-49be-485a-a4d3-4494ed46c2f9",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Anfragen",
+              "body": "Jede Anfrage von der Website, den Portalen und dem Telefon landet an einer Stelle, mit dem Objekt, aus dem sie kam, und gehört einem namentlich genannten Berater.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "7ed9e7bf-e9b6-45fc-8994-f227696b262c",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Besichtigungen",
+              "body": "Ein Interessent wählt eine Zeit aus dem Kalender des Beraters. Die Buchung erscheint im Arbeitsbereich und im Terminkalender des Beraters.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0a6a3d0b-12b1-43ff-85d2-20a96cd9dc0f",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Verträge",
+              "body": "Das Papier selbst: beide Parteien, Beträge, Zahlungsbedingungen und Daten, in Ihrer eigenen Formulierung, gedruckt als eingefrorene Kopie oder als PDF.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "6e6a8bfd-e744-4f9c-a3fe-51b68212393e",
+        "key": "who",
+        "kind": "richtext",
+        "sortOrder": 2,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Für wen es ist",
+          "subtitle": "Maklerfirmen, die im oberen Marktsegment in Ägypten, den VAE und am Golf verkaufen. Der Inhaber unterschreibt, der Vertriebsleiter führt den Tisch, die Berater bearbeiten die Anfragen, und das Marketing veröffentlicht die Website.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e549f0d8-82fc-48b4-ac27-069fd35a7760",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Inhaber",
+              "body": "Sieht die Zahlen und legt fest, wer was darf.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "91bb0396-05da-45a2-81e9-8d6f0e914b03",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Vertriebsleiter",
+              "body": "Führt den Tisch und die Nachverfolgung.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "f4e4319e-043f-4e30-bb5a-5e6fed8a637e",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Berater",
+              "body": "Bearbeitet die Anfragen, die ihm gehören.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "489a12ea-3282-4889-8c54-00a76c7b459e",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Marketing",
+              "body": "Veröffentlicht die Website und die Objekte.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "d6a8b021-1f4b-4cc1-a076-aacd91f1e673",
+        "key": "day",
+        "kind": "stats",
+        "sortOrder": 3,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Ein Tag damit",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "fc32559b-f097-43f5-bb81-7d21aa523541",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Morgen",
+              "body": "Die Anfragen der Nacht warten, jede bereits mit einem Objekt und einem Berater verbunden.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0713deea-7cad-461c-a2dd-72f2be9b2830",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Mittag",
+              "body": "Ein neues Objekt geht mit seinen Fotos online; es steht auf der Website, bevor der Fotograf geht.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "a19b945c-c97a-4e8f-9f6d-78b0f71497e8",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Nachmittag",
+              "body": "Eine Besichtigung wird von der Website aus in den Kalender eines Beraters gebucht und bestätigt.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "aa2cf1e1-738e-47c6-a80a-6c6f0a2707f9",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Abend",
+              "body": "Der Inhaber liest den Tag: was hereinkam, was beantwortet wurde, was noch offen ist.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "95979d84-5049-415a-bcfe-3a1af45d548c",
+        "key": "evidence",
+        "kind": "richtext",
+        "sortOrder": 4,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Wie der Tisch aussieht",
+          "subtitle": "Die Anfragen-Ansicht aus einem Arbeitsbereich: jede mit dem Objekt, aus dem sie kam, dem zuständigen Berater und ihrem Stand.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": []
+      },
+      {
+        "id": "5e1c751e-419b-42d5-b7ae-2bab59525aa3",
+        "key": "gate-gets",
+        "kind": "richtext",
+        "sortOrder": 5,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Was eine Maklerfirma bekommt",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "6806807c-1c85-4b7f-9654-fb655fa28238",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Objekte und Projekte mit ihren Medien, auf Ihrer eigenen Website",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "4f0ba46f-129b-47e1-8af4-881b0df4e189",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Anfragen, die einen namentlich genannten Berater erreichen",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "993d6242-6025-4ee7-ad81-d24d6d46b736",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Online gebuchte Besichtigungen im Kalender des Beraters",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "ba86bcab-abe0-48d8-800b-e878894142e4",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Verträge: der Datensatz, Ihre eigene Formulierung, eine eingefrorene Kopie je Druck und ein PDF",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "07fdde36-75ab-47c1-aa46-bd397a454655",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Berichte darüber, was das Team mit dem Erhaltenen getan hat",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "43c1fdd6-6960-4256-8530-9c4d8ee5ac8b",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Fünf Sprachen, Arabisch von rechts nach links",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "634e013d-bdff-4e58-bbeb-48eab584192e",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Eine öffentliche Website für den Arbeitsbereich, unter eigener Adresse",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "abac8933-2f7d-4634-8a28-9b0a39938c9a",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "Ein Team mit Rollen und Berechtigungen",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "78343621-6af3-4d36-bf44-e764e53af37f",
+        "key": "gate-nots",
+        "kind": "richtext",
+        "sortOrder": 6,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Was es nicht tut",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e1d9f29a-a914-46b1-abf2-da84d565e53a",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Reservierungen oder Vormerkungen auf ein Objekt",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "6358f120-0256-4b7a-aba6-b2b124aa75a1",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Angebote und Gegenangebote",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "e6e01c71-623f-4e8a-8e31-e499f37d1cea",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Provision, Auszahlungen oder Buchhaltung",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "2560cfd0-da84-4b64-9838-8ce5a7a95485",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Miete und Verwaltung von Mietverhältnissen",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "b8758afe-d3a9-4eae-a9a2-55be9e4b25eb",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Ein Dokumentenspeicher über das Vertragspapier hinaus",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "59a7d48c-12a7-4558-b868-f61bf00d4e17",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Verlauf der Interessentenaktivität und Dublettenprüfung",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "d5c3e255-4680-4425-b52b-3ce606891833",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Portalveröffentlichung und ein WhatsApp-Tisch in der App",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "c382afa9-7470-4ded-9a3f-37a15beeaa31",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "Ein Link für vergessene Passwörter: Passwortänderung setzt eine Anmeldung voraus",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "c0355d30-4494-474b-91eb-cde1d7b0a45a",
+        "key": "close",
+        "kind": "cta",
+        "sortOrder": 8,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Beginnen Sie mit Ihrem eigenen Arbeitsbereich",
+          "subtitle": "Veröffentlichen Sie ein Objekt, nehmen Sie eine Anfrage an und drucken Sie einen Vertrag, bevor Sie sich entscheiden.",
+          "body": "",
+          "actionLabel": "",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      }
+    ]
+  }
+}

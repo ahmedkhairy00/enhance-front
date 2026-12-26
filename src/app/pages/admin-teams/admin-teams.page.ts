@@ -49,12 +49,20 @@ export class AdminTeamsPage implements OnInit {
   readonly roleLabels = inject(RoleLabels);
 
   readonly allowed = computed(() => this.permissions.visible('admin.teams'));
+  /** The people list is its own permission: a manager who runs a team may not read the people screen. */
+  readonly canReadPeople = computed(() => this.permissions.can('GET', '/api/admin/users'));
   readonly loading = signal(true);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
 
   readonly teams = signal<Team[]>([]);
+  /**
+   * Whether the team list was actually read. The screen's empty state - "you have not made a team yet" - is a claim
+   * about the workspace, so it may only be made when the answer came back: a refused read used to leave the list
+   * empty and the screen told a manager their workspace had no teams while it had one.
+   */
+  readonly teamsLoaded = signal(false);
   readonly people = signal<Person[]>([]);
 
   readonly name = signal('');
@@ -85,24 +93,37 @@ export class AdminTeamsPage implements OnInit {
     await this.load();
   }
 
+  /**
+   * The two reads are two different permissions and two different failures. They used to be one Promise.all inside one
+   * try, which meant a refused people list - a manager does not hold admin.users - rejected the whole thing, left the
+   * team list empty and made the screen tell that manager their workspace had no teams. One refused read costs the
+   * picker it fills, never the screen.
+   */
   private async load(): Promise<void> {
     this.error.set(null);
     try {
-      const [teams, people] = await Promise.all([
-        firstValueFrom(this.api.get<Team[]>('/api/admin/teams')),
-        firstValueFrom(this.api.get<PagedResult<Person>>('/api/admin/users', { pageSize: 200 }))
-      ]);
-      this.teams.set(teams ?? []);
-      this.people.set(people?.items ?? []);
+      this.teams.set(await firstValueFrom(this.api.get<Team[]>('/api/admin/teams')) ?? []);
+      this.teamsLoaded.set(true);
     } catch (failure) {
+      this.teams.set([]);
+      this.teamsLoaded.set(false);
       this.error.set(describeApiError(failure, this.t.bind(this)));
+      return;
     } finally {
       this.loading.set(false);
     }
+
+    // The manager picker's list, asked for only when this account may read it. Skipping the call is what keeps a 403
+    // out of the console; saying why the picker is empty is what keeps the screen from blaming the wrong thing.
+    if (!this.canReadPeople()) { this.people.set([]); return; }
+    try {
+      const people = await firstValueFrom(this.api.get<PagedResult<Person>>('/api/admin/users', { pageSize: 200 }));
+      this.people.set(people?.items ?? []);
+    } catch { this.people.set([]); }
   }
 
   /** True before the first team exists, which is the moment the boundary switches on for everyone. */
-  readonly firstTeam = computed(() => this.teams().length === 0);
+  readonly firstTeam = computed(() => this.teamsLoaded() && this.teams().length === 0);
 
   /** A team is managed by a Manager or an Admin, and one person manages one team. */
   readonly managers = computed<Person[]>(() => {

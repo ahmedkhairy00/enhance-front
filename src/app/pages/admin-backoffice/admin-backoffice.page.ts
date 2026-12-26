@@ -89,12 +89,27 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
 
       @if (overview(); as o) {
         <dl class="stat-grid">
-          <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }} <span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></dd></div>
-          <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
-          <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }} <span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></dd></div>
-          <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }} <span>{{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></dd></div>
-          <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }} <span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></dd></div>
-          <div><dt>{{ t('admin.campaigns', 'Campaigns') }}</dt><dd>{{ o.campaigns }}</dd></div>
+          <!-- A figure this role may not read is not shown at all: a zero says "there is none", and the route is
+               refused, so the only honest tile is no tile. -->
+          @if (can('/api/admin/properties')) {
+            <div><dt>{{ t('admin.properties', 'Properties') }}</dt><dd>{{ o.properties }} <span>{{ o.publishedProperties }} {{ t('admin.published', 'published') }}</span></dd></div>
+          }
+          @if (can('/api/admin/projects')) {
+            <div><dt>{{ t('admin.projects', 'Projects') }}</dt><dd>{{ o.projects }}</dd></div>
+          }
+          @if (can('/api/admin/leads')) {
+            <div><dt>{{ t('admin.leads', 'Leads') }}</dt><dd>{{ o.leads }} <span>{{ o.newLeads }} {{ t('admin.new', 'new') }}</span></dd></div>
+          }
+          @if (can('/api/admin/users')) {
+            <!-- Two numbers, each named: how many people the workspace holds, and how many of them can sign in. -->
+            <div><dt>{{ t('admin.users', 'Users') }}</dt><dd>{{ o.users }} <span>{{ t('admin.peopleTotal', 'people') }} · {{ o.activeUsers }} {{ t('admin.active', 'active') }}</span></dd></div>
+          }
+          @if (can('/api/admin/media')) {
+            <div><dt>{{ t('admin.media', 'Media') }}</dt><dd>{{ o.mediaAssets }} <span>{{ o.storageBytes / 1048576 | number: '1.0-1' }} MB</span></dd></div>
+          }
+          @if (can('/api/admin/campaigns')) {
+            <div><dt>{{ t('admin.campaigns', 'Campaigns') }}</dt><dd>{{ o.campaigns }}</dd></div>
+          }
         </dl>
       }
 
@@ -380,7 +395,9 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
           <table class="table" nxTableCards>
             <thead><tr><th>{{ t('admin.name', 'Name') }}</th><th>{{ t('admin.owner', 'Owner') }}</th><th>{{ t('admin.property', 'Property') }}</th><th>{{ t('admin.nextStep', 'Next step') }}</th><th>{{ t('admin.status', 'Status') }}</th><th>{{ t('admin.vip', 'VIP') }}</th><th>{{ t('admin.date', 'Date') }}</th></tr></thead>
             <tbody>
-              @if (!leads().length) {
+              @if (loading()) {
+                <tr><td colspan="7" class="muted-on-dark">{{ t('common.loading', 'Loading') }}…</td></tr>
+              } @else if (!leads().length) {
                 <tr><td colspan="7" class="muted-on-dark">{{ t('admin.noLeads', 'No enquiries yet. One sent from your site lands here with the unit it came from.') }}</td></tr>
               }
               @for (lead of leads(); track lead.id) {
@@ -400,8 +417,9 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                         }
                       </select>
                       <!-- A workspace with nobody to hand work to says so, instead of showing a dropdown that opens on
-                           the name already there and nothing else. -->
-                      @if (!assignable().length) {
+                           the name already there and nothing else. Only after the answer: an empty list on first paint
+                           is a question not yet asked, and a failed read is not a workspace with nobody in it. -->
+                      @if (assignableAnswered() && !assignable().length) {
                         <span class="assign-note">{{ t('admin.assignNobody', 'There is nobody to hand this to yet. Add a person with the Sales or Manager role.') }}</span>
                       }
                       <!-- Only a person's move is named. The row an enquiry was created on was placed by the routing
@@ -409,6 +427,11 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                            wrong language in the wrong place. -->
                       @if (lead.lastMovedByName) {
                         <span class="assign-note">{{ t('admin.movedBy', 'Moved by') }} {{ lead.lastMovedByName }}</span>
+                      }
+                      <!-- Who held it before the last move. The API has sent this since the handover was recorded;
+                           the row dropped it, so "hand it over and his name stays on it" was true only in the data. -->
+                      @if (lead.previousOwnerName) {
+                        <span class="assign-note">{{ t('admin.previousOwner', 'Previously') }} {{ lead.previousOwnerName }}</span>
                       }
                     } @else {
                       {{ lead.ownerName || t('admin.unassigned', 'Unassigned') }}
@@ -419,7 +442,21 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                     {{ lead.nextStep || '—' }}
                     @if (lead.isOverdue) { <nx-badge tone="sold">{{ t('admin.overdue', 'Overdue') }}</nx-badge> }
                   </td>
-                  <td><nx-badge [tone]="lead.status === 'new' ? 'reserved' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge></td>
+                  <td>
+                    <nx-badge [tone]="lead.status === 'new' ? 'reserved' : lead.status === 'closed' ? 'sold' : 'neutral'">{{ statusLabel(lead.status) }}</nx-badge>
+                    <!-- The status of an enquiry is work, not a label: closing one is what stops it holding a person's
+                         account open when they leave. The control sits with the owner select and VIP because it is the
+                         same kind of act, and the two statuses that take the enquiry out of the open work ask first. -->
+                    @if (canAssign()) {
+                      <select class="assign status" [disabled]="statusSaving() === lead.id"
+                              [attr.aria-label]="t('admin.leadStatus', 'Change the status of this enquiry')"
+                              (change)="askStatus(lead, $any($event.target))">
+                        @for (option of leadStatuses; track option) {
+                          <option [value]="option" [selected]="option === lead.status">{{ statusLabel(option) }}</option>
+                        }
+                      </select>
+                    }
+                  </td>
                   <td>
                     <button type="button" class="vip" [class.vip--on]="lead.isVip"
                             [title]="lead.isVip ? t('admin.vipOff', 'Remove the VIP mark') : t('admin.vipOn', 'Mark as VIP')"
@@ -436,6 +473,24 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
         @if (assignNotice()) { <p class="muted-on-dark" role="status">{{ assignNotice() }}</p> }
         @if (assignError()) { <p class="muted-on-dark" role="alert">{{ assignError() }}</p> }
       </section>
+
+      <!-- Closing or marking spam is the one status change that takes work out of every count on this screen, so it
+           says what it does before it does it. The dialog is outside the table because a row is replaced on save. -->
+      @if (pendingStatus(); as pending) {
+        <nx-confirm
+          [title]="pending.status === 'spam'
+            ? t('admin.spamTitle', 'Mark this enquiry as spam?') + ' ' + pending.lead.name
+            : t('admin.closeTitle', 'Close this enquiry?') + ' ' + pending.lead.name"
+          [body]="pending.status === 'spam'
+            ? t('admin.spamBody', 'It stops being open work: it leaves the totals on this screen, and it stops holding the account open when you switch the person off. It stays on the board with their name on it, and you can set it back to another status at any time.')
+            : t('admin.closeBody', 'It stops being open work: it leaves the totals on this screen, and it stops holding the account open when you switch the person off. It stays on the board with their name on it, and you can set it back to another status at any time.')"
+          [confirmLabel]="pending.status === 'spam' ? t('admin.markSpam', 'Mark as spam') : t('admin.closeIt', 'Close it')"
+          [workingLabel]="t('admin.switchWorking', 'Working') + '…'"
+          [cancelLabel]="t('admin.cancel', 'Cancel')"
+          [busy]="statusSaving() === pending.lead.id"
+          (confirmed)="confirmStatus()"
+          (cancelled)="cancelStatus()" />
+      }
 
       @if (can('/api/billing/subscription') && plan(); as p) {
         <section class="panel" id="plan">
@@ -507,7 +562,7 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                 @for (person of r.leaderboard; track person.id) {
                   <tr><td>{{ person.name }}</td><td>{{ roleLabels.one(person.role) }}</td><td>{{ person.properties }}</td><td>{{ person.leads }}</td><td>{{ person.closedLeads }}</td><td>{{ person.closedValue | number: '1.0-0' }}</td></tr>
                 } @empty {
-                  <tr><td colspan="6" class="muted-on-dark">{{ t('admin.noSales', 'No sales activity yet.') }}</td></tr>
+                  <tr><td colspan="6" class="muted-on-dark">{{ loading() ? t('common.loading', 'Loading') + '…' : t('admin.noSales', 'No sales activity yet.') }}</td></tr>
                 }
               </tbody>
                       </table>
@@ -626,7 +681,7 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
         @if (uploadProgress() !== null) { <p class="notice">{{ uploadProgress() }}%</p> }
         @if (uploadMessage()) { <p class="notice" role="status">{{ uploadMessage() }}</p> }
         @if (!media().length) {
-          <p class="muted-on-dark">{{ mediaTarget() ? t('admin.mediaEmpty', 'No media on this project yet.') : t('admin.mediaEmptyAll', 'No media in this workspace yet.') }}</p>
+          <p class="muted-on-dark">{{ loading() ? t('common.loading', 'Loading') + '…' : (mediaTarget() ? t('admin.mediaEmpty', 'No media on this project yet.') : t('admin.mediaEmptyAll', 'No media in this workspace yet.')) }}</p>
         } @else {
           <ul class="media-grid">
             @for (m of media(); track m.id) {
@@ -868,6 +923,12 @@ export class AdminBackofficePage implements OnInit {
    */
   can(path: string): boolean { return this.permissions.can('GET', path); }
   readonly overview = signal<AdminOverview | null>(null);
+  /**
+   * Whether the lists have been answered yet. This component had no such signal, so every list in it rendered its
+   * empty state from first paint and corrected itself when the data landed - "No enquiries yet" over nine enquiries
+   * that were already on their way. The empty state may only appear after a response has said the list is empty.
+   */
+  readonly loading = signal(true);
   readonly routing = signal<RoutingRow[]>([]);
   readonly users = signal<AdminUser[]>([]);
 
@@ -1062,6 +1123,12 @@ export class AdminBackofficePage implements OnInit {
   readonly assignNotice = signal<string | null>(null);
   readonly assignError = signal<string | null>(null);
 
+  /** The statuses an enquiry can be in, in the order the product means them. The API stores these five. */
+  readonly leadStatuses = ['new', 'contacted', 'qualified', 'closed', 'spam'];
+  readonly statusSaving = signal<string | null>(null);
+  /** A status change that takes work out of the open counts, waiting for a yes. */
+  readonly pendingStatus = signal<{ lead: Lead; status: string } | null>(null);
+
   /**
    * The people this person may hand an enquiry to, asked of the API directly.
    *
@@ -1073,6 +1140,13 @@ export class AdminBackofficePage implements OnInit {
    */
   readonly assignable = signal<AssignablePerson[]>([]);
 
+  /**
+   * Whether the assignable list has been answered. The sentence "there is nobody to hand this to" is a claim about the
+   * workspace, so it waits for the answer: it used to render from the empty default on the first paint, over a
+   * dropdown that already held the row's own owner, and it stayed up whenever the read failed.
+   */
+  readonly assignableAnswered = signal(false);
+
   /** The API decides who may hand work out; ask it rather than keeping a copy of the rule here. */
   readonly canAssign = computed(() => this.permissions.routes().some(route =>
     route.method.toUpperCase() === 'PUT' && route.allowed && /^\/api\/admin\/leads\/\{[^}]+\}\/owner$/.test(route.path)));
@@ -1083,7 +1157,9 @@ export class AdminBackofficePage implements OnInit {
     try {
       const result = await firstValueFrom(this.api.get<{ people: AssignablePerson[] }>('/api/admin/leads/assignable'));
       this.assignable.set(result?.people ?? []);
+      this.assignableAnswered.set(true);
     } catch {
+      // A refused or failed read leaves the list empty and the sentence unshown: no answer is not "nobody exists".
       this.assignable.set([]);
     }
   }
@@ -1117,6 +1193,53 @@ export class AdminBackofficePage implements OnInit {
       if (body?.errorCode === 'lead.moved_on') await this.refresh();
     } finally {
       this.assigning.set(null);
+    }
+  }
+
+  /**
+   * A status chosen on the row. Contacted and Qualified are ordinary work and are saved at once; Closed and Spam take
+   * the enquiry out of every open count on this screen and out of the work that holds a person's account open when
+   * they are switched off, so those two ask first. The control is put back to the status the row still has while the
+   * question is open, so the screen never shows a change that has not happened.
+   */
+  askStatus(lead: Lead, select: HTMLSelectElement): void {
+    const next = select.value;
+    if (next === lead.status) return;
+    if (next === 'closed' || next === 'spam') {
+      select.value = lead.status;
+      this.pendingStatus.set({ lead, status: next });
+      return;
+    }
+    void this.saveStatus(lead, next);
+  }
+
+  confirmStatus(): void {
+    const pending = this.pendingStatus();
+    if (!pending) return;
+    this.pendingStatus.set(null);
+    void this.saveStatus(pending.lead, pending.status);
+  }
+
+  cancelStatus(): void { this.pendingStatus.set(null); }
+
+  private async saveStatus(lead: Lead, status: string): Promise<void> {
+    this.statusSaving.set(lead.id);
+    this.assignError.set(null);
+    this.assignNotice.set(null);
+    try {
+      await firstValueFrom(this.api.patch(`/api/admin/leads/${lead.id}/status`, { status }));
+      this.leads.set(this.leads().map(row => row.id === lead.id ? { ...row, status } : row));
+      this.assignNotice.set(`${lead.name} · ${this.statusLabel(status)}`);
+      // Closing or reopening moves an enquiry in or out of every open count on this screen: the routing board, the
+      // figures on the cards, the closed share in the reports, and the campaign audience. They are re-read from the
+      // API rather than adjusted here, because a copy of the server's counting rule is right until the rule changes.
+      await Promise.all([this.loadRouting(), this.loadOverview(), this.loadReports(), this.loadAudiences()]);
+    } catch (error) {
+      this.assignError.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+      // The row still shows the old status, so the control has to agree with it again.
+      this.leads.set(this.leads().map(row => row.id === lead.id ? { ...row } : row));
+    } finally {
+      this.statusSaving.set(null);
     }
   }
 
@@ -1285,6 +1408,21 @@ export class AdminBackofficePage implements OnInit {
     } finally {
       this.sending.set(false);
     }
+  }
+
+  /**
+   * The figures on the cards. A failed read leaves the ones already on screen: they are the last thing the server
+   * said, and a stale number is better than a screen that empties itself after a save that worked.
+   */
+  async loadOverview(): Promise<void> {
+    if (!this.can('/api/admin/overview')) return;
+    try { this.overview.set(await this.api.get<AdminOverview>('/api/admin/overview').toPromise() ?? null); } catch { /* keep the figures already on screen */ }
+  }
+
+  /** How many people and enquiries a campaign would reach. Same rule as the cards: never emptied by a failed read. */
+  async loadAudiences(): Promise<void> {
+    if (!this.can('/api/admin/audiences')) return;
+    try { this.audiences.set(await this.api.get<{ users: number; leads: number; everyone: number }>('/api/admin/audiences').toPromise() ?? null); } catch { /* keep the figures already on screen */ }
   }
 
   async loadRouting(): Promise<void> {
@@ -1775,6 +1913,7 @@ export class AdminBackofficePage implements OnInit {
 
   /** Each panel loads on its own: a salesperson is refused the admin panels, and that must not blank the page. */
   private async refresh(): Promise<void> {
+    try {
     await this.loadContentPages();
     // Only ask for what the API will answer for: a refused call is a 403 in the console and nothing on the screen.
     const maybe = <T>(path: string, call: () => Promise<T | null | undefined>) =>
@@ -1798,6 +1937,9 @@ export class AdminBackofficePage implements OnInit {
     await Promise.all([this.loadProjects(), this.loadDevelopers()]);
     if (this.can('/api/admin/media')) await this.loadMedia();
     await this.loadMissingTranslations();
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   /** The draft a row is editing, so typing does not overwrite the saved value until Save is pressed. */

@@ -18,7 +18,7 @@ const FALLBACK: ValidationRules = {
   },
   lengths: { name: { min: 2, max: 120 }, email: { max: 254 }, message: { max: 4000 }, password: { min: 8, max: 128 } },
   ranges: { budget: { min: 100000, max: 500000000 }, pageSize: { max: 100 } },
-  allowed: { languages: ['en', 'ar', 'es', 'de', 'fr'], roles: ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'], audiences: ['users', 'leads', 'everyone', 'custom'], leadStatuses: ['new', 'contacted', 'qualified', 'viewing', 'won', 'lost'] }
+  allowed: { languages: ['en', 'ar', 'es', 'de', 'fr'], roles: ['Admin', 'Manager', 'Sales', 'Editor', 'Customer'], audiences: ['users', 'leads', 'everyone', 'custom', 'role', 'vip'], leadStatuses: ['new', 'contacted', 'qualified', 'closed', 'spam'] }
 };
 
 /**

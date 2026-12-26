@@ -37,8 +37,11 @@ export class App {
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       // The path decides it, not the whole address: a root carrying ?utm_source=... is still the platform's own page,
-    // and it must not bring a customer site's header and footer back with it.
-    map(event => event.urlAfterRedirects.split('?')[0] === '/' && siteSlug() === null)
+    // and it must not bring a customer site's header and footer back with it. The same holds for the fragment, and
+    // it is not a corner case: every section link on the page is a fragment, so clicking one - #desk, #offer,
+    // #limits - turned the address into /#desk and the workspace header came back above the landing one. Parse the
+    // pathname and both suffixes drop out together.
+    map(event => new URL(event.urlAfterRedirects, 'http://platform.invalid').pathname === '/' && siteSlug() === null)
     ),
     { initialValue: true }
   );

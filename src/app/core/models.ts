@@ -35,6 +35,25 @@ export interface SiteContent {
   strings?: Record<string, string>;
 }
 
+/**
+ * The site's frame without its page documents. The landing page used to download every published page to render one
+ * of them, so the frame comes on its own and the page the address needs is fetched separately. `hasPages` travels
+ * with it because the menu decides from it whether its labels are the workspace's own.
+ */
+/**
+ * What the app holds once the frame has arrived: the frame itself, plus the one page document this address renders.
+ * A type rather than an interface on purpose - the contracts check compares every interface in this file with the
+ * server's record of the same name, and this shape is not a server response: it is the frame and a page put together
+ * in the browser.
+ */
+export type SiteState = SiteSummary & { pages: SitePage[] };
+
+export interface SiteSummary {
+  language: string; isRtl: boolean; defaultLanguage: string; languages: Language[];
+  settings: Record<string, string>; navigation: NavItem[]; strings?: Record<string, string>;
+  hasPages: boolean;
+}
+
 export interface SiteSetting { key: string; value: string; group: string }
 
 export interface NavAdmin { id: string; label: string; url: string; sortOrder: number; isPublished: boolean }
@@ -132,6 +151,8 @@ export interface Lead {
   assignedAt?: string | null;
   /** Who last put this enquiry on the desk it is on. Null on rows written before the move was recorded. */
   lastMovedByName?: string | null;
+  /** Who held it before the last move, as the server sends it. Null when the row has not changed hands. */
+  previousOwnerName?: string | null;
 }
 
 /** One person an enquiry can be handed to, as the API answers: the roles that can hold one, and their load. */
@@ -142,6 +163,10 @@ export interface Campaign {
   sentCount: number; failedCount: number; skippedCount: number; blockCount?: number;
   preheader?: string | null; audienceRole?: string | null; createdAt: string;
   startedAt: string | null; completedAt: string | null;
+  /** The teams the campaign is addressed to. Empty is the whole workspace, which is what a campaign always meant. */
+  teamIds: string[]; teamNames: string[];
+  /** Why it ended the way it did, when the reason is not the send itself - teams that were gone before it went out. */
+  statusReason: string | null;
 }
 
 /** The workspace the session is signed into. A server one commit behind sends none, so it is optional. */

@@ -1,0 +1,452 @@
+{
+  "lang": "fr",
+  "source": "https://enahnce.runasp.net/api/content/platform/page?lang=fr",
+  "fetchedAt": "2026-12-18T09:29:40.112Z",
+  "page": {
+    "slug": "platform",
+    "updatedAt": "2026-12-10T10:56:49.0382533+00:00",
+    "sections": [
+      {
+        "id": "921dbcf9-2e42-45ff-99b5-d53aa6bdce72",
+        "key": "hero",
+        "kind": "hero",
+        "sortOrder": 0,
+        "media": {},
+        "text": {
+          "eyebrow": "POUR LES AGENCES IMMOBILIÈRES",
+          "title": "L'endroit d'où travaille votre agence.",
+          "subtitle": "Biens, demandes, visites, contrats et le site qui les porte, dans un espace de travail où votre équipe entre chaque matin.",
+          "body": null,
+          "actionLabel": "Commencer un essai",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      },
+      {
+        "id": "21e308ae-a360-40fd-bee5-fc2589b8d932",
+        "key": "holds",
+        "kind": "offering",
+        "sortOrder": 1,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Ce que contient l'espace de travail",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "de0e679d-309b-4e09-a255-d48ff5f7f712",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Biens et projets",
+              "body": "Biens et projets sur plan avec leurs photographies, plans, prix et statut, publiés sur votre propre site au moment où vous les enregistrez.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "3a9bb206-49be-485a-a4d3-4494ed46c2f9",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Demandes",
+              "body": "Chaque demande venue du site, des portails et du téléphone arrive au même endroit avec le bien dont elle vient, et appartient à un conseiller nommé.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "7ed9e7bf-e9b6-45fc-8994-f227696b262c",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Visites",
+              "body": "Le visiteur choisit une heure dans le calendrier du conseiller. La réservation apparaît dans l'espace de travail et dans l'agenda du conseiller.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0a6a3d0b-12b1-43ff-85d2-20a96cd9dc0f",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Contrats",
+              "body": "Le document lui-même : les deux parties, les montants, les conditions de paiement et les dates, dans votre propre texte, imprimé en copie figée ou en PDF.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "6e6a8bfd-e744-4f9c-a3fe-51b68212393e",
+        "key": "who",
+        "kind": "richtext",
+        "sortOrder": 2,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Pour qui c'est",
+          "subtitle": "Des agences qui vendent dans le haut du marché en Égypte, aux Émirats et dans le Golfe. Le propriétaire signe, le directeur commercial tient le desk, les conseillers travaillent les demandes et le marketing publie le site.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e549f0d8-82fc-48b4-ac27-069fd35a7760",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Propriétaire",
+              "body": "Voit les chiffres et décide qui peut faire quoi.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "91bb0396-05da-45a2-81e9-8d6f0e914b03",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Directeur commercial",
+              "body": "Tient le desk et le suivi.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "f4e4319e-043f-4e30-bb5a-5e6fed8a637e",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Conseiller",
+              "body": "Travaille les demandes qui lui appartiennent.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "489a12ea-3282-4889-8c54-00a76c7b459e",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Marketing",
+              "body": "Publie le site et les biens.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "d6a8b021-1f4b-4cc1-a076-aacd91f1e673",
+        "key": "day",
+        "kind": "stats",
+        "sortOrder": 3,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Une journée avec elle",
+          "subtitle": null,
+          "body": null,
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "fc32559b-f097-43f5-bb81-7d21aa523541",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Matin",
+              "body": "Les demandes de la nuit attendent, chacune déjà liée à un bien et à un conseiller.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "0713deea-7cad-461c-a2dd-72f2be9b2830",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Midi",
+              "body": "Un nouveau bien monte avec ses photographies ; il est sur le site avant que le photographe ne parte.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "a19b945c-c97a-4e8f-9f6d-78b0f71497e8",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Après-midi",
+              "body": "Une visite se réserve dans le calendrier d'un conseiller depuis le site, et se confirme.",
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "aa2cf1e1-738e-47c6-a80a-6c6f0a2707f9",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Soir",
+              "body": "Le propriétaire lit la journée : ce qui est entré, ce qui a été répondu, ce qui reste ouvert.",
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "95979d84-5049-415a-bcfe-3a1af45d548c",
+        "key": "evidence",
+        "kind": "richtext",
+        "sortOrder": 4,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "À quoi ressemble le desk",
+          "subtitle": "L'écran des demandes d'un espace de travail : chacune avec le bien dont elle vient, le conseiller qui la porte et son état.",
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": []
+      },
+      {
+        "id": "5e1c751e-419b-42d5-b7ae-2bab59525aa3",
+        "key": "gate-gets",
+        "kind": "richtext",
+        "sortOrder": 5,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Ce qu'une agence reçoit",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "6806807c-1c85-4b7f-9654-fb655fa28238",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Biens et projets avec leurs médias, sur votre propre site",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "4f0ba46f-129b-47e1-8af4-881b0df4e189",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Des demandes qui atteignent un conseiller nommé",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "993d6242-6025-4ee7-ad81-d24d6d46b736",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Des visites réservées en ligne, dans le calendrier du conseiller",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "ba86bcab-abe0-48d8-800b-e878894142e4",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Contrats : le registre, votre propre texte, une copie figée par impression et un PDF",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "07fdde36-75ab-47c1-aa46-bd397a454655",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Des rapports sur ce que l'équipe a fait de ce qui est entré",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "43c1fdd6-6960-4256-8530-9c4d8ee5ac8b",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Cinq langues, l'arabe de droite à gauche",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "634e013d-bdff-4e58-bbeb-48eab584192e",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Un site public pour l'espace de travail, à sa propre adresse",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "abac8933-2f7d-4634-8a28-9b0a39938c9a",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "Une équipe avec des rôles et des permissions",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "78343621-6af3-4d36-bf44-e764e53af37f",
+        "key": "gate-nots",
+        "kind": "richtext",
+        "sortOrder": 6,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Ce qu'il ne fait pas",
+          "subtitle": null,
+          "body": "",
+          "actionLabel": null,
+          "actionUrl": null
+        },
+        "items": [
+          {
+            "id": "e1d9f29a-a914-46b1-abf2-da84d565e53a",
+            "sortOrder": 0,
+            "media": {},
+            "text": {
+              "title": "Réservations ou blocages d'un bien",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "6358f120-0256-4b7a-aba6-b2b124aa75a1",
+            "sortOrder": 1,
+            "media": {},
+            "text": {
+              "title": "Offres et contre-offres",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "e6e01c71-623f-4e8a-8e31-e499f37d1cea",
+            "sortOrder": 2,
+            "media": {},
+            "text": {
+              "title": "Commission, versements ou comptabilité",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "2560cfd0-da84-4b64-9838-8ce5a7a95485",
+            "sortOrder": 3,
+            "media": {},
+            "text": {
+              "title": "Location et gestion des baux",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "b8758afe-d3a9-4eae-a9a2-55be9e4b25eb",
+            "sortOrder": 4,
+            "media": {},
+            "text": {
+              "title": "Un coffre de documents au-delà du papier du contrat",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "59a7d48c-12a7-4558-b868-f61bf00d4e17",
+            "sortOrder": 5,
+            "media": {},
+            "text": {
+              "title": "Historique d'activité des prospects et détection des doublons",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "d5c3e255-4680-4425-b52b-3ce606891833",
+            "sortOrder": 6,
+            "media": {},
+            "text": {
+              "title": "Publication sur les portails et un desk WhatsApp dans l'application",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          },
+          {
+            "id": "c382afa9-7470-4ded-9a3f-37a15beeaa31",
+            "sortOrder": 7,
+            "media": {},
+            "text": {
+              "title": "Un lien mot de passe oublié : changer de mot de passe demande d'être connecté",
+              "body": null,
+              "label": null,
+              "value": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "c0355d30-4494-474b-91eb-cde1d7b0a45a",
+        "key": "close",
+        "kind": "cta",
+        "sortOrder": 8,
+        "media": {},
+        "text": {
+          "eyebrow": "",
+          "title": "Commencez par votre propre espace de travail",
+          "subtitle": "Publiez un bien, recevez une demande et imprimez un contrat avant de décider quoi que ce soit.",
+          "body": "",
+          "actionLabel": "",
+          "actionUrl": "/signup"
+        },
+        "items": []
+      }
+    ]
+  }
+}

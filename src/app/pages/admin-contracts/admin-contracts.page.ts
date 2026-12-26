@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { describeApiError } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { ContractStatus, ContractSummary } from '../../core/models';
@@ -119,8 +120,10 @@ export class AdminContractsPage implements OnInit {
     try {
       if (!this.auth.user()) await this.auth.restore();
       this.rows.set(await firstValueFrom(this.api.get<ContractSummary[]>('/api/admin/contracts')));
-    } catch {
-      this.error.set(this.t('contracts.loadFailed', 'The contracts did not load. Refresh the page.'));
+    } catch (failure) {
+      // A refusal is not a failure: telling somebody the screen did not load sends them to refresh a page that will
+      // never load for them. describeApiError answers a 403 with what it actually is.
+      this.error.set(describeApiError(failure, this.t.bind(this)));
     } finally {
       this.ready.set(true);
     }
