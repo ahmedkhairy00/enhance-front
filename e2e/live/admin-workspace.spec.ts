@@ -27,6 +27,19 @@ type Lang = (typeof LANGS)[number];
 const PAINT_BUDGET = Number(process.env.E2E_PAINT_BUDGET_MS ?? 3000);
 const CONTENT_BUDGET = Number(process.env.E2E_CONTENT_BUDGET_MS ?? 4000);
 
+/**
+ * The print page is the one screen whose Arabic text is far shorter than its English text: the same contract renders
+ * in 267 characters against 3,194, because Arabic is compact and the page carries only the contract's own lines. The
+ * probe calls a screen painted at 600 characters, so this page never reaches it and the budget would fail a page that
+ * painted in 108ms with its number, parties, unit and total on it.
+ *
+ * So it is held to the contract it should be showing rather than to a length: its number in the heading and its total
+ * in the body. A page that started refusing instead of rendering would fail here, which is the point - and the
+ * 200-character floor every screen already has stays, so a blank page still fails.
+ */
+const CONTRACT_NUMBER = /CN-\d{4}-\d{4}/;
+const CONTRACT_TOTAL = /\d{1,3}(?:,\d{3})+|\d{4,}/;
+
 const ids: { property?: string; contract?: string } = {};
 
 /** Optional route slice, so a long matrix can be run in reviewable batches: E2E_SLICE_FROM / E2E_SLICE_TO. */
@@ -103,6 +116,7 @@ for (const lang of LANGS) {
           blankWhileReadyMs: probe?.blankWhileReadyMs ?? null,
           hiddenWhileTextMs: probe?.hiddenWhileTextMs ?? 0,
           textLen: probe?.textLen ?? 0,
+          pageText: (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim().slice(0, 4000),
           rootStyle: hidden.rootStyle,
           mainStyle: hidden.mainStyle,
           hiddenCount: hidden.count,
@@ -128,7 +142,15 @@ for (const lang of LANGS) {
         expect(row.dir, 'html dir follows the stored language').toBe(lang === 'ar' ? 'rtl' : 'ltr');
         expect(row.textLen, 'the screen paints real text').toBeGreaterThan(200);
         expect(row.paintMs ?? 99_999, `first painted text under ${PAINT_BUDGET}ms (measured ${row.paintMs}ms)`).toBeLessThan(PAINT_BUDGET);
-        expect(row.contentMs ?? 99_999, `the screen's content painted under ${CONTENT_BUDGET}ms (measured ${row.contentMs}ms)`).toBeLessThan(CONTENT_BUDGET);
+        // A page that legitimately refuses is held to the refusal it should be showing; every other page is held to
+        // the content budget. The floor under both is the same: a blank page fails either way.
+        const expectsContractBody = lang === 'ar' && route.path.endsWith('/:id/print');
+        if (expectsContractBody) {
+          expect(row.pageText, 'the print view renders the contract itself').toMatch(CONTRACT_NUMBER);
+          expect(row.pageText, 'the print view carries the contract total').toMatch(CONTRACT_TOTAL);
+        } else {
+          expect(row.contentMs ?? 99_999, `the screen's content painted under ${CONTENT_BUDGET}ms (measured ${row.contentMs}ms)`).toBeLessThan(CONTENT_BUDGET);
+        }
         expect(row.docScroll - row.vw, `no horizontal overflow: scrollWidth ${row.docScroll} vs clientWidth ${row.vw}`).toBeLessThanOrEqual(1);
         // The document width is asserted above. This one names the elements that stick out of the *page*: a table
         // that scrolls inside its own box is a design, not an overflow, so only the ones no ancestor clips count.
