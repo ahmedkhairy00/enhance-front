@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { Language } from './models';
 import { readStored, writeStored } from './browser';
+import { I18N_DICTIONARIES, PRERENDER_LANGUAGE } from './i18n-dictionaries';
 
 const STORAGE_KEY = 'enhance.lang';
 
@@ -26,6 +27,16 @@ export class LanguageService {
   private readonly api = inject(ApiService);
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+
+  /**
+   * The dictionaries the site ships, present only in the build. A browser has no provider for this and fetches the
+   * files instead; the prerender has no address to fetch against and reads them here. Null in the browser, which is
+   * the answer the page already handles.
+   */
+  private readonly shipped = inject(I18N_DICTIONARIES, { optional: true });
+
+  /** The language this prerender pass writes, present only in the build. Null in the browser. */
+  private readonly prerenderLanguage = inject(PRERENDER_LANGUAGE, { optional: true });
 
   readonly languages = signal<Language[]>(FALLBACK);
   readonly current = signal<string>(this.initialCode());
@@ -96,6 +107,10 @@ export class LanguageService {
     if (cached) return cached;
 
     const read = async (lang: string): Promise<Record<string, string>> => {
+      // A prerender cannot fetch a relative address, and an empty dictionary there is not a smaller page but an
+      // English page wearing another language's lang attribute. The build reads the files, so ask it first.
+      const shipped = this.shipped?.[lang];
+      if (shipped && Object.keys(shipped).length) return shipped;
       try {
         return await firstValueFrom(this.http.get<Record<string, string>>(`/assets/i18n/${lang}.json`));
       } catch {
@@ -111,6 +126,10 @@ export class LanguageService {
   }
 
   private initialCode(): string {
+    // A prerender pass is told which language it is writing. Without this the app has nothing to go on there - no
+    // stored preference and no navigator - so every pass would render the default and the second one would be a
+    // copy of the first with an Arabic lang attribute on it.
+    if (typeof window === 'undefined' && this.prerenderLanguage) return this.prerenderLanguage;
     const stored = readStored(STORAGE_KEY);
     if (stored) return stored;
     const browser = (typeof navigator !== 'undefined' ? navigator.language : '')?.split('-')[0] ?? 'en';
