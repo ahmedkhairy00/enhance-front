@@ -27,7 +27,7 @@ interface Draft {
 }
 
 const blank = (): Draft => ({
-  title: '', description: '', type: 'Apartment', status: 'draft', price: '', currency: 'EGP',
+  title: '', description: '', type: 'apartment', status: 'draft', price: '', currency: 'EGP',
   bedrooms: '0', bathrooms: '0', areaSqm: '', parkingSpaces: '', floor: '',
   city: '', district: '', address: '', latitude: '', longitude: '',
   projectId: '', agentId: '', isPublished: false, isFeatured: false, slug: '',
@@ -85,21 +85,21 @@ const blank = (): Draft => ({
                 [value]="form().description" (valueChange)="set('description', $event)" />
               <label class="pick">
                 <span>{{ t('propEdit.type', 'Type') }}</span>
-                <select id="type" [value]="form().type" (change)="set('type', $any($event.target).value)">
-                  @for (option of types; track option) { <option [value]="option">{{ typeLabel(option) }}</option> }
+                <select id="type" (change)="set('type', $any($event.target).value)">
+                  @for (option of types; track option) { <option [value]="option.toLowerCase()" [selected]="option.toLowerCase() === form().type">{{ typeLabel(option) }}</option> }
                 </select>
               </label>
               <label class="pick">
                 <span>{{ t('propEdit.status', 'Status') }}</span>
-                <select id="status" [value]="form().status" (change)="set('status', $any($event.target).value)">
-                  @for (option of statuses; track option) { <option [value]="option">{{ statusLabel(option) }}</option> }
+                <select id="status" (change)="set('status', $any($event.target).value)">
+                  @for (option of statuses; track option) { <option [value]="option" [selected]="option === form().status">{{ statusLabel(option) }}</option> }
                 </select>
               </label>
               <label class="pick">
                 <span>{{ t('propEdit.category', 'Category') }}</span>
-                <select id="category" [value]="form().category" (change)="set('category', $any($event.target).value)">
-                  <option value="">{{ t('propEdit.categoryNone', 'Not set') }}</option>
-                  @for (option of categories; track option) { <option [value]="option">{{ categoryLabel(option) }}</option> }
+                <select id="category" (change)="set('category', $any($event.target).value)">
+                  <option value="" [selected]="!form().category">{{ t('propEdit.categoryNone', 'Not set') }}</option>
+                  @for (option of categories; track option) { <option [value]="option" [selected]="option === form().category">{{ categoryLabel(option) }}</option> }
                 </select>
               </label>
             </div>
@@ -113,8 +113,8 @@ const blank = (): Draft => ({
                 [value]="form().price" [error]="errors()['price']" (valueChange)="set('price', $event)" />
               <label class="pick">
                 <span>{{ t('propEdit.currency', 'Currency') }}</span>
-                <select id="currency" [value]="form().currency" (change)="set('currency', $any($event.target).value)">
-                  @for (option of currencies; track option) { <option [value]="option">{{ option }}</option> }
+                <select id="currency" (change)="set('currency', $any($event.target).value)">
+                  @for (option of currencies; track option) { <option [value]="option" [selected]="option === form().currency">{{ option }}</option> }
                 </select>
               </label>
             </div>
@@ -688,7 +688,7 @@ export class AdminPropertyEditorPage implements OnInit {
     this.form.set({
       title: property.title ?? '',
       description: property.description ?? '',
-      type: this.typeLabel(property.type),
+      type: (property.type ?? '').toLowerCase(),
       status: property.status,
       price: String(property.price ?? ''),
       currency: property.currency || 'EGP',
