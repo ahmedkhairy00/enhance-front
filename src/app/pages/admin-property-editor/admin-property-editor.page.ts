@@ -13,6 +13,7 @@ import {
   PropertyDetail, PropertyUpsert, UNIT_CATEGORIES} from '../../core/models';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
+import { NxTranslations, TranslationField } from '../../shared/nx-translations/nx-translations';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
 
@@ -41,7 +42,7 @@ const blank = (): Draft => ({
  */
 @Component({
   selector: 'app-admin-property-editor',
-  imports: [FormsModule, RouterLink, NxField, NxButton, NxConfirm],
+  imports: [FormsModule, RouterLink, NxField, NxButton, NxConfirm, NxTranslations],
   template: `
     <div class="page" #host>
       <header class="head">
@@ -291,6 +292,10 @@ const blank = (): Draft => ({
             }
           </div>
         </form>
+
+        <!-- The record's own title and description stay on the form above; this is the second reading in each
+             other language, shown beside them so nobody mistakes a translation for their own field. -->
+        <nx-translations namespace="property" [entityKey]="propertyId()" [fields]="translationFields()" />
       }
     </div>
 
@@ -345,6 +350,12 @@ export class AdminPropertyEditorPage implements OnInit {
   readonly bannerTone = signal<'ok' | 'bad'>('ok');
   readonly errors = signal<Record<string, string | null>>({});
   readonly form = signal<Draft>(blank());
+
+  /** What the panel offers to translate, each with the unit's own text as the reference. */
+  readonly translationFields = computed<TranslationField[]>(() => [
+    { name: 'title', label: this.t('propEdit.title', 'Title'), stored: this.form().title },
+    { name: 'description', label: this.t('propEdit.description', 'Description'), stored: this.form().description }
+  ]);
   readonly projects = signal<ProjectAdmin[]>([]);
   readonly agents = signal<AdminUser[]>([]);
   /** Whether this person may read the people list at all; without it the agent field is read-only, not empty. */

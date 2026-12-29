@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 import { describeApiError } from '../../core/api-error';
 import { UploadService } from '../../core/upload.service';
 import { NxField } from '../../shared/nx-field/nx-field';
+import { NxTranslations, TranslationField } from '../../shared/nx-translations/nx-translations';
 import { focusFirstInvalid } from '../../core/focus';
 import { ThemeService } from '../../core/theme.service';
 import { NxButton } from '../../shared/nx-button/nx-button';
@@ -64,7 +65,7 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
 
 @Component({
   selector: 'app-admin-backoffice',
-  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload, NxTableCards, NxConfirm],
+  imports: [MediaUrlPipe, ReactiveFormsModule, DatePipe, DecimalPipe, RouterLink, NxField, NxButton, NxBadge, NxAvatar, NxBrand, NxMediaUpload, NxTableCards, NxConfirm, NxTranslations],
   template: `
     <div class="container page">
       <header class="top">
@@ -315,6 +316,12 @@ const SERVER_MESSAGE_CODES: Record<string, string> = {
                 {{ editingProject() ? t('admin.saveProject', 'Save project') : t('admin.createProject', 'Create project') }}
               </nx-button>
             </form>
+
+            <!-- Only once the project exists: a translation is keyed by its id. The project's own name and
+                 description stay in the form above, so a translation is never mistaken for the record itself. -->
+            @if (editingProject()) {
+              <nx-translations namespace="project" [entityKey]="editingProject()" [fields]="projectTranslationFields()" />
+            }
           }
           <ul class="approval-list">
             @for (p of visibleProjects(); track p.id) {
@@ -1341,6 +1348,12 @@ export class AdminBackofficePage implements OnInit {
     const id = this.filterDeveloper();
     return id ? this.projects().filter(p => p.developerId === id) : this.projects();
   });
+  /** What the panel offers to translate, each with the project's own text as the reference. */
+  readonly projectTranslationFields = computed<TranslationField[]>(() => [
+    { name: 'name', label: this.t('admin.name', 'Name'), stored: this.projectForm.value.name ?? '' },
+    { name: 'description', label: this.t('admin.description', 'Description'), stored: this.projectForm.value.description ?? '' }
+  ]);
+
   readonly projectForm = this.fb.group({
     name: [''], slug: [''], city: [''], district: [''], developer: [''], developerId: [''], description: [''],
     completionDate: [''], status: ['selling'], approvalReference: [''], approvalAuthority: [''],
