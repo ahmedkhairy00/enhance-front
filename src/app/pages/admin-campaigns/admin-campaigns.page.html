@@ -264,13 +264,14 @@
           <div class="fields">
             <label class="field">
               <span>{{ t('campaigns.group', 'Group') }}</span>
+              <!-- Only the audiences the server will accept for this person: the list comes from the API, so the
+                   screen cannot offer a choice that ends in a refusal. -->
               <select [value]="audience()" (change)="audience.set(value($event))">
-                <option value="everyone" [selected]="audience() === 'everyone'">{{ t('campaigns.audienceEveryone', 'Everyone') }} ({{ audiences()?.everyone ?? 0 }})</option>
-                <option value="users" [selected]="audience() === 'users'">{{ t('campaigns.audienceUsers', 'Staff') }} ({{ audiences()?.users ?? 0 }})</option>
-                <option value="leads" [selected]="audience() === 'leads'">{{ t('campaigns.audienceLeads', 'People who enquired') }} ({{ audiences()?.leads ?? 0 }})</option>
-                <option value="vip" [selected]="audience() === 'vip'">{{ t('campaigns.audienceVip', 'VIP list') }} ({{ audiences()?.vips ?? 0 }})</option>
-                <option value="role" [selected]="audience() === 'role'">{{ t('campaigns.audienceRole', 'One role') }}</option>
-                <option value="custom" [selected]="audience() === 'custom'">{{ t('campaigns.audienceCustom', 'Addresses typed here') }}</option>
+                @for (choice of audienceChoices(); track choice.value) {
+                  <option [value]="choice.value" [selected]="audience() === choice.value">
+                    {{ audienceLabel(choice) }}@if (choice.count !== null) { ({{ choice.count }}) }
+                  </option>
+                }
               </select>
             </label>
 

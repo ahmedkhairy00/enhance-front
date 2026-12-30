@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
@@ -37,7 +37,16 @@ interface Audiences {
   vips: number;
   /** True when the caller runs the workspace, so he is the one who chooses the teams a campaign is addressed to. */
   canTargetTeams: boolean;
+  /**
+   * The audiences this caller may choose, in the server's own words. The composer used to offer all six to
+   * everybody while the server refused four of them to a broker at create, at send and again at resolution - four
+   * choices that could only end in a refusal.
+   */
+  allowedAudiences: string[];
 }
+
+/** One audience the composer may offer, with its label key and the count the server gave it. */
+interface AudienceChoice { value: string; label: string; count: number | null }
 /** A team this workspace works in, as the target picker lists it. */
 interface TeamOption { id: string; name: string; memberCount: number }
 interface PreviewDto { html: string; text: string; blockCount: number; sizeBytes: number }
@@ -98,6 +107,49 @@ export class AdminCampaignsPage implements OnInit {
   readonly audienceRole = signal('');
   readonly customRecipients = signal('');
   readonly audiences = signal<Audiences | null>(null);
+
+  /**
+   * The audiences this person may actually address, from the server's own list. The six were hardcoded before, so a
+   * broker was offered Everyone, Staff, One role and typed addresses while the server refused all four at create, at
+   * send and again at resolution - a dead end rather than a leak, but still a screen offering what it withholds.
+   *
+   * A response with no list (an older API, or a role the server says may compose nothing) falls back to the full set,
+   * because hiding every choice would leave the composer unusable rather than honest.
+   */
+  // Opening a campaign whose audience this person may not address must not leave the picker on a value the server
+  // would refuse: it moves to the first audience they may use.
+  private readonly keepAudienceAllowed = effect(() => {
+    const choices = this.audienceChoices();
+    if (!choices.length) return;
+    if (!choices.some(choice => choice.value === this.audience())) this.audience.set(choices[0].value);
+  });
+
+  readonly audienceChoices = computed<AudienceChoice[]>(() => {
+    const data = this.audiences();
+    const allowed = data?.allowedAudiences?.length ? new Set(data.allowedAudiences) : null;
+    const all: AudienceChoice[] = [
+      { value: 'everyone', label: 'campaigns.audienceEveryone', count: data?.everyone ?? 0 },
+      { value: 'users', label: 'campaigns.audienceUsers', count: data?.users ?? 0 },
+      { value: 'leads', label: 'campaigns.audienceLeads', count: data?.leads ?? 0 },
+      { value: 'vip', label: 'campaigns.audienceVip', count: data?.vips ?? 0 },
+      { value: 'role', label: 'campaigns.audienceRole', count: null },
+      { value: 'custom', label: 'campaigns.audienceCustom', count: null }
+    ];
+    return allowed ? all.filter(choice => allowed.has(choice.value)) : all;
+  });
+
+  audienceLabel(choice: AudienceChoice): string {
+    const labels: Record<string, [string, string]> = {
+      everyone: ['campaigns.audienceEveryone', 'Everyone'],
+      users: ['campaigns.audienceUsers', 'Staff'],
+      leads: ['campaigns.audienceLeads', 'People who enquired'],
+      vip: ['campaigns.audienceVip', 'VIP list'],
+      role: ['campaigns.audienceRole', 'One role'],
+      custom: ['campaigns.audienceCustom', 'Addresses typed here']
+    };
+    const [key, fallback] = labels[choice.value] ?? ['campaigns.audience', choice.value];
+    return this.t(key, fallback);
+  }
   /** The teams this workspace works in. Empty for anyone who does not run the workspace, who picks no target. */
   readonly teams = signal<TeamOption[]>([]);
   /** The teams this campaign is addressed to. Empty is the whole workspace, which is what a campaign always meant. */
@@ -187,7 +239,8 @@ export class AdminCampaignsPage implements OnInit {
   /** The teams a saved campaign is addressed to, in one line for the list. */
   rowTarget(row: CampaignRow): string {
     const names = row.teamNames ?? [];
-    return names.length ? names.join(' · ') : this.t('campaigns.wholeWorkspace', 'The whole workspace');
+    if (names.length) return names.join(' · ');
+    return this.t('campaigns.wholeWorkspace', 'The whole workspace');
   }
 
   /** What the campaign is addressed to, in the words the picker uses. */
@@ -195,7 +248,13 @@ export class AdminCampaignsPage implements OnInit {
     const names = this.targetTeams()
       .map(id => this.teams().find(team => team.id === id)?.name)
       .filter((name): name is string => !!name);
-    return names.length ? names.join(' · ') : this.t('campaigns.wholeWorkspace', 'The whole workspace');
+    if (names.length) return names.join(' · ');
+    // The line under the picker says who the send reaches. A person who cannot target teams does not reach the whole
+    // workspace: the server resolves the audience inside their own book, so the sentence has to say that rather than
+    // repeating a scope they were never given.
+    return this.audiences()?.canTargetTeams
+      ? this.t('campaigns.wholeWorkspace', 'The whole workspace')
+      : this.t('campaigns.ownBook', 'Your own clients');
   }
 
   private async loadProperties(): Promise<void> {
