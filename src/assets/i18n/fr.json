@@ -762,6 +762,7 @@
   "pageEditor.importTitle": "Importer une page",
   "pageEditor.itemLink": "Où mène cet élément",
   "pageEditor.itemLinkHint": "Facultatif. Un visiteur qui choisit cet élément arrive ici.",
+  "pageEditor.savedDesign": "Enregistré. La page d'accueil affiche toujours la page conçue tant que celle-ci ne contient pas les nouveaux blocs.",
   "platform.active": "Actif",
   "platform.campaigns": "Campagnes",
   "platform.cancel": "Annuler",

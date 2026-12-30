@@ -762,6 +762,7 @@
   "pageEditor.importTitle": "Eine Seite importieren",
   "pageEditor.itemLink": "Wohin dieser Eintrag führt",
   "pageEditor.itemLinkHint": "Optional. Wer diesen Eintrag wählt, landet hier.",
+  "pageEditor.savedDesign": "Gespeichert. Die Startseite zeigt weiterhin die gestaltete Seite, bis diese Seite die neuen Blöcke enthält.",
   "platform.active": "Aktiv",
   "platform.campaigns": "Kampagnen",
   "platform.cancel": "Abbrechen",

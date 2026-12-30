@@ -762,6 +762,7 @@
   "pageEditor.importTitle": "استيراد صفحة",
   "pageEditor.itemLink": "إلى أين يؤدي هذا العنصر",
   "pageEditor.itemLinkHint": "اختياري. الزائر الذي يختار هذا العنصر ينتقل إلى هذا العنوان.",
+  "pageEditor.savedDesign": "تم الحفظ. الصفحة الرئيسية ما زالت تعرض الصفحة المصممة حتى تحمل هذه الصفحة الكتل الجديدة.",
   "platform.active": "نشطة",
   "platform.campaigns": "الحملات",
   "platform.cancel": "إلغاء",

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { LanguageService } from '../../core/language.service';
+import { carriesDesignedBands } from '../../core/platform-page-bands';
 import { PageSaveError, PlatformPageService } from '../../core/platform-page.service';
 import {
   FIELD_LABELS, PAGE_BLOCKS, PageItem, PageMedia, PageSection, PageText, PageWrite, blockFor, emptyMedia
@@ -534,7 +535,11 @@ export class AdminPlatformPageEditorPage {
       this.sections.set(page?.sections?.length ? page.sections : await this.reload());
       this.savedAt.set(page.updatedAt ? `Saved ${new Date(page.updatedAt).toLocaleString()}` : '');
       this.failed.set(false);
-      this.status.set(this.language.t('pageEditor.saved', 'Saved. The page is live.'));
+      // What was written, and whether the reader will see it. A saved page that carries none of the design's own bands
+      // is stored but not rendered - the front page keeps the designed page - so the banner must not say "live".
+      this.status.set(carriesDesignedBands(this.sections())
+        ? this.language.t('pageEditor.saved', 'Saved. The front page shows it.')
+        : this.language.t('pageEditor.savedDesign', 'Saved. The front page still shows the designed page until this page carries the new blocks.'));
     } catch (error) {
       const refusal = error instanceof PageSaveError ? error : null;
       this.failed.set(true);
