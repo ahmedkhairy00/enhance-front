@@ -791,6 +791,7 @@
   "pageEditor.importTitle": "Import a page",
   "pageEditor.itemLink": "Where this item links to",
   "pageEditor.itemLinkHint": "Optional. A visitor who picks this item goes here.",
+  "pageEditor.savedDesign": "Saved. The front page still shows the designed page until this page carries the new blocks.",
   "platform.active": "Active",
   "platform.campaigns": "Campaigns",
   "platform.cancel": "Cancel",

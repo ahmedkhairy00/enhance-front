@@ -685,3 +685,87 @@ html[dir='rtl'] .foot__legal { font-family: var(--font-family-arabic); letter-sp
   .foot { flex-direction: column; gap: var(--space-2); padding-inline: var(--space-4); }
   .foot__legal { margin-inline-start: 0; }
 }
+
+/* ---------- the path down the page ---------- */
+
+/* A hairline under the header that fills as the reader moves. It is the one piece of motion on the page that is not
+   decoration: it tells a reader how far the argument runs before the ask. */
+.progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  z-index: calc(var(--z-header) + 1);
+  pointer-events: none;
+}
+
+.progress__bar {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--color-semantic-text-accent);
+  transition: transform 120ms linear;
+}
+
+html[dir='rtl'] .progress__bar { transform-origin: 100% 50%; }
+
+/* The band's symbol: a shape in the accent, then a rule running toward the picture. The rule is what turns four
+   stacked paragraphs into one line the eye can follow from a symbol to a claim to a screen. */
+.band__mark {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-semantic-text-accent);
+}
+
+.band__icon {
+  inline-size: 28px;
+  block-size: 28px;
+  flex: none;
+}
+
+.band__rule {
+  flex: 1;
+  block-size: var(--border-width-hairline);
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--color-semantic-text-accent) 60%, transparent),
+    transparent);
+}
+
+html[dir='rtl'] .band__rule {
+  background: linear-gradient(to left,
+    color-mix(in srgb, var(--color-semantic-text-accent) 60%, transparent),
+    transparent);
+}
+
+/* The free week's three moves carry a shape each, above the number, so the sequence reads as a path rather than as
+   three paragraphs that happen to be numbered. */
+.week__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block-end: var(--space-4);
+  border: var(--border-width-hairline) solid color-mix(in srgb, var(--color-semantic-text-accent) 45%, transparent);
+  border-radius: var(--radius-full, 999px);
+  color: var(--color-semantic-text-accent);
+}
+
+.week__icon {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* On a phone the journey is a column: the rule under each band's symbol is the thread that keeps it one page. */
+@media (max-width: 899px) {
+  .band__icon { inline-size: 24px; block-size: 24px; }
+  .week__mark { inline-size: 38px; block-size: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__bar { transition: none; }
+}
