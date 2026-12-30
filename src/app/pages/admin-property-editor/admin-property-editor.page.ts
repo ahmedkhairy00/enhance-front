@@ -234,7 +234,7 @@ const blank = (): Draft => ({
 
             @if (isNew()) {
               <label class="upload">
-                <span class="upload__label">{{ t('propEdit.addPhotos', 'Add photographs') }}</span>
+                <span class="upload__label">{{ t('propEdit.addPhotos', 'Add media') }}</span>
                 <input id="photo-files" type="file" accept="image/*" multiple [disabled]="saving()" (change)="chooseNewPhotos($event)" />
               </label>
               <p class="hint">{{ t('propEdit.photosOnCreate', 'They go up as soon as the unit is saved. If one fails, the unit stays saved and the one that failed is named.') }}</p>
@@ -250,7 +250,7 @@ const blank = (): Draft => ({
               }
             } @else {
               <label class="upload">
-                <span class="upload__label">{{ t('propEdit.addPhotos', 'Add photographs') }}</span>
+                <span class="upload__label">{{ t('propEdit.addPhotos', 'Add media') }}</span>
                 <input id="photo-files" type="file" accept="image/*" multiple [disabled]="uploading()" (change)="onFiles($event)" />
               </label>
               @if (uploading()) {
