@@ -887,6 +887,10 @@ export class PlatformHomePage implements OnDestroy {
       snapshotFetchedAt: snapshot.fetchedAt,
       snapshotAgeHours: ageHours,
       snapshotSource: snapshot.source,
+      // The page's own stamp, carried out of the file so the check after the build can ask the API whether the page
+      // has been edited since. Age alone answers the wrong question: a snapshot taken this morning of a page edited
+      // this afternoon is fresh and wrong.
+      pageUpdatedAt: snapshot.page.updatedAt ?? null,
       stale: ageHours === null || ageHours > SNAPSHOT_STALE_HOURS,
       at: new Date().toISOString()
     };

@@ -85,13 +85,42 @@ const STALE_HOURS = 24 * 7;
 if (status.status === 'snapshot' && typeof status.snapshotAgeHours === 'number') {
   status.stale = status.snapshotAgeHours > STALE_HOURS;
 }
+
+// Age is only half of it. A snapshot taken this morning of a page the operator edited this afternoon is fresh and
+// wrong, so the page's own stamp is compared with the live one when the build host can reach the API. Two conditions,
+// either one warns: the fetch is a week old, or the page has been edited since the fetch. Neither alone catches both.
+if (status.status === 'snapshot' && status.snapshotSource && status.pageUpdatedAt) {
+  try {
+    const response = await fetch(status.snapshotSource, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) throw new Error(`${response.status}`);
+    const live = (await response.json())?.updatedAt ?? null;
+    const liveAt = live ? Date.parse(live) : NaN;
+    const snapshotAt = Date.parse(status.pageUpdatedAt);
+    status.livePageUpdatedAt = live;
+    status.pageEditedSinceSnapshot = Number.isFinite(liveAt) && Number.isFinite(snapshotAt) && liveAt > snapshotAt;
+    if (status.pageEditedSinceSnapshot) status.stale = true;
+  } catch (error) {
+    // A build host that cannot reach the API is the reason snapshots exist. Not knowing is not a failure; it is
+    // recorded so the answer to "was drift checked?" is in the file rather than assumed.
+    status.pageDriftChecked = false;
+    status.pageDriftReason = error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'the API did not answer in 6s' : String(error?.message ?? error);
+  }
+}
 writeFileSync(join(out, 'prerender-status.json'), JSON.stringify(status, null, 2) + '\n');
 const age = (hours) => (typeof hours !== 'number' ? 'an unreadable date'
   : hours < 1 ? `${Math.round(hours * 60)} minutes` : hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`);
 if (status.status === 'snapshot') {
   console.log(`prerendered content: the page came from the committed snapshot (${status.lang ?? 'en'}), fetched ${age(status.snapshotAgeHours)} ago at ${status.snapshotFetchedAt}.`);
-  if (status.stale) {
+  if (status.pageEditedSinceSnapshot) {
+    console.warn(`prerendered content: the page has been edited since this snapshot was taken - the live page says ${status.livePageUpdatedAt}, the snapshot carries ${status.pageUpdatedAt}. The prerendered HTML is the older words. Run npm run snapshot:page before this build ships.`);
+  } else if (status.stale) {
     console.warn(`prerendered content: that snapshot is ${age(status.snapshotAgeHours)} old. The HTML is the operator's page, not the designed one, so it is right to ship - but if the page has changed since, run npm run snapshot:page.`);
+  }
+  if (status.pageDriftChecked === false) {
+    console.warn(`prerendered content: drift was not checked (${status.pageDriftReason}). Only the age of the fetch was measured, so a page edited since the snapshot would not be caught by this build.`);
   }
   console.log(`  written to ${join(out, 'prerender-status.json')} and served at /prerender-status.json`);
 } else if (status.status !== 'ok') {
