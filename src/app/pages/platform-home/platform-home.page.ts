@@ -15,6 +15,13 @@ import { PAGE_SNAPSHOTS, PageSnapshot, describeAge, snapshotAgeHours } from '../
 import { PLATFORM_SLIDES, PLATFORM_SLIDE_SECONDS } from './platform-home.content';
 
 /** The order this page renders when nothing has been saved: the order it was designed in. */
+/**
+ * The bands this design lays out itself. A saved page that carries none of them was saved before the design existed:
+ * rendered as saved it hands the reader a list of plain blocks with no product screenshots, which is the page this
+ * work replaces. The design renders instead and the record is left untouched - the operator's words still win wherever
+ * a block key matches, and the first save from the console is what replaces the design with their own page.
+ */
+const DESIGNED_BANDS = new Set(['statement', 'catalogue', 'enquiries', 'diary', 'papers', 'price']);
 const BUILT_IN_ORDER = ['hero', 'statement', 'catalogue', 'enquiries', 'diary', 'papers', 'who', 'price', 'gate-nots', 'close'];
 
 /**
@@ -567,6 +574,12 @@ export class PlatformHomePage implements OnDestroy {
    * block then falls back to the words this file carries, so the page is whole either way.
    */
   readonly page = signal<PublicPage | null>(null);
+
+  /** The page the design can lay out, or nothing when the saved one predates it. */
+  private applyPage(page: PublicPage | null): void {
+    if (!page?.sections?.length) return;
+    this.page.set(page.sections.some(section => DESIGNED_BANDS.has(section.key)) ? page : null);
+  }
   /** The blocks this page renders, in the order the operator put them. The built-in order when nothing is saved. */
   /**
    * Which layout a block gets. The console creates a block under the kind the API offers it, so a block made as a
@@ -795,7 +808,7 @@ export class PlatformHomePage implements OnDestroy {
     try {
       if (!prerendering) {
         const page = await Promise.race([this.pages.readPublic(this.language.current()), within(2_000, () => null)]);
-        if (page?.sections?.length) this.page.set(page);
+        if (page?.sections?.length) this.applyPage(page);
         return;
       }
       // The committed snapshot first. It is what makes this build independent of a network it does not control, and
@@ -805,7 +818,7 @@ export class PlatformHomePage implements OnDestroy {
       const lang = this.language.current();
       const snapshot = this.snapshots?.[lang];
       if (snapshot?.page?.sections?.length) {
-        this.page.set(snapshot.page);
+        this.applyPage(snapshot.page);
         this.reportSnapshot(lang, snapshot);
         return;
       }
@@ -818,7 +831,7 @@ export class PlatformHomePage implements OnDestroy {
           ]);
           // An answer that carries no sections is still an answer: the platform has saved nothing yet, and the
           // designed page is the correct page.
-          if (page?.sections?.length) this.page.set(page);
+          if (page?.sections?.length) this.applyPage(page);
           this.reportLiveRead(lang, page?.sections?.length ?? 0);
           return;
         } catch (error) {
