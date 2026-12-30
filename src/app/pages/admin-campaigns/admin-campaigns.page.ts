@@ -239,7 +239,8 @@ export class AdminCampaignsPage implements OnInit {
   /** The teams a saved campaign is addressed to, in one line for the list. */
   rowTarget(row: CampaignRow): string {
     const names = row.teamNames ?? [];
-    return names.length ? names.join(' · ') : this.t('campaigns.wholeWorkspace', 'The whole workspace');
+    if (names.length) return names.join(' · ');
+    return this.t('campaigns.wholeWorkspace', 'The whole workspace');
   }
 
   /** What the campaign is addressed to, in the words the picker uses. */
@@ -247,7 +248,13 @@ export class AdminCampaignsPage implements OnInit {
     const names = this.targetTeams()
       .map(id => this.teams().find(team => team.id === id)?.name)
       .filter((name): name is string => !!name);
-    return names.length ? names.join(' · ') : this.t('campaigns.wholeWorkspace', 'The whole workspace');
+    if (names.length) return names.join(' · ');
+    // The line under the picker says who the send reaches. A person who cannot target teams does not reach the whole
+    // workspace: the server resolves the audience inside their own book, so the sentence has to say that rather than
+    // repeating a scope they were never given.
+    return this.audiences()?.canTargetTeams
+      ? this.t('campaigns.wholeWorkspace', 'The whole workspace')
+      : this.t('campaigns.ownBook', 'Your own clients');
   }
 
   private async loadProperties(): Promise<void> {
