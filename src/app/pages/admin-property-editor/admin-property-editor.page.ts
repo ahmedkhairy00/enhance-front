@@ -229,8 +229,8 @@ const blank = (): Draft => ({
           </section>
 
           <section class="panel" id="photo-section">
-            <h2 class="type-h3">{{ t('propEdit.photos', 'Photographs') }}</h2>
-            <p class="hint">{{ t('propEdit.photosHint', 'The first photograph is the cover. Each image is compressed in the browser, then stored in several sizes. A walkthrough video plays here and on the unit page.') }}</p>
+            <h2 class="type-h3">{{ t('propEdit.photos', 'Photographs and walkthroughs') }}</h2>
+            <p class="hint">{{ t('propEdit.photosHint', 'Photographs and video both live here. The first photograph is the cover - a video cannot be one, because a cover is the picture a card shows.') }}</p>
 
             @if (isNew()) {
               <label class="upload">
@@ -269,9 +269,17 @@ const blank = (): Draft => ({
                         @if (failedVideos().has(photo.id)) {
                           <p class="media__failed">{{ t('propEdit.videoUnplayable', 'This video cannot be played. Remove it and add it again.') }}</p>
                         } @else {
-                          <video class="media__image" [src]="mediaUrlOf(photo.url)" preload="metadata" muted playsinline
-                                 [attr.poster]="photo.posterUrl ? mediaUrlOf(photo.posterUrl) : null"
-                                 (error)="videoFailed(photo.id)"></video>
+                          <div class="media__video">
+                            <video class="media__image" [src]="mediaUrlOf(photo.url)" preload="metadata" muted playsinline
+                                   [attr.poster]="photo.posterUrl ? mediaUrlOf(photo.posterUrl) : null"
+                                   (error)="videoFailed(photo.id)"></video>
+                            <!-- A video with no poster is a dark rectangle: a play mark and the length are what tell a
+                                 person they attached a walkthrough rather than an empty image. -->
+                            <span class="media__play" aria-hidden="true">▶</span>
+                            @if (durationOf(photo)) {
+                              <span class="media__duration">{{ durationOf(photo) }}</span>
+                            }
+                          </div>
                         }
                       } @else {
                         <img class="media__image" [src]="thumb(photo)" [alt]="t('admin.photo', 'Photo')" loading="lazy" />
@@ -505,6 +513,14 @@ export class AdminPropertyEditorPage implements OnInit {
 
   videoFailed(id: string): void {
     this.failedVideos.set(new Set([...this.failedVideos(), id]));
+  }
+
+  /** The length of a walkthrough, as a person reads it: 1:05, not 65 seconds. */
+  durationOf(photo: Media): string {
+    const seconds = Math.round(photo.durationSeconds ?? 0);
+    if (!seconds) return '';
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
   mediaUrlOf(url: string | null): string {
