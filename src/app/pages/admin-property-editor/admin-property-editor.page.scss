@@ -179,3 +179,7 @@ html[dir='rtl'] .media__cover { font-family: var(--font-family-arabic); letter-s
   .page { padding-inline: var(--space-8); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+// A video that will not play says so in the tile rather than showing a broken frame.
+.media__failed { margin: 0; padding: var(--space-3); font-size: var(--font-small); border: var(--border-width-hairline) dashed var(--color-semantic-border);
+  border-radius: var(--radius-sm); color: var(--color-semantic-text-muted); }

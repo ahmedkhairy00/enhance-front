@@ -230,7 +230,7 @@ const blank = (): Draft => ({
 
           <section class="panel" id="photo-section">
             <h2 class="type-h3">{{ t('propEdit.photos', 'Photographs') }}</h2>
-            <p class="hint">{{ t('propEdit.photosHint', 'The first photograph is the cover. Each image is compressed in the browser, then stored in several sizes.') }}</p>
+            <p class="hint">{{ t('propEdit.photosHint', 'The first photograph is the cover. Each image is compressed in the browser, then stored in several sizes. A walkthrough video plays here and on the unit page.') }}</p>
 
             @if (isNew()) {
               <label class="upload">
@@ -262,12 +262,26 @@ const blank = (): Draft => ({
                 <ul class="media">
                   @for (photo of photos(); track photo.id) {
                     <li class="media__card">
-                      <img class="media__image" [src]="thumb(photo)" [alt]="t('admin.photo', 'Photo')" loading="lazy" />
+                      <!-- A walkthrough is a video, not a photograph. Drawing every attachment in an img element turned
+                           one into a broken tile; a video element with no poster is the honest thing to draw, and a
+                           video that will not play says so instead of showing a broken frame. -->
+                      @if (photo.kind === 'video') {
+                        @if (failedVideos().has(photo.id)) {
+                          <p class="media__failed">{{ t('propEdit.videoUnplayable', 'This video cannot be played. Remove it and add it again.') }}</p>
+                        } @else {
+                          <video class="media__image" [src]="mediaUrlOf(photo.url)" preload="metadata" muted playsinline
+                                 [attr.poster]="photo.posterUrl ? mediaUrlOf(photo.posterUrl) : null"
+                                 (error)="videoFailed(photo.id)"></video>
+                        }
+                      } @else {
+                        <img class="media__image" [src]="thumb(photo)" [alt]="t('admin.photo', 'Photo')" loading="lazy" />
+                      }
                       @if (photo.isCover) {
                         <p class="media__cover">{{ t('admin.cover', 'Cover') }}</p>
                       }
                       <div class="media__actions">
-                        @if (!photo.isCover) {
+                        <!-- A cover is the picture a card shows, so a walkthrough is not offered as one. -->
+                        @if (!photo.isCover && photo.kind !== 'video') {
                           <nx-button size="md" variant="ghost" [busy]="busyPhoto() === photo.id" (pressed)="makeCover(photo)">
                             {{ t('propEdit.makeCover', 'Make cover') }}
                           </nx-button>
@@ -484,6 +498,17 @@ export class AdminPropertyEditorPage implements OnInit {
   categoryLabel(category: string): string {
     const words = category.replace(/-/g, ' ');
     return this.t(`property.category.${category}`, words.charAt(0).toUpperCase() + words.slice(1));
+  }
+
+  /** Videos whose source would not load: a tile that says so beats a broken frame nobody can explain. */
+  readonly failedVideos = signal<Set<string>>(new Set());
+
+  videoFailed(id: string): void {
+    this.failedVideos.set(new Set([...this.failedVideos(), id]));
+  }
+
+  mediaUrlOf(url: string | null): string {
+    return mediaUrl(url) ?? '';
   }
 
   thumb(photo: Media): string {
