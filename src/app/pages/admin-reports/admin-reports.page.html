@@ -96,7 +96,7 @@
         @if (previewHtml()) {
           <p class="hint">{{ previewSubject() }} · {{ previewRange() }}</p>
           <div class="frame">
-            <iframe class="frame__body" [srcdoc]="previewHtml()" sandbox="" [title]="t('reports.preview', 'The last report')"></iframe>
+            <iframe class="frame__body" [srcdoc]="previewHtml()" sandbox="" tabindex="-1" [title]="t('reports.preview', 'The last report')"></iframe>
           </div>
         } @else {
           <p class="hint">{{ t('reports.noPreview', 'No report period has closed yet, so there is nothing to show.') }}</p>

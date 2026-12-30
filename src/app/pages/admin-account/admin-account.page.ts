@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -7,6 +7,7 @@ import { LanguageService } from '../../core/language.service';
 import { NxField } from '../../shared/nx-field/nx-field';
 import { NxPhoneField } from '../../shared/nx-phone-field/nx-phone-field';
 import { RefusalBody, refusalFor } from '../../core/phone-refusal';
+import { focusFirstInvalid } from '../../core/focus';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxAvatar } from '../../shared/nx-avatar/nx-avatar';
 import { NxMediaUpload } from '../../shared/nx-media-upload/nx-media-upload';
@@ -151,6 +152,8 @@ export class AdminAccountPage implements OnInit {
   readonly serverErrors = signal<Record<string, string>>({});
   readonly submitted = signal(false);
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   readonly form = this.fb.nonNullable.group({
     currentPassword: ['', [Validators.required]],
     newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/[0-9]/)]],
@@ -225,7 +228,9 @@ export class AdminAccountPage implements OnInit {
     this.changed.set(false);
     this.failure.set(null);
     this.serverErrors.set({});
-    if (this.form.invalid) return;
+    // Every other form screen in the app does this and this one did not, so a refused save left a keyboard user on
+    // the button with three alerts and nothing marked. focusFirstInvalid waits a turn for the marks to render.
+    if (this.form.invalid) { focusFirstInvalid(this.host.nativeElement); return; }
     const { currentPassword, newPassword, confirmPassword } = this.form.getRawValue();
     if (newPassword !== confirmPassword) return;
 

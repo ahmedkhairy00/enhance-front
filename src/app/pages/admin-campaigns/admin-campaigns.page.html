@@ -432,7 +432,7 @@
         @if (tab() === 'email') {
           @if (previewHtml()) {
             <div class="frame" [class.frame--mobile]="width() === 'mobile'">
-              <iframe class="frame__body" [srcdoc]="previewHtml()" sandbox="" [title]="t('campaigns.preview', 'Preview')"></iframe>
+              <iframe class="frame__body" [srcdoc]="previewHtml()" sandbox="" tabindex="-1" [title]="t('campaigns.preview', 'Preview')"></iframe>
             </div>
           } @else {
             <p class="hint">{{ t('campaigns.none', 'No blocks yet. Add one to start.') }}</p>

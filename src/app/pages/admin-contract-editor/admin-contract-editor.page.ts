@@ -1,9 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
+import { focusFirstInvalid } from '../../core/focus';
 import { ContractDetail, ContractStatus, ContractType } from '../../core/models';
 import { NxButton } from '../../shared/nx-button/nx-button';
 import { NxField } from '../../shared/nx-field/nx-field';
@@ -269,10 +270,35 @@ export class AdminContractEditorPage implements OnInit {
     };
   }
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   async save(): Promise<void> {
-    this.saving.set(true);
     this.error.set(null);
     this.notice.set(null);
+
+    // The [required] flags on this screen only decorate a label, so an empty save used to be a round trip before
+    // anything was said - and until the binding fix it came back as a bare 400 with nothing marked at all. The check
+    // is local, names the same fields the server names, and puts the caret on the first one.
+    const form = this.form();
+    const required: [string, string][] = [
+      ['propertyId', form.propertyId],
+      ['sellerName', form.sellerName],
+      ['buyerName', form.buyerName],
+      ['totalAmount', form.totalAmount],
+      ['issueDate', form.issueDate]
+    ];
+    const missing: Record<string, string> = {};
+    for (const [field, value] of required) {
+      if (String(value ?? '').trim() === '') missing[field] = `${field} is required.`;
+    }
+    if (Object.keys(missing).length > 0) {
+      this.errors.set(missing);
+      this.error.set(this.t('contracts.fixFields', 'Some fields need attention. They are marked below.'));
+      focusFirstInvalid(this.host.nativeElement);
+      return;
+    }
+
+    this.saving.set(true);
     this.errors.set({});
     try {
       const body = this.payload();
