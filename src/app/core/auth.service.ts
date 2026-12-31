@@ -41,6 +41,10 @@ export class AuthService {
    */
   async login(email: string, password: string, tenantSlug?: string | null): Promise<void> {
     this.endedReason.set(null);
+    // Whatever session this browser was holding is over the moment somebody signs in again: leaving it in place let
+    // an expired token ride along on the sign-in request, and it also left a failed attempt looking signed in.
+    removeStored('enhance.token');
+    this.token.set(null);
     const previous = this.api.getSessionTenant();
     let session: Session;
     if (tenantSlug) {
