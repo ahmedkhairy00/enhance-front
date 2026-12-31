@@ -42,14 +42,17 @@ export class ApiService {
   }
 
   /**
-   * A post that names no workspace at all. Sign-in is the one request that must not: the server resolves the
-   * workspace from the account itself, and a stored workspace left over from another sign-in - or a typo in one -
-   * would otherwise send the request to a workspace that person is not in and come back as a wrong password.
+   * A post that names no workspace and carries no session. Sign-in is the one request that must carry neither: the
+   * server resolves the workspace from the account itself, and a stored workspace left over from another sign-in -
+   * or a typo in one - would otherwise send the request to a workspace that person is not in and come back as a
+   * wrong password.
+   *
+   * The token has to go for the same reason and a worse one: a browser holding an expired session sent its old token
+   * with the new sign-in, the API answered 404 "Unknown tenant" instead of reading the credentials, and the person
+   * was told the form had failed while typing the right password. A sign-in is not a signed-in request.
    */
   postWithoutTenant<T>(path: string, body: unknown): Observable<T> {
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    const token = readStored('enhance.token');
-    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<T>(this.url(path), body, { headers });
   }
 

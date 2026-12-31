@@ -101,7 +101,13 @@ export class AdminLoginPage implements OnInit {
       await this.permissions.load();
       await this.router.navigateByUrl(adminLandingPath(this.permissions.states()));
     } catch (error) {
-      this.failure.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
+      // A sign-in that failed for a reason the server can name gets that reason. The generic sentence is what sent
+      // people retyping a correct password, so it is the last resort rather than the answer.
+      const status = (error as { status?: number })?.status ?? 0;
+      const detail = (error as { error?: { detail?: string } })?.error?.detail?.trim();
+      this.failure.set(status === 404 && detail
+        ? detail
+        : describeApiError(error, (key, fallback) => this.t(key, fallback)));
     } finally {
       this.busy.set(false);
     }
