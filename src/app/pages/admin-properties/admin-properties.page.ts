@@ -30,7 +30,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
           <h1 class="type-h1">{{ t('props.title', 'Properties') }}</h1>
           <p class="head__sub">{{ t('props.sub', 'Every unit in your inventory, with what a buyer asks first. A saved change reaches the public site on the next page load.') }}</p>
         </div>
-        @if (ready() && signedIn() && isAdmin()) {
+        @if (ready() && signedIn() && mayWrite()) {
           <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button>
         }
       </header>
@@ -40,7 +40,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
       } @else if (!signedIn()) {
         <p class="hint">{{ t('props.signIn', 'Sign in with your work account to manage the inventory.') }}</p>
         <a class="link" routerLink="/admin/login">{{ t('props.signInLink', 'Sign in') }}</a>
-      } @else if (!isAdmin()) {
+      } @else if (!mayRead()) {
         <p class="hint">{{ t('props.notAdmin', 'Managing the inventory is an admin task. Ask an admin for access.') }}</p>
         <a class="link" routerLink="/admin/dashboard">{{ t('trash.back', 'Back to the dashboard') }}</a>
       } @else {
@@ -97,7 +97,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
         @if (!rows().length) {
           <div class="empty">
             <p class="hint">{{ total() ? t('props.emptyFiltered', 'No unit matches these filters.') : t('props.empty', 'No units yet. Add the first one.') }}</p>
-            @if (!total()) { <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button> }
+            @if (!total() && mayWrite()) { <nx-button (pressed)="create()">{{ t('props.new', 'Add a unit') }}</nx-button> }
           </div>
         } @else {
           <div class="tbl-scroll">
@@ -152,6 +152,7 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
                     </span>
                   </td>
                   <td class="actions-cell" [attr.data-label]="t('props.thActions', 'Actions')">
+                    @if (mayWrite()) {
                     <div class="actions">
                       <nx-button size="md" variant="outline" [ariaLabel]="t('admin.edit', 'Edit') + ' ' + row.title" (pressed)="edit(row)">
                         {{ t('admin.edit', 'Edit') }}
@@ -160,6 +161,9 @@ import { NxConfirm } from '../../shared/nx-confirm/nx-confirm';
                         {{ t('admin.delete', 'Delete') }}
                       </nx-button>
                     </div>
+                    } @else {
+                      <a class="link" [routerLink]="['/admin/properties', row.id]">{{ t('props.open', 'Open') }}</a>
+                    }
                   </td>
                 </tr>
               }
@@ -213,6 +217,17 @@ export class AdminPropertiesPage implements OnInit {
    */
   readonly isAdmin = computed(() => this.permissions.visible('admin.listings'));
 
+  /**
+   * What this person may do with the inventory, asked as two questions rather than one.
+   *
+   * Reading the catalogue and changing it are different permissions since the read pair moved onto
+   * admin.listings.read: a Sales advisor holds the read and not the write, so gating the whole screen on the write
+   * showed them "managing the inventory is an admin task" over a catalogue the API would have answered. The screen
+   * reads when they may read, and offers the controls only when they may write.
+   */
+  readonly mayRead = computed(() => this.permissions.can('GET', '/api/admin/properties'));
+  readonly mayWrite = computed(() => this.permissions.visible('admin.listings'));
+
   readonly projectOptions = computed(() => {
     const seen = new Map<string, string>();
     for (const item of this.items()) {
@@ -256,7 +271,7 @@ export class AdminPropertiesPage implements OnInit {
     if (visibility === 'published' || visibility === 'hidden') this.visibility.set(visibility);
     try {
       if (!this.auth.user()) await this.auth.restore();
-      if (!this.signedIn() || !this.isAdmin()) return;
+      if (!this.signedIn() || !this.mayRead()) return;
       await this.load();
     } catch (error) {
       this.error.set(describeApiError(error, (key, fallback) => this.t(key, fallback)));
