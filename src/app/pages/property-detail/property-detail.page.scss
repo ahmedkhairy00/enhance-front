@@ -24,3 +24,8 @@
 @media (min-width: 1024px) { .body { grid-template-columns: 1.6fr 1fr; } .facts { grid-template-columns: repeat(3, 1fr); } }
 
 .enquiry__second { margin-top: var(--space-6); }
+
+// A walkthrough sits in the same column as the photographs, so it reads as part of the unit rather than an aside.
+.gallery__video { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: inherit; }
+.gallery__failed { margin: 0; padding: var(--space-4); border: var(--border-width-hairline) dashed var(--color-semantic-border-on-dark);
+  border-radius: var(--radius-md); color: var(--color-semantic-text-on-dark-muted); font-size: var(--font-small); }

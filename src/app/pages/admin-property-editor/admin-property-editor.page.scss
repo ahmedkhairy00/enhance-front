@@ -179,3 +179,17 @@ html[dir='rtl'] .media__cover { font-family: var(--font-family-arabic); letter-s
   .page { padding-inline: var(--space-8); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+// A video that will not play says so in the tile rather than showing a broken frame.
+.media__failed { margin: 0; padding: var(--space-3); font-size: var(--font-small); border: var(--border-width-hairline) dashed var(--color-semantic-border);
+  border-radius: var(--radius-sm); color: var(--color-semantic-text-muted); }
+
+// A walkthrough tile has to read as a video at a glance, not as an empty image.
+.media__video { position: relative; display: block; }
+.media__play { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2);
+  display: grid; place-items: center; inline-size: var(--space-6); block-size: var(--space-6);
+  border-radius: 50%; background: var(--color-semantic-surface-page); color: var(--color-semantic-text-on-dark);
+  font-size: var(--font-small); }
+.media__duration { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2);
+  padding-inline: var(--space-2); border-radius: var(--radius-sm); background: var(--color-semantic-surface-page);
+  color: var(--color-semantic-text-on-dark); font-family: var(--font-family-mono); font-size: var(--font-caption); }

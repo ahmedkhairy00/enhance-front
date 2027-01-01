@@ -45,6 +45,16 @@ import { ViewingForm } from '../../shared/viewing-form/viewing-form';
           @for (url of restImages(); track url) {
             <img [src]="url" [alt]="p()!.title" loading="lazy" width="1600" height="1000" />
           }
+          <!-- A walkthrough attached to a unit was filtered out of this page entirely, so a paid video silently never
+               appeared on the listing. It is drawn as a video, poster or not, and one that will not play says so. -->
+          @for (video of videos(); track video.url) {
+            @if (failedVideos().has(video.url)) {
+              <p class="gallery__failed">{{ t('property.videoUnplayable', 'This walkthrough cannot be played right now.') }}</p>
+            } @else {
+              <video class="gallery__video" [src]="video.url" preload="metadata" controls playsinline
+                     [attr.poster]="video.poster ?? heroImage()" (error)="videoFailed(video.url)"></video>
+            }
+          }
         </div>
 
         <div class="body">
@@ -96,6 +106,21 @@ export class PropertyDetailPage implements OnInit {
     return !this.heroBroken() && photos.length ? photos[0] : bundledPropertyPhoto(this.property()?.slug ?? '');
   });
   readonly restImages = computed(() => this.photos().slice(1));
+
+  /**
+   * The unit's walkthroughs. A stored-as-sent video has no poster frame, so the page falls back to the hero picture
+   * rather than a black box; the video element itself is what makes it playable.
+   */
+  readonly videos = computed(() => (this.property()?.media ?? [])
+    .filter(media => media.kind === 'video' && !!media.url)
+    .map(media => ({ url: mediaUrl(media.url) ?? '', poster: mediaUrl(media.posterUrl) }))
+    .filter(video => !!video.url));
+
+  readonly failedVideos = signal<Set<string>>(new Set());
+
+  videoFailed(url: string): void {
+    this.failedVideos.set(new Set([...this.failedVideos(), url]));
+  }
   p(): PropertyDetail | null { return this.property(); }
 
   async ngOnInit(): Promise<void> {
